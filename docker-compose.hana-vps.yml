@@ -2,8 +2,8 @@
 #
 # Cài: VPS -> Trình quản lý Docker -> Soạn thảo từ URL ->
 #   https://raw.githubusercontent.com/lehuy4852/HANA/main/docker-compose.hana-vps.yml
-# Ô Environment (biến môi trường) cần điền 1 dòng, Huy tự điền, không gửi cho ai:
-#   HANA_ADMIN_PASSWORD=<mật khẩu đăng nhập Hana>        (bắt buộc: Hana chạy công khai trên mạng)
+# Ô Environment: không bắt buộc. Cài xong, mở https://hana.lehuy.io NGAY để tạo tài khoản quản trị
+# (ai mở link trước sẽ tạo được tài khoản, nên đừng để trống lâu).
 #
 # Cổng vào HTTPS: Javis đang tự giữ cổng 80/443 bằng "javis-gateway" và chỉ phục vụ javis.lehuy.io.
 # Stack này mang một cổng vào CHUNG (hana-gateway) phục vụ CẢ HAI tên miền:
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     environment:
       JAVIS_ADMIN_USER: ${HANA_ADMIN_USER:-admin}
-      JAVIS_ADMIN_PASSWORD: ${HANA_ADMIN_PASSWORD:?Điền HANA_ADMIN_PASSWORD trong ô Environment}
+      JAVIS_ADMIN_PASSWORD: ${HANA_ADMIN_PASSWORD:-}   # để trống: mở Hana lần đầu sẽ hiện màn tạo tài khoản
       DOMAIN_NAME: hana.lehuy.io
       JAVIS_AUTO_UPDATE: "false"
     ports:
