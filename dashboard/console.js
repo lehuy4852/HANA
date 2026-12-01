@@ -5420,7 +5420,7 @@
         ${help}
         <div class="prov-action">
           ${auto ? `<button class="gcard-btn${warn ? "" : " ghost"}" type="button" data-tok-get="1">${esc(t("models.tok_new"))}</button>` : ""}
-          ${pasteBtn}${disc}
+          ${pasteBtn}<button class="gcard-btn ghost" type="button" data-sess-get="1" title="${esc(t("models.sess_hint"))}">${esc(t("models.sess_connect"))}</button>${disc}
         </div>
         ${paste}
         <div id="cliTokMsg" class="prov-msg"></div>`;
@@ -5437,6 +5437,7 @@
     return `<div class="prov-action">
         ${acctNameField("anthropic-cli")}${auto ? `<button class="gcard-btn" type="button" data-tok-get="1">${esc(t("models.tok_connect"))}</button>` : ""}
         ${pasteBtn}
+        <button class="gcard-btn ghost" type="button" data-sess-get="1" title="${esc(t("models.sess_hint"))}">${esc(t("models.sess_connect"))}</button>
         <button class="gcard-btn ghost" type="button" id="cliRecheck">${esc(t("models.recheck"))}</button>${infoBtn()}
       </div>
       ${help}
@@ -5489,18 +5490,27 @@
       try { await savePlanName("anthropic-cli", name); } catch (e) {}
       startClaudeToken(el, box);
     };
+    const sessBtn = box.querySelector("[data-sess-get]");
+    if (sessBtn) sessBtn.onclick = async () => {
+      // Hana: sign in the plain way (`claude auth login`), like Javis. Claude Code then also loads the connectors
+      // added on claude.ai (Facebook Ads, Drive, Pancake...), which a long-lived token never carries.
+      if (!confirm(t("models.sess_confirm"))) return;
+      startClaudeToken(el, box, true);
+    };
   }
 
-  async function startClaudeToken(el, box) {
+  async function startClaudeToken(el, box, sess) {
+    const ep = sess ? { start: "/claude/login-start", code: "/claude/login-code", poll: "/claude/login-poll" }
+      : { start: "/claude/token/start", code: "/claude/token/code", poll: "/claude/token/poll" };
     const m0 = box.querySelector("#cliTokMsg");
     if (m0) m0.textContent = t("models.getting_link");
     let r;
-    try { r = await (await fetch("/claude/token/start", { method: "POST" })).json(); }
+    try { r = await (await fetch(ep.start, { method: "POST" })).json(); }
     catch (e) { if (m0) m0.textContent = t("common.net_err"); return; }
     if (!r || !r.ok) { if (m0) m0.innerHTML = Icons.warn((r && r.error) || t("models.cant_start")); return; }
     box.innerHTML = `
       <div class="prov-note" style="line-height:1.7">
-        <b>1)</b> ${esc(t("models.tok_s1"))}<br>
+        <b>1)</b> ${esc(t(sess ? "models.sess_s1" : "models.tok_s1"))}<br>
         <a href="${esc(safeHref(r.url))}" target="_blank" rel="noopener" style="color:var(--link-ink);word-break:break-all">${esc(r.url || t("models.no_link"))}</a><br>
         <b>2)</b> ${esc(t("models.cli_s2"))}
         <div class="gcard-meta">${esc(t("models.cli_s2_nocode"))}</div>
@@ -5526,10 +5536,10 @@
       clearTimeout(timer);
       if (!el.isConnected || Date.now() - t0 > 15 * 60 * 1000) { stop(); return; }
       busy = true;
-      let d = null; try { d = await (await fetch("/claude/token/poll")).json(); } catch (e) {}
+      let d = null; try { d = await (await fetch(ep.poll)).json(); } catch (e) {}
       busy = false;
       if (stopped) return;
-      if (d && d.token) { stop(); renderModelsCloudTab(el); return; }
+      if (d && (d.token || d.connected)) { stop(); renderModelsCloudTab(el); return; }
       if (d && d.ended) { stop(); if (m2) m2.innerHTML = Icons.warn(d.error || t("models.login_incomplete")); return; }
       timer = setTimeout(poll, 2500);
     };
@@ -5548,7 +5558,7 @@
       cb.disabled = true;
       const fd = new FormData(); fd.append("code", code);
       let rr;
-      try { rr = await (await fetch("/claude/token/code", { method: "POST", body: fd })).json(); }
+      try { rr = await (await fetch(ep.code, { method: "POST", body: fd })).json(); }
       catch (e) { cb.disabled = false; if (m2) m2.textContent = t("common.net_err"); return; }
       cb.disabled = false;
       if (rr && rr.ok) { stop(); renderModelsCloudTab(el); return; }
@@ -5557,7 +5567,7 @@
         m2.innerHTML = Icons.warn((rr && rr.error) || t("models.code_wrong"))
           + `<div class="prov-action"><button class="gcard-btn ghost" type="button" data-tok-again="1">${esc(t("models.tok_again"))}</button></div>`;
         const again = m2.querySelector("[data-tok-again]");
-        if (again) again.onclick = () => { stop(); startClaudeToken(el, box); };
+        if (again) again.onclick = () => { stop(); startClaudeToken(el, box, sess); };
       }
     };
   }

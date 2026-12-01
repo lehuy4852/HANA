@@ -6939,6 +6939,12 @@ def _claude_main_signed_in():
     # (banner 'chưa kết nối Model AI' treo sau khi đã kết nối là lỗi khách báo 27/08).
     connect_health.engine_reconnected("claude")
     _plan_main_signed_in("anthropic-cli")
+    # Hana: a plain sign-in means the owner chose it over the long-lived token, so Claude Code runs on this session
+    # (it carries the connectors added on claude.ai; the token does not).
+    try:
+        _claude_token_forget()
+    except Exception as e:
+        print(f"[claude login] could not leave token mode: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 @app.get("/claude/login-poll")
