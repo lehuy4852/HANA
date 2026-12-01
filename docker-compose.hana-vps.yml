@@ -1,0 +1,66 @@
+# Hana trên VPS Hostinger, chạy SONG SONG với Javis đang có (Ubuntu 26, không có Traefik).
+#
+# Dán toàn bộ file này vào Hostinger: VPS -> Trình quản lý Docker -> Tạo dự án (Compose) -> dán YAML.
+# Ô Environment (biến môi trường) cần điền 2 dòng, Huy tự điền, không gửi cho ai:
+#   GITHUB_TOKEN=<khoá chỉ-đọc kho lehuy4852/HANA>      (để VPS tải mã Hana từ kho riêng tư)
+#   HANA_ADMIN_PASSWORD=<mật khẩu đăng nhập Hana>        (bắt buộc: Hana chạy công khai trên mạng)
+#
+# Cổng vào HTTPS: Javis đang tự giữ cổng 80/443 bằng "javis-gateway" và chỉ phục vụ javis.lehuy.io.
+# Stack này mang một cổng vào CHUNG (hana-gateway) phục vụ CẢ HAI tên miền:
+#   javis.lehuy.io -> Javis (127.0.0.1:7777)    hana.lehuy.io -> Hana (127.0.0.1:7790)
+# Trước khi Deploy stack này phải DỪNG container "javis-gateway" (một nút trong Docker Manager), để nhường cổng.
+# Javis-gateway khi khởi động lại sẽ thấy cổng đã có người giữ và tự đứng yên (nó tự soi mỗi 10 phút).
+# Dữ liệu Hana nằm trong 4 ổ hana-* bên dưới: KHÔNG BAO GIỜ xoá chúng.
+
+services:
+  hana:
+    build:
+      context: https://${GITHUB_TOKEN:?Điền GITHUB_TOKEN trong ô Environment}@github.com/lehuy4852/HANA.git#main
+    image: hana-local:latest
+    container_name: hana
+    restart: unless-stopped
+    environment:
+      JAVIS_ADMIN_USER: ${HANA_ADMIN_USER:-admin}
+      JAVIS_ADMIN_PASSWORD: ${HANA_ADMIN_PASSWORD:?Điền HANA_ADMIN_PASSWORD trong ô Environment}
+      DOMAIN_NAME: hana.lehuy.io
+      JAVIS_AUTO_UPDATE: "false"
+    ports:
+      - "127.0.0.1:7790:7777"          # chỉ cổng vào bên dưới gọi được, người ngoài không vào thẳng
+    volumes:
+      - hana-data:/data                # cài đặt, mật khẩu, lịch sử trò chuyện, kết nối
+      - hana-brains:/brains            # bộ nhớ, trợ lý, kỹ năng
+      - hana-claude-auth:/home/javis/.claude
+      - hana-codex-auth:/home/javis/.codex
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:7777/health',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  hana-gateway:
+    image: caddy:2-alpine
+    container_name: hana-gateway
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - hana
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        printf '%s\n' \
+          'javis.lehuy.io {' '	reverse_proxy 127.0.0.1:7777' '}' \
+          'hana.lehuy.io {' '	reverse_proxy 127.0.0.1:7790' '}' > /config/Caddyfile
+        exec caddy run --config /config/Caddyfile --adapter caddyfile
+    volumes:
+      - hana-gateway-data:/data        # chứng chỉ HTTPS, giữ qua các lần Redeploy
+      - hana-gateway-config:/config
+
+volumes:
+  hana-data:
+  hana-brains:
+  hana-claude-auth:
+  hana-codex-auth:
+  hana-gateway-data:
+  hana-gateway-config:
