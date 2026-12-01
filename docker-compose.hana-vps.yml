@@ -1,8 +1,8 @@
 # Hana trên VPS Hostinger, chạy SONG SONG với Javis đang có (Ubuntu 26, không có Traefik).
 #
-# Dán toàn bộ file này vào Hostinger: VPS -> Trình quản lý Docker -> Tạo dự án (Compose) -> dán YAML.
-# Ô Environment (biến môi trường) cần điền 2 dòng, Huy tự điền, không gửi cho ai:
-#   GITHUB_TOKEN=<khoá chỉ-đọc kho lehuy4852/HANA>      (để VPS tải mã Hana từ kho riêng tư)
+# Cài: VPS -> Trình quản lý Docker -> Soạn thảo từ URL ->
+#   https://raw.githubusercontent.com/lehuy4852/HANA/main/docker-compose.hana-vps.yml
+# Ô Environment (biến môi trường) cần điền 1 dòng, Huy tự điền, không gửi cho ai:
 #   HANA_ADMIN_PASSWORD=<mật khẩu đăng nhập Hana>        (bắt buộc: Hana chạy công khai trên mạng)
 #
 # Cổng vào HTTPS: Javis đang tự giữ cổng 80/443 bằng "javis-gateway" và chỉ phục vụ javis.lehuy.io.
@@ -14,9 +14,8 @@
 
 services:
   hana:
-    build:
-      context: https://${GITHUB_TOKEN:?Điền GITHUB_TOKEN trong ô Environment}@github.com/lehuy4852/HANA.git#main
-    image: hana-local:latest
+    image: ghcr.io/lehuy4852/hana:latest   # bản đóng gói sẵn, GitHub tự dựng mỗi lần đẩy mã lên
+    pull_policy: always
     container_name: hana
     restart: unless-stopped
     environment:
