@@ -23,6 +23,8 @@ services:
       JAVIS_ADMIN_PASSWORD: ${HANA_ADMIN_PASSWORD:-}   # để trống: mở Hana lần đầu sẽ hiện màn tạo tài khoản
       DOMAIN_NAME: hana.lehuy.io
       JAVIS_AUTO_UPDATE: "false"
+      HANA_UPDATE_REPO: lehuy4852/HANA   # nơi Hana hỏi có bản mới không (kho GitHub công khai của Huy)
+      WATCHTOWER_TOKEN: hana-update       # khớp với watchtower bên dưới: nút Cập nhật trong app gọi nó
     ports:
       - "127.0.0.1:7790:7777"          # chỉ cổng vào bên dưới gọi được, người ngoài không vào thẳng
     volumes:
@@ -36,6 +38,22 @@ services:
       timeout: 5s
       retries: 3
       start_period: 40s
+
+  # Phục vụ nút "Cập nhật" trong Hana: tải bản đóng gói mới nhất từ GitHub rồi thay container hana, giữ nguyên dữ liệu.
+  # Chỉ chạy khi bấm nút (không tự cập nhật ngầm).
+  watchtower:
+    image: ghcr.io/nicholas-fedor/watchtower:1
+    container_name: hana-watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_TOKEN: hana-update
+      WATCHTOWER_HTTP_API_PERIODIC_POLLS: "false"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_HTTP_API_UPDATE_TIMEOUT: 30m
+    command: hana
 
   hana-gateway:
     image: caddy:2-alpine
