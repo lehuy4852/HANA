@@ -144,7 +144,7 @@ class PlanLimitTests(unittest.TestCase):
         self.assertIn("het", codex, "the refusal is recorded for the ring")
         self.assertEqual((codex["muc"], codex["max"]), ("bad", 100))
         self.assertGreater(codex["het"]["reset"], before, "with the reset time the plan stated")
-        self.assertTrue(plan_limits.side_pause("openai-oauth")["paused"], "and Javis's own work waits")
+        self.assertTrue(plan_limits.side_pause("openai-oauth")["paused"], "and Hana's own work waits")
 
     def test_final_flagged_as_error_counts_too(self):
         refused = {"type": "final", "is_error": True, "content": "You've hit your limit · resets 1:50am (Asia/Bangkok)"}

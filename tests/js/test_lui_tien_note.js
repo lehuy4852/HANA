@@ -1,4 +1,4 @@
-/* Lùi / Tiến giữa các note trong trình sửa của Javis.
+/* Lùi / Tiến giữa các note trong trình sửa của Hana.
 
        node tests/js/test_lui_tien_note.js
 
@@ -125,7 +125,7 @@ check("lưu hỏng thì KHÔNG dịch con trỏ vệt",
 
 // Mốc so sánh phải là bản ĐÃ vòng qua markdown, không phải chữ thô đọc từ đĩa: bản render
 // WYSIWYG đổi ngược lại luôn lệch đôi chỗ, nên so với file gốc thì mỗi lần chỉ ĐỌC rồi rời đi
-// cũng bị tính là có sửa, và Javis âm thầm ghi đè định dạng file đó.
+// cũng bị tính là có sửa, và Hana âm thầm ghi đè định dạng file đó.
 check("mốc 'đã sửa gì chưa' lấy từ chính khung soạn, không phải nội dung thô",
   /_neGocText = _neLayNoiDung\(\)/.test(CON));
 check("lưu xong thì dời mốc (không lưu lại lần nữa khi rời file)",
@@ -153,7 +153,7 @@ check("đóng trình sửa KHÔNG xoá vệt", dong.indexOf("_neLichSu = []") < 
 // 6. Esc: trình sửa nhường phím cho ô nhập đang có con trỏ
 // ============================================================
 // Bộ bắt phím của trình sửa gắn ở mức document + capture, nên nó ĐOẠT Esc của cả trang. Từ
-// khi trang Cộng sự chứa trình sửa, bấm Esc để xoá chữ trong ô tìm cột trái lại đóng mất file
+// khi trang Trợ lý chứa trình sửa, bấm Esc để xoá chữ trong ô tìm cột trái lại đóng mất file
 // đang mở. Nhường cho ô nhập NGOÀI trình sửa; ô nằm trong trình sửa thì Esc vẫn đóng như cũ.
 {
   const d0 = CON.indexOf("function _neOTextNgoai(");
@@ -177,7 +177,7 @@ check("đóng trình sửa KHÔNG xoá vệt", dong.indexOf("_neLichSu = []") < 
   check("CANARY: ô khai data-esc nhưng BÊN TRONG trình sửa thì Esc vẫn đóng trình sửa",
     ngoai(o("TEXTAREA", ["data-esc"], { trongEditor: true })) === false);
   // Hai ô thật đang khai dấu này.
-  check("ô tìm cộng sự khai data-esc", /id="wsSearch" data-esc/.test(D("workspace.js")));
+  check("ô tìm trợ lý khai data-esc", /id="wsSearch" data-esc/.test(D("workspace.js")));
   check("ô lọc cây Vault khai data-esc", /id="vaultSearch"[^>]*\sdata-esc/.test(HTML));
   check("CANARY: ô chat KHÔNG khai data-esc",
     /<textarea[^>]*id="chatInput"[^>]*>/.test(HTML)

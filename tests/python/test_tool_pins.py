@@ -10,7 +10,7 @@ What is locked here:
 4. In the hub a pinned tool is shown directly and is called without a search; the permission layer still wraps it;
    a pin the current level does not hold is simply not shown; an owner's brain and its customer bot keep
    separate lists; the cache key follows the pins.
-5. The limit is one knob of Javis Core's loop: the rule gives one more place when a tool waits, the owner switches
+5. The limit is one knob of Hana Core's loop: the rule gives one more place when a tool waits, the owner switches
    pinning off with 0 and no rule switches it back on.
 
 No network, no engine.
@@ -274,7 +274,7 @@ check("discover_all keys its cache by the pins, with the session id still last",
 check("discover_all hands the same pins to the lazy tier", "pins_key=pins_key, pins=pins)" in disc)
 
 # ============================================================
-# 5. The limit is a knob of Javis Core's loop
+# 5. The limit is a knob of Hana Core's loop
 # ============================================================
 sc.reset_for_tests()
 cl.reset_for_tests()

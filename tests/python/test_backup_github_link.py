@@ -9,7 +9,7 @@ Covered here:
   2. The picker lists only PRIVATE repos the account can push to.
   3. Linking refuses a public repo, and on success saves GitHub's clone URL, the default branch, and turns auto on.
   4. "Create" makes a private repo and links it; the name already taken links the existing repo; a token that may
-     not create repos (a "Sign in with GitHub" token) gets github.com/new filled in plus the page to give Javis access.
+     not create repos (a "Sign in with GitHub" token) gets github.com/new filled in plus the page to give Hana access.
   5. A sync really runs on the linked config (empty repo first, then a second machine pulls the brain back).
   6. Unlink forgets the repo and stops auto sync, and leaves a pasted token alone.
 """
@@ -118,7 +118,7 @@ out = backup_github.create("brain-two")
 check("token that may not create repos: manual steps, nothing linked", out.get("manual") is True
       and "name=brain-two" in out["new_url"] and "visibility=private" in out["new_url"]
       and backup()["repo_url"] == fake.repos["tester/" + backup_github.DEFAULT_NAME]["clone_url"])
-check("pasted token: no 'give Javis access' page", out["install_url"] == "")
+check("pasted token: no 'give Hana access' page", out["install_url"] == "")
 fake.can_create = True
 
 # ---- 5. A real sync on the linked config ----
@@ -151,7 +151,7 @@ check("unlink never touches GitHub", "tester/" + backup_github.DEFAULT_NAME in f
 config.update_settings({"github": {"source": "app", "token": GOOD_TOKEN, "login": "tester"}})
 fake.can_create = False
 out = backup_github.create("brain-three")
-check("app sign-in: manual steps include the page to give Javis access", out.get("manual") is True
+check("app sign-in: manual steps include the page to give Hana access", out.get("manual") is True
       and "/installations/new" in (out.get("install_url") or ""))
 
 fake.close()

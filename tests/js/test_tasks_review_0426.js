@@ -34,7 +34,7 @@ check("create sends level, call, read aloud and remember last",
 check("createReminder merges the options before the schedule", /opts \|\| \{\}, javisSchedule\(rule/.test(js));
 check("edit loads the stored options", /mq: raw\.muc_quyen \|\| "full", call: raw\.call \? "1" : "", speak: raw\.speak \? "1" : "", last: raw\.remember_last \? "1" : ""/.test(js));
 
-// ---- Javis shows a job on screen
+// ---- Hana shows a job on screen
 check("tasks.js exports show() and ready()", /window\.JavisTasks = \{ mount: mount, unmount: unmount, show: show, ready:/.test(js));
 check("open_task goes to the Tasks page and waits for its data", /JavisNav\.go\("tasks"\)/.test(uia) && /nv\.ready\(\)/.test(uia));
 check("a job that is not there says so", /tw\("ui\.err_task_missing"\)/.test(uia) && vi["ui.err_task_missing"] && en["ui.err_task_missing"]);
@@ -44,7 +44,7 @@ check("a job queued now keeps 'review the result when done', explanation behind 
   /needs_approval: f\.appr \? "1" : "0"/.test(js) && /J\.body\(esc\(tw\("kanban\.need_approve_info"\)\)\)/.test(js));
 check("details show the level a reminder or loop runs at", /kv\(tw\("nv\.lp\.mode"\), '<span class="nv-lvl'/.test(js));
 check("editing a script job sends no type or options", /var fields = f\.script \? \{ id: f\.edit, brain: b, text: txt \} :/.test(js));
-check("no report channel: the Javis tab says results reach no one, with a way to Channels",
+check("no report channel: the Hana tab says results reach no one, with a way to Channels",
   /var nt = S\.notify \|\| \{\}, bad = nt\.ok === false/.test(js) && /case "gochan":/.test(js) && /S\.notify = \(res\[2\] && res\[2\]\.notify\)/.test(js));
 
 // ---- granting real actions asks first

@@ -142,7 +142,7 @@ check("the second repo branches from its own default branch",
 err = raises(github_repos.detach, "chat-one", "acme/app", BRAIN)
 check("detach refuses while this chat's worktree has unsaved edits", "acme/app" in err)
 
-# 21/11/2026 (owner, on a user's report: "đổi về Brain của anh cứ lâu lâu lại nhảy qua Javis OS"). The picker sent the
+# 21/11/2026 (owner, on a user's report: "đổi về Brain của anh cứ lâu lâu lại nhảy qua Hana"). The picker sent the
 # chat's WHOLE list for every tick; one repo that could not come off refused it all, so the repo just ticked was lost
 # too. Adding and removing are separate now (`add`, `detach`), and the refusal carries a code the picker can answer.
 fake.add_repo("acme/docs")

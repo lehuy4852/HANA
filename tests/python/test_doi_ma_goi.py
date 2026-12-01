@@ -80,9 +80,9 @@ du_lieu_cu.mkdir(parents=True, exist_ok=True)
 check("skill gói cũ nằm trong brain", (BRAIN / "skills" / "tu-van" / "SKILL.md").is_file())
 
 # ---- danh mục Store trước khi cập nhật ----
-KHO = [{"id": "javis.gate", "version": "2.0.0", "name": {"vi": "Javis Gate"},
+KHO = [{"id": "javis.gate", "version": "2.0.0", "name": {"vi": "Hana Gate"},
         "replaces": ["javis.javis-trong-chatgpt"]},
-       {"id": "javis.javis-trong-chatgpt", "version": "1.0.0", "name": {"vi": "Javis trong ChatGPT"}}]
+       {"id": "javis.javis-trong-chatgpt", "version": "1.0.0", "name": {"vi": "Hana trong ChatGPT"}}]
 up = pack_updates.find_updates(KHO, pack_install.doc_so())
 check("chuông báo bản mới cho gói đổi mã", any(u["id"] == "javis.gate" and u["from"] == "1.0.0" for u in up), up)
 import packs_store  # noqa: E402

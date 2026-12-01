@@ -2,7 +2,7 @@
 gói thuê bao, không có đường sang API trả phí hay nhà cung cấp đám mây chưa duyệt.
 
 Ba lớp, đều không gọi model:
-1. clean_env: môi trường cho server sandbox như một Javis bình thường của người dùng (bỏ biến của phiên Claude Code
+1. clean_env: môi trường cho server sandbox như một Hana bình thường của người dùng (bỏ biến của phiên Claude Code
    đang chạy bộ chạy, khoá và bộ chọn nhà cung cấp).
 2. scan_settings: soát các nguồn settings Claude Code mà engine chat nạp (`setting_sources` user, project, local, và
    managed) tìm `apiKeyHelper`, lệnh làm mới credential đám mây, hay `env` chọn khoá/nhà cung cấp/đường gọi. Chỉ ghi
@@ -26,7 +26,7 @@ RISKY_ENV_PREFIXES = ("ANTHROPIC_", "CLAUDE_CODE_USE_", "CLAUDE_CODE_OAUTH", "AW
 
 
 # Giữ: thư mục cấu hình Claude của người dùng (nếu họ đặt). Bỏ nó thì tiến trình quay về thư mục mặc định, không phải
-# hồ sơ sạch, và không còn là cấu hình Javis bình thường của họ (review e2e P1-2). Cổng xác thực đọc thư mục cấu hình
+# hồ sơ sạch, và không còn là cấu hình Hana bình thường của họ (review e2e P1-2). Cổng xác thực đọc thư mục cấu hình
 # từ CHÍNH môi trường này rồi soát settings ở đó.
 KEEP = ("CLAUDE_CONFIG_DIR",)
 
@@ -372,7 +372,7 @@ class TurnLedger:
         return len(self.entries())
 
 
-def snapshot_files(root: Path, skip=("Javis",)) -> dict:
+def snapshot_files(root: Path, skip=("Hana",)) -> dict:
     """{đường dẫn tương đối: sha256} của mọi file trong brain (bỏ thư mục hệ thống trong `skip`). Dùng để biết bộ não
     đã ghi gì trong lượt chat, kể cả khi pilot dừng sớm (review pilot lần 2)."""
     import hashlib

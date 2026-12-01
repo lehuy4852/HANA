@@ -13,7 +13,7 @@ Ba nhóm được canh ở đây, theo đúng thứ tự "hỏng thì đau tới
 3. **Không bỏ lại tiến trình mồ côi.** Shell chạy trong process group riêng nên nó KHÔNG chết
    theo server; đóng phiên phải giết cả nhóm.
 
-Chạy được trên Linux/macOS. Trên Windows phần pty tự bỏ qua (ở đó Javis chạy chế độ ống) -
+Chạy được trên Linux/macOS. Trên Windows phần pty tự bỏ qua (ở đó Hana chạy chế độ ống) -
 nhưng nhánh ống vẫn được test ở mọi hệ bằng cách ép CO_PTY=False, vì đó là nhánh không ai ngồi
 Linux chạy thử được.
 """

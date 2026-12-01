@@ -1,4 +1,4 @@
-"""Phiên chat theo kênh cộng sự: agent:<slug>, workflow:<slug>.
+"""Phiên chat theo kênh trợ lý: agent:<slug>, workflow:<slug>.
 
     python tests/run.py sessions_kenh_cong_su
 """
@@ -43,13 +43,13 @@ check("loc dung kenh agent", [s["id"] for s in st.list_sessions(brain="/b", chan
 check("loc dung kenh workflow", [s["id"] for s in st.list_sessions(brain="/b", channel="workflow:viet-bai")] == [c])
 moc = st.moc_cap_nhat_theo_kenh(["/b"], "agent:")
 check("moc_cap_nhat_theo_kenh", set(moc) == {"agent:nguoi-viet"} and moc["agent:nguoi-viet"] > 0)
-# 0.142.0: phiên TRỐNG (trang Cộng sự tạo sẵn khi bấm vào trợ lý) không tính là "vừa nhắn" (giờ trên thẻ, thứ tự).
+# 0.142.0: phiên TRỐNG (trang Trợ lý tạo sẵn khi bấm vào trợ lý) không tính là "vừa nhắn" (giờ trên thẻ, thứ tự).
 st.create_session(brain="/b-trong", engine="cli", channel="agent:chua-nhan")
 check("phien trong khong tinh gio nhan gan nhat", st.moc_cap_nhat_theo_kenh(["/b-trong"], "agent:") == {})
 check("channel=* tra ve moi kenh", {s["id"] for s in st.list_sessions(brain="/b", channel="*")} == {a, b, c, d})
 
 # Canary nguồn: learn.py phải gọi list_sessions với channel="*" ở fallback "phiên mới nhất
-# của brain" - hội thoại cộng sự cũng là hội thoại của chủ, vòng tự học không được bỏ sót.
+# của brain" - hội thoại trợ lý cũng là hội thoại của chủ, vòng tự học không được bỏ sót.
 _learn_src = (ROOT / "server" / "learn.py").read_text(encoding="utf-8")
 check("learn.py fallback dung channel=\"*\"", 'channel="*"' in _learn_src)
 

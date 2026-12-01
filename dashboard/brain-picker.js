@@ -1,4 +1,4 @@
-/* brain-picker.js - the brain picker, drawn by Javis instead of the browser (0.431.0).
+/* brain-picker.js - the brain picker, drawn by Hana instead of the browser (0.431.0).
 
    Owner, 2026-11-01, relaying a user with a phone screenshot: the brain list "shows one way on one device and another
    way on the next", and the order could not be changed. The list was a plain <select>, so every browser drew its own
@@ -14,7 +14,7 @@
    Picking a brain sets the select's value and fires its "change", exactly as choosing in the old menu did.
 
    2026-11-09, owner: the four buttons beside the picker (new, rename, delete, outside folder) move INTO the panel, "giống
-   phần tạo cộng sự": each brain's row carries Export (.zip), Rename and Delete, done right on the row (no prompt or alert),
+   phần tạo trợ lý": each brain's row carries Export (.zip), Rename and Delete, done right on the row (no prompt or alert),
    and the panel ends with New brain, Upload a brain (.zip) and Open an outside folder. The work itself is in
    brains-ui.js (window.JavisBrains); export and upload talk to /brains/export/* and /brains/import/*
    (server/brain_export.py): packing and unpacking run in the background, the upload goes in 32MB pieces.
@@ -260,7 +260,7 @@
     return '<button type="button" class="bp-act' + (act === "delete" || act === "forget" ? " bp-act-del" : "") + '" data-act="' + act +
       '" title="' + esc(label) + '" aria-label="' + esc(label) + '"' + (disabled ? " disabled" : "") + ">" + icon(ic) + "</button>";
   }
-  // Export, Rename, Default, Delete on a brain Javis manages; only "remove from the list" on an outside folder.
+  // Export, Rename, Default, Delete on a brain Hana manages; only "remove from the list" on an outside folder.
   // The star (2026-11-09): filled on the default brain, a button on every other one that makes it the default. That is
   // the way to delete the old default: it becomes an ordinary brain once another one is the default.
   function actsHtml(x) {
@@ -338,7 +338,7 @@
   function importHtml() {
     var f = imp.file;
     return '<div class="bp-import">' +
-      '<p class="bp-form-msg">' + esc(t("bpick.import_lead", null, "Choose a .zip exported by Javis, on this machine or another. Javis makes a NEW brain from it and never touches the brains you have.")) + "</p>" +
+      '<p class="bp-form-msg">' + esc(t("bpick.import_lead", null, "Choose a .zip exported by Hana, on this machine or another. Hana makes a NEW brain from it and never touches the brains you have.")) + "</p>" +
       '<label class="bp-drop">' + icon("upload-cloud") +
       '<span>' + esc(t("bpick.import_drop", null, "Drop the file here or tap to choose")) + "</span>" +
       (f ? '<span class="bp-file">' + esc(f.name) + " · " + esc(sizeText(f.size)) + "</span>" : "") +

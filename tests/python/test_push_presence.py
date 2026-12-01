@@ -60,16 +60,16 @@ def fake_encrypt(payload, *_a):
 webpush.ma_hoa = fake_encrypt
 P.reset()
 P.report("pc", "s1", True)
-r = asyncio.run(webpush.gui_het("Javis", "hi", "/?mo_phien=s1", tag="t", quiet_if_visible=True, session_id="s1"))
+r = asyncio.run(webpush.gui_het("Hana", "hi", "/?mo_phien=s1", tag="t", quiet_if_visible=True, session_id="s1"))
 check("an answer in the chat being read pushes nowhere", not sent and r == (0, 0, []), (sent, r))
-asyncio.run(webpush.gui_het("Javis", "hi", "/?mo_phien=s2", tag="t", quiet_if_visible=True, session_id="s2"))
+asyncio.run(webpush.gui_het("Hana", "hi", "/?mo_phien=s2", tag="t", quiet_if_visible=True, session_id="s2"))
 check("an answer in another chat still pushes", len(sent) == 1, sent)
 sent.clear()
-asyncio.run(webpush.gui_het("Javis", "job done", "/?mo_thu=1", tag="t"))
+asyncio.run(webpush.gui_het("Hana", "job done", "/?mo_thu=1", tag="t"))
 check("an ordinary notice (job, reminder) still pushes", len(sent) == 1, sent)
 sent.clear()
 P.report("pc", "s1", False)
-asyncio.run(webpush.gui_het("Javis", "hi", "/?mo_phien=s1", tag="t", quiet_if_visible=True, session_id="s1"))
+asyncio.run(webpush.gui_het("Hana", "hi", "/?mo_phien=s1", tag="t", quiet_if_visible=True, session_id="s1"))
 check("once the owner leaves, the answer rings again", len(sent) == 1, sent)
 
 # --- wiring ---

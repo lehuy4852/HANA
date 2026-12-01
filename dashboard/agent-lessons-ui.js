@@ -7,7 +7,7 @@
    0.190.0 (chủ repo 16/10/2026: "bài học cũ của một agent quá lòng vòng... Thu hồi với Dùng ở mọi nơi, thực chất người
    dùng không biết dùng đâu"): mục chỉ còn hạn mức lượt tự phát hôm nay và ô chọn hạn mức. Danh sách bài học theo phạm
    vi, bài học cũ trong MEMORY.md, thay đổi của tự rà soát và đề xuất không còn trên màn hình: người dùng nhắn trong chat
-   ("thôi đừng làm vậy nữa"), Javis dùng tool `javis_memory` (op=lessons, lesson_revoke, lesson_add).
+   ("thôi đừng làm vậy nữa"), Hana dùng tool `javis_memory` (op=lessons, lesson_revoke, lesson_add).
 
    Ô chọn gọi POST /agents/{slug}/budget. Chỉ hiện "Đã lưu" và vẽ lại SAU khi máy chủ trả 200; lỗi thì nói lý do, giữ
    giá trị cũ. `partHtml`, `budgetLine`, `actionRequest` thuần (không DOM, không mạng) để test chạy dưới node. */

@@ -100,10 +100,10 @@ roundTrip("CSS: go the di ra lai dung chuoi goc", CSS, "css");
 roundTrip("CSS so am giu nguyen chuoi", "a{margin:-4px;left:-.5em}", "css");
 
 // ---------------------------------------------------------------- JSON
-const JSON_SRC = '{\n  "ten": "Javis",\n  "so": -12.5,\n  "bat": true,\n  "trong": null\n}';
+const JSON_SRC = '{\n  "ten": "Hana",\n  "so": -12.5,\n  "bat": true,\n  "trong": null\n}';
 const outJson = HL.highlight(JSON_SRC, "json");
 check("ten truong JSON vao tok-a", outJson.indexOf('<span class="tok-a">"ten"</span>') >= 0);
-check("gia tri chuoi JSON vao tok-s", outJson.indexOf('<span class="tok-s">"Javis"</span>') >= 0);
+check("gia tri chuoi JSON vao tok-s", outJson.indexOf('<span class="tok-s">"Hana"</span>') >= 0);
 check("so am co phan thap phan vao tok-n", outJson.indexOf('<span class="tok-n">-12.5</span>') >= 0);
 check("true/null vao tok-k", outJson.indexOf('<span class="tok-k">true</span>') >= 0
       && outJson.indexOf('<span class="tok-k">null</span>') >= 0);

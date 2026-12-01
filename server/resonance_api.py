@@ -1,4 +1,4 @@
-"""API của Hệ thống cộng hưởng cho dashboard (M4): thẻ "Javis đang hướng tới", phản hồi có nghĩa rõ, lệnh của người dùng.
+"""API của Hệ thống cộng hưởng cho dashboard (M4): thẻ "Hana đang hướng tới", phản hồi có nghĩa rõ, lệnh của người dùng.
 
 Kế hoạch: docs/superpowers/plans/2026-10-06-resonance-00-mvp.md, Task M4. Dashboard có một tài khoản đăng nhập
 duy nhất; middleware `_auth_guard` và `_csrf_guard` của main.py đã chặn trước khi tới đây, nên request tới được
@@ -10,7 +10,7 @@ Lỗi trả mã rõ: 404 không có mục tiêu trong brain này, 409 revision h
 mới; xem thẻ và lệnh tạm dừng, huỷ, tiếp tục, bỏ chỉ dẫn luôn dùng được để người dùng can thiệp kể cả khi đã tắt).
 
 A1 (Cộng hưởng theo từng agent): công tắc nằm ở sổ đăng ký agent trong kho, chỉ đổi qua các route `/resonance/agents*`
-dưới đây. Công tắc brain cũ (`/resonance/settings`, `Javis/resonance.json`) còn đọc ghi được nhưng không cấp quyền gì.
+dưới đây. Công tắc brain cũ (`/resonance/settings`, `Hana/resonance.json`) còn đọc ghi được nhưng không cấp quyền gì.
 """
 from __future__ import annotations
 
@@ -70,8 +70,8 @@ def _err(code: int, vi: str, en: str, **extra) -> JSONResponse:
 
 
 def set_enabled(brain_root: str, on: bool) -> None:
-    """Bật/tắt Resonance cho MỘT brain (`<brain>/Javis/resonance.json`). Ghi tạm rồi đổi tên, giữ khoá lạ khác."""
-    f = Path(brain_root) / "Javis" / "resonance.json"
+    """Bật/tắt Resonance cho MỘT brain (`<brain>/Hana/resonance.json`). Ghi tạm rồi đổi tên, giữ khoá lạ khác."""
+    f = Path(brain_root) / "Hana" / "resonance.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     data = {}
     try:
@@ -317,7 +317,7 @@ def register_agents(app, deps: ResonanceApiDeps):
     def resonance_agents(brain: str = "brain", slug: str = "", session_id: str = ""):
         """Trợ lý của brain kèm trạng thái Cộng hưởng. Đọc không tạo kho: chưa có kho thì mọi trợ lý đều chưa đăng ký.
 
-        Có `slug` và `session_id` (phiên đang mở ở trang Cộng sự) thì trả thêm `session`: ready, needs_new_session
+        Có `slug` và `session_id` (phiên đang mở ở trang Trợ lý) thì trả thêm `session`: ready, needs_new_session
         hay not_this_agent, hỏi host theo đúng luật của run_turn mà KHÔNG ghi liên kết (review A1 tích hợp, P2). Giao
         diện đọc trạng thái này mỗi lần mở trang, mở phiên hay tải lại, không dựa vào phản hồi của lần bật."""
         root, owner = _ctx(brain)
@@ -376,9 +376,9 @@ def register_agents(app, deps: ResonanceApiDeps):
         if not slug:
             return _err(400, "Thiếu trợ lý", "Missing assistant")
         if slug.lower() == "javis-core" and not on:
-            # Javis Core (owner, 05/11/2026): Auto is always on for the system assistant and cannot be switched off.
-            return _err(403, "Javis Core luôn bật Auto, không tắt được",
-                        "Auto is always on for Javis Core and cannot be switched off")
+            # Hana Core (owner, 05/11/2026): Auto is always on for the system assistant and cannot be switched off.
+            return _err(403, "Hana Core luôn bật Auto, không tắt được",
+                        "Auto is always on for Hana Core and cannot be switched off")
         if on and deps.agent_file(root, slug) is None:
             store = deps.store() if _store_exists() else None
             live = store.agent(root, slug) if store else None
@@ -514,7 +514,7 @@ def register_learning(app, deps: ResonanceApiDeps):
             return ""
         ss = deps.session_store()
         if not sid:
-            # Trang vẽ tin (nhất là ở trang Cộng sự) có thể chưa biết phiên đang mở. Khoá báo cáo chỉ thuộc một tin, nên
+            # Trang vẽ tin (nhất là ở trang Trợ lý) có thể chưa biết phiên đang mở. Khoá báo cáo chỉ thuộc một tin, nên
             # tra theo khoá và mục tiêu; có đúng một biên nhận mới dùng. Mọi kiểm brain, vai, khối thẻ vẫn chạy sau đó.
             rows = ss.report_receipts_for(rep, gid)
             return f"msg:{rows[0]['session_id']}:{rows[0]['message_id']}" if len(rows) == 1 else ""
@@ -743,7 +743,7 @@ def register_a5(app, deps: ResonanceApiDeps):
         body = await _body(request)
         if not str(body.get("reviewer_slug") or "").strip():
             return {"ok": True, "pair": None, "removed": True}
-        return _err(410, "Javis đã bỏ người review cố định. Cần kiểm chứng thì giao một việc riêng cho trợ lý phù hợp "
+        return _err(410, "Hana đã bỏ người review cố định. Cần kiểm chứng thì giao một việc riêng cho trợ lý phù hợp "
                          "ở tab Công việc.",
                     "Fixed reviewers were removed. To get a check, assign a separate job to a suitable assistant on "
                     "the Jobs tab.", removed=True)

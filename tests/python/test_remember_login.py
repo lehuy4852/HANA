@@ -2,7 +2,7 @@
 
     python tests/run.py remember_login      (no network)
 
-Owner request 2026-11-14: every sign-in was kept for 30 days, so signing in on someone else's device left Javis open
+Owner request 2026-11-14: every sign-in was kept for 30 days, so signing in on someone else's device left Hana open
 there until someone signed out by hand. Unticked, the session must end when the browser closes.
 
 Contract:

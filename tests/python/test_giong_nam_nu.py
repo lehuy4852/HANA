@@ -4,7 +4,7 @@
 
 Owner report 23/10/2026: "cài đặt là nữ nhưng khi nói là giọng nói nam, lưu thế nào cũng không cài được". The Edge
 voice lived only in one browser's localStorage, so a voice picked on the laptop never reached the phone, nor the voice
-notes Javis records for Telegram and Zalo. Checks:
+notes Hana records for Telegram and Zalo. Checks:
   1. POST /settings keeps `edge_voice` (an Edge name or "auto"), refuses anything else, /voice/options returns it;
   2. voice notes use that voice when it can read the text, and the language default when it cannot;
   3. every live voice the server offers has male/female in dashboard/voice-catalog.js (only alloy is neutral), so

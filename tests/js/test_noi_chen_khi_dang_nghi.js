@@ -1,4 +1,4 @@
-/* Nói chen vào lúc Javis ĐANG NGHĨ, và khúc audio treo im không được làm câm cả câu (0.57.17).
+/* Nói chen vào lúc Hana ĐANG NGHĨ, và khúc audio treo im không được làm câm cả câu (0.57.17).
 
        node tests/js/test_noi_chen_khi_dang_nghi.js
 
@@ -32,7 +32,7 @@ function check(name, cond, extra) {
 const vongGiu = (app.match(/if \(handsFree && voiceMode !== "live"[\s\S]*?\}, 500\);/) || [""])[0];
 check("tìm được vòng giữ mic", !!vongGiu);
 check("CANARY: vòng giữ mic KHÔNG còn đòi !isProcessing", !/!isProcessing/.test(vongGiu));
-check("vẫn không mở mic trong lúc Javis đang ĐỌC (ngắt lời lo phần đó)",
+check("vẫn không mở mic trong lúc Hana đang ĐỌC (ngắt lời lo phần đó)",
   /!voice\.isSpeaking\(\)/.test(vongGiu));
 check("vẫn chỉ mở khi đang rảnh tay và không phải bậc Live",
   /handsFree && voiceMode !== "live"/.test(vongGiu));

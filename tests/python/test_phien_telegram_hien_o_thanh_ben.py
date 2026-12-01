@@ -100,7 +100,7 @@ st.append_message(moi, "user", "chot don gium anh")
 
 # Và một phiên web bình thường.
 web = st.get_or_create(None, brain=main._brain_key("brain"), engine="cli", model="opus")
-st.append_message(web, "user", "chao Javis")
+st.append_message(web, "user", "chao Hana")
 
 thay = {s["id"] for s in st.list_sessions(brain=main._brain_keys("brain"))}
 check("thanh bên (brain='brain') thấy phiên Telegram CŨ", cu in thay)

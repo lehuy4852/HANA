@@ -13,7 +13,7 @@ loại năng lực có vòng đời khác nhau, và chính chỗ khác nhau đó
     thứ họ viết thì không.
 
 Gói dựng ngay trong test chứ không đọc từ đĩa. Trước 0.55.30 nó đọc `examples/packs/`, nhưng
-gói thật đã dọn sang repo kho riêng (`blogminhquy/javis-store`) - và một test của Javis OS thì
+gói thật đã dọn sang repo kho riêng (`hana.invalid/store`) - và một test của Hana thì
 không được phụ thuộc vào nội dung một repo khác, càng không phụ thuộc vào mạng.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as td:
 
         # --------------- 1. Soi: nói đúng gói có gì, TRƯỚC khi cài gì ---------------
         r = pack_install.soi(du, "javis-tinh-gia.zip")
-        check("gói đọc được bằng bản Javis hiện tại", r.get("ok") is True)
+        check("gói đọc được bằng bản Hana hiện tại", r.get("ok") is True)
         check("id khớp tên khai trong manifest", r.get("id") == PACK_ID)
         check("xếp đúng bậc code vì có tệp .py", r.get("tier") == "code")
         check("liệt kê plugin trong gói", r.get("plugins") == ["tinh-gia"])

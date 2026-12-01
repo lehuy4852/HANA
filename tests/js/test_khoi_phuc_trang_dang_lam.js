@@ -25,7 +25,8 @@ function storage(seed = {}) {
   };
 }
 
-// First launch opens the graph. Only chat/workspace can become the next launch target.
+// First launch opens the Start page (Hana, 01/12/2026; the original opened the graph, "home").
+// Only chat/workspace can become the next launch target.
 function navCase(seed, expected) {
   const localStorage = storage(seed);
   const route = { active: "home", openGroup: "" };
@@ -34,10 +35,11 @@ function navCase(seed, expected) {
   const ctx = {
     localStorage,
     Alpine: { store: () => route },
-    RAIL_BY_ID: { home: {}, chat: {}, workspace: {}, settings: {} },
+    RAIL_BY_ID: { start: {}, home: {}, chat: {}, workspace: {}, settings: {} },
     TRANG_GOP: { agents: "workspace" },
     TRANG_CUOI_KEY: "javis_last_page",
-    groupLabelOf: id => "group:" + id,
+    // Like the real groupLabelOf: a standalone rail row (start, chat, workspace) belongs to no group.
+    groupLabelOf: id => (["start", "chat", "workspace"].includes(id) ? "" : "group:" + id),
     document: { body: { classList: {
       toggle: (c, on) => on ? classes.add(c) : classes.delete(c),
     } } },
@@ -51,7 +53,8 @@ function navCase(seed, expected) {
   ctx.khoiPhucTrang();
   assert.equal(route.active, expected);
   assert.equal(rendered.at(-1), expected === "home" ? undefined : expected);
-  assert.equal(route.openGroup, "group:" + expected);
+  // Every launch target is a standalone row, so the folded "Advanced" group stays closed (null, not "").
+  assert.equal(route.openGroup, null);
   assert.equal(classes.has("in-console"), expected !== "home");
   ctx.navigateTo("chat");
   assert.equal(localStorage.data.javis_last_page, "chat");
@@ -66,13 +69,14 @@ function navCase(seed, expected) {
   ctx.khoiPhucTrang();
   assert.equal(route.active, "workspace", "graph/settings must not replace last assistant");
 }
-navCase({}, "home");
+navCase({}, "start");
 navCase({ javis_last_page: "chat" }, "chat");
 navCase({ javis_last_page: "workspace" }, "workspace");
 navCase({ javis_last_page: "agents" }, "workspace");
-navCase({ javis_last_page: "settings" }, "home");
-navCase({ javis_last_page: "home" }, "home");
-navCase({ javis_last_page: "not-a-page" }, "home");
+navCase({ javis_last_page: "settings" }, "start");
+navCase({ javis_last_page: "home" }, "start");
+navCase({ javis_last_page: "start" }, "start");
+navCase({ javis_last_page: "not-a-page" }, "start");
 
 // An assistant's selected conversation can be older than the latest one. Reopening the
 // workspace must use its exact id, while keeping the main chat id for the return path.
@@ -147,7 +151,7 @@ navCase({ javis_last_page: "not-a-page" }, "home");
   ctx._resumeSauNgu(false);
   assert.equal(drops, 1, "an unconfirmed message must make the page drop the socket on return");
   assert.equal(reloads, 1, "dropping the socket leaves the resync to hello");
-  // Customer report, 17/11/2026: locked the phone while Javis answered; back in the app the page still thought the
+  // Customer report, 17/11/2026: locked the phone while Hana answered; back in the app the page still thought the
   // turn was running, so the last-message check stood aside and the answer never came. Reconnect at once instead.
   overdue = false;
   ctx.turns["main-chat"] = { running: true };

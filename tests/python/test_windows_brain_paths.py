@@ -1,11 +1,11 @@
-"""Javis finds agy and grok where the official Windows installers really put them.
+"""Hana finds agy and grok where the official Windows installers really put them.
 
     python tests/run.py windows_brain_paths
 
 Found by the desktop installer smoke test (0.439.0) on a clean windows-latest runner: the
 Antigravity installer writes %LOCALAPPDATA%\\agy\\bin\\agy.exe and the Grok installer writes
 %USERPROFILE%\\.grok\\bin\\grok.exe, and each only adds its folder to the USER PATH in the
-registry. A Javis started right after the install (the setup wizard's "Open now", or an
+registry. A Hana started right after the install (the setup wizard's "Open now", or an
 already-running Explorer) still has the old PATH, and its finders did not look in either
 folder, so the Models page said "not installed" for two brains that were installed.
 

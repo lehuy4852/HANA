@@ -60,7 +60,7 @@ check(
 )
 hostinger_src = (ROOT / "docker-compose.hostinger.yml").read_text(encoding="utf-8")
 hostinger_vars = set(re.findall(r"\$\{([A-Z0-9_]+)", hostinger_src))
-# Từ 0.26.22 có thêm HAI núm deploy để cài được nhiều bản Javis trên cùng một VPS: JAVIS_NAME
+# Từ 0.26.22 có thêm HAI núm deploy để cài được nhiều bản Hana trên cùng một VPS: JAVIS_NAME
 # (tên container + tên router/service Traefik) và JAVIS_HOST_PORT (cổng máy chủ). Chúng KHÔNG
 # phải biến của app - app không đọc chúng - nên không nằm trong khối `environment`, nhưng Docker
 # Manager vẫn hiện thành ô nhập vì có `${...}` trong file.
@@ -73,7 +73,7 @@ deploy_knobs = {"JAVIS_NAME", "JAVIS_HOST_PORT"}
 # khối environment của WATCHTOWER chứ không phải của app, nên không có trong `hostinger_env`.
 #
 # Vì sao nó xứng đáng một ô nhập, trong khi token thì không: đây là một LỰA CHỌN thật của người
-# cài (để Javis tự khởi động lại khi có bản mới, hay tự bấm nút), đúng loại với ba trường kia.
+# cài (để Hana tự khởi động lại khi có bản mới, hay tự bấm nút), đúng loại với ba trường kia.
 # Token thì không ai cần đổi nên đã đóng cứng. Giữ nguyên tinh thần cũ: mỗi ô phải kiếm được
 # chỗ của nó, không phải cứ tiện tay là thêm.
 update_knobs = {"JAVIS_AUTO_UPDATE"}

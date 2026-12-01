@@ -3,7 +3,7 @@
     python tests/run.py tool_gateway      (no network)
 
 Owner report 2026-11-23: Composio lists a handful of meta tools (COMPOSIO_SEARCH_TOOLS, COMPOSIO_MULTI_EXECUTE_TOOL)
-while the hundreds of app tools behind them (GMAIL_SEND_EMAIL, NOTION_CREATE_PAGE...) never reach Javis's tool list.
+while the hundreds of app tools behind them (GMAIL_SEND_EMAIL, NOTION_CREATE_PAGE...) never reach Hana's tool list.
 javis_search_tools ranked only what it could see, so "gmail" came back as Resend, "gửi tin slack" as Zalo, and the
 model said the app was not connected. A claude.ai account connector matched only when the request said its exact
 name, so "đọc email mới nhất" never pointed at the Gmail connector, and a "Composio" connector on the Claude account

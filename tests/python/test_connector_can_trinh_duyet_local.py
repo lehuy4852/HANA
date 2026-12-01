@@ -1,13 +1,13 @@
-"""Connector cần trình duyệt trên máy chạy Javis không được để user domain public đâm ngõ cụt.
+"""Connector cần trình duyệt trên máy chạy Hana không được để user domain public đâm ngõ cụt.
 
     python tests/run.py can_trinh_duyet_local
 
 Issue #112: connector google-workspace chạy workspace-mcp, thư viện đó tự làm OAuth với
-callback CỨNG http://localhost:8000/oauth2callback. Truy cập Javis qua domain public thì
+callback CỨNG http://localhost:8000/oauth2callback. Truy cập Hana qua domain public thì
 Google chuyển trình duyệt của NGƯỜI DÙNG về localhost của họ - không có gì nghe ở đó,
 ERR_CONNECTION_REFUSED, và không một dòng nào nói cho họ biết vì sao. Nay /connect/add
 chặn kèm lời giải thích (khuôn can_force như POST /reminders), còn LAN/localhost thì cho
-qua vì máy chạy Javis thường là desktop có màn hình.
+qua vì máy chạy Hana thường là desktop có màn hình.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import json

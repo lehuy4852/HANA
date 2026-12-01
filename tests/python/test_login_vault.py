@@ -1,6 +1,6 @@
 """Login vault (0.251.0, server/login_vault.py).
 
-The owner pastes the cookies of a site they signed in to; Javis reuses that sign-in to read pages behind it
+The owner pastes the cookies of a site they signed in to; Hana reuses that sign-in to read pages behind it
 and to watch them. These tests keep what makes it safe and usable: the four paste formats, cookies only go
 to the host they belong to (every redirect hop is checked again), values are encrypted and never come back
 out of the API or a tool, routes need a real dashboard session, and an expired sign-in is said plainly.

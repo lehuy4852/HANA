@@ -1,6 +1,6 @@
 """The event loop serves people, not disk work (2026-11-08, performance stage 3).
 
-Owner, 2026-11-08: pages and chat switches "delay mấy giây". Javis runs every page, chat turn, hub call and background
+Owner, 2026-11-08: pages and chat switches "delay mấy giây". Hana runs every page, chat turn, hub call and background
 job on ONE asyncio loop, so a SQLite or file call made inside an `async def` freezes every click until it returns
 (measured: the Kanban dispatcher, 0.3-1.2 s at a time). Stage 0 and 3 moved the known ones to worker threads (347 call
 sites down to 218); this keeps it that way.

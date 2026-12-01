@@ -2,9 +2,9 @@
 
     python tests/run.py github_connection_log      (no network: a local fake GitHub)
 
-Owner incident 2026-11-22: after a stranger took over the Javis account, the owner found GitHub signed out and nothing
+Owner incident 2026-11-22: after a stranger took over the Hana account, the owner found GitHub signed out and nothing
 said who did it. Every connect, change of account and disconnect now writes one line in the security log with the
-Javis account, the real IP and the device, and alerts the owner. A token renewal is not a change and stays silent.
+Hana account, the real IP and the device, and alerts the owner. A token renewal is not a change and stays silent.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import json
@@ -96,7 +96,7 @@ check("connecting writes one security line", [e["event"] for e in evs] == ["gith
 e = evs[0] if evs else {}
 check("... with the real IP", e.get("ip") == "203.0.113.9", e)
 check("... with the device", e.get("ua") == UA, e)
-check("... with the Javis account", e.get("user") == "owner1", e)
+check("... with the Hana account", e.get("user") == "owner1", e)
 check("... naming the GitHub login and how it signed in", "@tester" in e.get("detail", ""), e)
 check("the owner is alerted", "github_connected" in [a["event"] for a in security_log.drain_alerts()])
 
@@ -121,7 +121,7 @@ e = latest()
 check("disconnecting is recorded", e.get("event") == "github_disconnected", e)
 check("... naming the account that was signed out", "@stranger" in e.get("detail", ""), e)
 check("... with the real IP and device", e.get("ip") == "203.0.113.9" and e.get("ua") == UA, e)
-check("... and the Javis account", e.get("user") == "owner1", e)
+check("... and the Hana account", e.get("user") == "owner1", e)
 alerts = [a["event"] for a in security_log.drain_alerts()]
 check("the owner is alerted of the change and the disconnect",
       "github_changed" in alerts and "github_disconnected" in alerts, alerts)

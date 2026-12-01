@@ -7,9 +7,9 @@
     if (/^(vâng )?anh hiểu rồi$|^(được rồi )?cảm ơn$|^vâng cảm ơn$/.test(s)) return 'normal';
     if (legacy.isStopPhrase(text)) return 'stop';
     if (legacy.isWaitPhrase(text) || /^(?:khoan|đợi chút) (?:để )?(?:anh|em|tôi|mình) nghĩ(?: đã| nhé)?$/.test(s)) return 'wait';
-    if (/^(javis|jarvis)( ơi)?$/.test(s)) return 'wake';
+    if (legacy.isNameCall(text)) return 'wake';
     if (legacy.looksUnfinished(text) || /^(em|anh|ý là|có phải là|anh muốn em|để anh)$/.test(s) || /(?:muốn|nhờ|bảo) (?:anh|em|bạn)$/.test(s)) return 'unfinished';
-    if (/^(?:javis(?: ơi)? )?(?:mở|đóng|chuyển|bật|tắt|tìm|đọc|xem|kiểm tra) .+/.test(s)) return 'command';
+    if (/^(?:mở|đóng|chuyển|bật|tắt|tìm|đọc|xem|kiểm tra) .+/.test(legacy.stripNameCall(s))) return 'command';
     return 'normal';
   }
   const bounds = {command:[900,800,1400], normal:[1200,1000,2200], unfinished:[2800,2200,4000], wake:[2200,2200,2200]};

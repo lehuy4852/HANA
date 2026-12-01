@@ -10,7 +10,7 @@ Hai báo cáo 16/08:
    thư mục đó vào /data/home (volume sẵn có, KHÔNG cần user sửa compose).
 2. "Người mới cài không có codex... kết nối được nhưng không sử dụng được" - hai lỗ:
    image từng phát hành với codex cài best-effort (lỗi bị nuốt bằng `|| echo`), và thẻ
-   Codex báo "Đã kết nối" thuần theo OAuth token (Javis tự lo, không cần binary) nên
+   Codex báo "Đã kết nối" thuần theo OAuth token (Hana tự lo, không cần binary) nên
    thiếu binary vẫn xanh, vào chat mới vỡ. Fix: build thiếu codex phải ĐỎ, và thẻ
    Models lộ cli_found để cảnh báo ngay tại chỗ.
 """
@@ -79,7 +79,7 @@ else:
         check("entrypoint exec lệnh chính (server vẫn lên)", r.returncode == 0
               and "DA_CHAY" in r.stdout)
         # `.gemini` vào danh sách từ 0.43.0: `agy` để cấu hình MCP ở
-        # ~/.gemini/config/mcp_config.json (chỗ Javis đấu hub vào) và token OAuth của MCP
+        # ~/.gemini/config/mcp_config.json (chỗ Hana đấu hub vào) và token OAuth của MCP
         # ở đó. Thiếu nó thì cập nhật xong là mất sạch kết nối MCP người dùng tự thêm.
         # `.grok` vào danh sách từ 0.50.4. Người dùng báo 29/08: "mỗi lần nâng cấp bản mới
         # là grok lại bị logout". Đúng hạng lỗi của `agy` hồi 16/08, chỉ khó thấy hơn một
@@ -146,7 +146,7 @@ else:
         check("CANARY: and so is what uvx downloaded",
               (home6 / ".cache" / "uv" / "archive-v0" / "wheel").read_text() == "whl")
         check("the Node major the packages were installed under is recorded",
-              (persist5 / ".npm" / ".javis-node-major").read_text().strip() == "22")
+              (persist5 / ".npm" / ".hana-node-major").read_text().strip() == "22")
         home7 = Path(td) / "home7"
         home7.mkdir()
         r7 = chay_ep(home7, persist5, node_major=24)
@@ -155,7 +155,7 @@ else:
         check("but keeps the download cache, so the reinstall needs little network",
               (persist5 / ".npm" / "_cacache" / "tarball").read_text() == "tgz")
         check("and records the new major",
-              (persist5 / ".npm" / ".javis-node-major").read_text().strip() == "24")
+              (persist5 / ".npm" / ".hana-node-major").read_text().strip() == "24")
 
         # /data hỏng (mkdir fail) → bỏ link nhưng server VẪN LÊN, không chết app.
         hong = Path(td) / "chan.txt"

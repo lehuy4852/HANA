@@ -6,19 +6,19 @@ Chủ repo báo 2026-08-07 kèm ảnh Telegram: loop "[CK] Tin Hot Chứng Khoá
 mọi lệnh đọc/ghi file đều trả `bwrap: Failed to make / slave: Permission denied`, và bản báo
 cáo gửi về là một bài dài model tự kể lại nỗi bối rối của nó.
 
-Nguyên nhân nằm NGOÀI Javis. Codex bọc mọi lệnh đọc/ghi file của nó bằng bubblewrap, mà
-bubblewrap cần tạo được user namespace + đổi propagation của `/`. Container Javis chạy user
+Nguyên nhân nằm NGOÀI Hana. Codex bọc mọi lệnh đọc/ghi file của nó bằng bubblewrap, mà
+bubblewrap cần tạo được user namespace + đổi propagation của `/`. Container Hana chạy user
 thường, không có CAP_SYS_ADMIN, và Ubuntu 24.04 còn chặn user namespace không đặc quyền bằng
 AppArmor. Nên trong Docker, hai mức rào `read-only` (mode suggest) và `workspace-write` (mode
 auto) của Codex KHÔNG BAO GIỜ khởi động được. Loop tạo từ chat mặc định là suggest, nên mọi
 việc nền chạy bằng ChatGPT trong Docker đều câm theo đúng kiểu này. Chạy bằng Claude thì không
-sao vì Javis chặn theo TỪNG TOOL qua chính SDK, không cần bubblewrap.
+sao vì Hana chặn theo TỪNG TOOL qua chính SDK, không cần bubblewrap.
 
 Chủ repo chốt hướng xử lý (2026-08-07): ảnh Docker tắt rào riêng của Codex, để chính container
 làm rào. Test này khoá ba thứ:
   1. cờ `JAVIS_CODEX_SANDBOX` đổi được bản đồ mức quyền → cờ sandbox của Codex
   2. ảnh Docker THẬT SỰ đặt cờ đó (không thì bản vá chỉ nằm trên giấy)
-  3. Javis nhận ra dấu vết bwrap và dán lời giải thích vào chính bản báo cáo, thay vì để chủ
+  3. Hana nhận ra dấu vết bwrap và dán lời giải thích vào chính bản báo cáo, thay vì để chủ
      đọc một bài model tự kể chuyện
 """
 import os

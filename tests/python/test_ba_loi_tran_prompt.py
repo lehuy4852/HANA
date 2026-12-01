@@ -120,7 +120,7 @@ _hoan = _vá_hook({"pre_tool_call": [lambda **kw: {"deny": "ghi sai thư mục"}
 try:
     _da_chay.clear()
     goi = plugins_host.wrap_with_hooks("javis_write_file", _base, "full", None)
-    ra = _chay(goi({"path": "Javis/agents/x.md"}))
+    ra = _chay(goi({"path": "Hana/agents/x.md"}))
     check("hook deny thì tool KHÔNG chạy", _da_chay == [], f"[đã chạy {len(_da_chay)} lần]")
     check("hook deny thì model nhận đúng lý do", "ghi sai thư mục" in ra, f"[{ra[:80]}]")
     check("câu báo nói được làm gì tiếp", "làm lại" in ra.lower() or "đừng gọi lại" in ra.lower())
@@ -132,7 +132,7 @@ _hoan = _vá_hook({"pre_tool_call": [lambda **kw: {"args": {"path": "agents/x.md
 try:
     _da_chay.clear()
     goi = plugins_host.wrap_with_hooks("javis_write_file", _base, "full", None)
-    ra = _chay(goi({"path": "Javis/agents/x.md"}))
+    ra = _chay(goi({"path": "Hana/agents/x.md"}))
     check("hook sửa được tham số", _da_chay == [{"path": "agents/x.md"}], f"[{_da_chay}]")
     check("sửa tham số xong tool vẫn chạy", ra == "ĐÃ CHẠY")
 finally:

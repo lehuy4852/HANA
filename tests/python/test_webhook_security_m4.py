@@ -217,7 +217,7 @@ async def main():
     check("bad signature: 401, nothing stored", code == 401 and st._db.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
           and st._db.execute("SELECT COUNT(*) FROM dedup").fetchone()[0] == 0)
     code, r = await f.accept(h["id"], "wrong-token", BODY, "application/json", "", headers={"stripe-signature": stripe_sig(BODY)})
-    check("the Javis token is still required before the signature", code == 401)
+    check("the Hana token is still required before the signature", code == 401)
     f._kick = lambda: None
     code, r1 = await f.accept(h["id"], tok, BODY, "application/json", "", headers={"stripe-signature": stripe_sig(BODY)})
     check("good signature: accepted", code == 202, r1)

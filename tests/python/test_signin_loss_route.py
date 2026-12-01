@@ -180,7 +180,7 @@ def _detector():
     check("detector: Codex's dead refresh token", yes(LOST))
     check("detector: Codex's error with its last log lines", yes("Codex lỗi (exit 1):\nstarting\n" + LOST))
     check("detector: the ChatGPT backend's 401", yes("⚠ ChatGPT 401: Unauthorized"))
-    check("detector: Javis's own 'not signed in to ChatGPT' sentences",
+    check("detector: Hana's own 'not signed in to ChatGPT' sentences",
           yes("⚠ Chưa đăng nhập được ChatGPT nên bot không gọi được model.")
           and yes("Not signed in to ChatGPT (OAuth). Go to Models to connect."))
     check("detector: Claude Code's line, as an error and as a short answer",

@@ -71,7 +71,7 @@ const host = {
 const win = { ic: () => "<svg></svg>", Alpine: { store: () => ({ go() {} }) } };
 const goi = (id, ten, mo) => ({
   id: id, kind: "connector", name: { vi: ten }, description: { vi: mo },
-  tier: "data", verified: true, nguon: "kho", author: { name: "Javis" },
+  tier: "data", verified: true, nguon: "kho", author: { name: "Hana" },
   version: "1.0.0", installed: false, download: { url: "https://x/y.zip", sha256: "a" },
   nhom: "Ban hang",
 });

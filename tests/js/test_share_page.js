@@ -360,7 +360,8 @@ const tokensOf = (h) => (h.match(/data-token="([^"]*)"/g) || []).map((x) => x.sl
     const py = fs.readFileSync(path.join(ROOT, "server", "ui_targets.py"), "utf8");
     check("console.js has an icon for the page", /\n\s*share: "[^"]+",/.test(consoleSrc));
     check("the router knows the share page", /if \(id === "share"\) return renderSharePage\(el\);/.test(consoleSrc));
-    check("ui-actions.js lists the share page", /"pet", "share"\]/.test(ui));
+    // Hana appended "start" after "share", so ask "is share in PAGES", not "is share the last entry".
+    check("ui-actions.js lists the share page", /var PAGES = \[[^\]]*"pet", "share"[,\]]/.test(ui));
     check("ui_targets.py lists the share page and its spoken name", /"pet", "share",/.test(py) && /"chia se": "share"/.test(py));
     const used = new Set((body.match(/t\("(share\.[a-z0-9_.]+)"/g) || []).map((x) => x.slice(3, -1)));
     for (const k of ["page.share.label", "page.share.title", "page.share.sub", "share.heading"]) used.add(k);

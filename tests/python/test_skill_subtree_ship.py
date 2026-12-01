@@ -85,7 +85,7 @@ def main():
               (sk / "tools" / "run.js").read_text(encoding="utf-8").strip() == "console.log('v1');")
         check("2f. bao cao installed du 4 muc", len(res["installed"]) == 4)
 
-        man = json.loads((brain / ".javis" / "system-manifest.json").read_text(encoding="utf-8"))
+        man = json.loads((brain / ".hana" / "system-manifest.json").read_text(encoding="utf-8"))
         check("3. khoa manifest cua SKILL.md GIU nguyen dang cu 'skills/<slug>'",
               "skills/demo-skill" in man["files"] and "skills/demo-skill/SKILL.md" not in man["files"])
         check("3b. file con co khoa rieng", "skills/demo-skill/tools/run.js" in man["files"])

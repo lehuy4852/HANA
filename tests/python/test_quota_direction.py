@@ -7,7 +7,7 @@ legacy. Với lý do "câu này không hợp fast path" thì đúng. Nhưng vớ
 chiều, vì legacy chính là đường gửi NHIỀU token hơn - phát hiện request quá to rồi đáp lại
 bằng một request còn to hơn, và provider trả lỗi.
 
-Đây đúng là tình huống đã chặn Javis với gói Groq 12.000 TPM khi một lượt cần 21.446 token.
+Đây đúng là tình huống đã chặn Hana với gói Groq 12.000 TPM khi một lượt cần 21.446 token.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import os

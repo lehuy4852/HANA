@@ -1,10 +1,10 @@
-"""Claude Code phải tự lên bản mới, để model mới tự hiện trong Javis.
+"""Claude Code phải tự lên bản mới, để model mới tự hiện trong Hana.
 
     python tests/run.py claude_tu_cap_nhat
 
 Lỗi thật chủ repo báo 29/09/2026: "có sonnet 5.5 rồi mà trên javis chưa update, anh tưởng là
 đã update tự động các mô hình rồi chứ?". Đường đọc danh mục model từ binary `claude` vẫn chạy
-đúng; cái kẹt là chính binary. Claude Code chỉ tự cập nhật khi người ta mở nó gõ tay, còn Javis
+đúng; cái kẹt là chính binary. Claude Code chỉ tự cập nhật khi người ta mở nó gõ tay, còn Hana
 gọi nó chạy ngầm, nên máy đứng ở 2.1.232 (14/08) suốt sáu tuần. Bản Docker kẹt theo kiểu khác:
 cache gha giữ nguyên lớp `npm install -g @anthropic-ai/claude-code@latest` vì chuỗi lệnh
 không đổi.

@@ -251,7 +251,7 @@ if callable(_fm_fn):
         ("dấu hai chấm (bug thật, 2/5 skill hệ thống dính)",
          "Khai thác tri thức", "Khai thác tri thức: tổng hợp, so sánh.", "AI"),
         ("hai chấm trong CẢ name/group (không chỉ description)",
-         "Bộ dựng: Javis", "Tạo năng lực cho Javis.", "Vận hành: nội bộ"),
+         "Bộ dựng: Hana", "Tạo năng lực cho Hana.", "Vận hành: nội bộ"),
         ("ký tự # (YAML hiểu là chú thích)",
          "Tạo ảnh", "Tạo ảnh #minhhoa theo mô tả.", "Nội dung"),
         ("gạch nối đầu dòng (YAML hiểu là list item)",

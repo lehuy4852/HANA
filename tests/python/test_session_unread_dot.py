@@ -1,6 +1,6 @@
 """Red unread dot in every chat history list (2026-11-06).
 
-A chat is unread when Javis answered after the owner last had it on screen. Only chats read on the dashboard count
+A chat is unread when Hana answered after the owner last had it on screen. Only chats read on the dashboard count
 (web, partner chats); Telegram and bot chats were read where they happened.
 
     python tests/run.py session_unread_dot

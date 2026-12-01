@@ -13,7 +13,7 @@ Chuỗi nhân quả:
      chờ quá `tran_dial()` (20 giây) thì bị cắt.
   3. Nhánh xử lý quá hạn `invalidate` phiên - mà đóng phiên stdio là SIGKILL cả cây tiến
      trình (`McpStdioSession.close`). Tức là GIẾT LUÔN cái đơn đang lên dở.
-  4. Vòng sau nguồn vắng mặt trong hộp công cụ, nên Javis nói "POS rớt kết nối".
+  4. Vòng sau nguồn vắng mặt trong hộp công cụ, nên Hana nói "POS rớt kết nối".
 
 Lý do gốc của dòng `invalidate` đó vẫn đúng và phải giữ: huỷ từ ngoài GIỮA một request NDJSON
 để lại nửa câu trả lời trong ống, lần đọc sau lệch pha vĩnh viễn. Nhưng nó chỉ đúng khi request

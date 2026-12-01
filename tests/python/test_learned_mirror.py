@@ -3,7 +3,7 @@
     python tests/run.py learned_mirror      (no network; uses git for one check when it is installed)
 
 What a chatbot's reply-policy judge and the agents learned lives in STATE_DIR SQLite stores keyed by machine-local
-random ids. This test checks that it is mirrored into `<brain>/Javis/learned/`, split by privacy (customer chat text
+random ids. This test checks that it is mirrored into `<brain>/Hana/learned/`, split by privacy (customer chat text
 only in `*.private.json`, which the GitHub backup never takes), and restored on a "fresh machine" (new STATE_DIR, same
 brain folder, new bot id and new agent key), once only.
 """
@@ -60,7 +60,7 @@ def sha(p):
 BRAIN = Path(BRAINS) / "Shop"
 BRAIN.mkdir(parents=True)
 ROOT_B = str(BRAIN.resolve())
-LEARNED = BRAIN / "Javis" / "learned"
+LEARNED = BRAIN / "Hana" / "learned"
 NOW = 1_800_000_000.0
 CHAT_TEXT = "customer asks about shipping price to Hanoi"
 
@@ -78,7 +78,7 @@ def stores_in(d):
 # ---- 1. a bot that learned nothing: no file, no store ----
 bot_a = make_bot()
 LM.sync_all()
-check("bot with no learned data: no Javis/learned folder", not LEARNED.exists())
+check("bot with no learned data: no Hana/learned folder", not LEARNED.exists())
 check("bot with no learned data: no SQLite store created", stores_in(STATE_A) == [], stores_in(STATE_A))
 check("bot with no learned data: no mirror state file", not (Path(STATE_A) / LM.STATE_NAME).exists())
 
@@ -218,13 +218,13 @@ check("agent revoke shows in the next export",
       {x["text"]: x["status"] for x in apub["lessons"]}.get("Answer in short bullets") == "revoked")
 
 # ---- 9. backup and .gitignore keep private files out ----
-check("backup skips Javis/learned/bots/x.private.json",
-      git_brain._backup_skip("Shop/Javis/learned/bots/x.private.json") is True)
-check("backup skips Javis/learned/agents/x.private.json",
-      git_brain._backup_skip("Shop/Javis/learned/agents/x.private.json") is True)
-check("backup keeps Javis/learned/bots/x.json", git_brain._backup_skip("Shop/Javis/learned/bots/x.json") is False)
-check("backup keeps a .private.json outside Javis/learned", git_brain._backup_skip("Shop/notes/a.private.json") is False)
-check("managed .gitignore names the private learned files", "Javis/learned/**/*.private.json" in git_brain._GITIGNORE)
+check("backup skips Hana/learned/bots/x.private.json",
+      git_brain._backup_skip("Shop/Hana/learned/bots/x.private.json") is True)
+check("backup skips Hana/learned/agents/x.private.json",
+      git_brain._backup_skip("Shop/Hana/learned/agents/x.private.json") is True)
+check("backup keeps Hana/learned/bots/x.json", git_brain._backup_skip("Shop/Hana/learned/bots/x.json") is False)
+check("backup keeps a .private.json outside Hana/learned", git_brain._backup_skip("Shop/notes/a.private.json") is False)
+check("managed .gitignore names the private learned files", "Hana/learned/**/*.private.json" in git_brain._GITIGNORE)
 if shutil.which("git"):
     repo = Path(tempfile.mkdtemp(prefix="javis-lm-git-"))
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
@@ -233,8 +233,8 @@ if shutil.which("git"):
     def ignored(rel):
         return subprocess.run(["git", "-C", str(repo), "check-ignore", "-q", rel]).returncode == 0
 
-    check("git ignores Javis/learned/bots/x.private.json", ignored("Javis/learned/bots/x.private.json"))
-    check("git keeps Javis/learned/bots/x.json", not ignored("Javis/learned/bots/x.json"))
+    check("git ignores Hana/learned/bots/x.private.json", ignored("Hana/learned/bots/x.private.json"))
+    check("git keeps Hana/learned/bots/x.json", not ignored("Hana/learned/bots/x.json"))
 
 if _fails:
     print(f"\n{len(_fails)} FAIL")

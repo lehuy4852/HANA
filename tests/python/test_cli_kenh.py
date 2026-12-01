@@ -12,7 +12,7 @@ Bốn thứ file này canh, theo đúng thứ tự rủi ro.
 2. **Token là cửa MỚI vào một máy chủ đang phơi ra Internet.** Nên: băm khi lưu, so bằng
    compare_digest, thu hồi là chết ngay, và KHÔNG được dùng token để đẻ token.
 
-3. **Kênh phải đi tới tận hợp đồng đầu ra.** Thiếu nhánh `cli` thì Javis trả markdown của web
+3. **Kênh phải đi tới tận hợp đồng đầu ra.** Thiếu nhánh `cli` thì Hana trả markdown của web
    và người dùng nhận một đống ký tự gạch dọc trong terminal.
 
 4. **Luật Unix của CLI.** Câu trả lời ra stdout, mọi thứ khác ra stderr. Hỏng luật đó thì
@@ -64,7 +64,7 @@ check("CANARY: lượt CLI đi qua đúng vỏ chung, không đẻ lõi thứ ha
 check("vỏ chung nhận tham số kênh", 'async def _tg_answer(text, meta=None, progress=None, channel="telegram"' in _SRC)
 check("trace runtime gắn đúng kênh", 'conv_sid or f"{channel}:{chat_id}", brain, channel)' in _SRC)
 check("chấm chất lượng cũng theo kênh", "(out.get(\"text\") or \"\") if isinstance(out, dict) else str(out or \"\"),\n            channel," in _SRC)
-# Bật cờ telegram_running cho lượt CLI là dạy Javis công thức gửi file qua Telegram trong khi
+# Bật cờ telegram_running cho lượt CLI là dạy Hana công thức gửi file qua Telegram trong khi
 # người hỏi đang ngồi ở terminal - nó sẽ hứa gửi rồi không ai nhận được gì.
 check("CANARY: lượt CLI không bị dạy công thức gửi file Telegram",
       'telegram_running=(channel == "telegram")' in _SRC)
@@ -157,11 +157,11 @@ check("nhánh token đặt sau nhánh cookie",
 # 3. Kênh cli đi tới tận hợp đồng đầu ra
 # ============================================================
 _khoi = channel_context.build_channel_block("cli", {"host": "macbook"})
-check("khối kênh nhận diện đúng nguồn", "Javis CLI" in _khoi)
-check("có tên máy để Javis biết đang nói với ai", "macbook" in _khoi)
+check("khối kênh nhận diện đúng nguồn", "Hana CLI" in _khoi)
+check("có tên máy để Hana biết đang nói với ai", "macbook" in _khoi)
 check("CANARY: cấm bảng markdown trong terminal", "NEVER use tables" in _khoi)
 check("CANARY: cấm nhúng ảnh, bắt in đường dẫn", "ABSOLUTE PATH" in _khoi)
-# Khối của web dạy công thức "chat_id":"web:..." - lọt sang CLI là Javis gắn sai người nhận.
+# Khối của web dạy công thức "chat_id":"web:..." - lọt sang CLI là Hana gắn sai người nhận.
 check("CANARY: không lẫn công thức của kênh web", "web:" not in _khoi)
 
 _hd = context_compiler.ContextCompiler._channel_contract("cli")
@@ -178,7 +178,7 @@ _CLI = ROOT / "cli"
 check("có gói CLI", (_CLI / "pyproject.toml").is_file())
 _pyproj = (_CLI / "pyproject.toml").read_text(encoding="utf-8")
 check("lệnh cài xong tên là javis", 'javis = "javis_cli.__main__:main"' in _pyproj)
-# Gói này phải cài được trên máy chưa từng có Javis. Kéo theo fastapi/uvicorn là bắt người
+# Gói này phải cài được trên máy chưa từng có Hana. Kéo theo fastapi/uvicorn là bắt người
 # dùng tải cả một web framework về chỉ để gõ một câu hỏi.
 #
 # Soát ĐÚNG dòng dependencies chứ không quét cả file: chính lời giải thích trong pyproject có

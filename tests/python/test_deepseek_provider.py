@@ -237,8 +237,8 @@ async def _run():
     check("tool loop thinking: assistant tool-call message carries reasoning_content back",
           asst and asst[-1].get("reasoning_content") == "nghĩ một chút")
 
-    # Tool loop, thinking on, history from an earlier turn has no reasoning_content (Javis
-    # never stored it). DeepSeek says 400; Javis must drop to normal mode, not fail the turn.
+    # Tool loop, thinking on, history from an earlier turn has no reasoning_content (Hana
+    # never stored it). DeepSeek says 400; Hana must drop to normal mode, not fail the turn.
     SEEN.clear()
     history = [{"role": "user", "content": "chào"}, {"role": "assistant", "content": "Chào anh"},
                {"role": "user", "content": "có nguồn nào"}]

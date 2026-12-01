@@ -84,7 +84,7 @@ for cell in c:
     cell["content"] = r2.text_for("read_doc", {"path": "a.md"}, BIG)
     r2.remember("read_doc", {"path": "a.md"}, cell, "content")
 check("two repeats, two references", [x["content"].startswith(REFERENCE_MARK) for x in c] == [False, True, True])
-c[0]["content"] = BIG[:1200] + "\n\n… [Javis đã rút gọn kết quả tool cũ này …]"
+c[0]["content"] = BIG[:1200] + "\n\n… [Hana đã rút gọn kết quả tool cũ này …]"
 c[2]["content"] += "\n(nudge)"
 restored = r2.after_trim()
 check("a trimmed original is given back in the newest reference",
@@ -92,7 +92,7 @@ check("a trimmed original is given back in the newest reference",
       (restored, c[2]["content"][:40]))
 check("the next repeat points at the restored copy",
       r2.text_for("read_doc", {"path": "a.md"}, BIG).startswith(REFERENCE_MARK))
-c[2]["content"] = BIG[:1200] + "\n… [Javis đã rút gọn kết quả tool cũ này]"
+c[2]["content"] = BIG[:1200] + "\n… [Hana đã rút gọn kết quả tool cũ này]"
 check("no back and forth: older references are not refilled", r2.after_trim() == 0 and
       c[1]["content"].startswith(REFERENCE_MARK))
 check("after both copies were trimmed, a repeat goes out whole again",

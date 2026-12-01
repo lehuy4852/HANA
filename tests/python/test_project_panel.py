@@ -3,7 +3,7 @@
     python tests/run.py project_panel      (NO network)
 
 Before this round `projects` was only a LABEL that grouped conversations to reduce clutter - it
-did not change Javis's behaviour at all. Round 1 built the store + API so a project can carry
+did not change Hana's behaviour at all. Round 1 built the store + API so a project can carry
 content: its own instructions, a list of documents in the brain, a list of links.
 
 Two decisions worth guarding, because each has a wrong version that looks more reasonable:
@@ -56,7 +56,7 @@ st.update_project(pid, instructions="")
 check('passing "" CLEARS the instructions', st.get_project(pid)["instructions"] == "")
 
 # Truncate in the STORE, not only when building the prompt: a cap at prompt time alone lets the
-# store grow with every edit, and the user sees their text saved while Javis quietly reads only
+# store grow with every edit, and the user sees their text saved while Hana quietly reads only
 # part of it.
 st.update_project(pid, instructions="x" * (sessions.PROJECT_INSTRUCTIONS_MAX + 500))
 check(f"instructions are cut to the {sessions.PROJECT_INSTRUCTIONS_MAX} cap at save time",

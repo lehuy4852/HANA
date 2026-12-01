@@ -1,4 +1,4 @@
-/* chat-render.js - bo render chat "chan that nhu Claude" cho Javis OS.
+/* chat-render.js - bo render chat "chan that nhu Claude" cho Hana.
    Thay bo markdownToHtml regex cu trong app.js: markdown day du (heading h1-h6,
    danh sach co thu tu + long + checkbox, blockquote, duong ke ngang, in nghieng,
    gach ngang, link, anh), code block co nhan ngon ngu + to mau cu phap, render an
@@ -71,7 +71,7 @@
   // Vi sao can: duong dan anh trong tin nhan la tuong doi ("attachments/x.png"), khong mang
   // brain. Truoc day moi lan ve lai deu ghep voi brain DANG chon, nen mo mot hoi thoai cu
   // trong khi dang o brain khac la anh tro sai cho, 404, roi bi thay bang o xam - nguoi dung
-  // tuong Javis tu xoa anh di. Gan brain cua chinh hoi thoai do vao luot render thi het.
+  // tuong Hana tu xoa anh di. Gan brain cua chinh hoi thoai do vao luot render thi het.
   var _brainForRender = null;
   function brainPath() {
     if (_brainForRender != null) return _brainForRender;
@@ -106,11 +106,11 @@
   // thu cai ke tiep - khong phai hoi may chu truoc, va mot note tro dung duong van tai mot lan.
   //
   //   1. THEO THU MUC CUA CHINH FILE .md  - dung cach Obsidian, VS Code va GitHub hieu mot
-  //      duong dan tuong doi. Day la cai ma nguoi viet note mong doi, va la cai Javis thieu
+  //      duong dan tuong doi. Day la cai ma nguoi viet note mong doi, va la cai Hana thieu
   //      truoc ban nay: no phan giai MOI duong dan theo GOC BRAIN, nen note nam trong thu muc
   //      con ma viet ![](anh.jpg) thi di tim <brain>/anh.jpg, khong bao gio co.
   //   2. THEO GOC BRAIN - dung hanh vi cu. Giu lai de note nao dang tro kieu do van chay.
-  //   3. attachments/<ten file> - cho Javis tu cat anh no sinh ra (quy uoc trong CLAUDE.md).
+  //   3. attachments/<ten file> - cho Hana tu cat anh no sinh ra (quy uoc trong CLAUDE.md).
   function ungVienAnh(src) {
     var ra = [];
     var raw = String(src || "").trim().replace(/^\.\//, "");
@@ -233,7 +233,7 @@
     var ref = appFileRef(href);
     return ref ? ref.path : "";
   }
-  // A FULL path on the owner's computer, outside the brain: a deck Javis built in ~/Documents, a
+  // A FULL path on the owner's computer, outside the brain: a deck Hana built in ~/Documents, a
   // report in ~/Downloads. These used to render as dead text, because the file server only reaches
   // the brain (owner request 2026-11-09). A click now asks the server to open the file with the
   // owner's own app (POST /files/open-local), which only works in a browser on that same machine.
@@ -257,8 +257,8 @@
     }
     return { local: p };
   }
-  // Such a link is drawn ONLY where a click can work: a browser on the machine that runs Javis. On a VPS, through a
-  // tunnel or a domain, or with Javis in Docker, the path stays the text it always was (and can still be copied
+  // Such a link is drawn ONLY where a click can work: a browser on the machine that runs Hana. On a VPS, through a
+  // tunnel or a domain, or with Hana in Docker, the path stays the text it always was (and can still be copied
   // whole), instead of a link that could only answer "not on this computer".
   //   - Not at a loopback address: never, and the server is not even asked.
   //   - At a loopback address: yes, until the server says otherwise (GET /files/open-local: Docker, or a Linux box
@@ -369,7 +369,7 @@
     // back whole (console.js, turndown rule for vault links).
     return sp.suffix ? attrs + ' data-vault-line="' + esc(sp.suffix) + '"' : attrs;
   }
-  // Inline code chua DUONG DAN FILE vault (vd `Javis/loops/x.md`)? Tra ve path da chuan hoa, "" neu khong phai.
+  // Inline code chua DUONG DAN FILE vault (vd `Hana/loops/x.md`)? Tra ve path da chuan hoa, "" neu khong phai.
   // Chi nhan khi trong giong path that: co duoi file + (co thu muc / la .md tran), khong ky tu cam cua ten file
   // Windows (":" loai luon URL va lenh co cong cu), khong leo thang "..".
   function codeFilePath(c) {
@@ -583,7 +583,7 @@
   // Khoi `---\n...\n---` o DAU mot file .md la METADATA (type, status, created...), khong phai
   // van ban de soan. Truoc ban nay no roi vao luat "--- = duong ke ngang", nen mo mot note trong
   // trinh sua WYSIWYG roi bam Luu la frontmatter bien thanh "* * *" cong may dong chu roi: file
-  // hong that su, va moi thu doc metadata (Javis, dataview, Obsidian) doc truot tu do. Chu repo
+  // hong that su, va moi thu doc metadata (Hana, dataview, Obsidian) doc truot tu do. Chu repo
   // gap dung canh nay 2026-08-13 ("mot so file .md dang khong doc duoc").
   //
   // Cach chua: cat ra thanh MOT khoi rieng, contenteditable=false, va giu NGUYEN VAN trong
@@ -897,7 +897,7 @@
       return "\n" + put(renderFence(info, code, true)) + "\n";
     });
     // 2) inline code (truoc bang/anh/link va truoc nhan manh). Code chua duong dan file vault
-    //    (vd `Javis/loops/x.md`) -> boc link bam mo khung doc/sua luon.
+    //    (vd `Hana/loops/x.md`) -> boc link bam mo khung doc/sua luon.
     raw = raw.replace(/`([^`\n]+)`/g, function (_m, c) {
       var code = "<code>" + esc(c) + "</code>";
       // Full path outside the brain: show just the name, the whole path sits in the tooltip.
@@ -1792,7 +1792,7 @@
     document.body.appendChild(_lb);
     document.body.classList.add("jv-lb-open");
     // Nut Back cua dien thoai (va cu vuot canh man hinh) phai DONG anh, khong phai roi khoi
-    // Javis. Chu repo bao 2026-09-13: dang xem anh thi vuot canh trai khong an gi, ma nut X thi
+    // Hana. Chu repo bao 2026-09-13: dang xem anh thi vuot canh trai khong an gi, ma nut X thi
     // bi thanh trang thai che - khong con duong nao ra. Chen mot buoc lich su o day de cu Back
     // co cho ma lui ve.
     if (!_lbDayLichSu) {
@@ -1832,7 +1832,7 @@
     // TAI FILE TREN IPHONE (0.64.46). App cai ra man hinh chinh (standalone) KHONG co nut Back.
     // Mot link tai file (<a download>, hay link toi /files/raw, /files/zip, /upload/raw) ma di
     // trong CUNG cua so thi iOS khong tai gi ca: no THAY ca app bang trang xem file ("Open in
-    // Preview / More..."), va khong con duong nao quay lai Javis ngoai tat app (chu repo gui anh
+    // Preview / More..."), va khong con duong nao quay lai Hana ngoai tat app (chu repo gui anh
     // 24/09). Moi cho tai file deu roi vao day: link trong chat, nut Tai ve cua lightbox, trang
     // Tep tin (_dlGo, tai ca thu muc zip), trinh sua file, tai khoi code.
     //   - anh trong chat  -> mo lightbox ngay trong app (co nut Dong, nut Back cung dong duoc)

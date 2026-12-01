@@ -8,7 +8,7 @@ bóc ~20 nhóm route từ main.py ra các module APIRouter riêng. Bóc đúng t
 hệt từng ký tự. Test này biến "chắc là không sai" thành "chứng minh được", và bắt luôn cả
 lỗi đổi thứ tự đăng ký.
 
-Từ fastapi 0.141 (Javis 0.59.19), router con KHÔNG còn được gộp phẳng vào `app.routes` nữa
+Từ fastapi 0.141 (Hana 0.59.19), router con KHÔNG còn được gộp phẳng vào `app.routes` nữa
 mà nằm trong một đối tượng bọc, nên hàm snapshot() phải đi đệ quy - xem chú thích của nó.
 
 Khi test đỏ mà bạn KHÔNG cố ý đổi route thì đó là bug của lần bóc vừa rồi, đừng --update.

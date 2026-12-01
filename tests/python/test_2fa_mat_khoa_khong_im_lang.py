@@ -2,7 +2,7 @@
 
     python tests/run.py 2fa_mat_khoa_khong_im_lang     (KHÔNG mạng)
 
-Vụ thật (16/08): chủ bật 2FA, cập nhật Javis xong UI báo "Chưa bật" - tưởng bản cập
+Vụ thật (16/08): chủ bật 2FA, cập nhật Hana xong UI báo "Chưa bật" - tưởng bản cập
 nhật đè mất. Truy ra: secret 2FA mã hoá Fernet bằng STATE_DIR/.secret_key; file key
 mất/đổi thì decrypt trả "", mà totp_enabled = enabled AND secret nên thành False.
 Hậu quả kép, cả hai đều tệ hơn triệu chứng:

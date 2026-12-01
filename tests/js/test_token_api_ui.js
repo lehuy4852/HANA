@@ -1,4 +1,4 @@
-/* Trang Tích hợp > Token API: chỗ DUY NHẤT tạo được credential cho Javis CLI.
+/* Trang Tích hợp > Token API: chỗ DUY NHẤT tạo được credential cho Hana CLI.
    (Từ 2026-11-09 nằm ở trang Tích hợp, tab Token API; trước đó ở trang Tài khoản.)
 
        node tests/js/test_token_api_ui.js

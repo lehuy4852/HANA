@@ -181,7 +181,7 @@ check("codex gated with the user's own MCP servers: runs, each server off for th
       e is not None and "mcp_servers.github.enabled=false" in e.extra_config
       and "mcp_servers.node_repl.enabled=false" in e.extra_config and task["status"] != "team_blocked",
       (task["status"], task["block_reason"], getattr(e, "extra_config", None)))
-# A name an override cannot express (or a server under Javis's own profile) still refuses, named.
+# A name an override cannot express (or a server under Hana's own profile) still refuses, named.
 with patch.object(main, "_codex_user_mcp_servers", return_value=["my.server"]), \
         patch.object(main.claude_cli, "codex_sandbox_cho_mode", return_value="workspace-write"):
     seen, task, tm, t = one_job("codex-extra-bad", aux_engine.CODEX)
@@ -190,7 +190,7 @@ check("codex gated with a server name -c cannot switch off: refused, named",
 with patch.object(main, "_codex_profile_mcp_servers", return_value=["prof_srv"]), \
         patch.object(main.claude_cli, "codex_sandbox_cho_mode", return_value="workspace-write"):
     seen, task, tm, t = one_job("codex-extra-prof", aux_engine.CODEX)
-check("codex gated with a server under Javis's own Codex profile: refused, named",
+check("codex gated with a server under Hana's own Codex profile: refused, named",
       not seen and "prof_srv" in (task["block_reason"] or ""), task["block_reason"])
 
 # Antigravity: cannot pre-block its own tools -> refused with an explanation, nothing built

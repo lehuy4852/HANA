@@ -4,7 +4,7 @@
 
 Owner report 26/10/2026: a plain question in the dashboard chat ("Là do composio hay do YouTube vậy") came back as
 "(không có nội dung trả về - thử lại hoặc đổi model)". Claude Code had ended the turn cleanly without writing any
-text (no tool call, no error): the model sometimes stops after its thinking alone. Javis now asks once more in the
+text (no tool call, no error): the model sometimes stops after its thinking alone. Hana now asks once more in the
 same thread; an error or a plan limit is never retried, and an answer that has words is never asked again.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401

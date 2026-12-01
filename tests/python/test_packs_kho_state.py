@@ -176,7 +176,7 @@ with tempfile.TemporaryDirectory() as td:
             ("spec lạ", "format: javis-pack\nspec: 99\nid: acme.x\n", "spec"),
             ("YAML hỏng", "format: javis-pack\nspec: 1\n  id: [khong dong\n", "lỗi"),
             ("compat không khớp",
-             "format: javis-pack\nspec: 1\nid: acme.x\ncompat: {app: '>=99.0.0'}\n", "cần Javis"),
+             "format: javis-pack\nspec: 1\nid: acme.x\ncompat: {app: '>=99.0.0'}\n", "cần Hana"),
             ("id khai lệch tên thư mục",
              "format: javis-pack\nspec: 1\nid: khac-han\n", "khác tên thư mục"),
         ):
@@ -199,7 +199,7 @@ with tempfile.TemporaryDirectory() as td:
         lam_goi(kho, "config", khai_id="config")
         lam_moi()
         b = [p for p in packs.installed() if p["id"] == "config"][0]
-        check("từ chối id gói trùng tên module của Javis",
+        check("từ chối id gói trùng tên module của Hana",
               not b["ok"] and "module" in (b["error"] or ""))
         shutil.rmtree(kho / "config")
 
@@ -229,7 +229,7 @@ with tempfile.TemporaryDirectory() as td:
         # ─────────────── 7. Cache đổi theo đĩa ───────────────
         shutil.rmtree(kho / "acme.demo")
         # 2026-11-09: a hand edit of the packs folder is trusted-but-unchecked for a moment (packs.SIGNATURE_S,
-        # mcp_catalog.CHECK_S: these checks ran on every tool list and froze a VPS); changes made through Javis
+        # mcp_catalog.CHECK_S: these checks ran on every tool list and froze a VPS); changes made through Hana
         # call invalidate() and show at once. So: gone within a couple of seconds, still with no restart.
         time.sleep(max(packs.SIGNATURE_S, mcp_catalog.CHECK_S) + 0.1)
         check("xoá thư mục gói thì connector biến mất sau vài giây (không cần khởi động lại)",
@@ -293,7 +293,7 @@ for f in (".gitignore", ".dockerignore"):
 # Lỗi thật ở 0.55.26: `PROJECT_ROOT` suy từ `STATE_DIR.parent`, đúng khi chạy từ gốc repo với
 # state mặc định, và SAI ở mọi bản cài có đặt `JAVIS_STATE_DIR` - Docker `/data/state` ra
 # `/data`, chỗ không có VERSION. `_app_version()` trả rỗng, `_hop_compat` so với (0,0,0), nên
-# MỌI gói khai `compat.app` bị từ chối ở bước validate: "cần Javis >=0.55.25, bản này là "
+# MỌI gói khai `compat.app` bị từ chối ở bước validate: "cần Hana >=0.55.25, bản này là "
 # (bỏ trống). Cả kho không cài được gì, trên đúng những bản cài người dùng thật đang chạy.
 
 # Chạy với STATE_DIR mặc định thì mã CŨ cũng qua (state mặc định nằm trong cây repo), nên
@@ -331,7 +331,7 @@ check("gói đòi bản tương lai thì bị chặn, kèm lý do có số", not
 check("lý do nêu cả mốc cần lẫn bản đang chạy",
       _ban in packs._hop_compat(">=99.0.0")[1])
 
-# Không đọc nổi VERSION là lỗi CỦA JAVIS. Từ chối mọi gói vì tệp của chính mình không đọc được
+# Không đọc nổi VERSION là lỗi CỦA HANA. Từ chối mọi gói vì tệp của chính mình không đọc được
 # thì hỏng nặng hơn nhiều so với cho cài một gói có thể hơi mới - người dùng đã đọc màn hình
 # xác nhận và tự bấm đồng ý. Cùng tinh thần với luật sẵn có: dải cú pháp lạ coi như không giới hạn.
 _goc_ver = packs._app_version

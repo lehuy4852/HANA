@@ -2,7 +2,7 @@
 
     python tests/run.py voice_live_progress
 
-Owner's call log, 2026-10-03: while Javis spent minutes writing a spec, every question the owner
+Owner's call log, 2026-10-03: while Hana spent minutes writing a spec, every question the owner
 asked ("is it done yet?", "can you hear me?", "read me the titles") got a stalled filler line
 ("I'm on it"). The question at 17:45 was answered at 17:56. Cause: since 0.65.21 every `ask_javis`
 handoff of a call waited on ONE lock, so a follow-up could not start until the long job ended, and
@@ -12,7 +12,7 @@ This file pins the fix:
   - a progress question while a job runs is answered at once from the real state (what runs, for how
     long, which step) and never reaches the brain;
   - a real new request runs alongside the running one instead of waiting for it;
-  - a job that runs long makes Javis speak up on its own, only when nobody is talking, and the
+  - a job that runs long makes Hana speak up on its own, only when nobody is talking, and the
     status line is neither a chat bubble nor part of the saved history;
   - a status line that is still queued when the real result arrives is dropped, so it is never
     read out after the answer it was waiting for.
@@ -64,7 +64,7 @@ class ProgressQuestionTests(unittest.TestCase):
 
 class StatusLineTests(unittest.TestCase):
     def test_one_job_names_the_work_the_time_and_the_step(self):
-        job = {"request": "Viết spec slide HTML cho buổi học Javis", "started": 100.0,
+        job = {"request": "Viết spec slide HTML cho buổi học Hana", "started": 100.0,
                "step": "⚙ Đang dùng công cụ: Write"}
         text = voice_live.status_line([job], now=350.0)   # 250 s = about 4 minutes
         self.assertIn("Viết spec slide HTML", text)
@@ -168,7 +168,7 @@ class LiveRouteProgressTests(LiveRouteMixin, unittest.IsolatedAsyncioTestCase):
     async def test_progress_question_is_answered_from_state_and_never_reaches_the_brain(self):
         async def script(prov, h):
             await prov.q.put({"type": "tool_call", "id": "h1", "name": "ask_javis",
-                              "args": {"request": "Viết spec slide HTML cho buổi học Javis"}})
+                              "args": {"request": "Viết spec slide HTML cho buổi học Hana"}})
             await h.until(lambda: len(h.asks) == 1, "first job running")
             await prov.q.put({"type": "tool_call", "id": "h2", "name": "ask_javis",
                               "args": {"request": "Vẫn chưa xong à"}})

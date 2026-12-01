@@ -1,4 +1,4 @@
-"""Hòm thư của Javis - nơi MỌI kết quả chạy nền tìm được đường về với người dùng.
+"""Hòm thư của Hana - nơi MỌI kết quả chạy nền tìm được đường về với người dùng.
 
 Vì sao có file này
 ==================
@@ -51,9 +51,9 @@ _LOCK = threading.RLock()
 MAX_ITEMS = 300
 
 # Loại thư. Chia làm hai nhóm ở giao diện: "Của tôi" (answer/report) và "Tin tức" (system).
-#   answer  - Javis trả lời một việc BẠN giao (task Kanban, câu hỏi chạy nền)
+#   answer  - Hana trả lời một việc BẠN giao (task Kanban, câu hỏi chạy nền)
 #   report  - báo cáo định kỳ tự chạy (loop, nhắc hẹn) - bạn không hỏi lúc đó
-#   system  - Javis tự nói (lỗi việc nền, cảnh báo hết hạn mức...)
+#   system  - Hana tự nói (lỗi việc nền, cảnh báo hết hạn mức...)
 KINDS = ("answer", "report", "system")
 
 # Tiêu đề cắt ngắn cho vừa một dòng thẻ; thân thư cắt cho vừa cái xem trước.
@@ -100,7 +100,7 @@ def _title_from_text(text: str) -> str:
     nhãn chung chung kiểu "Việc nền đã xong" cho mọi thứ.
 
     Bỏ dấu nhấn markdown ở CẢ HAI ĐẦU chứ không riêng đầu dòng: tiêu đề này đi thẳng ra
-    thông báo đẩy của hệ điều hành, nơi không ai dịch markdown cả. Câu trả lời của Javis hay
+    thông báo đẩy của hệ điều hành, nơi không ai dịch markdown cả. Câu trả lời của Hana hay
     mở đầu bằng "**Nhắc bạn:** ..." nên cắt kiểu cũ (chỉ lstrip) để lại đúng cái đuôi "**"
     lơ lửng giữa tiêu đề trên màn hình khoá điện thoại.
     """
@@ -112,7 +112,7 @@ def _title_from_text(text: str) -> str:
         if s:
             return s[:MAX_TITLE]
     import localefmt
-    return localefmt.chu("Javis vừa gửi một tin", "Javis just sent a message")
+    return localefmt.chu("Hana vừa gửi một tin", "Hana just sent a message")
 
 
 def _same_line(a: str, b: str) -> bool:
@@ -152,7 +152,7 @@ def add(text: str, *, kind: str = "answer", session_id: str = "", brain: str = "
         "label": str(label or "")[:MAX_TITLE],
         # KÊNH của hội thoại đích ("web", "telegram", "agent:<slug>", "workflow:<slug>"...).
         # Có nó thì lúc bấm vào mẩu thư, dashboard mở ĐÚNG TRANG chứa hội thoại đó: hội thoại
-        # của một trợ lý phải mở ở trang Cộng sự, không phải đổ vào khung chat của bộ não
+        # của một trợ lý phải mở ở trang Trợ lý, không phải đổ vào khung chat của bộ não
         # chính - đổ nhầm thì tin gõ tiếp bay vào phiên của trợ lý mà người dùng không hay
         # (đúng lỗi bản 0.59.15 đã chữa cho đường rời trang).
         "channel": str(channel or ""),
@@ -160,7 +160,7 @@ def add(text: str, *, kind: str = "answer", session_id: str = "", brain: str = "
     # `dedup` (0.186.0): a retried report (a reminder sent again after a crash, a job reported twice) carries the
     # same key; the first item stands and the caller learns it was a repeat (`duplicate`), so no channel rings twice.
     # `routing` (0.186.0): why the report could not be delivered to a chat ("no_target": no chat and no source brain),
-    # kept so the owner sees it in the bell instead of Javis guessing a recipient.
+    # kept so the owner sees it in the bell instead of Hana guessing a recipient.
     # 2026-11-19: one plain line under the title (the run's own JAVIS_NOTIFY line, or the first reporting line of the
     # text). The card shows it instead of the raw start of the text, which often repeated the title word for word.
     summary = " ".join(str(summary or "").split())[:MAX_SUMMARY]
@@ -175,7 +175,7 @@ def add(text: str, *, kind: str = "answer", session_id: str = "", brain: str = "
         item["dedup"] = str(dedup)[:200]
     if routing:
         item["routing"] = str(routing)[:40]
-    # 0.403.0 (notify_policy): what the notice is about, how serious it is, its kind, and whether Javis Core's rules kept
+    # 0.403.0 (notify_policy): what the notice is about, how serious it is, its kind, and whether Hana Core's rules kept
     # it out of the main list ("filtered", shown under "Filtered" in the bell, always already read).
     if group:
         item["group"] = str(group)[:20]

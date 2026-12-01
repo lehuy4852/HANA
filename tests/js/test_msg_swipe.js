@@ -124,7 +124,7 @@ check("chạm bắt đầu trên nút: không vuốt", quoted.length === 1);
 
 // ---- 3. Gắn vào khung chat chính ----
 const cr = fs.readFileSync(path.join(D, "chat-reactions.js"), "utf8");
-check("khung chat chính gắn vuốt cho tin Javis lẫn tin người dùng",
+check("khung chat chính gắn vuốt cho tin Hana lẫn tin người dùng",
   /SW\.bind\(root, \{\s*selector: "\.msg-javis, \.msg-user"/.test(cr));
 check("vuốt bấm chính nút Trích dẫn của tin (cùng đường với nút)", cr.includes("el.querySelector('.msg-act[data-act=\"quote\"]'); if (b) b.click();"));
 const html = fs.readFileSync(path.join(D, "index.html"), "utf8");

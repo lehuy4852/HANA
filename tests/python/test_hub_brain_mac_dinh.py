@@ -1,7 +1,7 @@
-"""Hồi quy: phiên Codex (hoặc bất kỳ client MCP nào) gọi tool Javis mà KHÔNG tự chèn header.
+"""Hồi quy: phiên Codex (hoặc bất kỳ client MCP nào) gọi tool Hana mà KHÔNG tự chèn header.
 
 Bối cảnh (sự cố 2026-09-21): hub chỉ biết brain qua header `X-Javis-Vault`, và chỗ DUY NHẤT
-ghi header đó là khi CHÍNH Javis khởi động tiến trình engine (`mcp_hub.codex_vault_override`
+ghi header đó là khi CHÍNH Hana khởi động tiến trình engine (`mcp_hub.codex_vault_override`
 nhét vào argv `-c`, các engine khác ghi file cấu hình riêng từng lượt). Profile dùng chung
 `~/.codex/<tên>.config.toml` thì cố ý không mang header - nên MỌI phiên Codex do người dùng tự
 mở đều tới hub với `vault_root = None`, và `javis_task` fail-closed với câu "chưa biết đang làm
@@ -27,8 +27,8 @@ from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="javis-hub-brain-"))
 _BRAINS = _TMP / "brains"
-(_BRAINS / "Brain Default" / "Javis").mkdir(parents=True, exist_ok=True)
-(_BRAINS / "Brain Phu" / "Javis").mkdir(parents=True, exist_ok=True)
+(_BRAINS / "Brain Default" / "Hana").mkdir(parents=True, exist_ok=True)
+(_BRAINS / "Brain Phu" / "Hana").mkdir(parents=True, exist_ok=True)
 
 os.environ["JAVIS_STATE_DIR"] = str(_TMP / "state")
 os.environ["JAVIS_SESSIONS_DB"] = str(_TMP / "conversations.db")
@@ -141,7 +141,7 @@ asyncio.run(chay())
 
 # ── 5b. Cột sessions.brain giữ BÍ DANH chứ không phải đường dẫn (#610) ────────
 # Dashboard gửi "brain" cho brain mặc định; phiên tạo trước 0.43.1 hay tạo sớm qua
-# /sessions/{id}/model|project giữ nguyên chữ đó. Hub phải hiểu nó như phần còn lại của Javis,
+# /sessions/{id}/model|project giữ nguyên chữ đó. Hub phải hiểu nó như phần còn lại của Hana,
 # và một giá trị TƯƠNG ĐỐI như "." tuyệt đối không được resolve theo cwd thành một "brain".
 def _phien_moi_nhat(brain):
     import time

@@ -1,16 +1,16 @@
-"""Javis Core's improvement loop: one loop, many knobs (owner, 10/11/2026).
+"""Hana Core's improvement loop: one loop, many knobs (owner, 10/11/2026).
 
     python tests/run.py core_loop
 
-"Propose improvements together with Javis Core so that it scales by itself, does not cost performance, and the
+"Propose improvements together with Hana Core so that it scales by itself, does not cost performance, and the
 whole becomes a system that improves with time and with how the person uses it." Pinned here:
 
-1. A part of Javis that wants to tune itself registers a knob; the loop moves it the same way for every knob: one
+1. A part of Hana that wants to tune itself registers a knob; the loop moves it the same way for every knob: one
    step, inside its bounds, not while the owner holds it, at most once a day, logged, announced, undoable.
 2. The first knob that is not a model: how many turns worth learning must be queued before a learning batch,
    moved by plain code from how many recent batches learned nothing.
-3. A memory Javis learned by itself and the owner then removed counts against the model that learns.
-4. Lessons about HOW to learn are Javis Core's lessons: the owner says one in chat (`javis_tune op=teach`), every
+3. A memory Hana learned by itself and the owner then removed counts against the model that learns.
+4. Lessons about HOW to learn are Hana Core's lessons: the owner says one in chat (`javis_tune op=teach`), every
    learning batch reads them first, and they are listed and revoked like any assistant's lessons.
 5. The owner's side: one status, one undo, for knobs and for the models of background jobs.
 
@@ -119,7 +119,7 @@ import job_tune  # noqa: E402
 import memory_control  # noqa: E402
 
 lf = main.learn_feature
-check("main registers the learning knob with Javis Core's loop",
+check("main registers the learning knob with Hana Core's loop",
       any(k.id == "learn.min_turns" and k.rule is not None and (k.lo, k.hi, k.default) == (1, 4, 1) for k in cl.knobs()))
 
 
@@ -224,7 +224,7 @@ asyncio.run(lf.run_once("brain", reason="manual"))
 check("a batch the owner started by hand is not evidence", lf.read_config()["_state"]["yield"] == [0])
 
 # ============================================================
-# 3. Lessons about how to learn live with Javis Core
+# 3. Lessons about how to learn live with Hana Core
 # ============================================================
 ROOT_BRAIN = main._brain_root("brain")
 
@@ -238,9 +238,9 @@ res = tune(op="teach", text="đừng ghi doanh thu từng ngày thành ghi nhớ
 check("the owner teaches one in chat", res.get("ok") and res["lesson"].startswith("L"), res)
 check("an empty lesson is refused", tune(op="teach", text="  ")["ok"] is False)
 block = main._learning_lessons_block("brain")
-check("Javis Core holds it for this brain", "doanh thu từng ngày" in block and block.startswith("=== BÀI HỌC VỀ CÁCH HỌC"))
+check("Hana Core holds it for this brain", "doanh thu từng ngày" in block and block.startswith("=== BÀI HỌC VỀ CÁCH HỌC"))
 
-# a lesson of Javis Core about something else is not handed to the learner
+# a lesson of Hana Core about something else is not handed to the learner
 main.agent_lessons.add(main._resonance_store(), agent_key=main._core_lesson_key("brain", register=True), scope="*",
                        kind="speak", text="trả lời chủ thật ngắn", source="owner", by="owner")
 check("only lessons about learning reach the learner", "thật ngắn" not in main._learning_lessons_block("brain"))
@@ -257,7 +257,7 @@ check("status shows the lessons, the knobs and their moves in one answer",
 
 import memory_chat  # noqa: E402
 
-listed = memory_chat.run({"op": "lessons", "agent": "Javis Core"}, ROOT_BRAIN)
+listed = memory_chat.run({"op": "lessons", "agent": "Hana Core"}, ROOT_BRAIN)
 check("they are listed like any assistant's lessons", "doanh thu từng ngày" in listed, listed[:200])
 lid = res["lesson"]
 out = memory_chat.run({"op": "lesson_revoke", "agent": "javis-core", "id": lid}, ROOT_BRAIN)
@@ -280,7 +280,7 @@ mem = main._brain_memory_dir("brain")
     "---\ntype: preference\ncreated: 2026-11-01\n---\nAnh thích báo cáo ngắn.\n", encoding="utf-8")
 out = memory_control.forget_memory(mem, "hoc-sai")
 check("forgetting still returns what it always did", set(out) == {"slug", "title", "index_line_removed"})
-check("a memory Javis had learned itself counts as a failure of the learner",
+check("a memory Hana had learned itself counts as a failure of the learner",
       calls == [("learn", False, "chủ xoá ghi nhớ: hoc-sai")], calls)
 memory_control.forget_memory(mem, "chu-tu-ghi")
 check("a memory the owner or a chat wrote says nothing about the learner", len(calls) == 1)
@@ -299,7 +299,7 @@ check("and the same undo still takes a model change of the scorecard by its plai
       tune(op="undo", id=999999)["ok"] is False and tune(op="undo", id="")["ok"] is False)
 
 _core = (ROOT / "system" / "agents" / "javis-core.md").read_text(encoding="utf-8")
-check("Javis Core's role says it keeps background work and learning, through javis_tune",
+check("Hana Core's role says it keeps background work and learning, through javis_tune",
       "Background work and self-learning" in _core and "`javis_tune`" in _core)
 _plug = (ROOT / "system" / "plugins" / "javis-tune" / "plugin.py").read_text(encoding="utf-8")
 check("the tool describes teaching and knobs", "op=teach" in _plug and "op=set" in _plug)

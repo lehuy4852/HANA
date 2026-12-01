@@ -309,7 +309,7 @@ bot, reg = run(start_with(full, {"ok": False, "error": "App secret không khớp
 check("start: wrong App secret refuses to start", not reg and "App secret" in bot.last_error, bot.last_error)
 
 # Owner 2026-11-19: a Page added by pasting its token showed its numeric id on the bot card. Starting the bot asks
-# Graph for the Page name anyway; it is now kept on the account, and replaces only a label Javis made up itself.
+# Graph for the Page name anyway; it is now kept on the account, and replaces only a label Hana made up itself.
 import channel_accounts  # noqa: E402
 
 

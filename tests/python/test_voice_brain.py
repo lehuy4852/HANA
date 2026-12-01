@@ -112,14 +112,14 @@ async def main():
 
     b = vb.AntigravityVoiceBrain(model="gemini-3.8-flash-low", spawn=spawn)
     out = ""
-    async for d in b.stream("Chào Javis", [{"role": "user", "content": "trước đó"}, {"role": "assistant", "content": "ừ"}]):
+    async for d in b.stream("Chào Hana", [{"role": "user", "content": "trước đó"}, {"role": "assistant", "content": "ừ"}]):
         out += d
     check("agy: stream ghép text_delta", out == "Xin chào.")
     check("agy: args có --input-format stream-json + model", "--input-format" in procs[0].args and "gemini-3.8-flash-low" in procs[0].args)
     first = json.loads(procs[0].stdin.lines[0])
     check("agy: khuôn stdin event=user, message.role=user", first["event"] == "user" and first["message"]["role"] == "user")
     check("agy: lượt đầu ghép hướng dẫn + lịch sử + câu", "HƯỚNG DẪN" in first["message"]["content"]
-          and "trước đó" in first["message"]["content"] and first["message"]["content"].endswith("Chào Javis"))
+          and "trước đó" in first["message"]["content"] and first["message"]["content"].endswith("Chào Hana"))
     out = ""
     async for d in b.stream("Câu hai", []):
         out += d
@@ -405,30 +405,30 @@ check("prompt bộ não giọng có dạy khuôn JAVIS_UI", vb.UI_MARKER in vb.S
 # Model giọng là model NHỎ: nó chỉ viết đúng id khi prompt nói rõ id nào ứng với nhãn tiếng
 # Việt người dùng đọc lên ("mở trang công cụ" -> plugins).
 check("prompt kèm nhãn tiếng Việt của trang", "plugins (công cụ)" in vb.SYSTEM_PROMPT
-      and "skills (kỹ năng)" in vb.SYSTEM_PROMPT and "workspace (cộng sự, trợ lý, quy trình)" in vb.SYSTEM_PROMPT)
+      and "skills (kỹ năng)" in vb.SYSTEM_PROMPT and "workspace (trợ lý, trợ lý, quy trình)" in vb.SYSTEM_PROMPT)
 
 # ---- 7. Dòng JAVIS_NGHE: câu người dùng đã diễn giải (0.59.25) ----
-# Vì sao: bong bóng người dùng hiện chữ thô của máy nghe ("David"), Javis lại trả lời như đã
-# hiểu "Javis"; chủ dự án không biết đã diễn giải hay chưa. Bộ não giọng viết dòng đầu
+# Vì sao: bong bóng người dùng hiện chữ thô của máy nghe ("David"), Hana lại trả lời như đã
+# hiểu "Hana"; chủ dự án không biết đã diễn giải hay chưa. Bộ não giọng viết dòng đầu
 # JAVIS_NGHE, server bóc ra thay tin người dùng, không bao giờ đọc ra loa.
 check("prompt bộ não giọng dạy dòng JAVIS_NGHE ở dòng đầu", vb.NGHE_MARKER in vb.SYSTEM_PROMPT)
-r, n = vb.parse_nghe("JAVIS_NGHE: Javis ơi mở lịch\nỪ, để xem ngay.\nJAVIS_ASK_MAIN: mở lịch")
+r, n = vb.parse_nghe("JAVIS_NGHE: Hana ơi mở lịch\nỪ, để xem ngay.\nJAVIS_ASK_MAIN: mở lịch")
 check("parse_nghe: bóc dòng đầu, giữ phần còn lại nguyên vẹn",
-      n == "Javis ơi mở lịch" and r == "Ừ, để xem ngay.\nJAVIS_ASK_MAIN: mở lịch")
-r, n = vb.parse_nghe("Ừ.\n  JAVIS_NGHE:   hey Javis  ")
-check("parse_nghe: marker không ở dòng đầu vẫn bắt, cắt khoảng trắng", n == "hey Javis" and r == "Ừ.\n")
+      n == "Hana ơi mở lịch" and r == "Ừ, để xem ngay.\nJAVIS_ASK_MAIN: mở lịch")
+r, n = vb.parse_nghe("Ừ.\n  JAVIS_NGHE:   hey Hana  ")
+check("parse_nghe: marker không ở dòng đầu vẫn bắt, cắt khoảng trắng", n == "hey Hana" and r == "Ừ.\n")
 check("parse_nghe: không marker -> y nguyên, None", vb.parse_nghe("Hai cộng hai bằng bốn.") == ("Hai cộng hai bằng bốn.", None))
 check("parse_nghe: marker rỗng coi như không có", vb.parse_nghe("JAVIS_NGHE:\nỪ")[1] is None)
 check("tach_nghe_dau: chỉ xét dòng đầu đã khép",
-      vb.tach_nghe_dau("JAVIS_NGHE: Javis ơi\nỪ") == ("Ừ", "Javis ơi")
+      vb.tach_nghe_dau("JAVIS_NGHE: Hana ơi\nỪ") == ("Ừ", "Hana ơi")
       and vb.tach_nghe_dau("Ừ.\nJAVIS_NGHE: x") == ("Ừ.\nJAVIS_NGHE: x", None)
       and vb.tach_nghe_dau("JAVIS_NGHE: chưa khép") == ("JAVIS_NGHE: chưa khép", None))
 check("split_speakable: dòng JAVIS_NGHE đang dở thì giữ lại, không đọc",
-      vb.split_speakable("JAVIS_NGHE: Javis ơi mở lịch.", 0, False) == ([], 0))
+      vb.split_speakable("JAVIS_NGHE: Hana ơi mở lịch.", 0, False) == ([], 0))
 check("split_speakable: final thì bỏ hẳn dòng JAVIS_NGHE",
-      vb.split_speakable("JAVIS_NGHE: Javis ơi mở lịch.", 0, True)[0] == [])
+      vb.split_speakable("JAVIS_NGHE: Hana ơi mở lịch.", 0, True)[0] == [])
 check("split_speakable: dòng JAVIS_NGHE đã khép bị bỏ, câu sau vẫn đọc",
-      vb.split_speakable("JAVIS_NGHE: Javis ơi.\nỪ, để xem.\n", 0, False)[0] == ["Ừ, để xem.\n"])
+      vb.split_speakable("JAVIS_NGHE: Hana ơi.\nỪ, để xem.\n", 0, False)[0] == ["Ừ, để xem.\n"])
 
 from pathlib import Path as _P  # noqa: E402
 from sessions import SessionStore  # noqa: E402
@@ -436,8 +436,8 @@ _st = SessionStore(_P(os.environ["JAVIS_STATE_DIR"]) / "nghe.db")
 _sid = _st.create_session(brain="b", engine="e", model="m")
 _st.append_message(_sid, "user", "hey David mở lịch")
 check("replace_last_message: thay tin người dùng cuối",
-      _st.replace_last_message(_sid, "user", "hey Javis mở lịch") is True
-      and _st.get_messages(_sid)[-1]["content"] == "hey Javis mở lịch")
+      _st.replace_last_message(_sid, "user", "hey Hana mở lịch") is True
+      and _st.get_messages(_sid)[-1]["content"] == "hey Hana mở lịch")
 _st.append_message(_sid, "assistant", "Rồi.")
 check("replace_last_message: tin cuối sai vai thì không đụng",
       _st.replace_last_message(_sid, "user", "x") is False and _st.get_messages(_sid)[-1]["content"] == "Rồi.")

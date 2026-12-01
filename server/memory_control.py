@@ -1,4 +1,4 @@
-"""What Javis remembers, and the person's control over it (0.188.0, Javis Core spec sections 10, 12 and 13).
+"""What Hana remembers, and the person's control over it (0.188.0, Hana Core spec sections 10, 12 and 13).
 
 The brain's memory stays where it always was: `memory/MEMORY.md` (the index loaded before every turn) and one file
 per memory in `memory/facts/`. This module adds the controls the spec asks for, nothing parallel:
@@ -201,7 +201,7 @@ LEARNING_OFF_NOTE = ("\n\n# === GHI NHỚ MỚI ĐANG TẮT (saving new memories
                      "The user has turned off saving new memories for this brain. Keep using the memory that exists, "
                      "but do NOT create or edit files in memory/ and do not add lines to MEMORY.md. If the user asks "
                      "you to remember something, say clearly that saving memories is off and where to turn it back on "
-                     "(Javis Core, its memory section).")
+                     "(Hana Core, its memory section).")
 
 
 # ── list / edit / forget ──────────────────────────────────────────────────────
@@ -273,7 +273,7 @@ def edit_memory(mem_dir: Path, slug: str, body: str, type_: Optional[str] = None
     return {"slug": slug, "updated": meta["updated"]}
 
 
-# Set by main.py: called with (memory dir, {slug, title, learned}) after a memory was forgotten. A memory Javis
+# Set by main.py: called with (memory dir, {slug, title, learned}) after a memory was forgotten. A memory Hana
 # had learned on its own and the owner then removed is the clearest sign there is that the learner got it wrong.
 on_forget = None
 

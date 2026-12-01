@@ -74,7 +74,7 @@ u1 = store.append_message(S_LAN, "user", "Viết giúp bài giới thiệu")
 a1 = store.append_message(S_LAN, "assistant", "Đây là bài giới thiệu của Lan")
 a2 = store.append_message(S_LAN, "assistant", "Bản thứ hai của Lan")
 am = store.append_message(S_MINH, "assistant", "Câu trả lời của Minh")
-ax = store.append_message(S_MAIN, "assistant", "Câu của Javis")
+ax = store.append_message(S_MAIN, "assistant", "Câu của Hana")
 
 
 def post(sid, mid, body):

@@ -3,7 +3,7 @@
     python tests/run.py luu_tru_hoi_thoai      (KHÔNG mạng)
 
 Owner (design approved as an HTML mock-up): the four icons on each row fold into one "..." menu; it adds share, export
-as .md, mark as unread and archive. An archived chat leaves the list but keeps every message (Javis still remembers it,
+as .md, mark as unread and archive. An archived chat leaves the list but keeps every message (Hana still remembers it,
 search still finds it); the "Archived" row at the bottom of the column lists them; a new message from a person brings
 one back. "Xem thêm" is gone: the list loads more by itself.
 """
@@ -76,10 +76,10 @@ check("meta của hội thoại báo archived (thanh tiêu đề hiện nhãn)",
 r = cl.post(f"/sessions/{ids[1]}/archive", data={"archived": "0"}).json()
 check("đưa trở lại danh sách", r.get("ok") and ids[1] in listed()[0] and listed()[1] == 0)
 
-# ---- 2. A new message from a person brings an archived chat back; a reply from Javis does not ----
+# ---- 2. A new message from a person brings an archived chat back; a reply from Hana does not ----
 cl.post(f"/sessions/{ids[2]}/archive", data={"archived": "1"})
 st.append_message(ids[2], "assistant", "báo cáo nền")
-check("tin của Javis không kéo hội thoại đã lưu trữ ra lại", ids[2] not in listed()[0])
+check("tin của Hana không kéo hội thoại đã lưu trữ ra lại", ids[2] not in listed()[0])
 st.append_message(ids[2], "user", "nhắn tiếp")
 check("người nhắn tiếp thì hội thoại tự trở lại danh sách", ids[2] in listed()[0])
 

@@ -4,10 +4,10 @@
 
 Đo thật 27/10/2026 (bộ não Claude Code, brain nằm trong repo như bản cài thường): một câu "chào em"
 tốn 60.808 token. Ba thứ ghim ở đây:
-  1. CLAUDE.md của repo LÀ prompt Javis, đã gắn qua --append-system-prompt-file. Claude Code đi ngược từ
+  1. CLAUDE.md của repo LÀ prompt Hana, đã gắn qua --append-system-prompt-file. Claude Code đi ngược từ
      cwd lên và nạp nó thêm lần nữa (~12.300 token). `claudeMdExcludes` loại đúng file đó.
   2. Claude Code giữ system prompt của lượt ĐẦU khi nối phiên, nên giờ trong system prompt đông cứng
-     (đo thật: hỏi lúc 08:53, Javis trả 08:51). Lượt nối phiên mang giờ gửi tin ở đầu prompt.
+     (đo thật: hỏi lúc 08:53, Hana trả 08:51). Lượt nối phiên mang giờ gửi tin ở đầu prompt.
   3. Engine báo phần token chỉ đọc lại từ cache (`tokens_cache_read`). Khung chat từng hiện số token mới dưới
      mỗi câu trả lời; từ 0.374.0 chủ repo bỏ hẳn số đó khỏi khung chat (xem trang Mức dùng).
 """
@@ -32,13 +32,13 @@ def check(name, cond, extra=""):
         fails.append(name)
 
 
-# ---- 1. CLAUDE.md của Javis không nạp hai lần ----
+# ---- 1. CLAUDE.md của Hana không nạp hai lần ----
 # claude_sdk_engine.py bị ghim băm bởi bằng chứng kiểm định native, nên việc này làm ở factory
 # claude_cli.claude_engine (mọi engine Claude đều dựng qua đó) và ở main._cli_fast (lượt chat).
 CLAUDE_MD = (ROOT / "CLAUDE.md").resolve()
 e = claude_cli.claude_engine(tag="chat")
 cfg = json.loads(e._options().settings)
-check("settings loại đúng CLAUDE.md của repo (prompt Javis)", str(CLAUDE_MD) in cfg.get("claudeMdExcludes", []),
+check("settings loại đúng CLAUDE.md của repo (prompt Hana)", str(CLAUDE_MD) in cfg.get("claudeMdExcludes", []),
       cfg)
 check("chỉ loại MỘT file đó, không loại CLAUDE.md của người dùng hay của brain",
       {os.path.basename(p) for p in cfg["claudeMdExcludes"]} == {"CLAUDE.md"}

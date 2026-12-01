@@ -359,13 +359,13 @@ check("is_available() nói đúng sự thật", _g9.is_available() is False)
 # 5. MCP hub: ĐÚNG CHỖ, ĐÚNG KHOÁ
 # ============================================================
 # Đây là chỗ đã sai BA LẦN liên tiếp và cả ba lần đều hỏng lặng lẽ - `agy` chạy trơn tru, trả
-# lời trôi chảy, mà không có lấy một tool nào của Javis (không Kanban, không MCP, không skill),
+# lời trôi chảy, mà không có lấy một tool nào của Hana (không Kanban, không MCP, không skill),
 # và không ở đâu có một câu lỗi để lần ra. Hai chỗ sai chồng lên nhau:
 #
-#   khoá:  Javis ghi `httpUrl` (schema của Gemini CLI). `agy` đọc `serverUrl` - tài liệu di trú
+#   khoá:  Hana ghi `httpUrl` (schema của Gemini CLI). `agy` đọc `serverUrl` - tài liệu di trú
 #          Gemini -> Antigravity nói thẳng là `url` được ĐỔI TÊN thành `serverUrl`, và issue #71
 #          của google-antigravity/antigravity-cli dán đúng cấu hình chạy được.
-#   chỗ:   Javis ghi vào brain (`.antigravity/*`, `.agents/mcp_config.json`). `agy` nạp MCP từ
+#   chỗ:   Hana ghi vào brain (`.antigravity/*`, `.agents/mcp_config.json`). `agy` nạp MCP từ
 #          cấu hình tầng HOME `~/.gemini/config/mcp_config.json`; issue #60 ghi nhận nó TÌM THẤY
 #          cấu hình project rồi bỏ qua `mcpServers` trong đó.
 #
@@ -412,7 +412,7 @@ check("CANARY: KHÔNG tạo `.antigravitycli/mcp_config.json` (đường project
       not (_brain / ".antigravitycli" / "mcp_config.json").exists())
 
 # Giữ nguyên phần người dùng đã tự thêm vào cấu hình HOME - đó là file CỦA HỌ, dùng chung với
-# Antigravity IDE. Javis chỉ được thêm/bớt đúng entry `javis` của mình.
+# Antigravity IDE. Hana chỉ được thêm/bớt đúng entry `javis` của mình.
 _d0 = json.loads(_p_home.read_text(encoding="utf-8"))
 _d0["mcpServers"]["cua-toi"] = {"serverUrl": "http://x"}
 _d0["theme"] = "dark"
@@ -463,7 +463,7 @@ check("nhưng file đoán cũ còn cấu hình khác thì chỉ gỡ entry javis
       and "javis" not in (json.loads(_p_bo2.read_text(encoding="utf-8")).get("mcpServers") or {})
       and json.loads(_p_bo2.read_text(encoding="utf-8")).get("theme") == "dark")
 
-# Cửa thoát cho ai không muốn Javis đụng vào HOME.
+# Cửa thoát cho ai không muốn Hana đụng vào HOME.
 os.environ["JAVIS_AGY_MCP_HOME"] = "0"
 check("JAVIS_AGY_MCP_HOME=0 -> chỉ còn đường workspace",
       [str(x) for x in antigravity_cli.duong_mcp(_brain)] == [str(_p_ws)],
@@ -472,7 +472,7 @@ os.environ.pop("JAVIS_AGY_MCP_HOME")
 
 
 # ============================================================
-# 6. Đã đấu vào Javis chưa (không chỉ là một module nằm không)
+# 6. Đã đấu vào Hana chưa (không chỉ là một module nằm không)
 # ============================================================
 antigravity_cli.find_antigravity_cli = _that_find
 _main_src = (ROOT / "server" / "main.py").read_text(encoding="utf-8")
@@ -528,11 +528,11 @@ check("server cấp hướng dẫn đó cho trang Models",
 #
 # Người dùng báo 2026-08-13 kèm ảnh: mọi lượt chat qua Antigravity trên Windows đều trả về "Hội
 # thoại này đã quá dài", KỂ CẢ tin nhắn "hi em" trong một hội thoại mới tinh. Đo lại thì rõ vì
-# sao: system prompt của Javis trên brain TRỐNG đã 36.045 ký tự (CLAUDE.md 27.172 + lớp agentic +
+# sao: system prompt của Hana trên brain TRỐNG đã 36.045 ký tự (CLAUDE.md 27.172 + lớp agentic +
 # chỉ mục năng lực + khối kênh 5.838), trong khi CreateProcess của Windows chặn tổng dòng lệnh ở
 # 32767. Phần vượt trần là phần CỐ ĐỊNH chứ không phải phần hội thoại - nên lời khuyên "mở hội
 # thoại mới" của bản cũ không bao giờ cứu được ai, và mỗi lần người dùng làm theo lại càng tin
-# là mình làm sai chứ không phải Javis hỏng.
+# là mình làm sai chứ không phải Hana hỏng.
 #
 # Nay có ba đường, và phải ĐO chứ không đoán: argv (khi vừa), stdin (khi CLI chịu), file ngữ
 # cảnh (khi không còn cách nào). Test tách làm hai nửa vì một lý do rất cụ thể: giả `os.name =
@@ -591,7 +591,7 @@ check("CANARY: công thức stdin là thứ ĐO được trên máy, không ph�
       antigravity_cli.duong_prompt_dai(_cli_win).startswith("stdin"),
       antigravity_cli.duong_prompt_dai(_cli_win))
 check("CANARY: không dựng file ngữ cảnh khi stdin đã đủ (đường trung thực hơn thì ưu tiên)",
-      not (_d_win / ".javis-agy").exists())
+      not (_d_win / ".hana-agy").exists())
 
 # `-p` PHẢI là cờ CUỐI CÙNG. `agy` bỏ qua mọi cờ đứng sau nó, nên chèn thêm gì ở dưới là
 # `--output-format stream-json` rơi mất, CLI in chữ thuần, bộ đọc stream không hiểu, và người
@@ -723,7 +723,7 @@ check("còn kết quả DƯƠNG TÍNH thì nhớ mãi (bằng chứng chắc ch�
 # mỗi ký tự tiếng Việt 3 byte hoá đúng 3 dấu hỏi kim cương (U+FFFD). Đó là chữ ký của một bên
 # đọc gọi `buffer.toString("utf8")` trên TỪNG MẨU ống dẫn thay vì dùng bộ giải mã tăng dần.
 #
-# Việc ĐẦU TIÊN phải làm là đo xem bên hỏng có phải Javis không, chứ không sửa mò. Đo rồi: KHÔNG
+# Việc ĐẦU TIÊN phải làm là đo xem bên hỏng có phải Hana không, chứ không sửa mò. Đo rồi: KHÔNG
 # phải. Test dưới đây cắt byte ngay giữa một ký tự 3 byte, chữ vẫn ghép lại nguyên vẹn - vì
 # `io.TextIOWrapper` dùng bộ giải mã tăng dần đúng chuẩn. Giữ canary này để lần sau ai đó "tối
 # ưu" sang đọc thô rồi decode từng mẩu thì đỏ ngay.
@@ -748,10 +748,10 @@ _g_cat = antigravity_cli.AntigravityCLI(cwd=str(_d_cat))
 _g_cat.cli_path = str(_cli_cat)
 _evs_cat = chay(_gom(_g_cat))
 _txt_cat = "".join(e.get("content", "") for e in _evs_cat if e.get("type") == "final")
-check("CANARY: byte bị cắt GIỮA ký tự tiếng Việt -> Javis vẫn ghép lại nguyên vẹn",
+check("CANARY: byte bị cắt GIỮA ký tự tiếng Việt -> Hana vẫn ghép lại nguyên vẹn",
       "gồm hạn từng đồng bộ" in _txt_cat and "\ufffd" not in _txt_cat, repr(_txt_cat[:80]))
 
-# Phía Javis GHI vào stdin cũng không được cắt giữa ký tự: bên đọc của `agy` cắt ẩu thì mình
+# Phía Hana GHI vào stdin cũng không được cắt giữa ký tự: bên đọc của `agy` cắt ẩu thì mình
 # chỉnh được chỗ mình đặt ranh giới. Mọi mẩu phải kết thúc đúng biên ký tự.
 class _StdinGia:
     def __init__(self):
@@ -770,7 +770,7 @@ class _ProcGia:
 
 
 _pg = _ProcGia()
-_dai = ("Javis nhắc anh: báo cáo gồm doanh thu, hạn chót từng kênh, đồng bộ lịch. " * 400)
+_dai = ("Hana nhắc anh: báo cáo gồm doanh thu, hạn chót từng kênh, đồng bộ lịch. " * 400)
 antigravity_cli._ghi_stdin(_pg, _dai)
 _mau = _pg.stdin.buffer.mau
 def _tu_giai_ma_duoc(m):
@@ -818,7 +818,7 @@ _STATE = Path(os.environ["JAVIS_STATE_DIR"])
 
 
 def _tep_ngu_canh():
-    d = _STATE / ".javis-agy"
+    d = _STATE / ".hana-agy"
     return sorted(d.glob("ngu-canh-*.md")) if d.is_dir() else []
 
 
@@ -865,10 +865,10 @@ check("CANARY: mở quyền đọc thư mục đó bằng --add-dir (file không
       and str(_tep_nc[0].parent) in _argv_f, _argv_f[:8])
 # Hai lớp nữa cho cùng một rủi ro, phòng khi có ai đó đổi chỗ ghi file về lại trong brain.
 _gb = (ROOT / "server" / "git_brain.py").read_text(encoding="utf-8")
-check("CANARY: git backup chặn thư mục .javis-agy", "/.javis-agy/" in _gb)
-check("và .gitignore của brain cũng chặn", '".javis-agy/"' in _gb)
+check("CANARY: git backup chặn thư mục .hana-agy", "/.hana-agy/" in _gb)
+check("và .gitignore của brain cũng chặn", '".hana-agy/"' in _gb)
 
-# Cùng một hạng rủi ro, chỗ khác: cấu hình MCP Javis ghi vào brain chứa `Bearer <hub token>` và
+# Cùng một hạng rủi ro, chỗ khác: cấu hình MCP Hana ghi vào brain chứa `Bearer <hub token>` và
 # có đuôi .json, mà khối 2 của .gitignore mở lại MỌI file .json. Không chặn thì token đi thẳng
 # lên remote sao lưu của người dùng và git giữ blob vĩnh viễn.
 import git_brain as _gbm  # noqa: E402
@@ -888,7 +888,7 @@ check("CANARY: dọn sạch file ngữ cảnh sau khi chạy (không để lại
 
 # Dọn cả file MỒ CÔI: kill -9 hay mất điện giữa lượt thì không `finally` nào chạy, mà thứ nằm
 # lại là bản sao ký ức của người dùng chứ không phải file tạm vô hại.
-_mo_coi = _STATE / ".javis-agy" / "ngu-canh-mocoi000000.md"
+_mo_coi = _STATE / ".hana-agy" / "ngu-canh-mocoi000000.md"
 _mo_coi.parent.mkdir(parents=True, exist_ok=True)
 _mo_coi.write_text("rác cũ", encoding="utf-8")
 os.utime(_mo_coi, (0, 0))
@@ -1024,7 +1024,7 @@ try:
 finally:
     os.name = _ten_that
 check("CANARY: bản CLI nhận stdin thì đi stdin, không dựng file ngữ cảnh",
-      not (_d_sd / ".javis-agy").exists() and any(e["type"] == "final" for e in _evs_sd),
+      not (_d_sd / ".hana-agy").exists() and any(e["type"] == "final" for e in _evs_sd),
       _evs_sd)
 
 antigravity_cli._no_window = _no_window_that

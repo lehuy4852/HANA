@@ -1,4 +1,4 @@
-"""0.213.0: send more while Javis is working, on the chat channels (Telegram, Discord, Slack, Lark, Messenger, Zalo).
+"""0.213.0: send more while Hana is working, on the chat channels (Telegram, Discord, Slack, Lark, Messenger, Zalo).
 
 Before, an owner bot answered "busy, send /stop" and the message was lost. Now bot_gateway hands it to the running
 turn (the same steer_inbox as the web dashboard, 0.206.0); what that turn never reads runs right after.

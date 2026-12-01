@@ -1,5 +1,5 @@
-// 0.203.0: Javis calls you at a set time. A reminder push marked "call" rings the open chat as an incoming call;
-// answering presses the mic and the call's first line asks Javis to read the reminder aloud.
+// 0.203.0: Hana calls you at a set time. A reminder push marked "call" rings the open chat as an incoming call;
+// answering presses the mic and the call's first line asks Hana to read the reminder aloud.
 const fs = require("fs");
 const path = require("path");
 const D = path.join(__dirname, "../../dashboard");

@@ -11,7 +11,7 @@ xanh, người dùng vẫn trả tiền như cũ:
      hiện CHỈ có Groq. Nên OpenRouter, OpenAI, Gemini, Anthropic API bấm mức Tối ưu là bật
      một đường chết: mọi lượt trả về `hard_quota_unknown` rồi gửi nguyên CLAUDE.md. Bốn trên
      năm engine API key dính.
-  2. `/runtime/preset` chỉ khai hạn mức khi danh sách còn TRỐNG. Đổi bộ não - đúng thứ Javis
+  2. `/runtime/preset` chỉ khai hạn mức khi danh sách còn TRỐNG. Đổi bộ não - đúng thứ Hana
      mời chào - là kẹt lại với hạn mức của bộ não cũ, `_quota` lọc theo provider nên không
      khớp cái nào, và mức tiết kiệm lặng lẽ ngừng chạy.
   3. `pin_execution_path` cho ai ghim trước thắng. Trên engine API, các tầng Phase 9/7/6/5

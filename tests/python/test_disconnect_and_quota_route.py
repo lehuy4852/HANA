@@ -4,8 +4,8 @@
 
 Owner, 05/11/2026, with a customer's screenshots:
 1. "The Antigravity card has no Disconnect button." Its Google session lives in the OS keyring, so Disconnect now runs
-   the CLI's own sign-out when the binary lists one, and switches the card off in Javis either way.
-2. "Google ran out of quota and Javis keeps using it; switching to ChatGPT does not stick." Two causes:
+   the CLI's own sign-out when the binary lists one, and switches the card off in Hana either way.
+2. "Google ran out of quota and Hana keeps using it; switching to ChatGPT does not stick." Two causes:
    - `_LIMIT_ENGINE_PROVIDER` had no Antigravity entry, so an `agy` quota refusal marked nothing;
    - a quota mark on the card the owner had just chosen kept every turn away from it, with no way to lift it.
    And the error said "no other brain is connected" while ChatGPT was signed in.
@@ -60,12 +60,12 @@ no_logout = fake_agy("Usage: agy [command]\n\nCommands:\n  models    List models
 use_agy(no_logout)
 check("a binary with no sign-out command gets nothing run", antigravity_cli.logout_argv() is None)
 r = antigravity_cli.logout()
-check("no sign-out: still ok, Javis switches the card off instead", r == {"ok": True, "cli_logout": False}, r)
+check("no sign-out: still ok, Hana switches the card off instead", r == {"ok": True, "cli_logout": False}, r)
 check("`logged out` inside a description is not a command",
       (use_agy(fake_agy("Commands:\n  models   List models once you are logged out\n")) or True)
       and antigravity_cli.logout_argv() is None)
 
-# ---- 2. switched off in Javis: every status read says so ----
+# ---- 2. switched off in Hana: every status read says so ----
 cfgmod.update_settings({"model": {"antigravity_off": True}})
 check("javis_off reads the flag", antigravity_cli.javis_off() is True)
 st = antigravity_cli.auth_status(True)

@@ -47,7 +47,7 @@ check("bảng bên phải không còn công tắc riêng", !RA.panelHtml(on, "re
       && RA.panelHtml(on, "ready", []).includes(vi["resonance.t0_state_on"])
       && RA.panelHtml(on, "ready", []).includes(vi["resonance.t0_where"]));
 const st = RA.settingsHtml({ agents: [on, off, Object.assign({}, on, { slug: "mat", status: "missing" })] }, []);
-check("trang Cài đặt: chỉ tóm tắt và nút sang trang Cộng sự, không còn công tắc", !st.includes("rsa-set-toggle")
+check("trang Cài đặt: chỉ tóm tắt và nút sang trang Trợ lý, không còn công tắc", !st.includes("rsa-set-toggle")
       && st.includes("rsa-goto-ws") && st.includes(vi["resonance.t0_settings_manage"])
       && st.includes(vi["resonance.t0_settings_summary"].replace("{n}", "1")), st);
 
@@ -85,17 +85,17 @@ global.fetch = function (url, init) {
         && events.indexOf("javis:resonance-agents-changed") >= 0);
 
   const WS = fs.readFileSync(path.join(ROOT, "dashboard", "workspace.js"), "utf8").replace(/\s+/g, " ");
-  check("trang Cộng sự đọc /resonance/agents bằng MỘT request riêng (không theo từng dòng); lỗi không làm hỏng danh sách",
+  check("trang Trợ lý đọc /resonance/agents bằng MỘT request riêng (không theo từng dòng); lỗi không làm hỏng danh sách",
         (WS.match(/\/resonance\/agents\?brain=/g) || []).length === 1
         && /api\("\/resonance\/agents\?brain=" \+ encodeURIComponent\(b0\)\)\.catch\(function \(\) \{ return null; \}\)/.test(WS));
   check("dòng trợ lý vẽ công tắc qua rowToggleHtml, nối dây ws-rs-toggle và ws-rs-confirm",
         WS.includes("rowToggleHtml(") && WS.includes(".ws-rs-toggle") && WS.includes(".ws-rs-confirm") && WS.includes("toggleAgent("));
-  check("trang Cộng sự nghe sự kiện đồng bộ", WS.includes("javis:resonance-agents-changed"));
+  check("trang Trợ lý nghe sự kiện đồng bộ", WS.includes("javis:resonance-agents-changed"));
   const APP = fs.readFileSync(path.join(ROOT, "dashboard", "app.js"), "latin1");
   check("app.js đổi gói WS resonance_agents thành sự kiện", APP.includes('"resonance_agents"')
         && APP.includes("javis:resonance-agents-changed"));
   const SRC = fs.readFileSync(path.join(ROOT, "dashboard", "resonance-agent.js"), "utf8");
-  check("trang Cài đặt không còn trình nghe công tắc cũ, có nút sang trang Cộng sự",
+  check("trang Cài đặt không còn trình nghe công tắc cũ, có nút sang trang Trợ lý",
         !SRC.includes("rsa-set-toggle") && SRC.includes('JavisNav.go("workspace")'));
   const CSS = fs.readFileSync(path.join(ROOT, "dashboard", "console.css"), "utf8");
   check("CSS có .ws-rs và luật [hidden] riêng", CSS.includes(".ws-rs{") && CSS.includes(".ws-rs[hidden]"));

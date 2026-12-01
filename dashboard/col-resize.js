@@ -1,5 +1,5 @@
 /* Kéo đường biên để đổi bề rộng một cột (0.148.0). Dùng cho trang đồ thị (cột Vault trái, cột hội thoại phải) và trang
- * Trò chuyện (cột Hội thoại/Thư mục). Trang Cộng sự có bản riêng trong workspace.js (cùng cách làm).
+ * Trò chuyện (cột Hội thoại/Thư mục). Trang Trợ lý có bản riêng trong workspace.js (cùng cách làm).
  *
  * Bề rộng nằm trong một biến CSS trên `host` (vd. --hud-left-w); CSS của cột đọc biến đó, thiếu biến thì về mặc định cũ.
  * Bề rộng đã kéo được nhớ qua localStorage. Tay kéo là separator có nhãn: kéo chuột hay chạm, mũi tên trái/phải đổi 16px,

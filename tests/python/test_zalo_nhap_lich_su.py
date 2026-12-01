@@ -2,7 +2,7 @@
 
     python tests/run.py zalo_nhap_lich_su      (KHÔNG mạng, MCP giả)
 
-Chủ repo hỏi 16/10/2026: đăng nhập Zalo vào Javis lần đầu thì có đồng bộ được tin nhắn cũ không, làm thành một tuỳ chọn riêng.
+Chủ repo hỏi 16/10/2026: đăng nhập Zalo vào Hana lần đầu thì có đồng bộ được tin nhắn cũ không, làm thành một tuỳ chọn riêng.
 javis-zalo đã tự kéo khoảng 2 tuần tin cũ về mỗi lần kết nối (`zalo_search_history`); nút "Nhập tin cũ" đổ chúng vào Hộp thư.
 
 Các rào file này canh:

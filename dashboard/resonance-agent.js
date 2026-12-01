@@ -1,12 +1,12 @@
 /* Cộng hưởng theo từng trợ lý (Resonance A1).
 
    Hai chỗ dùng:
-   - Trang Cộng sự, cột phải của một trợ lý (workspace.js gọi `mount`): công tắc Cộng hưởng, trạng thái của phiên
+   - Trang Trợ lý, cột phải của một trợ lý (workspace.js gọi `mount`): công tắc Cộng hưởng, trạng thái của phiên
      đang mở, khả năng theo engine, và khung "Mục tiêu của trợ lý" (mỗi mục tiêu là một thẻ của chat-resonance.js
      nên các nút Đúng ý, Tạm dừng, Huỷ... dùng chung một đường).
-   - Trang Cài đặt (#resonanceBlock): tóm tắt số trợ lý đang bật, đường sang trang Cộng sự, mục "Chờ gán" cho mục
+   - Trang Cài đặt (#resonanceBlock): tóm tắt số trợ lý đang bật, đường sang trang Trợ lý, mục "Chờ gán" cho mục
      tiêu có trước A1.
-   - T0 nhóm chat team: công tắc từng trợ lý nằm trên DÒNG của trợ lý ở cột trái trang Cộng sự (`rowToggleHtml`,
+   - T0 nhóm chat team: công tắc từng trợ lý nằm trên DÒNG của trợ lý ở cột trái trang Trợ lý (`rowToggleHtml`,
      `toggleAgent`), một nơi duy nhất; bảng bên phải và trang Cài đặt chỉ hiện trạng thái.
 
    Công tắc CHỈ đổi qua API của chủ dự án (/resonance/agents/toggle); không tool nào của bộ não chạm tới được.
@@ -64,13 +64,13 @@
   function supportHtml(support) {
     var s = support || {};
     if (s.goal === false) return '<div class="rsa-warn">' + esc(tw("resonance.a1_engine_no_goal")) + "</div>";
-    // A4 (mục 6.1): engine nộp được qua công cụ hub thì nói rõ Javis đăng, và chỉ khi bạn đã cho phép file đích.
+    // A4 (mục 6.1): engine nộp được qua công cụ hub thì nói rõ Hana đăng, và chỉ khi bạn đã cho phép file đích.
     if (s.submit_tool) return '<div class="rsa-sub">' + esc(tw("resonance.a4_engine_submit")) + "</div>";
     return "";
   }
 
   /* T0 nhóm chat team (spec 2026-10-13-team-chat-design mục 10): trạng thái Cộng hưởng của MỘT trợ lý bằng chữ, cho
-     dòng ở cột trái trang Cộng sự. Không chỉ dựa vào màu. */
+     dòng ở cột trái trang Trợ lý. Không chỉ dựa vào màu. */
   function stateKey(row) {
     var r = row || {};
     if (r.status === "missing") return "resonance.t0_state_missing";
@@ -92,7 +92,7 @@
     // Trạng thái bằng chữ ("Auto: Bật") nằm đầu nhãn cho trình đọc màn hình và tooltip; mắt thấy nhãn ngắn "Auto" và
     // màu của công tắc.
     var aria = tw(stateKey(row)) + " · " + tw("resonance.t0_toggle_aria", { name: row.name || row.slug });
-    // 0.142.0: nhãn ngắn "Auto" và công tắc nhỏ nằm TRONG thẻ trợ lý (góc dưới phải). Bật màu cam Javis, tắt xám; trạng
+    // 0.142.0: nhãn ngắn "Auto" và công tắc nhỏ nằm TRONG thẻ trợ lý (góc dưới phải). Bật màu cam Hana, tắt xám; trạng
     // thái đọc được bằng chữ qua aria và tooltip, không chỉ bằng màu. Đang lưu thì khoá và nói "Đang lưu".
     return '<label class="ws-rs ws-auto' + (on ? " is-on" : "") + (o.saving ? " is-saving" : "") + '" title="' + esc(aria) + '">' +
       '<span class="ws-rs-text">' + esc(o.saving ? label : tw("resonance.auto_label")) + "</span>" +
@@ -188,7 +188,7 @@
      the assistant's column. People never used it; lessons are handled in chat with the javis_memory tool. Method
      lessons still surface as cards in the chat itself (chat-resonance.js). */
 
-  /* Khối trên trang Cài đặt (T0): chỉ còn tóm tắt và đường sang trang Cộng sự, nơi bật, tắt từng trợ lý. Trợ lý mất
+  /* Khối trên trang Cài đặt (T0): chỉ còn tóm tắt và đường sang trang Trợ lý, nơi bật, tắt từng trợ lý. Trợ lý mất
      file vẫn được liệt kê bằng chữ để thấy; mã mồ côi; mục tiêu chờ gán kèm ô chọn trợ lý. */
   function settingsHtml(data, unassigned) {
     var d = data || {};
@@ -366,7 +366,7 @@
       }).catch(function () {}).then(function () { busy = false; });
     }
     host.addEventListener("click", function (ev) {
-      // T0: bật, tắt từng trợ lý ở trang Cộng sự; trang Cài đặt chỉ đưa đường sang đó.
+      // T0: bật, tắt từng trợ lý ở trang Trợ lý; trang Cài đặt chỉ đưa đường sang đó.
       var go = ev.target && ev.target.closest && ev.target.closest(".rsa-goto-ws");
       // Mở đúng tab Trợ lý (JavisNav.go thì rơi vào tab đang nhớ dở, có thể là Quy trình).
       if (go) {

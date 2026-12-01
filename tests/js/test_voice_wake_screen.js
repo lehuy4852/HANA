@@ -1,8 +1,8 @@
 /* Im lâu thì ngắt, nói là nối lại; giữ màn hình sáng khi gọi (0.65.22).
 
-   Hai lỗi chủ dự án báo 01/10: (1) gọi "Javis" sau khi cuộc gọi ChatGPT Live ngắt vì im thì không
+   Hai lỗi chủ dự án báo 01/10: (1) gọi "Hana" sau khi cuộc gọi ChatGPT Live ngắt vì im thì không
    nối lại được, vì trình duyệt chép tên thành "David"; (2) trên iPhone (app mở từ màn hình chính),
-   màn hình tắt giữa cuộc gọi là Javis không nghe, không đáp. Chủ chốt: bỏ công tắc Tập trung, im 30
+   màn hình tắt giữa cuộc gọi là Hana không nghe, không đáp. Chủ chốt: bỏ công tắc Tập trung, im 30
    giây thì ngắt, câu nói thật là nối lại (không cần tên, không dùng Groq), và giữ màn hình sáng.
 
    Chạy: node tests/js/test_voice_wake_screen.js
@@ -84,7 +84,7 @@ const { create } = require("../../dashboard/screen-awake.js");
   assert.ok(!/id="vcFocus"/.test(html) && !/vcFocus/.test(con), "the Focus switch is gone from Settings");
   assert.ok(!("settings.vc_focus" in vi) && !("settings.vc_focus_hint" in en));
   assert.ok(!/gọi/i.test(vi["call.waiting_wake"]) && /nói/.test(vi["call.waiting_wake"]), "the call bar says: just speak");
-  assert.ok(!/say "?Javis/i.test(en["call.waiting_wake"]));
+  assert.ok(!/say "?Hana/i.test(en["call.waiting_wake"]));
   // 0.65.24: lúc chờ, câu trọn ý chốt sau 0,7 giây; câu dở dang giữ độ chờ dài của đạo diễn.
   assert.match(app, /endpointDelay: text => doTreChotCauCho\(text\)/);
   const fnSrc = app.slice(app.indexOf("const CHOT_CAU_CHO_MS"), app.indexOf("function noiSom()"));

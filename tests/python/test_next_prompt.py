@@ -1,12 +1,12 @@
-"""The suggested next message once Javis has answered (2026-11-07).
+"""The suggested next message once Hana has answered (2026-11-07).
 
     python tests/run.py next_prompt
 
 Owner, 2026-11-07: Claude shows a likely next message grey in the empty chat box after it answers, and Tab fills it
 in; "em xem có thêm được vào javis không?". No network: the background brain (`next_prompt._ASK`) and the quick API
-call are fakes. Pins: nothing is asked until Javis has said something; the prompt carries the chat, newest last, with
+call are fakes. Pins: nothing is asked until Hana has said something; the prompt carries the chat, newest last, with
 hidden JAVIS_* blocks dropped and long replies cut from the front (the end holds the question); the quick API key goes
-first and the background brain is the fallback; an odd answer ("KHONG", a paragraph, a reply in Javis's voice with a
+first and the background brain is the fallback; an odd answer ("KHONG", a paragraph, a reply in Hana's voice with a
 lead) gives no suggestion; the long dash never comes out; results are cached; the switch in settings turns it off;
 the routes never error; main.py runs it on the BACKGROUND model in the no-tool sandbox.
 
@@ -101,7 +101,7 @@ check("only the last 6 messages go", len(next_prompt.shape_context([{"role": "us
 # ---- nothing to suggest yet ----
 seen.clear()
 check("empty chat: no suggestion, no call", run({}, []) == {"text": "", "source": ""} and not seen)
-check("the owner spoke last (Javis has not answered): no call",
+check("the owner spoke last (Hana has not answered): no call",
       run({}, CHAT[:1]) == {"text": "", "source": ""} and not seen)
 check("odd context (not a list) is no context", run({}, "x")["text"] == "")
 

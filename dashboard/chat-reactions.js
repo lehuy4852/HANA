@@ -1,4 +1,4 @@
-/* Sáu reaction trên câu trả lời ở chat riêng (trang Trò chuyện chính và trang Cộng sự), T2 0.154.0.
+/* Sáu reaction trên câu trả lời ở chat riêng (trang Trò chuyện chính và trang Trợ lý), T2 0.154.0.
 
    Hợp đồng: docs/dev/team-chat-t2-contract.md mục 4 và 6. Bảng emoji, chip, bộ chọn, trạng thái lấy từ reactions.js; file
    này chỉ nối chúng vào bong bóng trả lời của #chatArea (app.js gọi):
@@ -340,7 +340,7 @@
       });
     }
     // Phone (0.216.0, owner): swipe a message to the left to quote it, like Zalo. It presses the message's own Quote
-    // button, so the quote is exactly what that button takes (the whole message, Javis's original markdown).
+    // button, so the quote is exactly what that button takes (the whole message, Hana's original markdown).
     var SW = typeof window !== "undefined" && window.JavisMsgSwipe;
     if (SW) {
       SW.bind(root, {

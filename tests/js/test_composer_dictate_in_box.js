@@ -112,10 +112,10 @@ els.hudVoice.dispatchEvent({ type: "click", target: { closest: () => els.sendBtn
   preventDefault() {}, stopPropagation() {} });
 check("send while recording stops first, nothing sent yet", engine.stopped === 1 && sent === 0);
 engine.opts.onState("transcribing");
-engine.opts.onText("Gửi luôn nhé Javis.", true);
+engine.opts.onText("Gửi luôn nhé Hana.", true);
 check("send: still not sent while the sentence is rewritten", sent === 0);
 engine.opts.onState("idle");
-check("send: the REWRITTEN sentence is what is sent", sent === 1 && sentValue === "Gửi luôn nhé Javis.");
+check("send: the REWRITTEN sentence is what is sent", sent === 1 && sentValue === "Gửi luôn nhé Hana.");
 
 // Phones keep the words for the end (owner, 2026-11-05).
 [["iPhone", IPHONE], ["Android phone", ANDROID]].forEach(([name, ua]) => {

@@ -1,4 +1,4 @@
-"""Windows mở Javis như một app - bản đối xứng của bộ launcher macOS (PR #3).
+"""Windows mở Hana như một app - bản đối xứng của bộ launcher macOS (PR #3).
 
     python tests/run.py windows_launcher
 
@@ -22,6 +22,7 @@ def check(ten, cond, them=""):
         _fails.append(ten)
 
 
+# Packaging is not rebranded yet (later stage): the launcher at the repo root is still "JAVIS OS.bat".
 BAT = ROOT / "JAVIS OS.bat"
 AS_BAT = ROOT / "javis-autostart.bat"
 AS_PS1 = ROOT / "javis-autostart.ps1"
@@ -49,7 +50,7 @@ check("cd /d về thư mục script trước (không tin working directory kế 
 
 # ---- autostart ----
 # 0.306.0: autostart ghi CHUNG một mục với nút trong dashboard (HKCU Run "JavisOS"), không còn shortcut trong
-# Startup: hai mục cùng bật là lúc đăng nhập hai bản Javis giành nhau cổng 7777.
+# Startup: hai mục cùng bật là lúc đăng nhập hai bản Hana giành nhau cổng 7777.
 check("autostart ghi HKCU Run (không cần admin), cùng tên với dashboard",
       "CurrentVersion\\Run" in ps1 and '$Name = "JavisOS"' in ps1)
 check("lệnh trỏ wscript + start-javis.vbs /open (chạy nền rồi mở dashboard)",

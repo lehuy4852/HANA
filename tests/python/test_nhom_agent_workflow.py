@@ -9,7 +9,7 @@ chỉ có một danh sách phẳng - tìm bằng mắt. Skill đã có field `gr
 Ba điểm đáng canh, vì cả ba đều hỏng ÂM THẦM:
 
 1. MỘT field cho cả ba loại. Nếu agent gọi là `category` còn skill gọi là `group` thì trang
-   Studio, chỉ mục `Javis/index.md` và AI lúc tự tạo năng lực sẽ hiểu khác nhau về cùng một
+   Studio, chỉ mục `Hana/index.md` và AI lúc tự tạo năng lực sẽ hiểu khác nhau về cùng một
    thứ, và không có lỗi nào bật lên.
 
 2. File CŨ (viết trước bản này) không có `group`. Nó phải rơi về "Chung" chứ không được biến
@@ -118,7 +118,7 @@ _, meta, _ = luu("agents", name="Viet email", role="Soạn email chăm khách",
 check("agent: lưu lại lần hai không làm mất nhóm", meta.get("group") == "Marketing", meta)
 
 # ============================================================
-# 3. Chỉ mục Javis/index.md: xếp theo nhóm cho CẢ BA loại
+# 3. Chỉ mục Hana/index.md: xếp theo nhóm cho CẢ BA loại
 # ============================================================
 caps = main._gather_capabilities(BRAIN)
 check("caps: agent mang theo tag (0.100.0)", all(isinstance(a.get("tags"), list) for a in caps["agents"]))

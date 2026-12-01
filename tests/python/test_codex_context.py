@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory(prefix="javis-codex-context-") as tmp:
     store._conn.close()
 
     # 2) Lượt mới và lượt resume dựng đúng argv theo CLI chính thức.
-    cli = CodexCLI(cwd=tmp, model="gpt-test", instructions="Bạn là Javis.")
+    cli = CodexCLI(cwd=tmp, model="gpt-test", instructions="Bạn là Hana.")
     cli.cli_path = "codex"
     cli.profile = "javis"
     fresh_args = cli._build_args()
@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory(prefix="javis-codex-context-") as tmp:
         {"role": "assistant", "content": "Tôi đã ghi nhớ tên Sao Mai."},
     ]
     prompt = compaction.codex_bootstrap_prompt(history, "Tên dự án là gì?", max_chars=4000)
-    check("bootstrap: có lịch sử hai vai", "<User>" in prompt and "<Javis>" in prompt)
+    check("bootstrap: có lịch sử hai vai", "<User>" in prompt and "<Hana>" in prompt)
     check("bootstrap: giữ yêu cầu hiện tại", prompt.endswith("Tên dự án là gì?"))
     check("bootstrap: không vượt trần khi current ngắn", len(prompt) <= 4000)
 

@@ -20,7 +20,7 @@ import unicodedata
 PAGES = (
     "home", "chat", "settings", "workspace", "teams", "skills", "chatbots", "conversations", "files",
     "terminal", "coding", "tasks", "webhooks", "learn", "models", "channels", "mcp", "plugins",
-    "packs", "logs", "account", "usage", "logins", "pet", "share",
+    "packs", "logs", "account", "usage", "logins", "pet", "share", "start",
 )
 
 # Bí danh người dùng hay nói, ánh xạ về id trang. Thường hoá không dấu trước khi tra, nên viết
@@ -36,7 +36,10 @@ ALIASES = {
     "goi": "packs", "kho": "packs", "store": "packs", "pack": "packs", "javis store": "packs",
     "kenh": "channels", "telegram": "channels", "zalo": "channels",
     "muc dung": "usage", "token": "usage", "chi phi": "usage",
-    "tro chuyen": "chat", "hoi thoai": "chat", "trang chu": "home", "javis": "home",
+    "tro chuyen": "chat", "hoi thoai": "chat", "trang chu": "start", "viec lam san": "start", "home page": "start", "start": "start",
+    "doi ai": "workspace", "nhom tro ly": "teams", "ai team": "workspace", "so do bo nho": "home", "memory map": "home",
+    "kho tien ich": "packs", "bo nao ai": "models", "kenh nhan tin": "channels",
+    "javis": "home", "hana": "start",
     "do thi": "home", "graph": "home", "mang no ron": "home", "mang no-ron": "home", "neural network": "home", "khoang nao": "home", "do thi tri thuc": "home",
     "linh vat": "pet", "mascot": "pet", "con pet": "pet", "pet": "pet", "thu cung": "pet",
     "chia se": "share", "share": "share", "link chia se": "share", "duong link": "share",
@@ -71,7 +74,7 @@ ALIASES = {
     # Tab đổi tên "Tài khoản bot" -> "Kênh của bot" (0.64.80); tên cũ giữ để lệnh quen tay không chết.
     "kenh cua bot": "conversations", "kenh bot": "conversations",
     "tao chatbot": "chatbots",
-    # Trang Trợ lý và Quy trình gộp thành Cộng sự ở 0.59.0, bí danh cũ giữ để lệnh nói quen tay
+    # Trang Trợ lý và Quy trình gộp thành Trợ lý ở 0.59.0, bí danh cũ giữ để lệnh nói quen tay
     # không chết.
     "cong su": "workspace", "workspace": "workspace", "tro ly va quy trinh": "workspace",
     # Id trang số nhiều cũ (trước 0.59.0) - prompt/bookmark cũ gọi thẳng "agents"/"workflows"
@@ -83,7 +86,8 @@ ALIASES = {
 
 # Bí danh chỉ khớp khi CẢ CÂU (sau khi bỏ "mở", "trang"...) đúng bằng nó, không khớp cụm con. "nhom" khớp cụm con thì cướp
 # mọi câu nói về nhóm thanh bên ("nhóm việc" -> Việc, "nhóm code" -> Code), làm hỏng lệnh nói quen tay (review 0.140.0).
-_EXACT_PAGE = {"nhom": "teams"}
+# HANA: "trang chu" la ten trang mac dinh, nhung chu "trang " bi lot nhu tien to nen chi con "chu"; khop DUNG ca cau o day.
+_EXACT_PAGE = {"nhom": "teams", "chu": "start"}
 
 # Nhóm trên thanh bên = RAIL_GROUPS trong dashboard/console.js (khoá `id`) và GROUPS trong
 # dashboard/ui-actions.js. Mở NHÓM khác mở TRANG: người dùng hay muốn bung phần đang gập để

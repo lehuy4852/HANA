@@ -12,11 +12,11 @@ chờ rất lâu rồi nhận đúng hai dòng này trên dashboard:
 
 Chuỗi nhân quả, đọc từ dưới lên:
   1. `claude` lúc khởi động phải đấu XONG mọi MCP server rồi mới nhận việc.
-  2. Nó đấu vào hub Javis, hub trả tool bằng `mcp_client.discover_resolved`.
+  2. Nó đấu vào hub Hana, hub trả tool bằng `mcp_client.discover_resolved`.
   3. Hàm đó dò TUẦN TỰ từng connection, mỗi connection được chờ hết trần của transport
      (http 60s, stdio 90s lúc init). Chục connector là tổng thời gian tính bằng phút.
   4. Agent SDK chỉ chờ control request `initialize` đúng 60 giây rồi ném exception.
-  5. Javis in nguyên chuỗi tiếng Anh đó ra cho người dùng.
+  5. Hana in nguyên chuỗi tiếng Anh đó ra cho người dùng.
 
 Ba chỗ đều sai nên test khoá cả ba: dò song song có trần từng nguồn (bước 3), nới trần chờ
 khởi động (bước 4), và dịch lỗi ra câu chỉ được việc phải làm (bước 5).
@@ -154,7 +154,7 @@ check("ghi đúng env mà SDK đọc, đơn vị mili giây",
 
 _sach()
 os.environ["JAVIS_CLAUDE_INIT_TIMEOUT"] = "900"
-check("đặt biến Javis → theo người dùng", eng.ap_tran_khoi_dong() == 900.0)
+check("đặt biến Hana → theo người dùng", eng.ap_tran_khoi_dong() == 900.0)
 check("env SDK đi theo", os.environ.get("CLAUDE_CODE_STREAM_CLOSE_TIMEOUT") == "900000")
 
 _sach()

@@ -12,7 +12,7 @@ Bối cảnh 0.59.16. _auth_guard quyết định "đường này có công khai
     -> router vẫn chọn                /agents -> endpoint thật chạy, KHÔNG cần đăng nhập
 
 Đo thật ngày 16/09 trên chính app này (uvicorn + socket thô, và cả TestClient): request đó
-trả 200 kèm danh sách trợ lý thay vì 401. Tức mọi Javis mở ra Internet (VPS, Docker, bất cứ
+trả 200 kèm danh sách trợ lý thay vì 401. Tức mọi Hana mở ra Internet (VPS, Docker, bất cứ
 máy nào đặt mật khẩu) đều bị đọc và ghi API không cần đăng nhập, chỉ bằng một header.
 
 Hai lớp canh, test cả hai:

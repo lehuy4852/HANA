@@ -185,7 +185,7 @@ check("RV2 qua route: đề xuất hết hạn trả 409 expired, cấu hình br
       code == 409 and body.get("conflict") == "expired" and (body.get("lesson") or {}).get("status") == "expired"
       and store.presentation(KEY, AGENT["agent_key"]).get("notice_detail") == "brief", (code, body.get("conflict")))
 
-# UI1 (soi giao diện trên sandbox): trang vẽ tin không biết chắc phiên đang mở (trang Cộng sự vừa đổi trợ lý thì
+# UI1 (soi giao diện trên sandbox): trang vẽ tin không biết chắc phiên đang mở (trang Trợ lý vừa đổi trợ lý thì
 # phiên "hiện tại" còn là phiên cũ), nên chỉ gửi khoá báo cáo và mục tiêu của khối thẻ, phiên trống.
 rec3 = SS.report_receipt_by_message(SID, int(m3.split(":")[2]))
 trio = {"session_id": "", "report": rec3["report_key"], "goal_id": rec3["goal_id"]}

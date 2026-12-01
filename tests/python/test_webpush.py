@@ -4,11 +4,11 @@
 
 Vì sao có file này
 ==================
-Javis tự mã hoá Web Push thay vì cài `pywebpush` - gói đó kéo theo `http-ece`, thứ chỉ phát
-hành dạng mã nguồn và phải biên dịch lúc cài, tức là có máy sẽ cài Javis không lên được.
+Hana tự mã hoá Web Push thay vì cài `pywebpush` - gói đó kéo theo `http-ece`, thứ chỉ phát
+hành dạng mã nguồn và phải biên dịch lúc cài, tức là có máy sẽ cài Hana không lên được.
 Đổi lại, phần mã hoá thành TRÁCH NHIỆM CỦA MÌNH, và nó là loại code hỏng rất im: sai một
 bước dẫn khoá thì hàm vẫn trả về đủ byte, server đẩy vẫn nhận 201, chỉ có trình duyệt là
-lặng lẽ không hiện gì. Không ai truy ra được từ phía Javis.
+lặng lẽ không hiện gì. Không ai truy ra được từ phía Hana.
 
 Nên test này không kiểm "có ra bytes". Nó kiểm ba thứ THẬT:
 
@@ -61,13 +61,13 @@ ua_pub = ua.public_key().public_bytes(serialization.Encoding.X962,
                                       serialization.PublicFormat.UncompressedPoint)
 p256dh = webpush.b64u(ua_pub)
 auth = webpush.b64u(os.urandom(16))
-tin = "Javis: doanh thu hôm nay 12 đơn 🎉".encode("utf-8")
+tin = "Hana: doanh thu hôm nay 12 đơn 🎉".encode("utf-8")
 
 body = webpush.ma_hoa(tin, p256dh, auth)
 check("giải mã ngược ra ĐÚNG bản gốc (ECDH+HKDF+AESGCM khớp cả hai chiều)",
       webpush.giai_ma(body, ua, auth) == tin)
 check("giữ nguyên tiếng Việt có dấu và emoji",
-      webpush.giai_ma(body, ua, auth).decode("utf-8") == "Javis: doanh thu hôm nay 12 đơn 🎉")
+      webpush.giai_ma(body, ua, auth).decode("utf-8") == "Hana: doanh thu hôm nay 12 đơn 🎉")
 
 check("khung RFC8188 - salt 16 byte", len(body[:16]) == 16)
 check("khung RFC8188 - record size 4096", struct.unpack("!L", body[16:20])[0] == 4096)
@@ -177,7 +177,7 @@ _GiaClient.ma_tra = {sub2["endpoint"]: 410}      # 410 = đăng ký đã chết
 httpx.AsyncClient = _GiaClient
 try:
     da_gui, da_don, chi_tiet = asyncio.new_event_loop().run_until_complete(
-        webpush.gui_het("Javis", "Doanh thu hôm nay 12 đơn", "/?mo_thu=abc", tag="javis-abc"))
+        webpush.gui_het("Hana", "Doanh thu hôm nay 12 đơn", "/?mo_thu=abc", tag="javis-abc"))
 finally:
     httpx.AsyncClient = that_client
 
@@ -203,7 +203,7 @@ check("Content-Type là octet-stream", h.get("Content-Type") == "application/oct
 # Đóng vai trình duyệt mở gói ra.
 mo = json.loads(webpush.giai_ma(goi["body"], ua, auth).decode("utf-8"))
 check("CANARY: trình duyệt giải mã ra ĐÚNG nội dung đã gửi",
-      mo["title"] == "Javis" and mo["body"] == "Doanh thu hôm nay 12 đơn", mo)
+      mo["title"] == "Hana" and mo["body"] == "Doanh thu hôm nay 12 đơn", mo)
 # Không có url thì bấm vào thông báo chỉ mở trang chủ, người dùng lại phải tự đi tìm.
 check("gói mang theo đường về đúng mẩu thư", mo["url"] == "/?mo_thu=abc", mo.get("url"))
 check("gói mang tag để tin mới ĐÈ tin cũ, không xếp chồng", mo["tag"] == "javis-abc")

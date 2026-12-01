@@ -1,4 +1,4 @@
-// 0.142.0, chủ repo yêu cầu 14/10/2026 sau khi xem trang Cộng sự:
+// 0.142.0, chủ repo yêu cầu 14/10/2026 sau khi xem trang Trợ lý:
 // - thẻ trợ lý có GIỜ NHẮN GẦN NHẤT cùng hàng tên (như danh sách chat);
 // - cột phải (Lịch sử, Công việc, Cài đặt) MẶC ĐỊNH ẨN ở màn rộng, bấm nút là hiện, lựa chọn được nhớ;
 // - cột danh sách rộng hơn và KÉO ĐƯỢC ở đường biên (cả cột phải), nhớ bề rộng;

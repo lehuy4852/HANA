@@ -432,7 +432,7 @@ class DashboardContextCapture:
         _check_path(expected)
         # No global instruction/settings contents, auth or foreign transcripts are
         # read. Presence itself is unsupported, never interpreted as permission.
-        # Native discovery has its own sources in addition to Javis catalogs.
+        # Native discovery has its own sources in addition to Hana catalogs.
         # Presence is unsupported even if a cache currently calls it disabled:
         # capture cannot run its loader or inspect potentially private contents.
         discovery = ("skills", "agents", "plugins", "commands", "output-styles")
@@ -624,7 +624,7 @@ class DashboardContextCapture:
         if not all((root / layout[key]).is_dir() for key in ("agents", "workflows")):
             raise ValueError("unsupported_dashboard_unwarmed_sync")
         content += host.main_prompt_rendering.render_agentic_paths(str(root), root / layout["agents"], root / layout["workflows"],
-                                                                  root / "Javis/loops", root / layout["skills"])
+                                                                  root / "Hana/loops", root / layout["skills"])
         caps = {**catalog["capabilities"], "plugins": plugins["plugins"]}
         latest = sql["latest_workflow"]
         latest_line = ""
@@ -692,7 +692,7 @@ class DashboardContextCapture:
             if path not in sources.files:
                 sources.code(filename)
         # Brain-native owner rules are additive protected instructions, distinct
-        # from Javis kernel and memory. Imports need an explicit future resolver.
+        # from Hana kernel and memory. Imports need an explicit future resolver.
         protected = []
         for relative in ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md", ".claude/CLAUDE.local.md"):
             text = sources.read(root, relative, protected=True)

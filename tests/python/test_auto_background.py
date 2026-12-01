@@ -4,15 +4,15 @@
 
 Users reported the plan allowance draining while they were not typing. The owner's decisions, pinned here:
 
-1. The background model is on AUTOMATIC unless picked by hand. Javis reads the provider's own model list once, with
-   the main brain, and keeps two picks: `light` for the work Javis starts itself, `mid` for handed-over jobs. No
+1. The background model is on AUTOMATIC unless picked by hand. Hana reads the provider's own model list once, with
+   the main brain, and keeps two picks: `light` for the work Hana starts itself, `mid` for handed-over jobs. No
    table of model names: an id the provider did not list is dropped, "not sure" means MAIN's model.
 2. It picks again only when that list changed, and never replaces a model picked by hand.
 3. Self-learning learns memories and wiki notes only by default. It runs 15 minutes after the brain's LAST event
    (one pass per conversation, every new turn read once), there is no daily cap, and a day with no event learns
    nothing.
 4. Text-only side calls send neither the claude_code preset nor a tool schema.
-5. Past 80% of the plan's 5-hour window, the work Javis starts itself waits for the reset.
+5. Past 80% of the plan's 5-hour window, the work Hana starts itself waits for the reset.
 
 No network, no engine: the model list and the main brain are fakes.
 """
@@ -134,7 +134,7 @@ AUTO = dict(M, auxiliary={"auto": True, "reasoning": "low"},
             auto_background={"openai-oauth": {"light": "gpt-9-luna", "mid": "gpt-9-vela", "sig": "s"}})
 check("Automatic, handed-over work: MAIN's provider, the mid pick",
       mr.background_spec(AUTO) == {"provider": "openai-oauth", "model": "gpt-9-vela", "reasoning": "low", "auto": True})
-check("Automatic, Javis's own work: the light pick", mr.background_spec(AUTO, "light")["model"] == "gpt-9-luna")
+check("Automatic, Hana's own work: the light pick", mr.background_spec(AUTO, "light")["model"] == "gpt-9-luna")
 check("no pick yet: MAIN's own model, as before",
       mr.background_spec(dict(AUTO, auto_background={}), "light")["model"] == "gpt-9-terra")
 check("an empty slot falls back to MAIN's model, the other slot still applies",
@@ -148,7 +148,7 @@ check("a model picked by hand runs for every tier, picks ignored",
       mr.background_spec(BY_HAND, "light")["model"] == "llama" and mr.background_spec(BY_HAND)["provider"] == "groq"
       and mr.background_spec(BY_HAND)["auto"] is False)
 
-check("Javis's own work is the light tier", all(aux_engine.tier_for_tag(t) == "light" for t in
+check("Hana's own work is the light tier", all(aux_engine.tier_for_tag(t) == "light" for t in
       ("learn", "next-prompt", "reply-policy", "habit-coach", "incident-triage", "agent-judge", "auto-learning", "curator")))
 check("handed-over work is the mid tier", all(aux_engine.tier_for_tag(t) == "mid" for t in
       ("reminder", "loop", "workflow", "ingest", "dispatch:abc:run", "", None, "learned-mirror")))
@@ -279,10 +279,10 @@ check("the Models page is told it is Automatic, with both models",
       view["background"].get("auto") is True and "light" in view["background"])
 
 # ============================================================
-# 4. plan_limits.side_pause and the pause of Javis's own work
+# 4. plan_limits.side_pause and the pause of Hana's own work
 # ============================================================
 plan_limits.ghi("codex", {"five_hour": {"pct": 85, "resets_at": int(time.time()) + 3600}})
-check("85% of the 5-hour window: Javis's own work waits", plan_limits.side_pause("openai-oauth")["paused"] is True)
+check("85% of the 5-hour window: Hana's own work waits", plan_limits.side_pause("openai-oauth")["paused"] is True)
 check("main reports the pause with a reason", "85" in main._side_work_paused())
 plan_limits.ghi("codex", {"five_hour": {"pct": 79, "resets_at": int(time.time()) + 3600}})
 check("79%: it runs", plan_limits.side_pause("openai-oauth")["paused"] is False and main._side_work_paused() == "")
@@ -305,7 +305,7 @@ plan_limits.ghi("codex", {"five_hour": {"pct": 10, "resets_at": int(time.time())
 # ============================================================
 lf = main.learn_feature
 cfg = lf.read_config()
-check("out of the box Javis learns memories and wiki notes, not skills",
+check("out of the box Hana learns memories and wiki notes, not skills",
       cfg["capabilities"]["memory"] and cfg["capabilities"]["wiki"] and cfg["capabilities"]["skill"] is False)
 check("the one-time migrations are recorded", cfg["_migrations"].get("skill_learning_off") is True
       and cfg["_migrations"].get("idle_15_minutes") is True)

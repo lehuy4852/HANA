@@ -5,21 +5,21 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "javis-cli"
 version = "0.17.0"
-description = "Javis CLI - nói chuyện với Javis OS từ terminal"
+description = "Hana CLI - nói chuyện với Hana từ terminal"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Javis OS" }]
+authors = [{ name = "Hana" }]
 keywords = ["javis", "cli", "ai", "agent", "second-brain"]
 
 # CHỈ httpx. Đây là một luật, không phải sự tình cờ: gói này phải cài được trên máy chưa từng
-# có Javis, và mọi thứ kéo thêm (fastapi, uvicorn, rich...) đều là thứ người dùng phải tải về
+# có Hana, và mọi thứ kéo thêm (fastapi, uvicorn, rich...) đều là thứ người dùng phải tải về
 # chỉ để gõ một câu hỏi. Có test canh đúng danh sách này.
 dependencies = ["httpx>=0.24"]
 
 [project.urls]
-Homepage = "https://github.com/blogminhquy/javis-os"
-Documentation = "https://github.com/blogminhquy/javis-os/blob/main/docs/dev/2026-08-cli-spec.md"
+Homepage = "https://hana.invalid/javis-os"
+Documentation = "https://hana.invalid/javis-os/blob/main/docs/dev/2026-08-cli-spec.md"
 
 [project.scripts]
 javis = "javis_cli.__main__:main"

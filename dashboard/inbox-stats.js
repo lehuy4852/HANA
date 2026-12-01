@@ -6,7 +6,7 @@
  * new ones, first-answer speed of the A.I. against yours, your own answers, chats waiting for you), customer messages
  * per hour, then two single-series bar lists: A.I. answers per channel and per bot (GET /conversations/insights).
  *
- * 0.401.0 (owner, 2026-10-29: "ở nick Javis Vũ anh không trả lời tý nào mà nó tính 45% câu do A.I. lo"): one account's
+ * 0.401.0 (owner, 2026-10-29: "ở nick Hana Vũ anh không trả lời tý nào mà nó tính 45% câu do A.I. lo"): one account's
  * hand replies were lowering another account's A.I. share. An account picker keeps one account (remembered in this
  * browser), and the per-channel list became a per-account one: A.I. and hand replies side by side with the A.I. share.
  *

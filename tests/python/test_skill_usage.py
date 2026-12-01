@@ -51,8 +51,8 @@ check("bump slug khác không đè slug cũ", u.get("viet-email", {}).get("use_c
 check("bump slug khác tạo bản ghi riêng", u.get("skill-khac", {}).get("use_count") == 1)
 
 # ---- đúng vị trí ----
-check("sidecar nằm ở Javis/skill-usage.json",
-      skill_usage.usage_path(_ROOT) == _ROOT / "Javis" / "skill-usage.json")
+check("sidecar nằm ở Hana/skill-usage.json",
+      skill_usage.usage_path(_ROOT) == _ROOT / "Hana" / "skill-usage.json")
 check("sidecar thật sự tồn tại trên đĩa", skill_usage.usage_path(_ROOT).is_file())
 
 # ---- file hỏng: KHÔNG được làm gãy ----
@@ -66,7 +66,7 @@ except Exception as e:
 
 # ---- brain root KHÔNG ghi được: vẫn không raise ----
 # Mẹo: lấy một FILE thường rồi truyền vào như thể nó là brain root. _write_atomic sẽ
-# mkdir("<file>/Javis") → OS ném NotADirectoryError/FileExistsError trên MỌI nền tảng.
+# mkdir("<file>/Hana") → OS ném NotADirectoryError/FileExistsError trên MỌI nền tảng.
 # KHÔNG dùng đường dẫn kiểu "/khong/ton/tai": trên Windows "/" resolve theo ổ đĩa hiện
 # tại nên mkdir THÀNH CÔNG, nhánh except không bao giờ chạy (test rởm) và còn ghi rác ra
 # đĩa thật. CI ở đây là win32 nên đây là lỗi thật, không phải khác biệt lý thuyết.
@@ -80,7 +80,7 @@ except Exception as e:
     check(f"brain root không ghi được → bump nuốt lỗi, không raise (raised {e!r})", False)
 check("brain root không ghi được → read_usage trả {}", skill_usage.read_usage(_BOGUS_ROOT) == {})
 check("brain root không ghi được → không có gì được tạo dưới file đó",
-      _BOGUS_ROOT.is_file() and not (_BOGUS_ROOT / "Javis").exists())
+      _BOGUS_ROOT.is_file() and not (_BOGUS_ROOT / "Hana").exists())
 os.unlink(_bogus_file)
 
 # ---- gọi song song: _LOCK phải serialize read-modify-write, KHÔNG được mất bump nào ----
@@ -216,7 +216,7 @@ check("slug sai → KHÔNG tạo bản ghi rác cho slug đó", "slug-khong-ton-
 check("slug sai → không đếm nhầm sang skill khác (use_count không đổi)",
       _u.get(_HUB_SLUG, {}).get("use_count") == 2)
 
-# sidecar hỏng (Javis/ bị 1 FILE THƯỜNG chiếm chỗ → mkdir thất bại khi bump ghi) → việc nạp
+# sidecar hỏng (Hana/ bị 1 FILE THƯỜNG chiếm chỗ → mkdir thất bại khi bump ghi) → việc nạp
 # skill KHÔNG ĐƯỢC gãy theo. Đây là hợp đồng chịu lỗi cốt lõi của skill_usage.bump.
 _HUB_ROOT2 = Path(tempfile.mkdtemp(prefix="javis-hubtest-broken-"))
 _HUB_SLUG2 = "skill-sidecar-hong"
@@ -224,13 +224,13 @@ _HUB_SKILL_DIR2 = _HUB_ROOT2 / "skills" / _HUB_SLUG2
 _HUB_SKILL_DIR2.mkdir(parents=True)
 _HUB_CONTENT2 = "---\nname: Demo2\ndescription: skill sidecar hong\ngroup: Test\n---\nNoi dung 2."
 (_HUB_SKILL_DIR2 / "SKILL.md").write_text(_HUB_CONTENT2, encoding="utf-8")
-(_HUB_ROOT2 / "Javis").write_text("chiem cho, khong phai thu muc", encoding="utf-8")
+(_HUB_ROOT2 / "Hana").write_text("chiem cho, khong phai thu muc", encoding="utf-8")
 
 _hub_tools2, _hub_route2 = mcp_hub._builtin_tools("auto", str(_HUB_ROOT2))
 _hub_handler2 = _hub_route2["javis_use_skill"]["call"]
 try:
     _out2 = asyncio.run(_hub_handler2({"name": _HUB_SLUG2}))
-    check("sidecar hỏng (Javis/ bị file chiếm chỗ) → handler vẫn trả nội dung thật, không raise",
+    check("sidecar hỏng (Hana/ bị file chiếm chỗ) → handler vẫn trả nội dung thật, không raise",
           _out2 == _HUB_CONTENT2)
 except Exception as e:
     check(f"sidecar hỏng → handler không raise (raised {e!r})", False)
@@ -310,8 +310,8 @@ if _list_skills is not None:
 # ---- sidecar là state runtime → phải bị gitignore + không lên mirror backup ----
 import git_brain  # noqa: E402
 
-check("_GITIGNORE có Javis/skill-usage.json", "Javis/skill-usage.json" in git_brain._GITIGNORE)
-check("_backup_skip bỏ qua sidecar", git_brain._backup_skip("brain/Javis/skill-usage.json") is True)
+check("_GITIGNORE có Hana/skill-usage.json", "Hana/skill-usage.json" in git_brain._GITIGNORE)
+check("_backup_skip bỏ qua sidecar", git_brain._backup_skip("brain/Hana/skill-usage.json") is True)
 check("_backup_skip KHÔNG bỏ nhầm skill thật",
       git_brain._backup_skip("brain/skills/viet-email/SKILL.md") is False)
 
@@ -322,7 +322,7 @@ _changed = git_brain._ensure_gitignore_lines(_gi_root)
 _txt = (_gi_root / ".gitignore").read_text(encoding="utf-8")
 check("reconcile báo có thay đổi", _changed is True)
 check("reconcile GIỮ dòng user tự thêm", "rieng-cua-toi/" in _txt)
-check("reconcile thêm dòng sidecar", "Javis/skill-usage.json" in _txt)
+check("reconcile thêm dòng sidecar", "Hana/skill-usage.json" in _txt)
 check("reconcile lần 2 là no-op", git_brain._ensure_gitignore_lines(_gi_root) is False)
 
 # Byte trên đĩa phải là LF: write_text không có newline="\n" sẽ dịch \n -> os.linesep (CRLF
@@ -359,7 +359,7 @@ if not git_brain.has_git():
 else:
     _lk_root = Path(tempfile.mkdtemp(prefix="javis-gilock-"))
     # brain CŨ: đã là repo, .gitignore cũ thiếu dòng sidecar (đúng ca brains/Brain Default)
-    (_lk_root / ".gitignore").write_text("Javis/learn-log/\n", encoding="utf-8", newline="\n")
+    (_lk_root / ".gitignore").write_text("Hana/learn-log/\n", encoding="utf-8", newline="\n")
     _git_q(_lk_root, "init")
     _git_q(_lk_root, "config", "user.email", "test@localhost")
     _git_q(_lk_root, "config", "user.name", "Test")
@@ -383,7 +383,7 @@ else:
     check("kẹt khoá → KHÔNG sinh commit nào (không cuốn index của learn đang chạy)",
           _n_after == _n_before)
     check("kẹt khoá → .gitignore trên đĩa VẪN được vá (git đọc ignore từ working tree)",
-          "Javis/skill-usage.json" in _txt_locked)
+          "Hana/skill-usage.json" in _txt_locked)
     # ensure_git_repo bị gọi THẲNG (không qua asyncio.to_thread) từ 2 handler async, mà
     # BrainLock.acquire() chờ bằng time.sleep CHẶN → chờ lâu = đóng băng CẢ event loop. Phải
     # fail nhanh (timeout=1.0), không dùng mặc định 30s. Ngưỡng 10s rộng rãi để không nhạy với

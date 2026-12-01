@@ -182,7 +182,7 @@ else:
     check("the command was stopped and forgets the token", claude_setup_token.poll() == {"waiting": False})
     check("account 1's token is untouched", cfgmod.read_settings()["model"]["claude_oauth_token"] == TOK1)
 
-    # A browser on the machine running Javis finishes it without a code: the poll keeps the token.
+    # A browser on the machine running Hana finishes it without a code: the poll keeps the token.
     os.environ["FAKE_MODE"] = "browser"
     r = c.post("/plan-accounts/login-start", json={"provider": CLAUDE, "label": "Home"}).json()
     aid5 = r.get("account_id")

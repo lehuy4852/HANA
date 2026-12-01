@@ -1,8 +1,8 @@
-"""Ô tìm ở cột lịch sử của một cộng sự chỉ được thấy hội thoại CỦA CỘNG SỰ ĐÓ.
+"""Ô tìm ở cột lịch sử của một trợ lý chỉ được thấy hội thoại CỦA TRỢ LÝ ĐÓ.
 
     python tests/run.py tim_theo_kenh
 
-Cột lịch sử trang Cộng sự dùng chính module của trang Trò chuyện (dashboard/sessions-ui.js) ở
+Cột lịch sử trang Trợ lý dùng chính module của trang Trò chuyện (dashboard/sessions-ui.js) ở
 chế độ lọc kênh. Danh sách thì `/sessions?channel=` lo từ trước, nhưng ô TÌM đi đường
 `/sessions/search` vốn quét cả brain - gõ một chữ vào đó mà nhảy ra hội thoại của người dùng
 với bộ não chính thì bấm vào là văng khỏi trợ lý đang mở.

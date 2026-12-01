@@ -2,7 +2,7 @@
 
 Bệnh (chủ repo báo 02/09, hai vợ chồng dùng chung một javis)
 ------------------------------------------------------------
-Javis chạy NHIỀU tiến trình `claude` song song (xem `_ACTIVE_PROCS` ở claude_cli, và
+Hana chạy NHIỀU tiến trình `claude` song song (xem `_ACTIVE_PROCS` ở claude_cli, và
 `_ACTIVE` ở claude_sdk_engine) mà không có gì xếp hàng chúng lại. Cả đám dùng chung ĐÚNG MỘT
 file `~/.claude/.credentials.json`.
 

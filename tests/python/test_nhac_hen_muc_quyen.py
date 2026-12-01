@@ -11,7 +11,7 @@ việc thì vẫn chưa ai làm.
 
 Chốt hướng (chủ repo, 2026-08-07): "Bỏ các quyền giúp anh, có cảnh báo là được." Rồi tới
 2026-09-10 chủ repo bỏ luôn luật an toàn "không giao tự động tiền/đơn/đăng bài/nhắn khách" trên
-toàn Javis: câu cảnh báo lúc tạo (`canh_bao`) và hộp cảnh báo đỏ trên form được gỡ, loop cũng
+toàn Hana: câu cảnh báo lúc tạo (`canh_bao`) và hộp cảnh báo đỏ trên form được gỡ, loop cũng
 mặc định toàn quyền như nhắc hẹn.
 
 Test này khoá ba thứ: mặc định toàn quyền, ba mức dựng engine khác nhau thật, và phần cảnh báo

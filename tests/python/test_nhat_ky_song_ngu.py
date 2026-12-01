@@ -35,7 +35,8 @@ vi = {r["version"]: r for r in main._parse_changelog(vi_md)}
 en = {r["version"]: r for r in main._parse_changelog(en_md)}
 ver = lambda v: tuple(int(x) for x in v.split("."))  # noqa: E731
 
-check("CHANGELOG.en.md đọc ra được phiên bản", len(en) >= 3, len(en))
+# Hana fork: nhật ký viết lại, bắt đầu từ một mục [1.0.0] (trước đây đòi ít nhất 3 bản của nhật ký cũ).
+check("CHANGELOG.en.md đọc ra được phiên bản", len(en) >= 1 and "1.0.0" in en and "1.0.0" in vi, (len(en), len(vi)))
 check("bản tiếng Anh không có phiên bản lạ (mọi bản đều có trong CHANGELOG.md)", set(en) <= set(vi), set(en) - set(vi))
 thieu = sorted((v for v in vi if ver(v) >= MOC and v not in en), key=ver, reverse=True)
 check("CHỐT: mọi phiên bản từ 0.66.0 trong CHANGELOG.md đều có bản tiếng Anh", not thieu,

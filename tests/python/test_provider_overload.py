@@ -1,4 +1,4 @@
-"""A model overloaded on the provider's side reads as such, and Javis waits long enough between tries (0.335.0).
+"""A model overloaded on the provider's side reads as such, and Hana waits long enough between tries (0.335.0).
 
     python tests/run.py provider_overload      (no network)
 

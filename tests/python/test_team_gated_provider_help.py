@@ -39,7 +39,7 @@ def test_no_full_mode_and_no_fixed_provider_list():
 
 def test_no_connected_choice_sends_to_models():
     msg = team_gate.unsupported_text("x")
-    assert "trang Models" in msg and "Thử lại" in msg and "Cộng sự" in msg
+    assert "trang Models" in msg and "Thử lại" in msg and "Trợ lý" in msg
 
 
 def test_at_most_three_choices():

@@ -3,7 +3,7 @@
     python tests/run.py claude_cho_viec_nen_0453 -v
 
 Reported from a Windows Server install: when a Claude Code turn started background work (a background shell, a
-sub-agent), the chat turn ended at the first answer and the follow-up that should pick up the result never came. Javis
+sub-agent), the chat turn ended at the first answer and the follow-up that should pick up the result never came. Hana
 disconnected at the first ResultMessage. The wait (claude_bg_wait.py) is wired into the owner's chat lane,
 claude_warm.query, which every dashboard chat turn takes; this test drives that lane. The fake client shares ONE message
 stream across receive_response() calls, like the SDK: a later call reads the messages after the first ResultMessage.
@@ -128,10 +128,10 @@ async def main():
     check("the last final carries both answers (the chat saves the last final)",
           f and "Đang render nền." in f[-1]["content"] and "out.mp4" in f[-1]["content"], f[-1] if f else None)
     check("the follow-up starts a new paragraph in the streamed text", "\n\n" in streamed(evs), streamed(evs))
-    check("Claude Code carried on by itself: Javis did not nudge", c.queries == ["render video"], c.queries)
+    check("Claude Code carried on by itself: Hana did not nudge", c.queries == ["render video"], c.queries)
     check("the connection closes once the work is done", c.closed)
 
-    # 2. Tasks done and Claude Code silent: Javis nudges it once.
+    # 2. Tasks done and Claude Code silent: Hana nudges it once.
     async def silent(q):
         await q.put(task("bg1"))
         await q.put(answer("Đang chạy test nền."))
@@ -145,7 +145,7 @@ async def main():
     c = Client(silent, on_nudge)
     with patch.object(eng, "BG_NUDGE_S", 0.1):
         evs = await run_case(c)
-    check("silent after the tasks finish: Javis asks Claude Code to carry on, once",
+    check("silent after the tasks finish: Hana asks Claude Code to carry on, once",
           len(c.queries) == 2 and c.queries[1] == eng.BG_NUDGE, c.queries)
     check("and the answer to the nudge is the turn's last final", finals(evs) and "Test xanh" in finals(evs)[-1]["content"])
 
@@ -157,7 +157,7 @@ async def main():
     evs = await run_case(c)
     check("no background task: one final, no wait, no nudge", len(finals(evs)) == 1 and c.queries == ["render video"])
 
-    # 4. The wait has a cap: still running at the cap, Javis says so and stops waiting.
+    # 4. The wait has a cap: still running at the cap, Hana says so and stops waiting.
     async def endless(q):
         await q.put(task("bg1"))
         await q.put(answer("Đang build."))
@@ -204,8 +204,13 @@ asyncio.run(main())
 import hashlib  # noqa: E402
 import json  # noqa: E402
 pin = json.loads((ROOT / "docs/superpowers/evidence/2026-10-25-m5-native-qualification-cli310.json").read_text())
-check("claude_sdk_engine.py stays byte for byte the qualified source (the wait lives in claude_bg_wait.py)",
-      hashlib.sha256((ROOT / "server/claude_sdk_engine.py").read_bytes()).hexdigest()
+# Hana fork: the rebrand changed only the brand word in this file's comments and messages (Javis -> Hana, 26 places).
+# The evidence file records the hash of the source that was really qualified, so it is left alone; putting the old
+# word back must give that source byte for byte. Any other edit to the engine still fails here.
+import re  # noqa: E402
+check("claude_sdk_engine.py stays byte for byte the qualified source apart from the brand word "
+      "(the wait lives in claude_bg_wait.py)",
+      hashlib.sha256(re.sub(rb"\bHana\b", b"Javis", (ROOT / "server/claude_sdk_engine.py").read_bytes())).hexdigest()
       == pin["source_hashes"]["claude_sdk_engine.py"])
 check("claude_bg_wait.py is not part of the qualified native profile", "claude_bg_wait.py" not in pin["source_hashes"])
 

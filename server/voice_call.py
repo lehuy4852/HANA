@@ -1,6 +1,6 @@
 """Chọn ĐƯỜNG GỌI cho nút mic (docs/dev/2026-10-voice-call-spec.md mục 3.1, 0.65.18).
 
-Bấm mic là gọi Javis. Cuộc gọi chạy bằng một trong ba đường, máy tự chọn theo thứ tự:
+Bấm mic là gọi Hana. Cuộc gọi chạy bằng một trong ba đường, máy tự chọn theo thứ tự:
   chatgpt - ChatGPT Live qua gói ChatGPT (Codex app-server, không cần key);
   api     - Live qua API key (Gemini Live, OpenAI Realtime, GPT-Live);
   basic   - Cơ bản: Web Speech + tai nghe lại + Làn nhanh hay bộ não chính + giọng Edge.
@@ -108,7 +108,7 @@ def select_call_engine(cfg: dict) -> dict:
     if chat_ok and chatgpt_account(cfg) is None:
         chat_ok, why = False, "quota"   # every ChatGPT account is out of quota until its reset time
     if chat_ok and choice == "auto" and not chatgpt_in_use_order(cfg):
-        # Issue 1315: Automatic keeps the previous path unless ChatGPT is one of the owner's brains. For Javis this is
+        # Issue 1315: Automatic keeps the previous path unless ChatGPT is one of the owner's brains. For Hana this is
         # "not connected on the Models page", so the settings card keeps its "connect ChatGPT on the Models page" hint.
         # Choosing ChatGPT Live by hand still runs on any working Codex sign-in.
         chat_ok, why = False, "no_login"

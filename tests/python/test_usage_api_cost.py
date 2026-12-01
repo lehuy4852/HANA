@@ -48,7 +48,7 @@ def reset_events():
 def section_record():
     reset_events()
     prices = up.load_prices()
-    check("price table has the id Javis sends to DeepSeek", up._khoa_gia("deepseek-flash", prices) == "deepseek-flash")
+    check("price table has the id Hana sends to DeepSeek", up._khoa_gia("deepseek-flash", prices) == "deepseek-flash")
     us.record("deepseek", "deepseek-flash", 1_000_000, 1_000_000)
     ev = lines()[-1]
     want = prices["deepseek-flash"]["in"] + prices["deepseek-flash"]["out"]

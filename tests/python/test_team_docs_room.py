@@ -94,7 +94,7 @@ check("and its message still names it", any("anh-000.png" in t for t in texts))
 import asyncio  # noqa: E402
 before = len(store.list_session_files(sid))
 adder = M._team_doc_adder(store, sid, M._files_rel(M._files_root(str(brain)), brain / "attachments" / "teams" / tid))
-out = team_docs.save_description(["anh-moi.png"], "Một chiếc xe màu đỏ", "Javis", dest_dir=brain / "attachments" / "teams" / tid,
+out = team_docs.save_description(["anh-moi.png"], "Một chiếc xe màu đỏ", "Hana", dest_dir=brain / "attachments" / "teams" / tid,
                                  to_rel=lambda p: M._files_rel(M._files_root(str(brain)), Path(p)), add=adder,
                                  pin=lambda fid: store.set_session_file_pinned(sid, fid, True))
 check("a picture description is kept on a full list too", bool(out) and len(store.list_session_files(sid)) == before == CAP, out)

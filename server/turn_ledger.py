@@ -2,7 +2,7 @@
 
 Why this file exists
 ====================
-Owner, 16/11/2026: "Những việc nào đang dang dở kể cả ở cộng sự, ở chat hay team và workflow, khởi động lại server sau
+Owner, 16/11/2026: "Những việc nào đang dang dở kể cả ở trợ lý, ở chat hay team và workflow, khởi động lại server sau
 khi update cũng phải khởi động lại tất cả các tiến trình". Before this a chat turn that was still answering when the
 server stopped left nothing behind: the question was stored, the answer was not, no marker said a turn had been running,
 and after the restart the question sat there with no answer and no notice. The book of running turns

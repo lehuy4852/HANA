@@ -1,8 +1,8 @@
 """
 skill_usage.py - Sidecar TELEMETRY cho skill: đo skill nào THẬT SỰ được dùng.
 
-Vị trí: <brain>/Javis/skill-usage.json. Đặt cạnh Javis/loop-state.json theo đúng quy ước
-đã có của Javis ("STATE runtime tách riêng, server sở hữu" - xem self_improve.py). KHÔNG
+Vị trí: <brain>/Hana/skill-usage.json. Đặt cạnh Hana/loop-state.json theo đúng quy ước
+đã có của Hana ("STATE runtime tách riêng, server sở hữu" - xem self_improve.py). KHÔNG
 nhét vào frontmatter SKILL.md: brain là git repo, mỗi lần dùng skill sẽ đẻ một commit rác
 và tạo áp lực xung đột lên file do người viết.
 
@@ -34,7 +34,7 @@ _LOCK = threading.Lock()   # serialize read-modify-write trong process
 
 
 def usage_path(brain_root) -> Path:
-    return Path(brain_root) / "Javis" / "skill-usage.json"
+    return Path(brain_root) / "Hana" / "skill-usage.json"
 
 
 def read_usage(brain_root) -> dict:

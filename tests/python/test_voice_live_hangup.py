@@ -2,7 +2,7 @@
 
     python tests/run.py voice_live_hangup
 
-A user asked Javis to keep checking, hung up, and the answer never arrived: when the socket closed, the route
+A user asked Hana to keep checking, hung up, and the answer never arrived: when the socket closed, the route
 cancelled every running handoff. Pins:
   - a handoff still running at hang-up is kept (joins the chat's voice background work) and finishes;
   - its answer is posted to the call's chat (`_voice_after_call`), never sent on the closed socket or to the closed

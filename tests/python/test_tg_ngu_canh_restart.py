@@ -21,7 +21,7 @@ Hai nửa đó phải vá cả hai mới hết bệnh, nên test này canh cả 
   1. Nối lại ĐÚNG phiên cũ sau restart (`_TG_SID_MAP` ghi xuống đĩa).
   2. Dựng lại ĐÚNG nội dung đã nói (`_tg_lich_su_kho` đọc transcript SQLite).
 
-Vá được nửa một mà quên nửa hai thì thanh bên dashboard trông liền mạch nhưng Javis vẫn hỏi
+Vá được nửa một mà quên nửa hai thì thanh bên dashboard trông liền mạch nhưng Hana vẫn hỏi
 lại "bạn là ai" ở tin nhắn kế - đúng thứ người dùng đang than.
 
 Và canh cả CHIỀU NGƯỢC LẠI: /reset, đổi brain, phiên đã nguội quá 12 tiếng hay đã dài quá 200

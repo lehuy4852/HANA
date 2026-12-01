@@ -1,5 +1,5 @@
-/* Javis Core's model on the chat model chip (0.461.0). Since 2026-11-05 its card is the ordinary agent editor, whose
- * Model field is the same Javis Core pin; the separate card script (core-model.js) is gone.
+/* Hana Core's model on the chat model chip (0.461.0). Since 2026-11-05 its card is the ordinary agent editor, whose
+ * Model field is the same Hana Core pin; the separate card script (core-model.js) is gone.
  */
 const fs = require("fs");
 const path = require("path");
@@ -9,7 +9,7 @@ let fails = 0;
 function check(name, cond, extra) { console.log((cond ? "ok   " : "FAIL ") + name + (cond ? "" : "  [" + extra + "]")); if (!cond) fails++; }
 
 const mp = fs.readFileSync(path.join(ROOT, "dashboard", "model-picker.js"), "utf8");
-check("the chat model bar tells the page when Javis Core's pin changes", mp.includes('"javis:core-model"') && mp.includes("coreChanged()"), "");
+check("the chat model bar tells the page when Hana Core's pin changes", mp.includes('"javis:core-model"') && mp.includes("coreChanged()"), "");
 
 // Owner 04/11/2026: "the Core pin does not hold, changing the main chat's model changes Core too". One cause: after a
 // message in an UNPINNED Core chat, noteStamped() drew the main model as this chat's pin (pin icon on the chip), as for
@@ -45,7 +45,7 @@ check("the chat model bar tells the page when Javis Core's pin changes", mp.incl
   meta = { id: "CORE1", channel: "agent:javis-core", agent_slug: "javis-core", agent_reasoning: "medium" };
   await sb.initModelBar();
   sb.JavisModelBar.noteStamped("CORE1");
-  check("an unpinned Javis Core chat is not drawn as pinned after a message", !els.mbOpen.has("is-pinned"), "is-pinned set");
+  check("an unpinned Hana Core chat is not drawn as pinned after a message", !els.mbOpen.has("is-pinned"), "is-pinned set");
   sid = "MAIN1";
   meta = { id: "MAIN1", channel: "web" };
   await sb.initModelBar();

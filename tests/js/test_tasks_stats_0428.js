@@ -1,5 +1,5 @@
 // Tasks page stats (0.428.0): both tabs render from GET /tasks/stats, the shared date range picker sets the period,
-// time only (no money), the Javis logo, Javis's tab first.
+// time only (no money), the Hana logo, Hana's tab first.
 // Run: node tests/js/test_tasks_stats_0428.js
 "use strict";
 const fs = require("fs");
@@ -51,12 +51,12 @@ check("first render shows the picker and a loading line", /data-act="st-range"/.
 setTimeout(() => {
   check("the answer redraws the page", redraws >= 1);
   const ai = S.html(ctx("ai")), me = S.html(ctx("me"));
-  check("Javis tab: share, split bar with the Javis logo, time given back", /nv\.sta\.ai_share/.test(ai) && /ts-split/.test(ai) && /src="\/static\/logo\.svg"/.test(ai) && /nv\.sta\.time_back/.test(ai));
+  check("Hana tab: share, split bar with the Hana logo, time given back", /nv\.sta\.ai_share/.test(ai) && /ts-split/.test(ai) && /src="\/static\/logo\.svg"/.test(ai) && /nv\.sta\.time_back/.test(ai));
   check("no money anywhere", !/(đ|\$|VND|money|tiền)/i.test(ai.replace(/nv\.sta\.time_how/g, "")));
-  check("Javis tab: what, assistants (Javis Core with the logo), 24 hours, reliability, ideas",
-    /nv\.sta\.what/.test(ai) && /Javis Core/.test(ai) && /ts-24/.test(ai) && /ts-relbar/.test(ai) && /data-act="st-give" data-id="m:y"/.test(ai));
+  check("Hana tab: what, assistants (Hana Core with the logo), 24 hours, reliability, ideas",
+    /nv\.sta\.what/.test(ai) && /Hana Core/.test(ai) && /ts-24/.test(ai) && /ts-relbar/.test(ai) && /data-act="st-give" data-id="m:y"/.test(ai));
   check("time card can edit the minutes", /data-act="st-mins"/.test(ai));
-  check("My tab: done, Javis says with the logo, tiles, per day, map, golden hours, habits, projects, moved",
+  check("My tab: done, Hana says with the logo, tiles, per day, map, golden hours, habits, projects, moved",
     /nv\.sta\.me_done_in/.test(me) && /nv\.sta\.javis_says/.test(me) && /src="\/static\/logo\.svg"/.test(me) && /ts-tiles/.test(me)
     && /nv\.sta\.per_day/.test(me) && /ts-heat/.test(me) && /nv\.sta\.gold/.test(me) && /Read/.test(me) && /Wholesale/.test(me) && /data-act="st-give" data-id="m:x"/.test(me));
   check("the map starts on Monday (padding cells before the first day)", /ts-hc none/.test(me) || new Date(days[0].d + "T12:00:00").getDay() === 1);
@@ -66,14 +66,14 @@ setTimeout(() => {
   // ---- wiring in the page
   const js = read("dashboard/tasks.js"), html = read("dashboard/index.html"), css = read("dashboard/tasks.css");
   check("Stats closes the lists of both tabs, on desktop and phone", /data-view="stats"/.test(js) && /data-pl="stats"/.test(js));
-  check("Javis's tab comes first and the page opens on it", js.indexOf('data-v="ai"') < js.indexOf('data-v="me"') && /var tab = "ai";/.test(js));
+  check("Hana's tab comes first and the page opens on it", js.indexOf('data-v="ai"') < js.indexOf('data-v="me"') && /var tab = "ai";/.test(js));
   check("the picker, the stats and their CSS load with the Tasks page",
     /"\/static\/date-range\.css\?v=\d+",\s*"\/static\/tasks\.css\?v=\d+",\s*"\/static\/date-range\.js\?v=\d+",\s*"\/static\/tasks-stats\.js\?v=\d+",\s*"\/static\/tasks\.js/.test(html));
   check("the Chatbot page loads the shared picker CSS too", /"hoithoai": \[[\s\S]*?"\/static\/date-range\.css/.test(html));
   check("stats classes do not clash with the Chatbot stats (ts-, not st-)", !/\.st-[a-z]/.test(css.slice(css.indexOf("Stats (0.428.0)"))));
   check("poll pauses while the minutes form is open", /JavisTaskStats\.isEditing\(\)/.test(js));
   const vi = JSON.parse(read("dashboard/i18n/vi.json")), en = JSON.parse(read("dashboard/i18n/en.json"));
-  check("tab names", vi["nv.tab.ai"] === "Việc của Javis" && vi["nv.tab.me"] === "Việc của tôi" && en["nv.tab.ai"] && en["nv.tab.me"]);
+  check("tab names", vi["nv.tab.ai"] === "Việc của Hana" && vi["nv.tab.me"] === "Việc của tôi" && en["nv.tab.ai"] && en["nv.tab.me"]);
   const keys = new Set([...(read("dashboard/tasks-stats.js") + js).matchAll(/"(nv\.sta\.[a-z0-9_]+)"/g)].map((m) => m[1]));
   check("every stats string in both languages", [...keys].every((k) => vi[k] && en[k]), [...keys].filter((k) => !vi[k] || !en[k]).join(","));
   check("no long dashes in them", [...keys].every((k) => !/[–—]/.test(vi[k] + en[k])));

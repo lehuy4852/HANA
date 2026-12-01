@@ -181,7 +181,7 @@ khoi = channel_context.build_channel_block(
     "zalo", {"chat_id": "zalo:abc", "user_name": "Ted", "chat_type": "private"},
     port=7777, brain_root="/b")
 check("nhận diện đúng nguồn", "Source of this message: Zalo" in khoi)
-check("nói rõ CHƯA gửi được tài liệu, thay vì để Javis hứa hão",
+check("nói rõ CHƯA gửi được tài liệu, thay vì để Hana hứa hão",
       "NO API for sending documents yet" in khoi, khoi[:0])
 check("cấm nói 'em đã gửi file'", "NEVER say \"I've sent the file\"" in khoi)
 check("nhắc trần 2000 ký tự", "2000 CHARACTERS" in khoi)

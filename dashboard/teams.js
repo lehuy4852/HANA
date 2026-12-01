@@ -348,7 +348,7 @@
     return '<span class="' + avaClass(name) + '" aria-hidden="true">' + esc(initial(name)) + "</span>";
   }
 
-  // Ảnh trợ lý: ĐÚNG ảnh trợ lý đang dùng (bộ vẽ JavisAvatar của trang Cộng sự, theo slug và `avatar` trong file trợ
+  // Ảnh trợ lý: ĐÚNG ảnh trợ lý đang dùng (bộ vẽ JavisAvatar của trang Trợ lý, theo slug và `avatar` trong file trợ
   // lý; trợ lý chưa chọn ảnh thì bộ vẽ tự suy từ slug, giống mọi trang khác). Chưa có bộ vẽ (test dưới node) thì về chữ
   // đầu trên nền màu.
   function agentAva(m, size) {
@@ -480,7 +480,7 @@
 
   // ───────────── tag (0.195.0) ─────────────
   // Owner, 17/10/2026: "nhiều team đang triển khai cùng 1 dự án thì sẽ có thể add vào 1 tag", then "tag em làm dropdown
-  // giống bên cộng sự ... cái gì mà có rồi thì tái sử dụng". So the filter is the Partners page's bar and dropdown, and
+  // giống bên trợ lý ... cái gì mà có rồi thì tái sử dụng". So the filter is the Partners page's bar and dropdown, and
   // tags are set from the row menu with the Partners page's picker (both from tag-picker.js); tags on a row show in its
   // tooltip, as on a partner card. Tags live on the team (server cleans them: team_store.clean_tags).
   var TAG_NONE = "\u0001none";   // filter value "no tag yet", like the Partners page's TAG_NONE
@@ -746,7 +746,7 @@
     } else if (mine && meta.as_job) {
       head.push('<span class="tm-tag tm-tag-new">' + ic("list-todo") + esc(tw("teams.as_job")) + "</span>");
     }
-    // 0.357.0: a job Javis Core gave the team on the owner's behalf (javis_team op=dispatch, issue #826).
+    // 0.357.0: a job Hana Core gave the team on the owner's behalf (javis_team op=dispatch, issue #826).
     if (mine && meta.via_core) head.push('<span class="tm-role">' + esc(tw("teams.via_core")) + "</span>");
     if (meta.job_result) head.push('<span class="tm-result">' + esc(tw("teams.job_result")) + "</span>");
     var late = !mine && LATE.indexOf(meta.status) >= 0;
@@ -3581,7 +3581,7 @@
   var pendingOpen = null, pendingTask = "";
   // Mở một nhóm từ ngoài trang (hộp thư, thông báo đẩy về việc nhóm): đang ở trang Nhóm và danh sách đã về thì mở ngay;
   // chưa thì nhớ id, sang trang Nhóm, loadTeams() mở nó khi danh sách về.
-  // `taskId` (0.142.0, tab Công việc ở trang Cộng sự): mở nhóm và lọc khung chat theo đúng việc đó.
+  // `taskId` (0.142.0, tab Công việc ở trang Trợ lý): mở nhóm và lọc khung chat theo đúng việc đó.
   function open(teamId, taskId) {
     teamId = String(teamId || "");
     if (!teamId) return;
@@ -3611,7 +3611,7 @@
     });
   }
 
-  // Nhóm đang mở vừa bị xoá (0.173.0: Javis xoá bằng công cụ javis_team, hay tab khác bấm xoá): đóng khung chat về trạng
+  // Nhóm đang mở vừa bị xoá (0.173.0: Hana xoá bằng công cụ javis_team, hay tab khác bấm xoá): đóng khung chat về trạng
   // thái trống thay vì giữ một nhóm không còn, ô soạn vẫn mở mà gửi tin nào cũng lỗi.
   function closeGone(id) {
     if (!S || S.activeId !== id) return;
@@ -4107,7 +4107,7 @@
       }).catch(function () {}).then(loadRepos);
   }
 
-  // 0.449.0: GitHub repos attached to the team chat (team-github.js). Work/Help steps edit them and Javis pushes once a
+  // 0.449.0: GitHub repos attached to the team chat (team-github.js). Work/Help steps edit them and Hana pushes once a
   // job is done, like a private chat.
   function loadRepos() {
     var sid = sessionId(), G = window.JavisTeamGithub;
@@ -4328,7 +4328,7 @@
     });
   }
 
-  // 2026-11-13: one line saying what a team document holds, read by every member turn. Javis writes it (tool
+  // 2026-11-13: one line saying what a team document holds, read by every member turn. Hana writes it (tool
   // javis_project team=...), the owner writes or fixes it with the pencil. Only a document attached to the team (with an
   // id) has a row to describe.
   function descLine(x) {
@@ -5031,7 +5031,7 @@
     box.hidden = !list.length;
     input.setAttribute("aria-expanded", list.length ? "true" : "false");
     box.innerHTML = list.map(function (a, i) {
-      // Trùng tên: thêm mã ngắn (slug) để chọn đúng người. Vai của trợ lý (dòng "role" ở Cộng sự) nằm dưới tên.
+      // Trùng tên: thêm mã ngắn (slug) để chọn đúng người. Vai của trợ lý (dòng "role" ở Trợ lý) nằm dưới tên.
       var dup = !a.all && seen[foldName(a.name || a.slug).trim()] > 1;
       var on = i === S.sugIdx;
       return '<button type="button" class="tm-sug-item' + (on ? " is-active" : "") + '" role="option" id="tm-sug-' + i +
@@ -5253,7 +5253,7 @@
 
   function TP() { return (typeof window !== "undefined" && window.JavisTeamPicker) || null; }
 
-  // Trợ lý của trang Cộng sự (tên, vai, tag, ảnh): cùng nguồn với cột trái trang Cộng sự để chip tag khớp.
+  // Trợ lý của trang Trợ lý (tên, vai, tag, ảnh): cùng nguồn với cột trái trang Trợ lý để chip tag khớp.
   function loadRoster() {
     if (S.pickSt) S.pickSt.rosterState = "loading";
     return call("GET", "/agents?prompt=0").then(function (r) {
@@ -6638,7 +6638,7 @@
     window.addEventListener("javis:team-event", onTeamEvent);
     // 0.197.0: back to this tab with a team open: what arrived while away is read now.
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", onVisible);
-    // Auto bật/tắt ở trang Cộng sự hay tab khác (0.142.0): danh sách thành viên của nhóm đang mở đọc lại trạng thái.
+    // Auto bật/tắt ở trang Trợ lý hay tab khác (0.142.0): danh sách thành viên của nhóm đang mở đọc lại trạng thái.
     // 0.454.0: the tag order changed (here or on another tab of this page): the list and its tag bar follow.
     window.addEventListener("javis:order-changed", function () {
       if (S && S.el && S.el.isConnected) drawList();

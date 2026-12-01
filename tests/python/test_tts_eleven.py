@@ -2,7 +2,7 @@
 
     python tests/python/test_tts_eleven.py
 
-Owner, 2026-10-20: "đang thiếu mất ElevenLabs để làm giọng của Javis". No network: httpx is replaced
+Owner, 2026-10-20: "đang thiếu mất ElevenLabs để làm giọng của Hana". No network: httpx is replaced
 by a fake client that records what would be sent to api.elevenlabs.io.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401

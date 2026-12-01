@@ -1,9 +1,9 @@
 """Test collect_turn_files bắt được file NHÚNG dạng đường dẫn TƯƠNG ĐỐI trong vault
-(vd ảnh Javis tạo: ![](attachments/x.png)) để tự đính kèm về ĐÚNG phiên chat. Chạy tay / CI:
+(vd ảnh Hana tạo: ![](attachments/x.png)) để tự đính kèm về ĐÚNG phiên chat. Chạy tay / CI:
 
     python tests/run.py turn_files
 
-KHÔNG mạng. Hồi quy cho lỗi: ảnh Javis tạo (lưu attachments/ dạng path tương đối) không
+KHÔNG mạng. Hồi quy cho lỗi: ảnh Hana tạo (lưu attachments/ dạng path tương đối) không
 được auto-attach nên engine phải curl -> rơi về ID Telegram đầu tiên (chủ bot).
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401  - nạp server/ vào sys.path (xem tests/python/_paths.py)

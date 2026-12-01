@@ -128,7 +128,7 @@ check("thẻ trợ lý vẽ huy hiệu ở ô riêng, tách khỏi công tắc A
   /badgeHtml\(S\.jc\[x\.slug\]\)/.test(ws) && ws.indexOf("badgeHtml(S.jc[x.slug])") < ws.indexOf("rowToggleHtml(he ? coreAutoRow(x) : S.rs[x.slug]"));
 check("huy hiệu tải lại theo cùng sự kiện với tab Công việc", /\["javis:team-event", "javis:sessions-changed", "javis:agent-jobs-changed"\]/.test(ws)
   && /function henDemViec\(\)[\s\S]{0,800}800\)/.test(ws));
-check("rời trang Cộng sự gỡ tab Công việc", /function roi\(\) \{[\s\S]{0,400}_congViec\.destroy\(\); _congViec = null;/.test(ws));
+check("rời trang Trợ lý gỡ tab Công việc", /function roi\(\) \{[\s\S]{0,400}_congViec\.destroy\(\); _congViec = null;/.test(ws));
 
 // ───────────── gắn thật: lọc, phân trang, thao tác, đồng bộ trực tiếp ─────────────
 function fakeHost() {

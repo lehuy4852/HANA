@@ -1,5 +1,5 @@
 """Bundled plugin javis-mine, editing from chat (2026-11-05): everything the owner can change on the Tasks page can be
-asked of Javis.
+asked of Hana.
 
 Expected:
   - op=update turns a repeating task into an appointment (needs a time; the end follows from duration or one hour),
@@ -90,7 +90,7 @@ check("tag names become tags (made when missing)", [names[x] for x in t["tags"]]
 out = run(op="update", name="báo giá", date="none")
 check("date can be cleared", get("Gửi báo giá chị Lan")["date"] is None, out)
 out = run(op="update", name="báo giá", status="done")
-check("status done ticks it, by Javis", get("Gửi báo giá chị Lan")["status"] == "done" and get("Gửi báo giá chị Lan")["done_by"] == "javis", out)
+check("status done ticks it, by Hana", get("Gửi báo giá chị Lan")["status"] == "done" and get("Gửi báo giá chị Lan")["done_by"] == "javis", out)
 out = run(op="uncheck", name="báo giá")
 check("uncheck opens it again", get("Gửi báo giá chị Lan")["status"] == "open", out)
 out = run(op="update", name="báo giá", date="05/11")

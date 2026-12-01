@@ -147,7 +147,7 @@ check("only a TRAILING suffix is cut",
 # 5. Prompt: dặn thẳng model không dùng file://
 # ============================================================
 _agentic = main.main_prompt_rendering.render_agentic_paths(
-    str(brain), brain / "agents", brain / "workflows", brain / "Javis/loops", brain / "skills")
+    str(brain), brain / "agents", brain / "workflows", brain / "Hana/loops", brain / "skills")
 check("production nối đúng renderer LỚP AGENTIC dùng chung",
       "base += main_prompt_rendering.render_agentic_paths(root, ag, wf, lp, sk)" in MAIN)
 check("LỚP AGENTIC dặn KHÔNG dùng giao thức file:// và không mã hoá %20",

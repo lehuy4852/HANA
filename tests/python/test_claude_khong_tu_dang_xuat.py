@@ -3,9 +3,9 @@
     python tests/run.py claude_khong_tu_dang_xuat     (KHÔNG mạng, KHÔNG cần cài claude)
 
 Chủ báo 16/08: thi thoảng Claude Code bị đăng xuất phải đăng nhập lại, còn ChatGPT thì
-không bao giờ. Bất đối xứng đó chính là manh mối: token ChatGPT do CHÍNH JAVIS giữ và
+không bao giờ. Bất đối xứng đó chính là manh mối: token ChatGPT do CHÍNH HANA giữ và
 ghi nguyên tử; còn Claude CLI TỰ quản ~/.claude/.credentials.json và tự ghi lại mỗi lần
-refresh OAuth - trong khi Javis chạy nhiều tiến trình claude song song VÀ có watchdog
+refresh OAuth - trong khi Hana chạy nhiều tiến trình claude song song VÀ có watchdog
 SIGKILL tiến trình treo. Kill rơi đúng lúc CLI đang ghi file token là file cụt nửa
 chừng, lượt sau CLI đọc không ra và coi như chưa đăng nhập. Repo còn ghi sẵn bài học
 cùng họ ở connect_health.py: "tự refresh làm user bị đăng xuất".

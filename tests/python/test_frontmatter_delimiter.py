@@ -110,7 +110,7 @@ for f in corpus:
         texts.append((f.relative_to(ROOT).as_posix(), f.read_text(encoding="utf-8", errors="replace")))
     except OSError:
         pass
-# The repo ships few frontmatter files, so add the shapes Javis itself writes (_write_md).
+# The repo ships few frontmatter files, so add the shapes Hana itself writes (_write_md).
 for i, (meta, body) in enumerate((
         ({"name": "a", "steps": [{"agent": "x", "task": "y"}]}, "Body\n\n---\n\nAfter a rule."),
         ({"description": "dài: có dấu hai chấm", "tags": ["Sales", "AI"]}, ""),

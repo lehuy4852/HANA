@@ -1,9 +1,9 @@
-/* Linh vật Javis (dashboard/pet.js) - khoá những dây nối hỏng LẶNG LẼ.
+/* Linh vật Hana (dashboard/pet.js) - khoá những dây nối hỏng LẶNG LẼ.
 
        node tests/js/test_linh_vat.js
 
    Con pet không có lỗi nào lên console khi nó sai: nó chỉ đơn giản là ngồi im, hay nhìn thẳng
-   thay vì liếc, hay trơ ra một biểu cảm trong khi Javis đang nghĩ. Nên những thứ dưới đây phải
+   thay vì liếc, hay trơ ra một biểu cảm trong khi Hana đang nghĩ. Nên những thứ dưới đây phải
    có test, không thể trông vào việc nhìn màn hình:
 
      1. MỌI lớp trạng thái mà app.js có thể bắn qua setOrbState đều có mục trong STATES.
@@ -104,17 +104,20 @@ check("css: [hidden] thắng được display:flex", /\.pet\[hidden\], \.pet-men
 check("css: menu neo tuyệt đối, không nằm trong flex 56px", /\.pet-menu \{[^}]*position: absolute;/.test(css));
 
 // ---- 5. Dấu ấn thay logo ----
-check("bật linh vật + chưa có logo riêng thì mới thay logo",
-  /function dungDauAn\(\) \{ return !!cfg\.enabled && !_logoRieng; \}/.test(pet));
+// HANA (01/12/2026): logo 4 cánh không có mắt, nên dấu ấn trên thanh bên KHÔNG còn biến thành mặt linh vật.
+// Công tắc BRAND_MARK_FOLLOWS_PET tắt; hai điều kiện cũ (bật linh vật, chưa có logo riêng) vẫn phải còn sau công tắc.
+check("dấu ấn không theo linh vật nữa (công tắc tắt), điều kiện cũ vẫn giữ sau công tắc",
+  /var BRAND_MARK_FOLLOWS_PET = false;/.test(pet)
+  && /function dungDauAn\(\) \{ return BRAND_MARK_FOLLOWS_PET && !!cfg\.enabled && !_logoRieng; \}/.test(pet));
 check("tắt dấu ấn thì trả lại thẻ <img> nguyên bản", /o\.innerHTML = o\.dataset\.brandGoc;/.test(pet));
-// Chữ "JAVIS OS" nằm CẠNH dấu ấn trong cùng khối .rail-brand. Nếu pet.js thay ruột của cả
+// Chữ "HANA" nằm CẠNH dấu ấn trong cùng khối .rail-brand. Nếu pet.js thay ruột của cả
 // khối thì mỗi lần đổi hình dáng hay bảng màu là chữ bị xoá theo - nên nó phải nhắm vào ô
 // con .brand-mark, và index.html phải có sẵn ô con đó.
 check("dấu ấn thay ruột ô .brand-mark, không thay cả khối thương hiệu",
   /var LO_DAU_AN = "\.rail-brand \.brand-mark, \.brand \.brand-icon";/.test(pet));
-check("index.html: .rail-brand có ô dấu ấn riêng và chữ JAVIS OS",
+check("index.html: .rail-brand có ô dấu ấn riêng và chữ HANA",
   /<div class="rail-brand"><span class="brand-mark">/.test(html)
-  && /<span class="rail-brand-text">JAVIS <i>OS<\/i><\/span>/.test(html));
+  && /<span class="rail-brand-text">Hana<\/span>/.test(html));
 check("css: thu gọn thanh bên thì giấu chữ, chỉ còn dấu ấn",
   /\.rail\.collapsed \.rail-brand-text \{ display: none; \}/.test(railCss));
 // Quầng sáng cam phải ở ô DẤU ẤN chứ không ở cả khối: filter của cha ăn xuống cả cây con và
@@ -156,14 +159,16 @@ check("ui_targets.py: bí danh 'tro ly' của NHÓM nay trỏ sang bo_nao", /"tr
 // ---- 7. Thanh bên gọn một tầng ----
 check("console.js: không còn nhóm tro_ly", !/id: "tro_ly"/.test(console_js));
 // 2026-11-05 (owner): Chat stands alone as the first rail row; the Brain group keeps home, files, learn.
-check("console.js: Chat đứng riêng ở đầu thanh bên, Bộ não còn home/files/learn",
-  /const RAIL_TOP = \["chat"\];/.test(console_js) && /ids: \["home", "files", "learn"\]/.test(console_js));
+// HANA (01/12/2026): five standalone rows (start, chat, workspace, tasks, mcp); the Brain group id keeps its pages for voice commands.
+check("console.js: năm mục đứng riêng ở đầu thanh bên, nhóm bo_nao còn home/files/learn",
+  /const RAIL_TOP = \["start", "chat", "workspace", "tasks", "mcp"\];/.test(console_js) && /ids: \["home", "files", "learn"\]/.test(console_js));
 check("i18n: không còn khoá nhóm tro_ly", vi["nav.group.tro_ly"] === undefined && en["nav.group.tro_ly"] === undefined);
 // 2026-11-05 (owner): "thay chữ đồ thị và biểu tượng đồ thị thành neural network (Mạng nơ-ron)".
-check("i18n: trang home tên là Mạng nơ-ron / Neural network",
-  vi["page.home.label"] === "Mạng nơ-ron" && en["page.home.label"] === "Neural network");
+// HANA: nhãn đổi thành "Sơ đồ bộ nhớ" / "Memory map" cho người không rành kỹ thuật.
+check("i18n: trang home tên là Sơ đồ bộ nhớ / Memory map",
+  vi["page.home.label"] === "Sơ đồ bộ nhớ" && en["page.home.label"] === "Memory map");
 check("console.js: Tự học có icon riêng (brain-cog), không trùng bộ não của nhóm", /learn: "brain-cog",/.test(console_js));
-check("console.js: icon trang home là neural-net riêng của Javis", /home: "neural-net",/.test(console_js) && /"neural-net":/.test(read("dashboard/icons.js")));
+check("console.js: icon trang home là neural-net riêng của Hana", /home: "neural-net",/.test(console_js) && /"neural-net":/.test(read("dashboard/icons.js")));
 
 // ---- 8. Nạp file và từ điển ----
 const iApp = html.indexOf("/static/app.js"), iPet = html.indexOf("/static/pet.js");
@@ -241,7 +246,8 @@ check("ws.onclose gọi baoDutMang", /ws\.onclose = \(e?\) => \{[\s\S]{0,320}bao
     /var MAU_MAT = \{\s*\n\s*den:\s*\{ key: "pet\.eye\.den",\s*mau: "#201e1e" \},/.test(pet));
   check("đen và trắng vẫn còn nguyên",
     /trang:\s*\{ key: "pet\.eye\.trang",\s*mau: "#ffffff" \}/.test(pet));
-  check("mặc định là ĐEN", /size: 72, eye: "den", eyeSize: 1,/.test(pet));
+  // HANA: thân tím đậm #534AB7 nên mắt mặc định là TRẮNG (đen chìm vào thân).
+  check("mặc định là TRẮNG", /size: 72, eye: "trang", eyeSize: 1,/.test(pet));
   check("khoá lạ rơi về mặc định", /if \(!MAU_MAT\[c\.eye\] && c\.eye !== "custom"\) c\.eye = MAC_DINH\.eye;/.test(pet));
   check("con pet đeo màu mắt ĐÃ CHỌN, không suy từ thân nữa",
     /setProperty\("--pet-eye", mauMatCfg\(\)\)/.test(pet));
@@ -260,7 +266,7 @@ check("ws.onclose gọi baoDutMang", /ws\.onclose = \(e?\) => \{[\s\S]{0,320}bao
     && /P\.editorBind\(host\.querySelector\("\[data-pet-editor\]"\), cur, \(patch, tam\) => P\.setCfg\(patch, tam\), OPTS_ED\)/.test(console_js));
   check("ô xem thử hình dáng vẽ đúng màu mắt đang chọn",
     /chanDung\(k, v\.palette, Object\.assign\(\{ vanh: !!o\.vanh(, anh: o\.image \? v\.image : "")? \}, anhCua\(v\)\)\)/.test(pet));
-  check("Đặt lại trả màu mắt về đen", /eye: "den", eyeSize: 1, enabled: true/.test(console_js));
+  check("Đặt lại trả màu mắt về trắng", /eye: "trang", eyeSize: 1, enabled: true/.test(console_js));
   ["settings.pet_eye", "pet.eye.den", "pet.eye.trang"].forEach(k => {
     check("i18n vi+en có " + k, typeof vi[k] === "string" && typeof en[k] === "string");
   });
@@ -352,7 +358,7 @@ check("ws.onclose gọi baoDutMang", /ws\.onclose = \(e?\) => \{[\s\S]{0,320}bao
   // 0.263.0 (issue #755): Team chat added on the last row.
   check("menu nhanh đúng 6 mục theo thứ tự chốt",
     ids.join(",") === "chat,agent,workflow,mic,pet,teams");
-  check("Trợ lý / Quy trình đi qua openTab của trang Cộng sự",
+  check("Trợ lý / Quy trình đi qua openTab của trang Trợ lý",
     /window\.JavisWorkspace\.openTab\(id\)/.test(pet));
   // Mic: BẤM HỘ nút mic thật, không dựng đường thứ hai. Nút đó còn kéo theo loa, chế độ Live
   // và các câu báo lỗi mic - hai đường song song là sớm muộn nói hai chuyện khác nhau.
@@ -444,4 +450,4 @@ check("menu dùng icon lucide chứ không phải emoji",
   && /ic: icon\("message-circle"\)/.test(pet));
 
 if (fails.length) { console.log("\nFAIL:", fails.length, fails); process.exit(1); }
-console.log("\nOK - linh vật Javis");
+console.log("\nOK - linh vật Hana");

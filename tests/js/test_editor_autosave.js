@@ -56,8 +56,8 @@ const A = require(path.join(ROOT, "dashboard/editor-autosave.js"));
   const now = 1e12;
   check("pickDraft: draft made from the file on disk comes back",
     A.pickDraft({ base: A.hash("old"), text: "old + new words", ts: now - 1000 }, "old", now) === "old + new words");
-  check("pickDraft: file changed since (Javis edited it) wins",
-    A.pickDraft({ base: A.hash("old"), text: "old + new words", ts: now - 1000 }, "edited by Javis", now) === null);
+  check("pickDraft: file changed since (Hana edited it) wins",
+    A.pickDraft({ base: A.hash("old"), text: "old + new words", ts: now - 1000 }, "edited by Hana", now) === null);
   check("pickDraft: a week-old draft is dropped",
     A.pickDraft({ base: A.hash("old"), text: "x", ts: now - 8 * 24 * 3600 * 1000 }, "old", now) === null);
   check("pickDraft: same as the file is nothing to restore",
@@ -131,10 +131,10 @@ const A = require(path.join(ROOT, "dashboard/editor-autosave.js"));
   check("and written to the file", w3[0] === "Dear Team HR, long rewrite");
 
   mem[A.DRAFT_PREFIX + "b::changed.md"] = JSON.stringify({ base: A.hash("v1"), text: "v1 + mine", ts: Date.now() });
-  const td = box("v2 by Javis");
-  A.attach({ key: "b::changed.md", original: "v2 by Javis", get: () => td.value, sources: [td],
+  const td = box("v2 by Hana");
+  A.attach({ key: "b::changed.md", original: "v2 by Hana", get: () => td.value, sources: [td],
     save: () => Promise.resolve(true), apply: (t) => { td.value = t; } });
-  check("a file changed since keeps its new content", td.value === "v2 by Javis" && !mem[A.DRAFT_PREFIX + "b::changed.md"]);
+  check("a file changed since keeps its new content", td.value === "v2 by Hana" && !mem[A.DRAFT_PREFIX + "b::changed.md"]);
 
   // ---- 7. the mic places words where the cursor was ----
   const E = require(path.join(ROOT, "dashboard/editor-dictate.js"));

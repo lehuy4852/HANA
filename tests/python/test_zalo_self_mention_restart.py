@@ -1,4 +1,4 @@
-"""Zalo self @mention survives a Javis restart without widening group replies.
+"""Zalo self @mention survives a Hana restart without widening group replies.
 
     python tests/run.py zalo_self_mention_restart     (no network)
 """

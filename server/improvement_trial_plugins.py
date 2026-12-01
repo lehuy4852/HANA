@@ -272,8 +272,8 @@ class PluginCapabilityProjection:
         effective_env = next((value for value in user_env if value), "")
         user_enabled = effective_env not in ("0", "false", "no", "off")
         flat = observation.directory(root, "plugins")
-        nested = observation.directory(root, "Javis/plugins")
-        layout = "plugins" if flat is not None else "Javis/plugins" if nested is not None else "plugins"
+        nested = observation.directory(root, "Hana/plugins")
+        layout = "plugins" if flat is not None else "Hana/plugins" if nested is not None else "plugins"
         dirs = {}
         for source, base, members in (("bundled", bundled, observation.directory(bundled.parent, bundled.name)),
                                      ("user", global_dir, observation.directory(global_dir.parent, global_dir.name)),

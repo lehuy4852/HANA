@@ -2,12 +2,12 @@
 
     python tests/run.py bot_shield      (no network)
 
-Owner request: block indexing and block AI bots from reaching Javis OS when the admin link leaks out. Three layers:
+Owner request: block indexing and block AI bots from reaching Hana when the admin link leaks out. Three layers:
 X-Robots-Tag noindex on every answer, /robots.txt, and a 403 for requests that declare themselves a crawler, AI agent,
 SEO tool or scanner. The traps this file guards:
 
   - a real browser, an in-app browser (Zalo, Facebook, Coc Coc, Naver) or a link preview caught as a bot;
-  - a webhook, OAuth callback, MCP endpoint or plugin route (Javis Gate) answered 403 because the caller's UA matched;
+  - a webhook, OAuth callback, MCP endpoint or plugin route (Hana Gate) answered 403 because the caller's UA matched;
   - robots.txt "fixed" to disallow Googlebot, which would leave a leaked link listed instead of removing it;
   - the middleware wired somewhere other than outermost, so the 401 of the login gate goes out without noindex.
 """
@@ -89,7 +89,7 @@ PEOPLE_AND_TOOLS = (
     "WhatsApp/2.23.20.0",
     "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
     "facebookexternalua",
-    # the Javis CLI, scripts, MCP clients, uptime monitors
+    # the Hana CLI, scripts, MCP clients, uptime monitors
     "curl/8.5.0", "python-requests/2.32.3", "python-httpx/0.27.2", "claude-code/2.1.0", "openai-mcp/1.0.0",
     "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)", "GitHub-Hookshot/abc123",
     "",
@@ -197,7 +197,7 @@ def call(client_addr, headers):
     return next(m["status"] for m in sent if m["type"] == "http.response.start")
 
 
-check("a tool on this machine is never blocked (Javis's own engines)", call(("127.0.0.1", 5000), GPT) == 200)
+check("a tool on this machine is never blocked (Hana's own engines)", call(("127.0.0.1", 5000), GPT) == 200)
 check("CANARY: a tunnel or proxy on this machine does not count as local",
       call(("127.0.0.1", 5000), {**GPT, "x-forwarded-for": "203.0.113.9"}) == 403)
 check("... nor does Cloudflare Tunnel", call(("127.0.0.1", 5000), {**GPT, "cf-connecting-ip": "203.0.113.9"}) == 403)

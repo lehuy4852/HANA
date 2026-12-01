@@ -1,4 +1,4 @@
-"""Resonance M1: một lượt engine qua đường thật của Javis, trả receipt do host quan sát được.
+"""Resonance M1: một lượt engine qua đường thật của Hana, trả receipt do host quan sát được.
 
 Hai phần, báo cáo TÁCH RIÊNG:
   1. Engine giả (luôn chạy, CI chạy): kiểm luồng run_once và bộ chọn engine chỉ chữ.

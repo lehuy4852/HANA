@@ -3,7 +3,7 @@
     python tests/run.py ghim_chuyen_nhom
 
 Chủ dự án yêu cầu (16/09): mỗi dòng trong danh sách Trợ lý và Quy trình cần bốn động tác để
-quản lý được một brain có vài chục cộng sự: ghim, chuyển vào thư mục (nhóm), sửa, xoá.
+quản lý được một brain có vài chục trợ lý: ghim, chuyển vào thư mục (nhóm), sửa, xoá.
 
 Hai động tác đầu ghi vào frontmatter, nên phải có một đường riêng. Vì sao KHÔNG dùng
 `POST /agents` và `POST /workflows`: hai endpoint đó nhận TOÀN BỘ nội dung (prompt, skills,

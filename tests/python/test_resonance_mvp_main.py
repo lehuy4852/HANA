@@ -43,8 +43,8 @@ check("tắt: system prompt không nhắc javis_goal", "javis_goal" not in p_off
 # ───────────── bật (A1: theo agent, trong lượt của agent đó) ─────────────
 import _resonance_agent as RA  # noqa: E402
 RA.preapprove()  # A4: chủ dự án cho phép phạm vi ngay sau khi lập (D1); xem _resonance_agent.preapprove
-(Path(BRAIN) / "Javis").mkdir(parents=True, exist_ok=True)
-(Path(BRAIN) / "Javis" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
+(Path(BRAIN) / "Hana").mkdir(parents=True, exist_ok=True)
+(Path(BRAIN) / "Hana" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
 check("công tắc brain cũ bật mà chưa có agent nào: prompt vẫn không nhắc javis_goal (không còn cấp quyền)",
       "javis_goal" not in main.build_system_prompt(BRAIN))
 AG = RA.enable(main._resonance_store(), BRAIN)

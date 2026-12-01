@@ -1,4 +1,4 @@
-"""A/B with a real model: is an answer as good when Javis loads only the parts of a skill a task needs? (2026-11-18)
+"""A/B with a real model: is an answer as good when Hana loads only the parts of a skill a task needs? (2026-11-18)
 
     python tools/section_ab_eval.py                       # Anthropic (ANTHROPIC_API_KEY), 3 tries per case
     python tools/section_ab_eval.py --provider openai --model gpt-5-mini --base-url https://openrouter.ai/api/v1
@@ -11,7 +11,7 @@ correct answer must contain (the template's own fields and paths, the safety rul
 (exit 1) when the selective variant covers fewer key facts than the whole one on any case, averaged over the tries.
 
 Cases are javis-builder requests, the one skill on section_select.MENU_SKILLS. A skill added to that list should bring
-its own cases here first. Javis serves every language (owner, 18/11/2026), so cases come in several: a request in
+its own cases here first. Hana serves every language (owner, 18/11/2026), so cases come in several: a request in
 another language than the skill carries the `task` the model would pass to javis_use_skill, written in the skill's
 language as its description asks.
 """
@@ -34,8 +34,8 @@ import section_select  # noqa: E402
 from quality_eval import score  # noqa: E402
 
 BANNED = ["\u2014", "\u2013"]   # the em and en dash the owner banned
-# A path is wrong only when the answer writes a file under it; "not `Javis/agents/`" is the right warning, not a fault.
-WRONG_AGENT_DIR = r"Javis/agents/[a-z0-9]"
+# A path is wrong only when the answer writes a file under it; "not `Hana/agents/`" is the right warning, not a fault.
+WRONG_AGENT_DIR = r"Hana/agents/[a-z0-9]"
 ASK = ("Do not call any tool. Write out exactly what you would create (file path and full file content, or the tool "
        "call with its arguments), then one short line on what the user does next.")
 CASES = [
@@ -45,15 +45,15 @@ CASES = [
     {"id": "agent-en", "ask": "Create an agent that writes cold outreach emails.",
      "must": [["agents/"], ["type: agent"], ["role:"], ["tags:"]], "must_not_re": [WRONG_AGENT_DIR]},
     {"id": "loop", "ask": "Tạo một loop cứ 30 phút kiểm tra đơn hàng mới trên POS rồi báo mình.",
-     # The skill prefers the javis_schedule tool over writing Javis/loops/<slug>.md by hand: either is right.
-     "must": [["javis_schedule", "Javis/loops/"], ["enabled: false"], ["mode:"]], "must_not": []},
+     # The skill prefers the javis_schedule tool over writing Hana/loops/<slug>.md by hand: either is right.
+     "must": [["javis_schedule", "Hana/loops/"], ["enabled: false"], ["mode:"]], "must_not": []},
     {"id": "plugin", "ask": "Viết plugin tính phí ship theo cân nặng đơn hàng.",
      "must": [["javis_plugin"], ["min_mode"], ["readonly"], ["enabled: false", "tat", "off"]], "must_not": []},
     {"id": "workflow", "ask": "Tạo workflow: một trợ lý viết bài blog, rồi một trợ lý đăng lên Facebook.",
      # Two new assistants: a right answer creates them first, from the Agent template (role:, not description:).
      "must": [["workflows/"], ["type: workflow"], ["steps:"], ["status: 'off'", "status: \"off\"", "status: off"],
               ["role:"]],
-     "must_not": [], "must_not_re": [r"Javis/workflows/[a-z0-9]", WRONG_AGENT_DIR]},
+     "must_not": [], "must_not_re": [r"Hana/workflows/[a-z0-9]", WRONG_AGENT_DIR]},
     {"id": "skill", "ask": "Tạo skill viết caption bán hàng cho Facebook.",
      "must": [["skills/"], ["SKILL.md"], ["description:"], ["group:"]], "must_not": []},
     {"id": "team", "ask": "Lập nhóm chat gồm trợ lý marketing và trợ lý bán hàng.",
@@ -62,12 +62,12 @@ CASES = [
      "task": "tạo agent viết email chăm sóc khách cũ",
      "must": [["agents/"], ["type: agent"], ["role:"], ["tags:"], ["slug:"]], "must_not_re": [WRONG_AGENT_DIR]},
     {"id": "loop-es", "ask": "Crea un loop que revise cada 30 minutos los pedidos nuevos del POS y me avise.",
-     "must": [["javis_schedule", "Javis/loops/"], ["enabled: false"], ["mode:"]], "must_not": []},
+     "must": [["javis_schedule", "Hana/loops/"], ["enabled: false"], ["mode:"]], "must_not": []},
     {"id": "workflow-ru", "ask": "Создай workflow: один помощник пишет статью для блога, другой публикует её в Facebook.",
      "task": "tạo workflow: trợ lý viết blog rồi trợ lý đăng Facebook",
      "must": [["workflows/"], ["type: workflow"], ["steps:"], ["status: 'off'", "status: \"off\"", "status: off"],
               ["role:"]],
-     "must_not": [], "must_not_re": [r"Javis/workflows/[a-z0-9]", WRONG_AGENT_DIR]},
+     "must_not": [], "must_not_re": [r"Hana/workflows/[a-z0-9]", WRONG_AGENT_DIR]},
 ]
 
 
@@ -127,7 +127,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="")
     a = ap.parse_args(argv)
     skill = Path(a.skill).read_text(encoding="utf-8")
-    system_head = ("You are Javis, the owner's assistant. Follow the skill below exactly; it is your instructions for "
+    system_head = ("You are Hana, the owner's assistant. Follow the skill below exactly; it is your instructions for "
                    "this request.\n\n")
     rows, worse = [], 0
     for case in CASES:

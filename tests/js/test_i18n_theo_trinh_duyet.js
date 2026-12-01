@@ -2,7 +2,7 @@
 
     python tests/run.py i18n_theo_trinh_duyet
 
-   Từ 0.66.0 Javis lấy tiếng Anh làm mặt tiền: người lạ mở dashboard lần đầu phải thấy ngôn
+   Từ 0.66.0 Hana lấy tiếng Anh làm mặt tiền: người lạ mở dashboard lần đầu phải thấy ngôn
    ngữ của trình duyệt họ (có từ điển thì dùng, không thì tiếng Anh), chứ không phải tiếng Việt.
 
    Ba chỗ dễ hỏng mà test này canh:

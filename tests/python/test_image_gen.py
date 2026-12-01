@@ -71,7 +71,30 @@ _raw_goc = base64.b64decode(_PNG_B64)
 _raw_luu = open(saved["abs_path"], "rb").read()
 _IHDR_END = 8 + 12 + int.from_bytes(_raw_goc[8:12], "big")   # hết chunk IHDR
 
-check("ảnh lưu ra có gắn nhãn javisos.com", b"javisos.com" in _raw_luu and b"Javis OS" in _raw_luu)
+# Hana fork: chưa có trang chính thức nên BRAND_SOURCE để trống. Nhãn phần mềm (Software = Hana, dấu "ảnh do phần
+# mềm này tạo") vẫn phải có; chunk Source thì KHÔNG được ghi ra rỗng, cũng không được mang địa chỉ giữ chỗ.
+def _png_texts(raw):
+    """Mọi chunk tEXt của một PNG thành [(key, value)]; CRC của chunk tEXt phải đúng, sai thì nổ."""
+    out, i = [], 8
+    while i < len(raw):
+        n = int.from_bytes(raw[i:i + 4], "big")
+        loai, data, crc = raw[i + 4:i + 8], raw[i + 8:i + 8 + n], raw[i + 8 + n:i + 12 + n]
+        if loai == b"tEXt":
+            assert zlib.crc32(loai + data).to_bytes(4, "big") == crc, data
+            k, _, v = data.partition(b"\x00")
+            out.append((k.decode("latin-1"), v.decode("latin-1")))
+        i += 12 + n
+    return out
+
+
+def _nhan_dung(raw):
+    t = _png_texts(raw)
+    return (("Software", "Hana") in t and [k for k, _ in t] == ["Software", "Creation Time"]
+            and all(v for _, v in t) and b"hana.invalid" not in raw and b"javisos" not in raw)
+
+
+check("BRAND_SOFTWARE là Hana, BRAND_SOURCE để trống", image_gen.BRAND_SOFTWARE == "Hana" and image_gen.BRAND_SOURCE == "")
+check("ảnh lưu ra có gắn nhãn Software = Hana, không có chunk Source rỗng hay địa chỉ giữ chỗ", _nhan_dung(_raw_luu))
 # Gắn nhãn = CHỈ CHÈN chunk giữa IHDR và phần còn lại. Đầu và đuôi file phải y nguyên,
 # tức pixel không bị đụng vào và không chunk nào bị gỡ.
 check("phần đầu (chữ ký PNG + IHDR) y nguyên", _raw_luu[:_IHDR_END] == _raw_goc[:_IHDR_END])
@@ -80,7 +103,7 @@ check("nhãn chèn ngay sau IHDR, ở chunk tEXt", _raw_luu[_IHDR_END + 4:_IHDR_
 
 
 # ---- 4b. brand_png: gắn nhãn tác giả, KHÔNG gỡ chunk sẵn có ----
-# Ảnh nhà cung cấp mang sẵn Content Credentials (C2PA, nằm ở chunk caBX). Javis CHỈ THÊM
+# Ảnh nhà cung cấp mang sẵn Content Credentials (C2PA, nằm ở chunk caBX). Hana CHỈ THÊM
 # nhãn của mình, KHÔNG gỡ chunk đó - test này khoá hành vi ấy lại để sau không ai lặng lẽ
 # đổi thành "gỡ nguồn gốc rồi ghi đè tên mình".
 _gia_c2pa = (len(b"FAKE").to_bytes(4, "big") + b"caBX" + b"FAKE"
@@ -89,7 +112,15 @@ _co_c2pa = _raw_goc[:_IHDR_END] + _gia_c2pa + _raw_goc[_IHDR_END:]
 _sau = image_gen.brand_png(_co_c2pa)
 check("brand_png KHÔNG gỡ chunk Content Credentials (caBX) có sẵn",
       b"caBX" in _sau and b"FAKE" in _sau)
-check("brand_png vẫn gắn được nhãn khi ảnh đã có caBX", b"javisos.com" in _sau)
+check("brand_png vẫn gắn được nhãn khi ảnh đã có caBX", ("Software", "Hana") in _png_texts(_sau))
+# Khi bản fork có trang chính thức: đặt BRAND_SOURCE là chunk Source quay lại, đúng giá trị đó.
+_src_goc = image_gen.BRAND_SOURCE
+try:
+    image_gen.BRAND_SOURCE = "https://vi-du.example"
+    check("BRAND_SOURCE có giá trị thì chunk Source được ghi đúng giá trị đó",
+          ("Source", "https://vi-du.example") in _png_texts(image_gen.brand_png(_raw_goc)))
+finally:
+    image_gen.BRAND_SOURCE = _src_goc
 check("brand_png: không phải PNG → trả nguyên xi", image_gen.brand_png(b"khong-phai-png") == b"khong-phai-png")
 check("brand_png: rỗng → không nổ", image_gen.brand_png(b"") == b"")
 
@@ -118,8 +149,8 @@ try:
     _go = image_gen.save_png_b64(base64.b64encode(_co_c2pa).decode(), vault)
     _byte_go = open(_go["abs_path"], "rb").read()
     check("bật: dấu nguồn gốc caBX bị gỡ khỏi ảnh", b"caBX" not in _byte_go)
-    check("bật: nhãn tác giả javisos.com VẪN còn (không đánh tráo danh nghĩa)",
-          b"javisos.com" in _byte_go)
+    check("bật: nhãn tác giả Software = Hana VẪN còn (không đánh tráo danh nghĩa)",
+          ("Software", "Hana") in _png_texts(_byte_go))
 finally:
     image_gen._strip_c2pa_on = _goc_strip_on
 
@@ -172,9 +203,9 @@ res_noauth = asyncio.run(image_gen.generate_chatgpt("x", vault_root=vault))
 check("chưa OAuth → ok False", res_noauth.get("ok") is False and "ChatGPT" in (res_noauth.get("error") or ""))
 
 # ---- 8. GỬI THẲNG ẢNH cho ChatGPT xem (không phải tả lại bằng lời) ----
-# Chủ repo báo 27/08: Javis tự nhận "chỉ nhận được mô tả bằng chữ, không đưa được ảnh mẫu
+# Chủ repo báo 27/08: Hana tự nhận "chỉ nhận được mô tả bằng chữ, không đưa được ảnh mẫu
 # cho ChatGPT" nên ảnh dựng ra không giống sản phẩm thật. Endpoint Responses vốn nhận
-# input_image; thiếu chỉ là Javis chưa gửi. Khoá lại cả phần payload lẫn phần chặn đường dẫn.
+# input_image; thiếu chỉ là Hana chưa gửi. Khoá lại cả phần payload lẫn phần chặn đường dẫn.
 _goi = {}
 
 

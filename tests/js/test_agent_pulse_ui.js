@@ -5,7 +5,7 @@
 // Hàm thuần chạy dưới node: bảng theo từng ngữ cảnh (trạng thái, bậc, lần xem xét, lý do thức, đổi nhịp trước/sau và
 // nguồn, phản hồi đã xử lý, nút), sổ đăng ký `JavisPulseParts` cho phần J/L, escape. Bộ đếm "đã xem" với đồng hồ giả:
 // ≥ 1,5 giây trong khung nhìn khi tab hiển thị, gom lô, mỗi tin một lần, tab ẩn thì không tính, ngữ cảnh không phải của
-// trợ lý thì thôi gửi. Cộng các chỗ nối: script, cột phải trang Cộng sự, dòng thành viên nhóm, khung tin nhóm, CSS, i18n.
+// trợ lý thì thôi gửi. Cộng các chỗ nối: script, cột phải trang Trợ lý, dòng thành viên nhóm, khung tin nhóm, CSS, i18n.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -222,7 +222,7 @@ function fakeTimers() {
   const idx = read("index.html"), ws = read("workspace.js"), tm = read("teams.js"), css = read("console.css");
   check("index.html nạp agent-pulse.js và pulse-seen.js", idx.includes("/static/agent-pulse.js?v=") &&
     idx.includes("/static/pulse-seen.js?v="));
-  check("trang Cộng sự: khung #wsPulse dưới Cộng hưởng và gắn JavisPulse.mount", ws.includes('id="wsPulse"') &&
+  check("trang Trợ lý: khung #wsPulse dưới Cộng hưởng và gắn JavisPulse.mount", ws.includes('id="wsPulse"') &&
     ws.includes("JavisPulse.mount(ph"));
   check("ngăn Nhóm: dòng thành viên mở ra có nhịp đúng nhóm (only: team:<id>)", tm.includes("data-pulse-ctx=\"team:") &&
     tm.includes("only: el.getAttribute(\"data-pulse-ctx\")"));

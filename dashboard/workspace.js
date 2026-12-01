@@ -1,9 +1,9 @@
-/* workspace.js - trang Cộng sự: chat với từng trợ lý và từng quy trình trên cùng khung chat.
+/* workspace.js - trang Trợ lý: chat với từng trợ lý và từng quy trình trên cùng khung chat.
 
    Ba cột: trái = danh sách (Trợ lý | Quy trình), giữa = khung chat MƯỢN của app (console.js
    mượn/trả node, file này chỉ nhận slot), phải = cài đặt trợ lý hoặc tiến độ + lịch sử chạy.
 
-   Mỗi cộng sự có phiên riêng trong kho phiên (kênh agent:<slug> / workflow:<slug>). Gửi tin
+   Mỗi trợ lý có phiên riêng trong kho phiên (kênh agent:<slug> / workflow:<slug>). Gửi tin
    vẫn đi đường WebSocket thường của app.js; server nhìn kênh của phiên mà rẽ nhánh. Khung
    wf_event (tiến độ từng bước) app.js chuyển vào onWfEvent() ở đây.
 
@@ -29,9 +29,9 @@
 
   function avatar(a, size, state) { return window.JavisAvatar ? window.JavisAvatar.html(a, size, state) : ic("bot"); }
   function agentOf(slug) { return S.agents.find(function (a) { return a.slug === slug || a.name === slug; }) || {slug: slug || ""}; }
-  // daTai = đã tải được danh sách ÍT NHẤT MỘT LẦN. Phân biệt "brain mới tinh, chưa có cộng sự
+  // daTai = đã tải được danh sách ÍT NHẤT MỘT LẦN. Phân biệt "brain mới tinh, chưa có trợ lý
   // nào" với "gọi /agents hỏng nên không biết có gì": cả hai đều để lại mảng rỗng, nhưng cái
-  // sau mà bày màn khởi đầu "Chưa có cộng sự nào" là nói dối người dùng về một lỗi mạng.
+  // sau mà bày màn khởi đầu "Chưa có trợ lý nào" là nói dối người dùng về một lỗi mạng.
   var opening = 0, ready = false, active = false, pendingCommand = null, daTai = false;
   // Số lần DỰNG trang. Lượt tải danh sách nào bắt đầu ở lần dựng trước (hoặc với brain khác) thì kết
   // quả về muộn bị bỏ, xem taiDanhSach.
@@ -65,14 +65,14 @@
     S.el.querySelectorAll(".ws-id .agent-avatar, .aa-preview .agent-avatar, .ws-item.on .agent-avatar").forEach(function (el) { el.dataset.state = state || "idle"; });
   }
   // ---------- phần thuần ----------
-  // Xếp theo MỐC GẦN NHẤT chứ không theo tên: cộng sự vừa dùng xong là cộng sự sắp dùng lại.
+  // Xếp theo MỐC GẦN NHẤT chứ không theo tên: trợ lý vừa dùng xong là trợ lý sắp dùng lại.
   // Mục chưa có mốc rơi xuống dưới và xếp theo tên cho ổn định (không nhảy lung tung mỗi lần vẽ).
   // Mục GHIM luôn đứng trước, trong nhóm ghim vẫn xếp theo mốc gần nhất như cũ. Ghim là lời
   // người dùng nói "cái này tôi dùng suốt", nên nó phải thắng mốc thời gian - không thì một
-  // cộng sự ghim mà hai tuần không gọi sẽ tụt xuống cuối và cái ghim thành vô nghĩa.
+  // trợ lý ghim mà hai tuần không gọi sẽ tụt xuống cuối và cái ghim thành vô nghĩa.
   function sapXep(ds, khoa) {
     return ds.slice().sort(function (a, b) {
-      // Javis Core (0.185.0, `system`) is always first, ahead of the pinned ones.
+      // Hana Core (0.185.0, `system`) is always first, ahead of the pinned ones.
       var sa = a.system ? 1 : 0, sb = b.system ? 1 : 0;
       if (sa !== sb) return sb - sa;
       var ga = a.pinned ? 1 : 0, gb = b.pinned ? 1 : 0;
@@ -82,10 +82,10 @@
       return String(a.name || "").localeCompare(String(b.name || ""), "vi");
     });
   }
-  // ---------- NHÓM: gom cộng sự theo field `group`, giống thư mục dự án bên Trò chuyện ----------
+  // ---------- NHÓM: gom trợ lý theo field `group`, giống thư mục dự án bên Trò chuyện ----------
   // Chủ repo 20/09: "làm thêm phần gom nhóm giống bên trò chuyện để có thể gom nhiều agent
   // thành nhóm khác nhau". Trước đó cột trái chỉ có Ô LỌC theo nhóm; chọn "Tất cả" thì
-  // danh sách phẳng, hai chục cộng sự của năm nhóm trộn vào nhau. Nay ở chế độ "Tất cả"
+  // danh sách phẳng, hai chục trợ lý của năm nhóm trộn vào nhau. Nay ở chế độ "Tất cả"
   // danh sách chia thành từng nhóm có tiêu đề bấm thu gọn/mở, số người bên phải, và nút
   // "..." để đổi tên cả nhóm. Dữ liệu vẫn là field `group` sẵn có trong frontmatter, nên
   // Studio, ô lọc và menu "Chuyển sang nhóm" đều nhìn thấy cùng một thứ.
@@ -113,13 +113,13 @@
   //   - "Tất cả" thì mỗi nhóm một khối, xếp theo tên (tiếng Việt), "Chung" xuống cuối vì
   //     đó là chỗ của người chưa được xếp vào đâu, giống "Không thuộc dự án" bên Trò chuyện.
   // `nhomTrong`: nhóm vừa tạo bằng "+ Nhóm mới" mà chưa có ai (xem docNhomTrong) - vẫn vẽ
-  // tiêu đề với số 0 để người dùng thấy nhóm mình vừa lập rồi kéo cộng sự vào.
+  // tiêu đề với số 0 để người dùng thấy nhóm mình vừa lập rồi kéo trợ lý vào.
   // `can` (0.175.0, chỉ trợ lý): hàm báo mục nào đang CHỜ BẠN (có việc cần người duyệt hay trả lời). Những mục đó lên
   // một khối riêng đứng TRÊN CẢ khối ghim: chủ repo 16/10/2026 thấy thứ tự "không phù hợp chút nào", việc đang đợi mình
   // nằm lẫn giữa danh sách theo giờ chat. Mỗi mục vẫn chỉ hiện một lần.
   function gomNhom(ds, nhomLoc, nhomTrong, can) {
     var ra = [];
-    // Javis Core (0.185.0): its own first block, above "needs you" and the pinned ones, with no heading (the row
+    // Hana Core (0.185.0): its own first block, above "needs you" and the pinned ones, with no heading (the row
     // carries the System badge).
     var he = (ds || []).filter(function (x) { return x.system; });
     if (he.length) { ra.push({ he: true, nhom: "", items: he }); ds = (ds || []).filter(function (x) { return !x.system; }); }
@@ -158,7 +158,7 @@
   // An assistant whose file went away (`missing`) or that was retired can never be "on", yet its Auto block is the only
   // place holding the two confirm buttons ("same assistant" / "new assistant") and its old goals. So it counts as shown.
   function autoBlocked(rs, slug) { var r = rs && rs[slug]; return !!(r && (r.status === "missing" || r.status === "retired")); }
-  // Javis Core's Auto is always on (owner, 05/11/2026): its row shows the switch on even before the server's list is in.
+  // Hana Core's Auto is always on (owner, 05/11/2026): its row shows the switch on even before the server's list is in.
   function coreAutoRow(x) {
     var r = S.rs[x.slug] || {};
     return { slug: x.slug, name: x.name, enabled: true, status: "active", goals_open: r.goals_open || 0 };
@@ -292,7 +292,7 @@
   }
 
   // ---------- trạng thái trang ----------
-  // tabPhai = tab đang mở ở cột phải: "lichsu" (lần chạy + hội thoại cũ của cộng sự này),
+  // tabPhai = tab đang mở ở cột phải: "lichsu" (lần chạy + hội thoại cũ của trợ lý này),
   // "files" (cây thư mục MƯỢN của màn chính) hay "cai" (cài đặt trợ lý / tiến độ quy trình).
   //
   // THỨ TỰ (chủ dự án chốt 16/09): Lịch sử trước, rồi Thư mục, Cài đặt sau cùng. Việc hằng
@@ -355,17 +355,17 @@
   function heptLai() { try { return window.matchMedia("(max-width: 900px)").matches; } catch (e) { return false; } }
   // So theo SLUG chứ không so theo địa chỉ object: taiDanhSach() thay cả mảng bằng object mới
   // sau mỗi lần chạy xong, nên một lời gọi vẽ đang chờ mạng sẽ thấy "khác object" dù vẫn đúng
-  // cộng sự đang mở, rồi âm thầm bỏ không vẽ.
+  // trợ lý đang mở, rồi âm thầm bỏ không vẽ.
   function conDangXem(item) { var x = dangChon(); return !!(item && x && x.slug === item.slug); }
 
   // Trả `false` khi kết quả đã CŨ (trang đã dựng lại hoặc đổi brain trong lúc chờ mạng): người gọi bỏ
   // qua, không vẽ gì. Ném lỗi khi server không trả danh sách thật, để trang báo lỗi kèm nút Thử lại.
   //
-  // Vì sao phải có (chủ repo báo 09/10: "thi thoảng ở phần cộng sự ko thấy gì cả"). Mở app thẳng vào
-  // trang Cộng sự: danh sách brain từ server chưa về nên ô chọn brain tạm là brain mặc định, trang tải
+  // Vì sao phải có (chủ repo báo 09/10: "thi thoảng ở phần trợ lý ko thấy gì cả"). Mở app thẳng vào
+  // trang Trợ lý: danh sách brain từ server chưa về nên ô chọn brain tạm là brain mặc định, trang tải
   // danh sách của brain đó (rỗng). Brain thật về thì trang dựng lại và tải đúng. Nhưng lượt tải cũ vẫn
   // đang bay, và nếu nó về SAU lượt mới thì nó đè danh sách đúng bằng danh sách rỗng: màn "Chưa có
-  // cộng sự nào" dù brain có cả chục trợ lý. Trả lỗi kiểu {"error"} cũng từng bị coi là danh sách rỗng.
+  // trợ lý nào" dù brain có cả chục trợ lý. Trả lỗi kiểu {"error"} cũng từng bị coi là danh sách rỗng.
   // T0: GET /resonance/agents -> { slug: mục } để dòng trợ lý vẽ công tắc. Đọc hỏng (mạng, lỗi server) thì GIỮ bản
   // đồ cũ: xoá hết công tắc chỉ vì một lần đọc lại hỏng là giấu trạng thái người dùng vừa thấy (review cuối T0, Minor 2).
   function resonanceMap(j, previous) {
@@ -525,7 +525,7 @@
     var b = encodeURIComponent(b0);
     // `prompt=0` = danh sách NHẸ. Đo trên brain 14 trợ lý: kèm system prompt là 366 KB, bỏ ra
     // còn 2.9 KB - 99% số byte là thứ cột trái không bao giờ hiện. Qua mạng nhà, 366 KB là cả
-    // giây cột trái trống trơn mỗi lần mở trang (chủ dự án 22/09: mở trang Cộng sự từ linh vật
+    // giây cột trái trống trơn mỗi lần mở trang (chủ dự án 22/09: mở trang Trợ lý từ linh vật
     // vẫn lag). Prompt của ĐÚNG trợ lý đang sửa do studio.js lấy riêng qua /agents/get.
     var r = await Promise.all([api("/agents?brain=" + b + "&prompt=0&system=1"), api("/workflows?brain=" + b)]);
     if (lan !== lanDung || b0 !== brain()) return false;
@@ -599,7 +599,7 @@
             'aria-label="' + esc(t("ws.resize_list")) + '" title="' + esc(t("ws.resize_hint")) + '"></div>' +
           '<div class="ws-left-foot"><button type="button" class="ws-btn" id="wsNew">' + ic("plus") + ' ' + esc(t("ws.new_item")) + '</button>' +
           '<button type="button" class="ws-btn" id="wsImport">' + ic("upload-cloud") + ' ' + esc(t("ws.upload_agent")) + '</button>' +
-          '<button type="button" class="ws-btn" id="wsStore">' + ic("package") + ' Javis Store</button></div>' +
+          '<button type="button" class="ws-btn" id="wsStore">' + ic("package") + ' ' + esc(t("page.packs.label")) + '</button></div>' +
         '</aside>' +
         '<div class="ws-main">' +
           '<div class="ws-bar">' +
@@ -682,7 +682,7 @@
       page.classList.remove("left-open"); page.classList.remove("right-open");
     });
     // Nhớ chỗ đang đứng: mở lại trang mà rơi về mục đầu danh sách thì mỗi lần ghé qua trang
-    // khác rồi quay lại là mất chỗ, trong khi cộng sự đang dùng thường chỉ là một hai mục.
+    // khác rồi quay lại là mất chỗ, trong khi trợ lý đang dùng thường chỉ là một hai mục.
     try { var l = localStorage.getItem("javis_ws_loai"); if (l === "agent" || l === "workflow") S.loai = l; S.chon.agent = localStorage.getItem("javis_ws_agent"); S.chon.workflow = localStorage.getItem("javis_ws_workflow"); } catch (e) {}
     try { var r = localStorage.getItem("javis_ws_rtab"); S.tabPhai = TAB_PHAI.indexOf(r) >= 0 ? r : "lichsu"; } catch (e) { S.tabPhai = "lichsu"; }
     // Chỉ tab của TRỢ LÝ được nhớ qua localStorage. Quy trình mở trang là về Cài đặt: "khởi
@@ -701,7 +701,7 @@
     if (!item) { cmd.resolve(false); return; }
     cmd.resolve(await moPhien(item, false, cmd.sid));
   }
-  // `sid` (tuỳ chọn): mở ĐÚNG hội thoại đó thay vì cuộc gần nhất của cộng sự này. Hòm thư
+  // `sid` (tuỳ chọn): mở ĐÚNG hội thoại đó thay vì cuộc gần nhất của trợ lý này. Hòm thư
   // truyền vào, vì mẩu thư trỏ tới một hội thoại CỤ THỂ - kết quả việc nền của tuần trước
   // không nằm ở cuộc mới nhất.
   function openCommand(kind, slug, sid) {
@@ -714,8 +714,8 @@
       window.JavisNav.go("workspace");
     });
   }
-  // Mở trang Cộng sự ở ĐÚNG tab (menu nhanh của linh vật: "Trợ lý" / "Quy trình"). Khác
-  // openCommand ở chỗ không nhắm tới một cộng sự cụ thể: chỉ chuyển tab rồi để chonMacDinh()
+  // Mở trang Trợ lý ở ĐÚNG tab (menu nhanh của linh vật: "Trợ lý" / "Quy trình"). Khác
+  // openCommand ở chỗ không nhắm tới một trợ lý cụ thể: chỉ chuyển tab rồi để chonMacDinh()
   // chọn mục gần nhất. Ghi localStorage TRƯỚC khi đổi trang, vì render() dựng lại S.loai từ
   // đó - đặt S.loai xong mới điều hướng thì render() lấy giá trị cũ ghi đè lên ngay.
   function openTab(kind) {
@@ -735,7 +735,7 @@
   // ---------- ô tìm thu gọn ----------
   // Nút kính lúp bung ô nhập ra; ô nhập RỖNG mà mất tiêu điểm thì tự thu lại. Esc xoá chữ,
   // vẽ lại danh sách đầy đủ rồi thu - nếu chỉ thu mà không xoá thì danh sách vẫn đang lọc
-  // theo một câu không còn nhìn thấy ở đâu, và người dùng tưởng cộng sự của mình biến mất.
+  // theo một câu không còn nhìn thấy ở đâu, và người dùng tưởng trợ lý của mình biến mất.
   function moODoTim(el, mo) {
     var o = el.querySelector("#wsSearch"), nut = el.querySelector("#wsSearchBtn");
     if (!o || !nut) return;
@@ -814,8 +814,8 @@
   // gửi `group`, nên không còn gì để đồng bộ.)
   // ---------- bộ chọn NHÓM: thanh + bảng nổi, cùng khuôn với project bên Trò chuyện ----------
   // Nhóm TRỐNG (tạo bằng "+ Nhóm mới" mà chưa kéo ai vào) không tồn tại ở đâu trên đĩa - nhóm
-  // là tập hợp cộng sự có cùng `group` - nên nhớ tạm trong localStorage theo brain và loại; hễ
-  // có cộng sự mang tên nhóm đó là xoá khỏi sổ vì nhóm đã "thật".
+  // là tập hợp trợ lý có cùng `group` - nên nhớ tạm trong localStorage theo brain và loại; hễ
+  // có trợ lý mang tên nhóm đó là xoá khỏi sổ vì nhóm đã "thật".
   var KHOA_NHOM_TRONG = "javis_ws_nhom_trong";
   function khoaTrong() { return brain() + "|" + S.loai; }
   function docNhomTrong() {
@@ -852,8 +852,8 @@
     }
     chonNhom(ten);
   }
-  // Xoá nhóm = đưa mọi cộng sự trong nhóm về "Chưa xếp nhóm" (group mặc định) và bỏ khỏi sổ
-  // nhóm trống. Không xoá cộng sự nào.
+  // Xoá nhóm = đưa mọi trợ lý trong nhóm về "Chưa xếp nhóm" (group mặc định) và bỏ khỏi sổ
+  // nhóm trống. Không xoá trợ lý nào.
   async function xoaNhom(g) {
     var ds = danhSach().filter(function (x) { return nhomCua(x) === g; });
     if (ds.length && !window.confirm(t("ws.group_delete_ask", { ten: g, n: ds.length }))) return;
@@ -1173,7 +1173,7 @@
   }
   // 2026-11-08 (owner: "chữ Hệ thống nên cho xuống dòng bên dưới, bên trái, cạnh avatar", "tên của các agent nên gắn với
   // tag của nó ở dưới dòng đó"): an assistant card's second line, under the name and right beside the avatar, carries
-  // the System badge (Javis Core) and the assistant's tags, on the same row as the time and Auto switch in the right
+  // the System badge (Hana Core) and the assistant's tags, on the same row as the time and Auto switch in the right
   // corner. One line only: two chips, the rest folded into "+n" (every name in its title), each chip cuts its own text.
   var CARD_TAG_MAX = 2;
   function cardSubInner(x, he, max) {
@@ -1262,7 +1262,7 @@
     // tay dễ nhầm với dấu ghim) và nhãn Auto nhỏ khi Auto đang bật. Dấu ghim không vẽ: thẻ ghim đã nằm dưới tiêu đề "Đã ghim".
     // 2026-11-08: tags are back on the card, as the one-line row under the name (cardSubHtml), with the System badge.
     var laAgent = S.loai === "agent";
-    var he = laAgent && !!x.system;   // Javis Core: no Auto switch, no "..." menu (the server refuses those anyway)
+    var he = laAgent && !!x.system;   // Hana Core: no Auto switch, no "..." menu (the server refuses those anyway)
     var tg = laAgent ? tagsCua(x) : [];
     var bd = laAgent && S.jc && window.JavisAgentJobs && window.JavisAgentJobs.badgeHtml
       ? window.JavisAgentJobs.badgeHtml(S.jc[x.slug]) : "";
@@ -1290,7 +1290,7 @@
       // công tắc Auto đứng chung một cụm nhỏ ở góc dưới phải của thẻ. Công tắc có trên MỌI trợ lý, tắt thì màu xám.
       // Cụm nằm ngoài nút chọn mục (không lồng nút trong nút); CSS đặt nó BÊN TRONG thẻ.
       (laAgent ? '<div class="ws-item-end">' + gioNhanHtml(x.last_chat_at) + tinHtml(x) +
-        // 2026-11-05 (owner): Javis Core shows the same switch, always on and locked.
+        // 2026-11-05 (owner): Hana Core shows the same switch, always on and locked.
         (window.JavisResonanceAgent
           ? window.JavisResonanceAgent.rowToggleHtml(he ? coreAutoRow(x) : S.rs[x.slug],
               { saving: !he && !!S.rsSaving[x.slug], locked: he }) : "") + '</div>' : "") +
@@ -1369,11 +1369,11 @@
     });
   }
 
-  // ---------- mở FILE trong khung chat cộng sự: TẮT HẲN khung chat ----------
+  // ---------- mở FILE trong khung chat trợ lý: TẮT HẲN khung chat ----------
   // Chủ dự án chốt 16/09: "khi mở file trong hội thoại của agent vẫn hiện khung chat, đáng
   // nhẽ nó phải tắt hết khung chat đấy đi". Trước đó bản 0.59.14 cố giữ cả hai bên cạnh nhau
   // và tự canh: đo khoang giữa, thu cột phải, hết chỗ thì xếp dọc. Cách đó sai từ gốc - cột
-  // giữa trang Cộng sự đã bị cột danh sách và cột phải ăn mất ~570px, nên chia đôi chỗ còn
+  // giữa trang Trợ lý đã bị cột danh sách và cột phải ăn mất ~570px, nên chia đôi chỗ còn
   // lại thì trình sửa hẹp mà hội thoại cũng hẹp, canh kiểu gì cũng chỉ là chọn xem bên nào
   // khổ hơn. Nay mở file là trình sửa chiếm TRỌN khoang giữa ở MỌI khổ màn (console.css:
   // `.ws-main.edit-on > .ws-slot { display: none }`), đóng file ra là khung chat về đủ -
@@ -1402,8 +1402,8 @@
 
   function moMenuMuc(item, neo) { moMenuKhung(neo, function (m) { veMenuGoc(item, m); }); }
   // Menu của MỘT nhóm (nút "..." trên hàng tiêu đề): chỉ xem nhóm này, đổi tên cả
-  // nhóm. Tạo nhóm mới vẫn đi qua menu của một cộng sự ("Nhóm mới…"): nhóm
-  // là tập hợp cộng sự có cùng `group`, không có nhóm rỗng để mà tạo trước.
+  // nhóm. Tạo nhóm mới vẫn đi qua menu của một trợ lý ("Nhóm mới…"): nhóm
+  // là tập hợp trợ lý có cùng `group`, không có nhóm rỗng để mà tạo trước.
   function moMenuCuaNhom(g, neo) {
     moMenuKhung(neo, function (m) {
       var so = danhSach().filter(function (x) { return nhomCua(x) === g; }).length;
@@ -1416,7 +1416,7 @@
       m.querySelector('[data-act="xoa"]').onclick = function () { dongMenu(); xoaNhom(g); };
     });
   }
-  // Đổi tên nhóm = đổi `group` của TỪNG cộng sự trong đó qua /capability/meta (cùng đường
+  // Đổi tên nhóm = đổi `group` của TỪNG trợ lý trong đó qua /capability/meta (cùng đường
   // với "Chuyển sang nhóm"), rồi tải lại một lần. Trạng thái thu gọn và ô lọc đi theo tên mới.
   async function doiTenNhom(g) {
     var moi = window.prompt(t("ws.group_rename_ask", { ten: g }), g);
@@ -1529,7 +1529,7 @@
       if (g && nhom.indexOf(g) < 0) nhom.push(g);
     });
     // Nhóm vừa lập bằng "+ Nhóm mới" (chưa có ai) cũng phải chọn được, không thì không có
-    // cách nào đưa cộng sự đầu tiên vào đó.
+    // cách nào đưa trợ lý đầu tiên vào đó.
     docNhomTrong().forEach(function (g) { if (g && nhom.indexOf(g) < 0) nhom.push(g); });
     nhom.sort(function (a, b) { return a.localeCompare(b, "vi"); });
     var hien = (item.group || "Chung").trim();
@@ -1653,7 +1653,7 @@
   }
 
   // ---------- trả khung chat về bộ não chính khi rời trang ----------
-  // Khung chat là node MƯỢN của app: trang Cộng sự, trang Trò chuyện và màn Javis dùng CHUNG
+  // Khung chat là node MƯỢN của app: trang Trợ lý, trang Trò chuyện và màn Hana dùng CHUNG
   // một khung. Rời trang mà không làm gì thì đoạn chat với trợ lý còn nằm nguyên ở hai chỗ kia
   // - và tệ hơn hiển thị: `savedSessionId` vẫn là phiên agent:<slug>, nên tin gõ tiếp ở trang
   // Trò chuyện BAY VÀO ĐÚNG PHIÊN CỦA TRỢ LÝ. Đó là hai chức năng chat khác nhau, chủ dự án
@@ -1667,7 +1667,7 @@
     if (!window.JavisSessions) return;
     var cur = window.JavisSessions.current();
     // Phiên mở từ tab Lịch sử (sessions-ui gọi thẳng JavisSessions.open) không đi qua moPhien
-    // nên không có trong S.sessionCuaPhien, mà nó VẪN là phiên cộng sự: rời trang mà không trả
+    // nên không có trong S.sessionCuaPhien, mà nó VẪN là phiên trợ lý: rời trang mà không trả
     // khung chat là tin kế tiếp ở trang Trò chuyện rơi vào phiên trợ lý. Chỉ đúng một trường
     // hợp không đụng: khung chat vẫn đang ở đúng cuộc của bộ não chính lúc vào trang.
     if (!cur || (!laPhienCongSu(cur) && cur === _phienTruoc)) return;
@@ -1688,11 +1688,11 @@
   }
 
   // ---------- phiên ----------
-  // Mở phiên của cộng sự đang chọn: có phiên cũ thì mở tiếp (F5 hay quay lại vẫn còn hội
+  // Mở phiên của trợ lý đang chọn: có phiên cũ thì mở tiếp (F5 hay quay lại vẫn còn hội
   // thoại), chưa có thì xin server một phiên TRỐNG đúng kênh. Phải xin trước tin đầu tiên,
   // vì kho phiên phải biết kênh thì lượt đầu mới đi đúng đường (server/main.py: /sessions/new).
   // `sidChiDinh`: mở đúng hội thoại này (đường từ hòm thư). Bỏ trống thì giữ lối cũ - cuộc
-  // gần nhất của cộng sự, hoặc mở cuộc mới khi `moiHan`.
+  // gần nhất của trợ lý, hoặc mở cuộc mới khi `moiHan`.
   async function moPhien(item, moiHan, sidChiDinh) {
     var ticket = ++opening;
     chatReady(false); veGiua(item);
@@ -1719,7 +1719,7 @@
       if (moiHan && window.JavisSessions && window.JavisSessions.blank) window.JavisSessions.blank();
       var b = encodeURIComponent(brain()), ch = kenh(item), id = sidChiDinh || null;
       if (!id && !moiHan && item.system) {
-        // Javis Core: open the brain's default chat, the one reports land in (the server makes it when missing).
+        // Hana Core: open the brain's default chat, the one reports land in (the server makes it when missing).
         var c = await api("/javis-core/session", { method: "POST", body: fd({ brain: brain() }),
                                                    signal: abortAfter(CORE_SESSION_WAIT_MS) });
         if (!still()) return false;
@@ -1774,7 +1774,7 @@
   // reads in a row. 12 s showed the error on opens that were only slow, never stuck (#1213).
   var OPEN_WAIT_MS = 16000;
   var OPEN_RECHECK_MS = 2000;
-  // The Javis Core POST is never retried by fetch-gop.js and had no limit: a connection that hung kept the open waiting
+  // The Hana Core POST is never retried by fetch-gop.js and had no limit: a connection that hung kept the open waiting
   // for good (#1213). Past this it is cut and the error with its Retry shows.
   var CORE_SESSION_WAIT_MS = 15000;
   function reconnecting() {
@@ -1807,7 +1807,7 @@
   } }
   // Thử lại = tải lại DANH SÁCH rồi mới mở phiên, không phải chỉ mở lại phiên. Hỏng ở bước tải
   // danh sách (gọi /agents trượt) thì cột trái trống trơn và dangChon() trả null, nên cái nút
-  // cũ chỉ gọi moPhien(null): nó xoá câu lỗi, thay bằng lời mời chọn một cộng sự ở một cột
+  // cũ chỉ gọi moPhien(null): nó xoá câu lỗi, thay bằng lời mời chọn một trợ lý ở một cột
   // trái không có gì, và không tải lại thứ vừa hỏng. Chủ dự án gặp đúng màn này (15/09).
   async function lamLai() {
     try { await taiDanhSach(); } catch (e) { if (active) { veGiua(dangChon()); veLoi(t("ws.err_list")); } return; }
@@ -1831,7 +1831,7 @@
 
   // ---------- màn khởi đầu ----------
   // Brain mới tinh (hay tab Quy trình khi chưa có quy trình nào): cột giữa không có gì để trò
-  // chuyện, ô nhập đã khoá từ chonMacDinh, mà màn hình chỉ nói một câu "chưa có cộng sự nào"
+  // chuyện, ô nhập đã khoá từ chonMacDinh, mà màn hình chỉ nói một câu "chưa có trợ lý nào"
   // rồi để người dùng tự mò sang cột trái. Chủ dự án bấm vào giữa màn hình, không ra gì cả
   // (15/09). Nay chỗ khung chat là chính hai nút TẠO TRỢ LÝ và TẠO QUY TRÌNH, bấm là mở thẳng
   // trình tạo của Studio - kể cả nút của loại KHÁC tab đang đứng.
@@ -1849,7 +1849,7 @@
       '<div class="ws-ob-acts">' +
         '<button type="button" class="ws-btn primary" id="wsObAgent">' + ic("plus") + ' ' + esc(t("ws.new_agent")) + '</button>' +
         '<button type="button" class="ws-btn primary" id="wsObWf">' + ic("plus") + ' ' + esc(t("ws.new_workflow")) + '</button>' +
-        '<button type="button" class="ws-btn" id="wsObStore">' + ic("package") + ' Javis Store</button>' +
+        '<button type="button" class="ws-btn" id="wsObStore">' + ic("package") + ' ' + esc(t("page.packs.label")) + '</button>' +
       '</div>';
     var nut = function (id, fn) { var b = host.querySelector(id); if (b) b.onclick = fn; };
     nut("#wsObAgent", function () { taoMoi("agent"); });
@@ -2023,7 +2023,7 @@
     if (input) input.focus();
   }
 
-  // Javis Core may have saved a new name in the turn that just ended (`javis_core_name`): read it back so the list,
+  // Hana Core may have saved a new name in the turn that just ended (`javis_core_name`): read it back so the list,
   // the chat header and the card show it without a reload (owner, 04/11/2026).
   async function docLaiTenCore(ag) {
     var d = null;
@@ -2057,7 +2057,7 @@
       // 0.190.0 (owner, 16/10/2026: "tối giản nhất, người ta không cần hiểu gì về cài đặt cũng dùng được"): the column
       // opens on what every assistant app has (picture, name, role, instructions, documents, skills, model). The Auto
       // block sits below and shows only while Auto is on (veAuto); lessons are handled in chat (javis_memory).
-      // 2026-11-05 (owner): Javis Core opens this same form, picture, name, role, instructions, documents, skills,
+      // 2026-11-05 (owner): Hana Core opens this same form, picture, name, role, instructions, documents, skills,
       // model. Being the system assistant only drops Export and Delete; its Auto stays on (veAuto).
       host.innerHTML = '<div class="ws-form" id="wsAgentForm"></div><div class="ws-auto-block" id="wsAuto"></div>' +
         (item.system ? "" : '<div class="ws-acts"><button type="button" class="ws-btn" id="wsExport">' + esc(t("studio.export")) + '</button>' +
@@ -2240,7 +2240,7 @@
     var sid = frame.session_id, ev = frame.event || {}; if (!sid) return;
     var item = dangChon();
     // Phiên mở từ cột LỊCH SỬ đi thẳng qua JavisSessions.open (module lịch sử lo), không qua
-    // moPhien nên chưa có tên trong sổ "phiên nào của cộng sự nào". Lần chạy đầu tiên ở đó mà
+    // moPhien nên chưa có tên trong sổ "phiên nào của trợ lý nào". Lần chạy đầu tiên ở đó mà
     // thiếu dòng này thì icon quay ở cột trái không bao giờ bật: dangChay() tra sổ không thấy.
     if (item && !S.sessionCuaPhien[sid] &&
         window.JavisSessions && window.JavisSessions.current() === sid) {
@@ -2314,7 +2314,7 @@
 
   // Rời trang: trả ô nhập về lời mời chung. veGiua() đổi placeholder thành "Nhắn cho <trợ lý>",
   // mà ô nhập là node MƯỢN của app - không trả lại thì sang trang Trò chuyện nó vẫn mời người
-  // dùng nhắn cho một cộng sự không còn ở đâu trên màn hình. console.js gọi hàm này trong
+  // dùng nhắn cho một trợ lý không còn ở đâu trên màn hình. console.js gọi hàm này trong
   // _pageLeave, ngay trước khi trả node chat về HUD.
   // console.js cũng trả cây trong _returnChatNodes, nhưng trả ở đây nữa là đúng chỗ: tab Thư
   // mục là của trang NÀY mượn, nên trang này tự dọn lấy chứ không phó thác cho người gọi.
@@ -2326,7 +2326,7 @@
     if (_congViec) { _congViec.destroy(); _congViec = null; }
     // XOÁ câu đang tìm. S.q sống ở mức module còn ô nhập chết theo DOM của trang, nên giữ lại
     // là lần sau quay vào danh sách đã bị lọc mà ô tìm thì rỗng và đang thu: người dùng thấy
-    // cộng sự của mình biến mất, không có gì trên màn hình nói vì sao.
+    // trợ lý của mình biến mất, không có gì trên màn hình nói vì sao.
     S.q = "";
     var inp = document.getElementById("chatInput");
     if (inp) inp.placeholder = t("bar.input_ph");

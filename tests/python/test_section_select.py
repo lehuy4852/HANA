@@ -1,4 +1,4 @@
-"""Javis picks the parts of a long menu-style skill a task needs, before loading, and loads everything when unsure.
+"""Hana picks the parts of a long menu-style skill a task needs, before loading, and loads everything when unsure.
 
     python tests/run.py section_select      (no network)
 
@@ -140,10 +140,10 @@ with patch.object(ss, "assigned", return_value=True):
     check("a one-procedure skill loads whole (not on the menu list)", ss.for_skill("seo-audit", procedure, "on-page seo audit", "", "s1") is None)
     opted = procedure.replace("description: audit SEO\n", "description: audit SEO\nsections: select\n")
     check("the same skill splits when its frontmatter opts in",
-          (ss.for_skill("seo-audit", opted, "crawlability problems", "", "s1") or "").startswith("[Javis loaded"))
+          (ss.for_skill("seo-audit", opted, "crawlability problems", "", "s1") or "").startswith("[Hana loaded"))
     picked = ss.for_skill("javis-builder", BUILDER, "", "Tạo agent viết email", "s1")
     check("javis-builder is on the menu list, and the result says what was left out",
-          picked and picked.startswith("[Javis loaded") and 'section="<title>"' in picked and "full=true" in picked)
+          picked and picked.startswith("[Hana loaded") and 'section="<title>"' in picked and "full=true" in picked)
 
 with patch.object(ss, "_flag", wraps=ss._flag):
     os.environ["JAVIS_SKILL_SECTIONS"] = "1"
@@ -217,7 +217,7 @@ os.environ["JAVIS_SKILL_SECTIONS"] = "1"
 tok = tc.bind(tc.make("dashboard", la_chu=True, session_id="sess-use"))
 try:
     got = asyncio.run(_use({"name": "javis-builder", "task": "tạo agent viết email"}))
-    check("javis_use_skill with a task: the parts it needs", got.startswith("[Javis loaded") and "### Agent ->" in got
+    check("javis_use_skill with a task: the parts it needs", got.startswith("[Hana loaded") and "### Agent ->" in got
           and "### Loop ->" not in got, got[:120])
     part = asyncio.run(_use({"name": "javis-builder", "section": "Loop"}))
     check("section= brings one part", part.startswith("### Loop ->") or "\n### Loop ->" in part[:400], part[:80])
@@ -230,17 +230,17 @@ try:
     check("a fetch through javis_use_skill is recorded under the real heading",
           learned_titles == {next(u.title for u in b_units if u.title.startswith("Loop ->"))}, learned_titles)
     plain = asyncio.run(_use({"name": "javis-builder"}))
-    check("no task and no request known: the whole skill", "### Loop ->" in plain and not plain.startswith("[Javis"))
+    check("no task and no request known: the whole skill", "### Loop ->" in plain and not plain.startswith("[Hana"))
     ss.QUESTION.set("Tạo một loop kiểm tra đơn mới")
     from_turn = asyncio.run(_use({"name": "javis-builder"}))
-    check("the turn's request alone is enough to choose", from_turn.startswith("[Javis loaded") and "### Loop ->" in from_turn)
+    check("the turn's request alone is enough to choose", from_turn.startswith("[Hana loaded") and "### Loop ->" in from_turn)
     ss.QUESTION.set("")
 finally:
     tc.reset(tok)
 tok = tc.bind(tc.make("zalo", sender_id="khach", chat_id="c1", la_chu=False))
 try:
     bot = asyncio.run(_use({"name": "javis-builder", "task": "tạo agent viết email"}))
-    check("a bot turn always gets the whole skill", "### Loop ->" in bot and not bot.startswith("[Javis"))
+    check("a bot turn always gets the whole skill", "### Loop ->" in bot and not bot.startswith("[Hana"))
 finally:
     tc.reset(tok)
 
@@ -271,7 +271,7 @@ check("the API loops hand over the last request of the turn", ss.QUESTION.get() 
 
 shutil.rmtree(_TMP, ignore_errors=True)
 # ───────────────────────── 6. every language works the same ─────────────────────────
-# Owner, 18/11/2026: Javis is for the whole world, so the selector must serve any language equally. Each row is one
+# Owner, 18/11/2026: Hana is for the whole world, so the selector must serve any language equally. Each row is one
 # language: (rules heading, container heading, [(heading, text)] for agent / loop / plugin, a request for the loop).
 LANGS = {
     "es": ("Reglas", "Plantillas", [

@@ -7,7 +7,7 @@ Owner, 22/11/2026: Claude Code and ChatGPT were both signed out at the same time
 
 Cause: the Models page draws the usage order as the saved order plus every card signed in since, at the end
 (`_routing_view`), but routing read the SAVED order only. An API key joins the saved order when it is added; a plan
-card signed in later (Antigravity signs in from a terminal with `agy`, outside Javis) never did, so it was shown as
+card signed in later (Antigravity signs in from a terminal with `agy`, outside Hana) never did, so it was shown as
 the last fallback and never tried.
 
 Covered here:

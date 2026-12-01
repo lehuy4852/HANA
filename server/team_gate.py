@@ -64,10 +64,10 @@ _GIT_READ = frozenset({"status", "diff", "log", "show", "ls-files", "rev-parse",
 # git flags that write a file or run a configured program
 _GIT_BAD = ("--output", "--ext-diff", "--textconv", "-o")
 # Paths inside the step's folders whose content runs or configures code: writing them is never "in scope" (a vault plugin
-# loads into the server, Claude/Grok/Codex settings carry hooks, git config runs fsmonitor, Javis/ holds loops and
+# loads into the server, Claude/Grok/Codex settings carry hooks, git config runs fsmonitor, Hana/ holds loops and
 # reminders that run on their own).
-PROTECTED_PARTS = ("plugins", ".claude", ".git", ".grok", ".codex", ".agents", ".gemini", ".antigravity", "Javis",
-                   ".javis")
+PROTECTED_PARTS = ("plugins", ".claude", ".git", ".grok", ".codex", ".agents", ".gemini", ".antigravity", "Hana",
+                   ".hana")
 PROTECTED_FILES = (".mcp.json", ".mcp_hub.json", "CLAUDE.md", "AGENTS.md", "GEMINI.md")
 _PROTECTED_PARTS_CF = frozenset(x.casefold() for x in PROTECTED_PARTS)
 _PROTECTED_FILES_CF = frozenset(x.casefold() for x in PROTECTED_FILES)
@@ -87,10 +87,10 @@ _READ_VERBS = ("get", "list", "search", "read", "fetch", "query", "find", "descr
                "download", "export", "suggest")
 
 BLOCK_NOTE = ("ERROR: Hành động này ra ngoài phạm vi nên cần chủ nhóm duyệt trước (nhóm đang ở quyền 'cần duyệt'). "
-              "Javis đã ghi lại ĐÚNG lời gọi này thành yêu cầu duyệt, chưa có gì được thực hiện. Đừng tìm cách khác để làm "
+              "Hana đã ghi lại ĐÚNG lời gọi này thành yêu cầu duyệt, chưa có gì được thực hiện. Đừng tìm cách khác để làm "
               "cùng việc. Làm xong phần trong phạm vi rồi kết thúc bước, nêu ngắn gọn vì sao cần hành động này.")
 NO_GATE_NOTE = ("ERROR: Hành động ra ngoài của nhóm cần chủ nhóm duyệt, mà lời gọi này không gắn với bước nào đang mở nên "
-                "Javis không ghi được yêu cầu. Chưa có gì được thực hiện.")
+                "Hana không ghi được yêu cầu. Chưa có gì được thực hiện.")
 
 
 class Gate:
@@ -261,7 +261,7 @@ def bash_readonly(command: str) -> bool:
 
 
 def protected_rel(rel: Any) -> bool:
-    """A path (relative to a step folder) that runs or configures code: plugins/, .claude/, .git/, Javis/..."""
+    """A path (relative to a step folder) that runs or configures code: plugins/, .claude/, .git/, Hana/..."""
     # Compared without case and without trailing dots or spaces (2026-11-10): macOS and Windows open `Plugins/`,
     # `javis/loops` and `claude.md` as the protected folders and file, so an exact match let those spellings through.
     parts = [x.rstrip(". ").casefold() for x in Path(str(rel or "")).parts if x not in ("", ".")]
@@ -362,12 +362,12 @@ def native_check(gate_id: Optional[str], tool: str, inp: dict) -> tuple:
 
 # ---- protected files: fingerprint before a gated step, report what it changed ----
 # Defense in depth for engines whose own file tools are not hooked (Codex in its workspace sandbox): a gated step that
-# changed a file that runs or configures code is stopped for the owner, like a refused action. Javis/ (written by the
+# changed a file that runs or configures code is stopped for the owner, like a refused action. Hana/ (written by the
 # server itself all the time) and .claude/skills (the server's skill mirror) are left out so the server's own writes
 # never look like the step's.
 
 PROTECT_MAX_FILES = 2000
-_PROTECT_SKIP = ("Javis", ".javis")
+_PROTECT_SKIP = ("Hana", ".hana")
 
 
 def _protected_files(root: Path) -> list:
@@ -435,11 +435,11 @@ def provider_support(provider: str, *, codex_sandbox: Optional[str] = "workspace
             from localefmt import chu  # lazy: this module keeps its imports light
             return {"ok": False, "approved_actions": False,
                     "reason": chu("Codex đang chạy không có sandbox riêng (JAVIS_CODEX_SANDBOX=off, mặc định của ảnh "
-                                  "Docker) nên Javis không chặn được lệnh máy của nó trước khi chạy. Muốn giữ Codex "
+                                  "Docker) nên Hana không chặn được lệnh máy của nó trước khi chạy. Muốn giữ Codex "
                                   "trên Docker: đặt JAVIS_CODEX_SANDBOX=auto và cho container chạy được sandbox, xem "
                                   "tài liệu Cấu hình env",
                                   "Codex runs without its own sandbox (JAVIS_CODEX_SANDBOX=off, the Docker image "
-                                  "default), so Javis cannot stop its shell commands before they run. To keep Codex on "
+                                  "default), so Hana cannot stop its shell commands before they run. To keep Codex on "
                                   "Docker, set JAVIS_CODEX_SANDBOX=auto and let the container run the sandbox, see the "
                                   "env configuration guide")}
         return {"ok": True, "approved_actions": True, "reason": ""}
@@ -450,7 +450,7 @@ def provider_support(provider: str, *, codex_sandbox: Optional[str] = "workspace
         # turn can rewrite to full while this step runs, and its own Write is not limited to the step folders.
         return {"ok": False, "approved_actions": False,
                 "reason": ("Grok Build đọc mức quyền từ một file cấu hình dùng chung cho cả bộ não và ghi file không giới "
-                           "hạn thư mục, nên Javis không bảo đảm chặn được trước khi chạy")}
+                           "hạn thư mục, nên Hana không bảo đảm chặn được trước khi chạy")}
     if p == ANTIGRAVITY:
         return {"ok": False, "approved_actions": False,
                 "reason": "Antigravity CLI không có cách chặn công cụ của chính nó trước khi chạy ở mức này"}
@@ -468,7 +468,7 @@ def unsupported_text(reason: str, *, assistant: str = "", choices: tuple = ()) -
         vi_or, en_or = (names[0], names[0]) if len(names) == 1 else (
             ", ".join(names[:-1]) + " hoặc " + names[-1], ", ".join(names[:-1]) + " or " + names[-1])
         return chu(
-            "Bước này chưa chạy. Ở trang Cộng sự, đổi model của {vi_who} sang {vi_or} rồi bấm Thử lại. "
+            "Bước này chưa chạy. Ở trang Trợ lý, đổi model của {vi_who} sang {vi_or} rồi bấm Thử lại. "
             "Lý do: nhóm ở quyền 'cần duyệt' mà {reason}.",
             "This step did not run. On the Partners page, switch {en_who} to {en_or}, then press Try again. "
             "Why: the team needs approvals and {reason}.",
@@ -476,7 +476,7 @@ def unsupported_text(reason: str, *, assistant: str = "", choices: tuple = ()) -
             vi_or=vi_or, en_or=en_or, reason=reason)
     return chu(
         "Bước này chưa chạy. Chưa có model nào đã kết nối chạy được quyền này: kết nối Claude Code hoặc một API key ở "
-        "trang Models, rồi đổi model của {vi_who} ở trang Cộng sự và bấm Thử lại. "
+        "trang Models, rồi đổi model của {vi_who} ở trang Trợ lý và bấm Thử lại. "
         "Lý do: nhóm ở quyền 'cần duyệt' mà {reason}.",
         "This step did not run. No connected model can run it with approvals: connect Claude Code or an API key on the "
         "Models page, switch {en_who} on the Partners page, then press Try again. "

@@ -6,7 +6,7 @@ No network, no pytest: it writes a fake token into the OAuth store, like test_go
 
 Why: `oauth_file` hands a server an ADC file (Google Ads, Analytics). Stape's Tag Manager MCP reads the same three
 values from variables (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN) and never looks at a file, so
-without this bridge a Tag Manager pack could not use the Google sign-in Javis already runs.
+without this bridge a Tag Manager pack could not use the Google sign-in Hana already runs.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401  - puts server/ on sys.path (see tests/python/_paths.py)
 import os

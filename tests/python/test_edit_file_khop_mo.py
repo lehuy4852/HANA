@@ -2,7 +2,7 @@
 
     python tests/run.py edit_file_khop_mo
 
-Công cụ này là lý do chính engine API của Javis sửa được code mà không viết lại cả file. Ba
+Công cụ này là lý do chính engine API của Hana sửa được code mà không viết lại cả file. Ba
 thứ phải giữ:
   - **Khớp chính xác luôn thắng**, khớp mờ chỉ là lưới đỡ cho thụt lề, khoảng trắng, dấu nháy
     cong, "\\n" bị escape hai lần. Khớp mờ thì thụt lề của đoạn mới theo file, không theo model.

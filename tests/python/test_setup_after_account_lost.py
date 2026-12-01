@@ -162,7 +162,7 @@ c.write_settings(cfg)
 # 4. The password vanishes from the file: the form stays shut to strangers
 # ============================================================
 wipe_from_outside()
-c.auth_guard_check(grace=0)     # the running Javis notices and adopts the new block
+c.auth_guard_check(grace=0)     # the running Hana notices and adopts the new block
 st = status()
 check("after the wipe: needs setup AND locked", st.get("needs_setup") is True and st.get("setup_locked") is True, st)
 r = remote.post("/auth/setup", data={"username": "trolytina", "password": "stranger-123"},
@@ -226,7 +226,7 @@ import reset_auth  # noqa: E402
 
 env_file = STATE / ".env-none"
 rc = reset_auth.main(["--state-dir", str(STATE), "--env-file", str(env_file)])
-c._SETTINGS_SIG.drop()     # the tool writes the file itself; a running Javis sees it about a second later
+c._SETTINGS_SIG.drop()     # the tool writes the file itself; a running Hana sees it about a second later
 check("reset tool runs", rc == 0)
 check("reset tool leaves a reopen mark", (STATE / ".setup_reopen").is_file())
 st = status()
@@ -274,7 +274,7 @@ check("Cloudflare -> proxy on the Docker network: the visitor",
       ip(Req("172.18.0.5", via_cloudflare("198.51.100.7"))) == "198.51.100.7")
 check("Cloudflare -> proxy, IPv6 edge: the visitor",
       ip(Req("172.18.0.5", via_cloudflare("2001:db8::7", edge="2400:cb00:2049:1::a29f:1"))) == "2001:db8::7")
-check("Cloudflare edge straight to Javis: the visitor",
+check("Cloudflare edge straight to Hana: the visitor",
       ip(Req(EDGE, {"CF-Connecting-IP": "198.51.100.7"})) == "198.51.100.7")
 check("cloudflared on the machine: the visitor",
       ip(Req("127.0.0.1", {"CF-Connecting-IP": "198.51.100.7", "X-Forwarded-For": "198.51.100.7"})) == "198.51.100.7")

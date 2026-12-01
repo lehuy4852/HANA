@@ -50,7 +50,7 @@ check("http: thanh link", has(h, '<a href="http://localhost:8000"'));
 h = mdToHtml("Chi la van ban binh thuong.");
 check("khong url: khong co the a", !has(h, "<a "));
 
-// ---- 9. Link file vault CO KHOANG TRANG + NGOAC (nhu Javis gui that) ----
+// ---- 9. Link file vault CO KHOANG TRANG + NGOAC (nhu Hana gui that) ----
 h = mdToHtml("[Cach Toi Lam Viec.md](06 - Sources/Cach Toi Lam Viec (Tu Duy Nguoc).md)");
 check("path co space+ngoac: bat DUNG ca duong dan",
   has(h, 'data-vault-path="06 - Sources/Cach Toi Lam Viec (Tu Duy Nguoc).md"'));
@@ -93,9 +93,9 @@ h = mdToHtml("dung cu phap `[[ten note]]` de link");
 check("wikilink trong code: khong thanh link", !has(h, "jv-wikilink"));
 
 // ---- 17. Inline code chua duong dan file vault -> bam mo duoc ----
-h = mdToHtml("Da tao `Javis/loops/ghi-ho-so.md` cho anh");
-check("code path: co link jv-floc", has(h, "jv-fcode") && has(h, 'data-vault-path="Javis/loops/ghi-ho-so.md"'));
-check("code path: van hien dang code", has(h, "<code>Javis/loops/ghi-ho-so.md</code>"));
+h = mdToHtml("Da tao `Hana/loops/ghi-ho-so.md` cho anh");
+check("code path: co link jv-floc", has(h, "jv-fcode") && has(h, 'data-vault-path="Hana/loops/ghi-ho-so.md"'));
+check("code path: van hien dang code", has(h, "<code>Hana/loops/ghi-ho-so.md</code>"));
 
 // ---- 18. Inline code thuong / lenh KHONG thanh link ----
 h = mdToHtml("Dat `enabled: false` trong frontmatter");

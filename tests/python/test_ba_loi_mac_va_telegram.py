@@ -1,4 +1,4 @@
-"""Ba lỗi người dùng thật báo ngày 2026-08-12, sau khi cài Javis lên một máy macOS mới.
+"""Ba lỗi người dùng thật báo ngày 2026-08-12, sau khi cài Hana lên một máy macOS mới.
 
     python tests/run.py mac_va_telegram      (KHÔNG mạng)
 
@@ -7,7 +7,7 @@ trạng thái che mất lỗi:
 
 1. KẾT NỐI CHATGPT XONG, THẺ HIỆN "0 MODEL". Con số trên thẻ đọc từ `model.catalog` trong
    settings, mà catalog chỉ được ghi SAU một lần lấy live thành công. ChatGPT là provider DUY
-   NHẤT không có catalog mặc định (danh sách model do Codex quyết, Javis cố ý không ghim
+   NHẤT không có catalog mặc định (danh sách model do Codex quyết, Hana cố ý không ghim
    version), nên trên máy mới nó là danh sách rỗng và không có ai đi hỏi cho tới khi người dùng
    tự mở hộp chọn model. Máy cũ không thấy lỗi chỉ vì catalog đã có từ lần trước.
 

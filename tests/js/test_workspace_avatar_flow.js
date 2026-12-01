@@ -38,7 +38,7 @@ const deferred = () => { let resolve; const promise = new Promise(r => resolve =
   const failed=ctx.moPhien(selected,true); requests[2].resolve({error:'Cannot create session'}); await failed;
   assert.equal(current,null); assert.equal(ctx.ready,false); assert.equal(errors.length,1);
   // Câu lỗi THÔ của server không được rơi ra màn hình. Chủ repo đã thấy nguyên câu
-  // "channel phải là agent:<slug> hoặc workflow:<slug>" nằm giữa trang Cộng sự: nó nói về
+  // "channel phải là agent:<slug> hoặc workflow:<slug>" nằm giữa trang Trợ lý: nó nói về
   // khuôn dữ liệu bên trong, không nói người dùng phải làm gì, và không đi qua từ điển nên
   // bản tiếng Anh vẫn ra tiếng Việt. Màn hình dùng khoá i18n, chữ của server để cho nhật ký.
   assert.equal(errors[0],'ws.err_session','màn hình phải dùng khoá i18n');

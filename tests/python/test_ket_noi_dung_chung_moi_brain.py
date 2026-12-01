@@ -1,8 +1,8 @@
-"""Kết nối MCP là của CẢ Javis, dùng chung cho mọi brain - và model phải được nói vậy.
+"""Kết nối MCP là của CẢ Hana, dùng chung cho mọi brain - và model phải được nói vậy.
 
     python tests/run.py ket_noi_dung_chung_moi_brain      (KHÔNG mạng)
 
-Vụ 02/09: ở brain "Ngọc Thu Phạm", Javis không thấy tool POS Làng Chài Xưa rồi kết luận
+Vụ 02/09: ở brain "Ngọc Thu Phạm", Hana không thấy tool POS Làng Chài Xưa rồi kết luận
 "nguồn có trong kho chung nhưng chưa được gắn vào brain này", còn bảo người dùng vào trang Kết
 nối tìm mục "gắn nguồn có sẵn cho brain" - một mục không tồn tại. Nó còn ghi kết luận sai đó
 vào bộ nhớ dài hạn, nên lần sau càng tin.

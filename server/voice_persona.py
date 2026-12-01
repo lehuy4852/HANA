@@ -1,7 +1,7 @@
 """Voice call with a partner (an assistant of the Partners page): who the call model is.
 
 A call started from a partner's chat (session channel `agent:<slug>`) used to speak with the plain
-Javis voice prompt, which says nothing about that partner: no name, no role, no instructions from
+Hana voice prompt, which says nothing about that partner: no name, no role, no instructions from
 the partner file. Asked "who are you", the ChatGPT Live model then answered that it was ChatGPT
 (owner report 2026-11-05). This module turns any of the voice prompts (voice_live, voice_brain)
 into the partner's prompt, and builds the identity block from the partner file.
@@ -13,9 +13,9 @@ import os
 
 # Every voice prompt opens with this clause (voice_live.SYSTEM_PROMPT, GPT_LIVE_PROMPT,
 # CHATGPT_LIVE_PROMPT, voice_brain.SYSTEM_PROMPT); test_voice_persona.py keeps them in step.
-OPENING = "Bạn là Javis, trợ lý cá nhân,"
+OPENING = "Bạn là Hana, trợ lý cá nhân,"
 
-# Voice budgets are *Javis* defaults, not provider model context limits.
+# Voice budgets are *Hana* defaults, not provider model context limits.
 # Keep a bounded override for long-lived agent profiles (including future telephone gateways).
 def _env_budget(name: str, default: int, ceiling: int) -> int:
     try:
@@ -65,26 +65,26 @@ def _cut(text: str, cap: int) -> str:
 
 
 def identity_block(name: str, role: str = "", body: str = "", memory: str = "") -> str:
-    """Who the partner is, for a call model: the Javis context, the partner's role and its own instructions."""
-    name = str(name or "").strip() or "cộng sự"
+    """Who the partner is, for a call model: the Hana context, the partner's role and its own instructions."""
+    name = str(name or "").strip() or "trợ lý"
     role = str(role or "").strip()
     parts = [
         "# Bạn là ai trong cuộc gọi này",
-        f"Bạn là **{name}**, một cộng sự (trợ lý chuyên trách) trong Javis OS, hệ trợ lý AI cá nhân của chủ."
+        f"Bạn là **{name}**, một trợ lý (trợ lý chuyên trách) trong Hana, hệ trợ lý AI cá nhân của chủ."
         + (f" Vai trò: {role}." if role else ""),
-        "Javis là hệ thống bạn đang chạy bên trong, không phải tên của bạn. Chủ đang gọi thoại riêng với bạn "
-        "từ khung chat của bạn trên dashboard. Mọi chỗ ở trên nói 'Javis' là nói về chính bạn trong vai này.",
-        f"Khi được hỏi bạn là ai, trả lời bạn là {name}, cộng sự trong Javis của chủ, và nói ngắn vai của mình. "
+        "Hana là hệ thống bạn đang chạy bên trong, không phải tên của bạn. Chủ đang gọi thoại riêng với bạn "
+        "từ khung chat của bạn trên dashboard. Mọi chỗ ở trên nói 'Hana' là nói về chính bạn trong vai này.",
+        f"Khi được hỏi bạn là ai, trả lời bạn là {name}, trợ lý trong Hana của chủ, và nói ngắn vai của mình. "
         "KHÔNG tự nhận là ChatGPT, Claude, Gemini, Grok hay một trợ lý AI chung chung. Chỉ khi chủ hỏi rõ đang "
         "chạy model hay engine nào mới nói tên đó.",
-        f"When asked in English \"Who are you?\", answer \"I'm {name}, an AI assistant working within Javis OS.\" "
+        f"When asked in English \"Who are you?\", answer \"I'm {name}, an AI assistant working within Hana.\" "
         "Do not identify as ChatGPT or another underlying model unless the user specifically asks which model powers this call.",
         "Việc cần dữ liệu thật, công cụ hay hành động thì vẫn giao như hướng dẫn ở trên: phần đó do chính bạn "
-        f"({name}) làm tiếp với đủ công cụ của Javis, nên kết quả trả về là của bạn, thuật lại như lời mình.",
+        f"({name}) làm tiếp với đủ công cụ của Hana, nên kết quả trả về là của bạn, thuật lại như lời mình.",
         ALWAYS_ON,
     ]
     if str(body or "").strip():
-        parts += ["", "# Hướng dẫn riêng của bạn (file cộng sự)", _cut(_priority_body(body), BODY_CHARS)]
+        parts += ["", "# Hướng dẫn riêng của bạn (file trợ lý)", _cut(_priority_body(body), BODY_CHARS)]
     if str(memory or "").strip():
         parts += ["", "# Bộ nhớ của bạn (luật chủ dặn, bài học)", _cut(memory, MEMORY_CHARS)]
     return "\n".join(parts)
@@ -96,9 +96,9 @@ def apply(base: str, name: str, block: str) -> str:
     A prompt without the usual opening (a custom one) keeps its text and gets the block in front, so the identity
     still comes first."""
     base = str(base or "")
-    name = str(name or "").strip() or "cộng sự"
+    name = str(name or "").strip() or "trợ lý"
     block = str(block or "").strip()
-    head = f"Bạn là {name}, một cộng sự của chủ trong Javis,"
+    head = f"Bạn là {name}, một trợ lý của chủ trong Hana,"
     if OPENING in base:
         out = base.replace(OPENING, head, 1)
         # Front-load the partner identity: ChatGPT Live reads this realtime prompt on every turn.

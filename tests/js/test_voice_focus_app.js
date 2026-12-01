@@ -101,10 +101,10 @@ function final(text) { if (voiceOptions.acceptTranscript(text)) voiceOptions.onT
   assert.deepEqual(stored.at(-1), ['javis', 'Latest answer']);
   assert.equal(stored.length, 2, 'reply without turn_done is saved exactly once on sleep');
   sent.length = 0; stored.length = 0;
-  await box.batLive('Javis câu của phiên A');
+  await box.batLive('Hana câu của phiên A');
   const stale = liveOptions;
   box.tatRanhTay(); box.savedSessionId = 'session-B';
-  stale.onReady({session_id:'session-A'}); wakeOptions.onTranscript('Javis câu cũ của phiên trước');
+  stale.onReady({session_id:'session-A'}); wakeOptions.onTranscript('Hana câu cũ của phiên trước');
   assert.equal(sent.length, 0); assert.equal(stored.length, 0);
   assert.equal(run('attention.running'), false); assert.equal(button.hidden, true);
   box.handsFree = true; run('attention.enabled = true; attention.start()');
@@ -129,7 +129,7 @@ function final(text) { if (voiceOptions.acceptTranscript(text)) voiceOptions.onT
   box.tatRanhTay(); release(true); await opening;
   assert.equal(events.filter(e => e === 'live-start').length, starts, 'cancel while waiting for capture release never opens provider');
   // 0.65.25: nối lại hỏng GIỮA cuộc gọi không chuyển sang đường Cơ bản (giọng Edge khác hẳn, chủ dự án
-  // nghe như Javis tự đổi giọng nữ sang nam). Thử lại một lần đúng câu đó, rồi quay về chờ và báo.
+  // nghe như Hana tự đổi giọng nữ sang nam). Thử lại một lần đúng câu đó, rồi quay về chờ và báo.
   captureEnd = Promise.resolve(true);
   box.handsFree = true; box.voiceMode = 'live';
   run('attention.enabled = true; attention.start(); _liveWaitingWake = false; _liveSom = null; _cuocGoiDaNoi = true');

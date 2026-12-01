@@ -10,13 +10,13 @@ import secrets
 
 import avatar_upload
 
-SHAPES = ("circle", "square", "triangle", "cloud", "pentagon", "star")
+SHAPES = ("circle", "square", "triangle", "cloud", "pentagon", "star", "flower")
 # 12 màu ĐẦU là bộ gốc và là bộ bốc mặc định theo slug. Đừng đổi thứ tự hay chèn vào giữa:
 # trợ lý cũ chưa lưu avatar lấy màu bằng `seed % 12`, đổi ở đây là cả danh sách đổi màu.
 PALETTES_MAC_DINH = ("amber", "pearl", "clay", "rose", "honey", "sage", "jade", "blue",
                      "lavender", "pink", "slate", "cocoa")
 # Tám màu thêm ở 0.59.36 trước đây THIẾU ở đây, nên chọn "Cam" cho trợ lý là máy chủ trả 400.
-PALETTES = PALETTES_MAC_DINH + ("cam", "nang", "chanh", "bacha", "thanhthien", "cham", "tim",
+PALETTES = PALETTES_MAC_DINH + ("hana", "cam", "nang", "chanh", "bacha", "thanhthien", "cham", "tim",
                                 "ruby", "custom")
 EYES = ("den", "trang", "custom")
 EYE_SIZE_MIN, EYE_SIZE_MAX = 0.8, 1.5
@@ -61,7 +61,7 @@ def for_agent(meta, slug):
     size = _eye_size(avatar.get("eyeSize"))
     if size is not None and size != 1:
         out["eyeSize"] = size
-    # Ảnh tự tải lên (0.176.0): có thì mọi chỗ vẽ trợ lý hiện ảnh này; hình Javis ở trên vẫn giữ để gỡ ảnh là về như cũ.
+    # Ảnh tự tải lên (0.176.0): có thì mọi chỗ vẽ trợ lý hiện ảnh này; hình Hana ở trên vẫn giữ để gỡ ảnh là về như cũ.
     if avatar_upload.hop_le(avatar.get("image")):
         out["image"] = avatar["image"]
     return out
@@ -101,7 +101,7 @@ def for_save(previous, slug, shape=None, palette=None, color=None, eye=None, eye
         raise ValueError("avatar_eye_color")
     if avatar.get("eyeSize") == 1:
         avatar.pop("eyeSize", None)
-    # image: None = giữ như cũ, "none" (hay "") = gỡ ảnh tự tải (về hình Javis), tên ảnh = dùng ảnh đó (phải có trong
+    # image: None = giữ như cũ, "none" (hay "") = gỡ ảnh tự tải (về hình Hana), tên ảnh = dùng ảnh đó (phải có trong
     # kho ảnh). Form gửi "none" chứ không gửi chuỗi rỗng: FastAPI coi ô form rỗng là không gửi, gỡ ảnh sẽ không ăn.
     if image is not None:
         if image in ("", "none"):

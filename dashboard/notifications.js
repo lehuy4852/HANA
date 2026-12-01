@@ -22,9 +22,9 @@
                 // 0.408.0 (owner: "read notices must hide, Mark all read must clear them"): both tabs list unread only;
                 // `xemDaDoc` is the "Show N read" link at the bottom, for this opening of the panel only.
                 xemDaDoc: false, an: new Set(), flash: "" };
-  // 0.403.0, Javis Core as the notification commander (docs/dev/2026-10-javis-core-chi-huy-thong-bao.md): notices
+  // 0.403.0, Hana Core as the notification commander (docs/dev/2026-10-javis-core-chi-huy-thong-bao.md): notices
   // its rules kept quiet are `filtered` and live under "Filtered"; every card takes the owner's feedback in the
-  // two buttons, "Needed" / "Not needed" (owner, 2026-10-29: emoji go on the notice once it is opened in Javis Core's
+  // two buttons, "Needed" / "Not needed" (owner, 2026-10-29: emoji go on the notice once it is opened in Hana Core's
   // chat, where every answer already takes the six reactions); the "Filter" view sets each group's mode, undoes changes.
   var GROUPS = ["reminder", "suggest", "question", "chatbot", "connection", "incident", "job", "agent", "team", "answer", "cost",
     "update", "other"];
@@ -223,7 +223,7 @@
   }
   // Bấm một mẩu thư = quay về ĐÚNG hội thoại đã hỏi. Mở hội thoại MỚI ở đây là sai: toàn bộ
   // ngữ cảnh nằm trong hội thoại cũ, hỏi tiếp ở chỗ khác là phải kể lại từ đầu.
-  // 0.188.0 (Javis Core spec 9): an item of another brain switches the dashboard to that brain FIRST (only on this
+  // 0.188.0 (Hana Core spec 9): an item of another brain switches the dashboard to that brain FIRST (only on this
   // click, never when a report arrives), so the chat opens in the right brain and what you type goes there.
   // Returns true when it switched (the caller then waits for the pages to redraw on the new brain).
   function chuyenBrainNeuCan(item) {
@@ -238,9 +238,9 @@
   function moThu(item) {
     item.read = true;
     docThu({ id: item.id }).then(render);
-    // 0.191.0 (owner, 16/10/2026): a notice with no chat of its own opens in Javis Core (copied there with its source
-    // and time, once); a notice that answers a chat opens that chat. No separate "Ask Javis Core" button.
-    // 0.335.0: "Store has updates" opens the Javis Store, whose banner lists what can be updated.
+    // 0.191.0 (owner, 16/10/2026): a notice with no chat of its own opens in Hana Core (copied there with its source
+    // and time, once); a notice that answers a chat opens that chat. No separate "Ask Hana Core" button.
+    // 0.335.0: "Store has updates" opens the Kho tiện ích, whose banner lists what can be updated.
     if (item.channel === "store:updates" && (window.JavisPacks || window.JavisNapCham)) {
       closePanel();
       // packs.js nạp chậm (nap-cham.js, 0.417.0).
@@ -255,9 +255,9 @@
     moThuTiep(item);
   }
   function moThuTiep(item) {
-    // Hội thoại của một TRỢ LÝ / QUY TRÌNH phải mở ở trang Cộng sự, không đổ vào khung chat
+    // Hội thoại của một TRỢ LÝ / QUY TRÌNH phải mở ở trang Trợ lý, không đổ vào khung chat
     // của bộ não chính. Đổ nhầm thì hai chuyện xảy ra cùng lúc: người dùng nhìn một đoạn chat
-    // với trợ lý trên màn Javis mà không hiểu vì sao, và phiên đang mở trở thành phiên của
+    // với trợ lý trên màn Hana mà không hiểu vì sao, và phiên đang mở trở thành phiên của
     // trợ lý - tin gõ tiếp bay thẳng vào đó (đúng lỗi bản 0.59.15 đã chữa cho đường rời
     // trang, hòm thư mở lại nó bằng một cửa khác).
     // Thư về một NHÓM chat (kênh "team:<id>", vd. việc nhóm bị chặn) mở đúng nhóm ở trang Nhóm, nơi có nút giải quyết.
@@ -300,7 +300,7 @@
     }
     openInChat();
   }
-  // Javis Core (0.187.0, spec 7.3): the notice goes into this person's own Javis Core chat, with its source and time,
+  // Hana Core (0.187.0, spec 7.3): the notice goes into this person's own Hana Core chat, with its source and time,
   // and the chat opens there. The shared notice itself never changes.
   async function hoiCore(src, id) {
     var brain = "brain";
@@ -337,7 +337,7 @@
       state.note[item.id] = [window.t("noti.react_saved")].concat(r.messages || []).join(" ");
       state.policy = null;
       // 0.408.0 (owner: "I pressed Not needed and it still shows"): Not needed also reads this notice, so it leaves
-      // the list at once. Its card is gone, so what Javis Core learned shows above the list instead.
+      // the list at once. Its card is gone, so what Hana Core learned shows above the list instead.
       if (body.axis === "not_needed") {
         state.flash = state.note[item.id];
         delete state.note[item.id];
@@ -350,7 +350,7 @@
       render();
     } catch (e) { state.note[item.id] = window.t("noti.react_err"); render(); }
   }
-  // A markdown link shows its words only: `[Javis OS K8 Buổi 2](https://...)` -> `Javis OS K8 Buổi 2`, images keep their
+  // A markdown link shows its words only: `[Hana K8 Buổi 2](https://...)` -> `Hana K8 Buổi 2`, images keep their
   // alt text. Owner, 22/11/2026: the raw link printed in a card's title and its unbroken URL ran past the card's edge.
   // The server strips links from new notices; this covers the ones already in the bell, whose title was cut at 120
   // characters, often in the middle of the URL (no closing bracket).
@@ -381,7 +381,7 @@
   function theThu(item) {
     var chua = !item.read ? " unread" : "";
     var why = item.filtered ? (item.why === "repeat" ? "noti.why_repeat" : item.why === "muted" ? "noti.why_muted" : "noti.why_mode") : "";
-    // Where a press takes you: the chat it answers, or Javis Core for a notice with no chat of its own (0.191.0).
+    // Where a press takes you: the chat it answers, or Hana Core for a notice with no chat of its own (0.191.0).
     var phu = window.t(item.channel === "store:updates" ? "noti.open_store"
       : !item.session_id || item.channel === "agent:javis-core" ? "noti.open_core" : "noti.reopen_chat");
     return '<article class="noti-card' + chua + '" tabindex="0" role="button" data-thu-id="' + esc(item.id) + '">' +
@@ -472,7 +472,7 @@
     saveRead(moi ? [id] : null);
     render();
   }
-  // The "Filter" view: each group's mode, the per-kind rules, Javis Core's recent changes (each can be undone).
+  // The "Filter" view: each group's mode, the per-kind rules, Hana Core's recent changes (each can be undone).
   async function taiBoLoc() {
     var st = fetch("/push/stats", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return null; });
     try { state.policy = await (await fetch("/notify/policy", { cache: "no-store" })).json(); } catch (e) { state.policy = { ok: false }; }
@@ -841,7 +841,7 @@
     } catch (e) {}
   }
 
-  // A "Javis has answered" push opens its chat (/?mo_phien=<id>). The chat code may still be loading on a cold start.
+  // A "Hana has answered" push opens its chat (/?mo_phien=<id>). The chat code may still be loading on a cold start.
   function moPhien(sid) {
     var lan = 0;
     (function thu() {

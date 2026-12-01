@@ -4,7 +4,7 @@
     python tests/run.py youtube
 
 KHÔNG chạm mạng thật: mọi request đi qua httpx.MockTransport, nên test chạy được cả trên CI
-ngoại tuyến. Cái đang kiểm là phần Javis tự viết (tách mã video, chọn phụ đề, ghép lời thoại,
+ngoại tuyến. Cái đang kiểm là phần Hana tự viết (tách mã video, chọn phụ đề, ghép lời thoại,
 cắt theo trần ký tự, báo lỗi cho ra lỗi), không phải kiểm YouTube còn sống hay không.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401  - nạp server/ vào sys.path
@@ -198,7 +198,7 @@ async def main():
     async with httpx.AsyncClient(transport=_transport(player=_player(captions=False))) as c:
         r = await yt.read("dQw4w9WgXcQ", client=c, cho_phep_ytdlp=False)
     assert r["ok"] is False and r["code"] == "no_captions", r
-    assert r["title"], "vẫn phải có tiêu đề để Javis nói được đang bàn video nào"
+    assert r["title"], "vẫn phải có tiêu đề để Hana nói được đang bàn video nào"
     txt = yt.render(r)
     assert "KHÔNG đọc được" in txt and "ĐỪNG bịa" in txt.replace("đừng bịa", "ĐỪNG bịa")
     assert "Mô tả video" in txt

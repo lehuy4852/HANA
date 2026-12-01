@@ -3,7 +3,7 @@
     python tests/run.py prefix_slim
 
 Bối cảnh (đo trên brain thật "My Bullet Journal"): prefix mỗi lượt chat đi từ 38k token
-(30/6) lên 85k (cuối tháng 7). Bóc ra: Claude Code tự nó ~49k, system prompt Javis 14,4k,
+(30/6) lên 85k (cuối tháng 7). Bóc ra: Claude Code tự nó ~49k, system prompt Hana 14,4k,
 tool hub 8k, danh sách skill của brain ~5k, CLAUDE.md của brain 5,3k. MEMORY.md chỉ 5,7k
 tức 7% - nên KHÔNG cắt bộ nhớ (thử rồi: rút mô tả xuống 60 ký tự chỉ tiết kiệm 1,4k token,
 đổi khả năng nhớ lấy chừng đó là lỗ).

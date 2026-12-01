@@ -7,7 +7,7 @@ Bốn chỗ dễ hỏng của mọi driver CLI, cộng hai chỗ riêng của en
 1. **Dịch sự kiện.** `--output-format streaming-json` phát NDJSON riêng (thought/tool_call/
    tool_call_update/text/usage/end). Dịch sai một loại là mất câu trả lời, mất mạch hội thoại,
    hoặc lượt nào cũng đỏ vì một dòng log vặt.
-2. **Mức quyền.** Ba mức của Javis phải xuống đúng cờ chặn. Mức `suggest` mà không chặn được
+2. **Mức quyền.** Ba mức của Hana phải xuống đúng cờ chặn. Mức `suggest` mà không chặn được
    ghi file thì "chỉ đọc" chỉ còn là một lời hứa trong prompt.
 3. **Không đăng nhập.** Phải thành một câu người dùng làm theo được, không phải nguyên văn
    tiếng Anh của xAI.
@@ -87,7 +87,7 @@ check("và KHÔNG nhận cờ bịa", grok_cli.co_co("--khong-he-co") is False)
 
 
 # ============================================================
-# 2. Mức quyền: ba mức của Javis -> cờ chặn của CLI
+# 2. Mức quyền: ba mức của Hana -> cờ chặn của CLI
 # ============================================================
 def _deny(mode):
     a = grok_cli.permission_cho_mode(mode)
@@ -121,10 +121,10 @@ check("model đi qua --model",
 check("CANARY: prompt đi qua FILE, KHÔNG nằm trong argv "
       "(Windows chặn dòng lệnh ở 32767 ký tự)",
       "--prompt-file" in _argv and not any(len(x) > 30000 for x in _argv))
-check("lượt đầu KHÔNG tự cấp id mạch (Grok sinh UUIDv7, Javis chỉ có uuid4)",
+check("lượt đầu KHÔNG tự cấp id mạch (Grok sinh UUIDv7, Hana chỉ có uuid4)",
       "--session-id" not in _argv and "--resume" not in _argv)
 
-# Tắt bộ tự cập nhật: Javis chạy `grok` headless trên VPS/container, để nó tự tải bản mới giữa
+# Tắt bộ tự cập nhật: Hana chạy `grok` headless trên VPS/container, để nó tự tải bản mới giữa
 # lượt là in thêm chữ vào stdout (hỏng dòng NDJSON đang đọc) hoặc ghi vào chỗ chỉ đọc.
 check("có --no-auto-update (bộ tự cập nhật xen vào giữa lượt là hỏng dòng NDJSON)",
       "--no-auto-update" in _argv)
@@ -161,7 +161,7 @@ _nap_help()
 
 
 # ============================================================
-# 4. Dịch sự kiện streaming-json -> hợp đồng của Javis
+# 4. Dịch sự kiện streaming-json -> hợp đồng của Hana
 # ============================================================
 def _gia(dong_ra, ma=0, stderr=""):
     """Dựng một `grok` giả in ra đúng những dòng mình muốn."""
@@ -419,7 +419,7 @@ check("thẻ có nút Kiểm tra lại và nút Ngắt",
 # Nguyên nhân hạng gốc: `auth_status` của 0.50.0 ĐOÁN sơ đồ `auth.json` (đòi `access_token`
 # hoặc `refresh_token` nằm ngay tầng cao nhất) trong khi xAI KHÔNG tài liệu hoá trường nào
 # cả - Giai đoạn 0 của kế hoạch có ghi rõ phải đo trước, và bước đó đã bị bỏ qua vì máy chưa
-# cài `grok`. Đoán sai một tầng là Javis báo "chưa đăng nhập" vĩnh viễn dù đăng nhập đã xong.
+# cài `grok`. Đoán sai một tầng là Hana báo "chưa đăng nhập" vĩnh viễn dù đăng nhập đã xong.
 #
 # Nên nhóm test này canh HÌNH DẠNG, không canh một sơ đồ: token lồng ở đâu cũng phải nhận ra.
 _HOME_CU = os.environ.get("GROK_HOME")
@@ -601,7 +601,7 @@ grok_cli._HELP_CACHE.update(path=None, text="", ts=0.0)
 # Câu đó không nói được gì và không dẫn tới đâu. Nấp sau nó là HAI ca khác hẳn nhau, mà bản
 # 0.50.2 gộp làm một:
 #
-#   a) CLI in ra JSON nhưng toàn loại sự kiện Javis chưa biết. Sơ đồ `streaming-json` là ĐOÁN
+#   a) CLI in ra JSON nhưng toàn loại sự kiện Hana chưa biết. Sơ đồ `streaming-json` là ĐOÁN
 #      từ tài liệu, chưa từng đo trên máy thật - cùng hạng lỗi với `auth.json` ở 0.50.2.
 #   b) CLI in ra ĐÚNG KHÔNG GÌ CẢ rồi thoát 0. Nhiều CLI coi `-p` là cờ BẬT chế độ headless,
 #      còn `--prompt-file` chỉ là chỗ lấy nội dung.
@@ -698,14 +698,14 @@ check("CANARY: lượt bình thường trả về ĐÚNG một lần chữ, khô
 # ============================================================
 # Phần chẩn đoán thêm ở 0.50.3 đã làm đúng việc của nó và trả về nguyên văn:
 #
-#   "Grok CLI in ra 40 dòng nhưng Javis không nhận ra loại sự kiện nào là câu trả lời
+#   "Grok CLI in ra 40 dòng nhưng Hana không nhận ra loại sự kiện nào là câu trả lời
 #    (thấy: available_commands, thought). Dòng đầu CLI in ra:
 #    {"type":"available_commands","tools":["run_terminal_command","read_file",...]}"
 #
 # Hai điều rút ra, và cả hai đều là lỗi của chính phần chẩn đoán:
 #
-#   1. Sơ đồ sự kiện thật KHÔNG giống bảng Javis đoán. `available_commands` và `thought` không
-#      hề có trong tài liệu Javis dựa vào.
+#   1. Sơ đồ sự kiện thật KHÔNG giống bảng Hana đoán. `available_commands` và `thought` không
+#      hề có trong tài liệu Hana dựa vào.
 #   2. Trần 40 dòng chỉ giữ phần ĐẦU, mà câu trả lời của model luôn nằm ở CUỐI - sau bảng khai
 #      báo tool và một tràng `thought`. Nên nó chẩn được phần mở đầu và mù đúng phần cần nhìn.
 #      Trần 30 sự kiện cho danh sách LOẠI cũng vậy: 40 dòng `thought` ăn hết chỗ.
@@ -723,7 +723,7 @@ def _luong_that(cuoi_json, so_nghi=40):
         f"print({cuoi_json!r})\n")
 
 
-# --- Câu trả lời nằm ở CUỐI, dưới một loại Javis chưa biết ---
+# --- Câu trả lời nằm ở CUỐI, dưới một loại Hana chưa biết ---
 _cuoi = json.dumps({"type": "assistant_turn_complete",
                     "message": {"content": "Chào anh, em nghe đây."}})
 _cli = _luong_that(_cuoi)
@@ -799,9 +799,9 @@ check("và KHÔNG phình vô hạn",
 #     {"type":"usage","usage":{"input_tokens":9028,...},"signature":"..."}
 #     {"type":"end","stopReason":"end_turn","sessionId":"01a04b69-...","usage":{...}}
 #
-# Ba chỗ lệch so với bảng Javis ĐOÁN, và cái đầu tiên là gốc rễ của cả chuỗi lỗi:
+# Ba chỗ lệch so với bảng Hana ĐOÁN, và cái đầu tiên là gốc rễ của cả chuỗi lỗi:
 #
-#   1. Chữ nằm ở khoá `data`, KHÔNG phải `text`. Javis dò `text`/`content`/`delta` nên mọi sự
+#   1. Chữ nằm ở khoá `data`, KHÔNG phải `text`. Hana dò `text`/`content`/`delta` nên mọi sự
 #      kiện text trả về chuỗi rỗng - lượt chạy đúng, model trả lời đúng, người dùng thấy ô
 #      trống. Bản 0.50.5 vẫn hỏng y nguyên vì `text` là loại ĐÃ BIẾT nên không đi qua đường vớt.
 #   2. Sự kiện `usage` BỌC số liệu trong khoá `usage`; đọc tầng ngoài là mọi lượt vào bảng Mức
@@ -863,7 +863,7 @@ grok_cli.find_grok_cli = _that_find
 
 _CLAUDEMD = Path(ROOT, "CLAUDE.md").read_text(encoding="utf-8")
 check("CANARY: CLAUDE.md đã kể tên bộ não mới "
-      "(câu này vào system prompt MỖI LƯỢT CHAT, sai là Javis nói sai với mọi người dùng)",
+      "(câu này vào system prompt MỖI LƯỢT CHAT, sai là Hana nói sai với mọi người dùng)",
       "Grok Build" in _CLAUDEMD and "Eleven brains" in _CLAUDEMD)
 check("và đã đếm lại số engine CLI", "three CLI engines" in _CLAUDEMD)
 check("CANARY: Gemini CLI đã gỡ khỏi system prompt (đường đó đã chết)",

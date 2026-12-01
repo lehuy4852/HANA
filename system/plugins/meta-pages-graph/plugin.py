@@ -728,7 +728,7 @@ async def _scheduled(args, ctx):
 
 async def _edit_post(args, cctx):
     """Sửa NỘI DUNG CHỮ của bài đã đăng. Meta chỉ cho đổi message - không đổi được
-    ảnh/video đã đính kèm (muốn đổi media thì xoá đăng lại, Javis không tự xoá)."""
+    ảnh/video đã đính kèm (muốn đổi media thì xoá đăng lại, Hana không tự xoá)."""
     token = await _token()
     if not token:
         return "ERROR: " + (_check() or "chưa kết nối")

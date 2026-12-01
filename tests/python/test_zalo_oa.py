@@ -334,7 +334,7 @@ async def fake_handle(payload):
 zo.handle_webhook = fake_handle
 try:
     # Unsigned or badly signed: dropped, never handed over, but answered 200. Zalo's "Kiểm tra" test
-    # needs 200 OK and comes before Javis can know the OA secret key (Zalo shows it after the save).
+    # needs 200 OK and comes before Hana can know the OA secret key (Zalo shows it after the save).
     r = client.post("/zalo-oa/webhook", content=body, headers={"X-ZEvent-Signature": "mac=00"})
     check("POST with a bad signature is dropped with 200",
           r.status_code == 200 and r.json().get("events") == 0 and not handled, (r.status_code, r.text))

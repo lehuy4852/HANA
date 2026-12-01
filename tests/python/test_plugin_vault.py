@@ -93,10 +93,10 @@ def _spy_plugin_tools(mode, vault_root=None, *, scope_vault=True):
 plugins_host.plugin_tools = _spy_plugin_tools
 try:
     # Engine dựng với cwd = một thư mục KHÔNG phải brain (mô phỏng đúng CLAUDE_CWD của chat:
-    # gốc project, không có Javis/ ở gốc) - đây chính là hiện trường của Critical.
-    _cwd_khong_phai_brain = str(ROOT)   # gốc project, không có Javis/
-    check("tiền đề: cwd mô phỏng KHÔNG phải một brain (không có Javis/ ở gốc)",
-          not (Path(_cwd_khong_phai_brain) / "Javis").is_dir())
+    # gốc project, không có Hana/ ở gốc) - đây chính là hiện trường của Critical.
+    _cwd_khong_phai_brain = str(ROOT)   # gốc project, không có Hana/
+    check("tiền đề: cwd mô phỏng KHÔNG phải một brain (không có Hana/ ở gốc)",
+          not (Path(_cwd_khong_phai_brain) / "Hana").is_dir())
 
     eng = claude_sdk_engine.ClaudeSDK(cwd=_cwd_khong_phai_brain)
     eng.javis_vault = _BRAIN   # _apply_mcp (main.py) đặt tường minh - KHÔNG suy từ cwd

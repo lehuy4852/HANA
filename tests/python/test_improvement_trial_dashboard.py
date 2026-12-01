@@ -487,7 +487,7 @@ class DashboardTests(unittest.TestCase):
         with patch.object(H, "_TG_BOT", object()):
             with self.assertRaisesRegex(ValueError, "changed"):
                 self.capture(frozen=first)
-        self.write(self.brain, "Javis/skill-usage.json", '{"custom":{"pinned":true,"use_count":1,"last_used_at":2}}')
+        self.write(self.brain, "Hana/skill-usage.json", '{"custom":{"pinned":true,"use_count":1,"last_used_at":2}}')
         with self.assertRaisesRegex(ValueError, "changed"):
             self.capture(frozen=first)
 

@@ -263,7 +263,7 @@ check("7. readonly: resource is the MCP url", q.get("resource") == IMPACT, q)
 check("7. readonly: client from registration, PKCE S256",
       q.get("client_id") == "dcr-readonly" and q.get("code_challenge_method") == "S256", q)
 reg = [k.get("json") for m, u, k in sent7 if m == "POST" and u == REG]
-check("7. registration names the Javis callback", reg[:1] and reg[0].get("redirect_uris") == [REDIRECT], reg)
+check("7. registration names the Hana callback", reg[:1] and reg[0].get("redirect_uris") == [REDIRECT], reg)
 out_f, q_f, _ = start("full")
 check("7. full: keeps both scopes", out_f.get("ok") is True and q_f.get("scope") == "mcp:read mcp:write", q_f)
 

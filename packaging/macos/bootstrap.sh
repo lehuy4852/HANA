@@ -17,7 +17,7 @@
 set -u
 
 JAVIS_HOME="${JAVIS_HOME:-$HOME/JavisOS}"
-REPO="${JAVIS_REPO:-https://github.com/blogminhquy/javis-os.git}"
+REPO="${JAVIS_REPO:-https://hana.invalid/javis-os.git}"
 BRANCH="${JAVIS_BRANCH:-main}"
 
 CYAN='\033[0;36m'; GREEN='\033[0;32m'; YELLOW='\033[0;33m'; RED='\033[0;31m'; NC='\033[0m'
@@ -32,7 +32,7 @@ fail() {
   exit 1
 }
 
-export PATH="$HOME/.local/bin:$HOME/.javis/node/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.hana/node/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 echo ""
 echo " =========================================="

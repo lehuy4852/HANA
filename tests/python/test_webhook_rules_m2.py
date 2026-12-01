@@ -9,7 +9,7 @@ What is proven here (spec of record: docs/superpowers/specs/2026-10-19-webhook-e
   2. strict types (spec §5): `1` is not `"1"`, a missing field is missing (never null, 0 or ""), `contains` on an
      array names any/all, an object is never stringified; a rule that cannot apply quarantines the event (it never
      reads as match-all); each failing condition has a reason code; the STORED trace holds no values;
-  3. the spec's POSCake example filter works as written (status 1 and an item named "TRỢ LÝ AI JAVIS", any case);
+  3. the spec's POSCake example filter works as written (status 1 and an item named "TRỢ LÝ AI HANA", any case);
   4. business keys (spec §6.2): the typed tuple of several paths, serialised then hashed (`1+23` vs `12+3` and `1`
      vs `"1"` differ), only the hash stored, a missing part quarantines by default, TTL 7 days by default, the hook's
      own key space unless a namespace is shared on purpose, never across brains;
@@ -167,11 +167,11 @@ check("empty / not_empty", dec({"filter": {"path": "a", "op": "empty"}}, {"a": "
 # ---- 3. the spec's POSCake example (§5, §9) ----
 SPEC_FILTER = {"all": [
     {"path": "status", "op": "eq", "value": 1},
-    {"path": "items[*].name", "op": "contains", "value": "TRỢ LÝ AI JAVIS", "quantifier": "any", "case_sensitive": False}]}
-order = {"shop_id": 7, "id": 1001, "status": 1, "items": [{"name": "Nước mắm"}, {"name": "Gói Trợ lý AI Javis 12 tháng"}]}
-check("spec example: status 1 with a Javis item matches", dec({"filter": SPEC_FILTER}, order) == "run")
+    {"path": "items[*].name", "op": "contains", "value": "TRỢ LÝ AI HANA", "quantifier": "any", "case_sensitive": False}]}
+order = {"shop_id": 7, "id": 1001, "status": 1, "items": [{"name": "Nước mắm"}, {"name": "Gói Trợ lý AI Hana 12 tháng"}]}
+check("spec example: status 1 with a Hana item matches", dec({"filter": SPEC_FILTER}, order) == "run")
 r = ev({"filter": SPEC_FILTER}, dict(order, items=[{"name": "Nước mắm"}]))
-check("spec example: no Javis item -> ignored with items_mismatch (or the owner's label)", r["decision"] == "filtered"
+check("spec example: no Hana item -> ignored with items_mismatch (or the owner's label)", r["decision"] == "filtered"
       and r["reason"] == "name_mismatch", r)
 lab = {"all": [SPEC_FILTER["all"][0], dict(SPEC_FILTER["all"][1], reason="product_not_found")]}
 check("spec example: the owner's reason label product_not_found", ev({"filter": lab}, dict(order, items=[]))["reason"]
@@ -179,7 +179,7 @@ check("spec example: the owner's reason label product_not_found", ev({"filter": 
       == "product_not_found")
 check("spec example: status \"1\" (a string) does not match status 1",
       ev({"filter": SPEC_FILTER}, dict(order, status="1"))["reason"] == "status_mismatch")
-r = ev({"filter": SPEC_FILTER}, {"id": 5, "items": [{"name": "TRỢ LÝ AI JAVIS"}]})
+r = ev({"filter": SPEC_FILTER}, {"id": 5, "items": [{"name": "TRỢ LÝ AI HANA"}]})
 check("spec example: a missing status is missing_field", r["reason"] == "missing_field", r)
 r = ev({"filter": SPEC_FILTER}, order)
 check("the STORED trace keeps types and results, never the values", all("actual" not in s and "value" not in s

@@ -1,7 +1,7 @@
 """GitHub connection and the repos a brain works on (spec docs/dev/2026-10-github-trong-chat-spec.md, phase G1).
 
 What lives here:
-  1. The ONE GitHub connection of this Javis (section 5.1). It is built into the core: the Connections page always
+  1. The ONE GitHub connection of this Hana (section 5.1). It is built into the core: the Connections page always
      shows it, no Store pack, no MCP. The token is stored encrypted (`secrets_store`), or the connection points at the
      brain-backup token (`settings.backup.token`) after a check, so a person who already set up backup has nothing to
      paste twice. One connection per install rather than per brain: the backup token is per install too, and a second
@@ -16,29 +16,29 @@ What lives here:
      (the local clone and its worktrees are deleted, GitHub is never touched). Removal refuses while work could be lost.
 
 Git authentication never goes through argv or the remote URL: the token rides in `GIT_CONFIG_*` environment variables
-as an HTTP header, only for Javis's own git calls (`auth=True`). The clone's `origin` stays the clean https URL, so a
+as an HTTP header, only for Hana's own git calls (`auth=True`). The clone's `origin` stays the clean https URL, so a
 model running shell commands in the worktree finds no credential on disk to push with (section 4.1: the model never
-pushes, Javis does).
+pushes, Hana does).
 
 Threat model of those authenticated calls (decided 12/11/2026). A chat's worktree shares the clone's `.git`, and the
-model has a shell there, so everything under `.git` is written by code Javis did not choose: the model, and whatever it
+model has a shell there, so everything under `.git` is written by code Hana did not choose: the model, and whatever it
 runs (an `npm install` that sets `core.hooksPath`, husky style, is the everyday case). git hands its whole
 environment, token included, to every program it starts, and applies an unscoped header to every URL. So a call that
 carries the token treats the repo's hooks and its repo-level config (`.git/config`, `config.worktree`, whatever they
 include) as UNTRUSTED, and `auth_env` isolates the call from them:
-  - Hooks never run in it: `core.hooksPath` points at an empty folder of Javis's own (`NO_HOOKS_DIR`).
-  - The header is scoped to one URL (`http.<url>.extraheader`): the origin GitHub's API named, read from Javis's
+  - Hooks never run in it: `core.hooksPath` points at an empty folder of Hana's own (`NO_HOOKS_DIR`).
+  - The header is scoped to one URL (`http.<url>.extraheader`): the origin GitHub's API named, read from Hana's
     registry and never from the clone's config. A redirected `origin` gets no token.
   - Settings that start a program are switched off for the call (`ISOLATION`), repo-level filter drivers are replaced
     by the machine's own or emptied, and only the origin's protocol is allowed (no `ext::`, no helper of the repo's).
   - Repo-level settings that steer the connection and cannot be overridden (`url.*.insteadOf`, `http.proxy`,
     `include.path`, a changed `remote.origin.url`...) make the call refuse, naming them, instead of running.
-Trusted: the machine's own git config (system and global), PATH and the environment of the Javis process.
-NOT a boundary: a program running as Javis's OS user that goes after the token on purpose. It can read STATE_DIR
+Trusted: the machine's own git config (system and global), PATH and the environment of the Hana process.
+NOT a boundary: a program running as Hana's OS user that goes after the token on purpose. It can read STATE_DIR
 (settings plus `.secret_key`) or the environment of a running git. This isolation stops the token leaking THROUGH git;
 it does not sandbox the model. git itself has no supported way to hold a secret inside a repository it does not trust,
 so the lists below are the known routes, not a proof; the stronger design runs the token-bearing calls from a git dir
-of Javis's own that a worktree cannot write to.
+of Hana's own that a worktree cannot write to.
 
 Stdlib plus httpx (through github_api), no FastAPI, no main import.
 """
@@ -131,7 +131,7 @@ def _conn_label(conn: Dict[str, Any]) -> str:
 def _log_conn_change(before: Dict[str, Any], after: Dict[str, Any], who: Optional[Dict[str, str]]) -> None:
     """One line in the security log when the connection is made, swapped for another account or removed.
 
-    Owner incident 2026-11-22: GitHub was found signed out after a stranger took over the Javis account, and nothing
+    Owner incident 2026-11-22: GitHub was found signed out after a stranger took over the Hana account, and nothing
     told who did it. `who` is {ip, ua, user} of the request (routes/github.py); a call from code has none and is
     marked "internal". Reconnecting the same account and a token renewal are not changes and write nothing. Never
     records the token."""
@@ -161,7 +161,7 @@ def backup_token() -> str:
 
 
 def token() -> str:
-    """The token Javis uses for GitHub, or "" when not connected."""
+    """The token Hana uses for GitHub, or "" when not connected."""
     conn = _read_conn()
     if conn.get("source") == "backup":
         return backup_token()
@@ -171,7 +171,7 @@ def token() -> str:
 
 
 def _app_token(conn: Dict[str, Any]) -> str:
-    """Token from "Sign in with GitHub". The Javis app issues tokens that do not expire; if one does carry an expiry
+    """Token from "Sign in with GitHub". The Hana app issues tokens that do not expire; if one does carry an expiry
     (the app setting was changed), renew it a minute early, and read as signed out when GitHub refuses."""
     tok = str(conn.get("token") or "").strip()
     try:
@@ -270,7 +270,7 @@ def connect_app(fields: Dict[str, Any], who: Optional[Dict[str, str]] = None) ->
     return status()
 
 
-# How many accounts the Javis app is installed on, as the signed-in person sees it. Zero means signed in but no repo
+# How many accounts the Hana app is installed on, as the signed-in person sees it. Zero means signed in but no repo
 # picked yet, the one step people miss. Cached briefly: the Connections page reads status on every visit.
 _INSTALL_CACHE: Dict[str, Any] = {"at": 0.0, "n": -1}
 INSTALL_CACHE_S = 30.0
@@ -367,7 +367,7 @@ ISOLATION = (
     ("maintenance.auto", "false"),    # and `gc.recentObjectsHook` is one more program of the repo's choosing
     ("push.gpgSign", "false"),        # a signed push would start `gpg.program`
     # A submodule the chat initialised is a second repo with a config of its own, which nothing here vets. git walks
-    # into it by default on fetch, and on checkout and push when told to. Javis never manages submodules itself.
+    # into it by default on fetch, and on checkout and push when told to. Hana never manages submodules itself.
     ("fetch.recurseSubmodules", "false"),
     ("submodule.recurse", "false"),
     ("push.recurseSubmodules", "no"),
@@ -404,8 +404,8 @@ def _config_entries(cwd: str) -> List[tuple]:
     if p is None or p.returncode != 0:
         # Unreadable config: nothing proves the call is safe, so the token stays home.
         why = ((p.stderr if p else "") or "").strip().splitlines()[-1:] or ["?"]
-        raise RepoError(_c(f"Không đọc được cấu hình git của repository nên Javis không dùng token ở đây: {why[0]}",
-                           f"Could not read this repository's git config, so Javis will not use the token here: {why[0]}"))
+        raise RepoError(_c(f"Không đọc được cấu hình git của repository nên Hana không dùng token ở đây: {why[0]}",
+                           f"Could not read this repository's git config, so Hana will not use the token here: {why[0]}"))
     parts = (p.stdout or "").split("\0")
     out = []
     for i in range(0, len(parts) - 1, 2):
@@ -453,10 +453,10 @@ def _vet_config(entries: List[tuple], origin: str) -> List[tuple]:
         refused.append("remote.origin.url")
     if refused:
         names = ", ".join(sorted(set(refused)))
-        raise RepoError(_c(f"Javis không dùng token GitHub trong repository này: cấu hình git của bản clone ({names}) có thể "
+        raise RepoError(_c(f"Hana không dùng token GitHub trong repository này: cấu hình git của bản clone ({names}) có thể "
                            "đưa token đi nơi khác. Gỡ các dòng đó (git config --unset-all <tên>), hoặc gỡ repository khỏi "
                            "brain rồi thêm lại.",
-                           f"Javis will not use the GitHub token in this repository: the clone's git config ({names}) could "
+                           f"Hana will not use the GitHub token in this repository: the clone's git config ({names}) could "
                            "send the token somewhere else. Remove those settings (git config --unset-all <name>), or "
                            "remove the repository from the brain and add it again."))
     return overrides
@@ -486,8 +486,8 @@ def _no_hooks_dir() -> str:
         else:
             child.unlink()
     if any(d.iterdir()):
-        raise RepoError(_c(f"Không dọn trống được {d}, Javis không dùng token khi thư mục đó còn file.",
-                           f"Could not empty {d}; Javis will not use the token while files remain there."))
+        raise RepoError(_c(f"Không dọn trống được {d}, Hana không dùng token khi thư mục đó còn file.",
+                           f"Could not empty {d}; Hana will not use the token while files remain there."))
     return d.as_posix()
 
 
@@ -496,8 +496,8 @@ def _real(path: Any) -> str:
 
 
 def trusted_origin(cwd: str) -> str:
-    """The origin URL GitHub's API gave for the clone `cwd` belongs to, from Javis's registry; "" when `cwd` is not
-    inside one of Javis's clones. Never read from the clone's own config: that is the part a model can rewrite."""
+    """The origin URL GitHub's API gave for the clone `cwd` belongs to, from Hana's registry; "" when `cwd` is not
+    inside one of Hana's clones. Never read from the clone's own config: that is the part a model can rewrite."""
     try:
         p = git(["rev-parse", "--git-common-dir"], cwd, check=False)
     except (RepoError, OSError):
@@ -518,15 +518,15 @@ def auth_env(cwd: str, origin: str, tok: Optional[str] = None, in_repo: bool = T
     `origin` is the URL the token may go to and must come from GitHub's API (the registry), never from the clone.
     Raises RepoError when the repo's config could still move the token (see `_vet_config`).
     `in_repo=False` is for `git clone`: it makes a repo and reads the config of none, not even of a repo that
-    happens to enclose `cwd` (a default install keeps STATE_DIR inside the Javis checkout), so only the machine's
+    happens to enclose `cwd` (a default install keeps STATE_DIR inside the Hana checkout), so only the machine's
     config counts there."""
     env = git_env()
     tok = token() if tok is None else tok
     if not tok:
         return env
     if not origin:
-        raise RepoError(_c(f"Javis chỉ dùng token GitHub trong repository do chính nó clone, {cwd} không phải repository như vậy.",
-                           f"Javis only uses the GitHub token inside a repository it cloned itself; {cwd} is not one."))
+        raise RepoError(_c(f"Hana chỉ dùng token GitHub trong repository do chính nó clone, {cwd} không phải repository như vậy.",
+                           f"Hana only uses the GitHub token inside a repository it cloned itself; {cwd} is not one."))
     entries = [e for e in _config_entries(cwd) if in_repo or e[0] in _MACHINE_SCOPES]
     pairs = [("core.hooksPath", _no_hooks_dir())] + list(ISOLATION) + _vet_config(entries, origin)
     if origin.lower().startswith(("https://", "http://")):
@@ -576,7 +576,7 @@ def git(args: List[str], cwd: str, *, timeout: int = GIT_TIMEOUT, auth: bool = F
     return p
 
 
-# Keyword arguments for every git call of Javis that puts files of ANOTHER commit on disk (worktree add, checkout).
+# Keyword arguments for every git call of Hana that puts files of ANOTHER commit on disk (worktree add, checkout).
 # The clone is a partial one (`--filter=blob:none`): a fetch brings commits and trees, never file contents, so the
 # first checkout of a commit that arrived later makes git download the missing contents from origin by itself, in the
 # middle of the command. That hidden fetch needs the token like any other, and its size follows the repo, not
@@ -591,7 +591,7 @@ def git_out(args: List[str], cwd: str, **kw) -> str:
 
 
 def identity() -> Dict[str, str]:
-    """Who Javis commits as: the connected GitHub account, with its noreply address."""
+    """Who Hana commits as: the connected GitHub account, with its noreply address."""
     login = str(_read_conn().get("login") or "") or "javis"
     uid = user_id()
     email = f"{uid}+{login}@users.noreply.github.com" if uid else f"{login}@users.noreply.github.com"
@@ -599,9 +599,9 @@ def identity() -> Dict[str, str]:
 
 
 def ensure_identity(cwd: str) -> None:
-    """Give the clone `cwd` belongs to a commit identity of its own, when it has none: the one Javis commits with.
+    """Give the clone `cwd` belongs to a commit identity of its own, when it has none: the one Hana commits with.
 
-    Javis names itself through the environment of its own commits, so the clone never needed `user.name`. The chat's
+    Hana names itself through the environment of its own commits, so the clone never needed `user.name`. The chat's
     engine runs git in the worktree too (`git merge` in a conflict fix round, `git stash`, a commit of its own), and
     there git falls back on the machine: with no global identity, as in a container or on a fresh server, it stops
     with "empty ident name" or "unable to auto-detect email address" before doing anything. A value the clone already
@@ -769,7 +769,7 @@ def branches(full_name: str) -> Dict[str, Any]:
     gh = GitHub(tok)
     try:
         default = str((gh.repo(fn) or {}).get("default_branch") or "main")
-        # Javis's own working branches (javis/...) are where chats push, never a base to start from.
+        # Hana's own working branches (javis/...) are where chats push, never a base to start from.
         names = sorted({b for b in gh.branches(fn) if not b.startswith("javis/")} - {default}, key=str.lower)
     except GitHubError as e:
         raise RepoError(_c(f"Không lấy được danh sách nhánh: {e}", f"Could not list branches: {e}"))
@@ -846,7 +846,7 @@ def ensure_clone(brain: str, brain_root: str, full_name: str) -> Dict[str, Any]:
                 auth=True, timeout=CLONE_TIMEOUT, origin=clone_url)
         if not rec:
             rec = {"id": uuid.uuid4().hex[:12], "brain": brain, "added_at": _now()}
-        # Merge methods the repo allows, in Javis's order of preference (spec 11.1: follow the repo's settings).
+        # Merge methods the repo allows, in Hana's order of preference (spec 11.1: follow the repo's settings).
         allowed = [m for m, k in (("squash", "allow_squash_merge"), ("merge", "allow_merge_commit"),
                                   ("rebase", "allow_rebase_merge")) if meta.get(k, True)]
         rec.update({"full_name": full_name, "path": str(dest), "default_branch": default_branch,
@@ -1257,15 +1257,15 @@ def prompt_block(sid: str, brain: str = "") -> str:
         lines.append(f"- {r['full_name']}: sửa trong {r['worktree']} (nhánh {r['branch'] or session_branch(sid)}, "
                      f"tách từ {r.get('base_branch') or r['default_branch'] or 'main'})")
     lines.append("Chỉ sửa trong các thư mục trên, KHÔNG sửa bản clone gốc. KHÔNG tự `git push`, không tự merge, "
-                 "không đổi remote: việc đẩy lên GitHub do Javis làm.")
+                 "không đổi remote: việc đẩy lên GitHub do Hana làm.")
     lines.append("Trước khi kết thúc lượt có sửa code: tự chạy test và lint của repo. Sửa lỗi thì viết hoặc chạy một "
                  "test TÁI HIỆN lỗi trước (đỏ), sửa, rồi chạy lại đúng test đó cho xanh. KHÔNG bỏ qua, xoá hay nới "
-                 "test, không sửa workflow CI để cho xanh. Sau mỗi lượt Javis tự chạy bộ kiểm tra của repo; xanh thì Javis "
-                 "tự commit, đẩy lên nhánh của cuộc này, mở PR và theo dõi CI. CI đỏ thì Javis mở một lượt sửa "
-                 "kèm log, tối đa 3 vòng. CI xanh thì Javis tự merge nếu repo bật tự merge (mặc định bật).")
+                 "test, không sửa workflow CI để cho xanh. Sau mỗi lượt Hana tự chạy bộ kiểm tra của repo; xanh thì Hana "
+                 "tự commit, đẩy lên nhánh của cuộc này, mở PR và theo dõi CI. CI đỏ thì Hana mở một lượt sửa "
+                 "kèm log, tối đa 3 vòng. CI xanh thì Hana tự merge nếu repo bật tự merge (mặc định bật).")
     lines += _work_state_lines(sid, repos)
     # Spec 7.1: the repo's own rules reach every engine, not only the ones that read CLAUDE.md natively.
-    # Spec 13.1: plus the lessons Javis wrote down for this repo after real failures (kept in the brain).
+    # Spec 13.1: plus the lessons Hana wrote down for this repo after real failures (kept in the brain).
     try:
         import github_gate
         import github_work
@@ -1298,7 +1298,7 @@ def _work_state_lines(sid: str, repos: List[Dict[str, Any]]) -> List[str]:
             fn = r["full_name"]
             if github_work.ship_failed(row):
                 out.append(f"Trạng thái {fn}: code đã commit trên máy nhưng CHƯA lên GitHub. Lý do: "
-                           f"{row.get('stuck_reason') or '?'} Không cần sửa code hay làm lại gì để đẩy: Javis tự đẩy lại "
+                           f"{row.get('stuck_reason') or '?'} Không cần sửa code hay làm lại gì để đẩy: Hana tự đẩy lại "
                            "ngay sau lượt này, định kỳ vài phút một lần, và ngay khi GitHub được kết nối lại; nút Đẩy lại "
                            "ở bảng GitHub của cuộc này cũng được.")
             elif row.get("pr_number"):
@@ -1307,7 +1307,7 @@ def _work_state_lines(sid: str, repos: List[Dict[str, Any]]) -> List[str]:
                            + (f", đang kẹt: {row['stuck_reason']}" if row.get("exec") == "stuck" and row.get("stuck_reason")
                               else "") + ".")
         if out:
-            out.append("Người dùng bảo đẩy lên hay merge thì nói đúng trạng thái trên và việc Javis sẽ làm tiếp; KHÔNG nói "
+            out.append("Người dùng bảo đẩy lên hay merge thì nói đúng trạng thái trên và việc Hana sẽ làm tiếp; KHÔNG nói "
                        "là mình không được làm, KHÔNG bảo họ tự chạy git, KHÔNG đề nghị sửa code chỉ để kích hoạt việc đẩy.")
         return out
     except Exception:
@@ -1383,7 +1383,7 @@ def set_auto_merge(brain: str, full_name: str, on: bool) -> Dict[str, Any]:
 
 
 def review_settings(rec: Dict[str, Any]) -> Dict[str, Any]:
-    """Cross review of one repo (owner, 08/11/2026: "the person decides, not Javis"). Off by default; when on, Javis
+    """Cross review of one repo (owner, 08/11/2026: "the person decides, not Hana"). Off by default; when on, Hana
     reviews each green commit before merging, on `provider` when one is pinned, else on the background model."""
     r = rec.get("review") if isinstance(rec.get("review"), dict) else {}
     return {"on": r.get("on") is True, "provider": str(r.get("provider") or "")}

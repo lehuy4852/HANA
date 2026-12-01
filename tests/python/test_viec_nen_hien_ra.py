@@ -7,7 +7,7 @@ Lỗi thật chủ repo báo 2026-08-06 (kèm ảnh chụp khung chat):
      không? Không giống như claude nếu đang chạy ngầm thì vẫn có báo ở đầu hội thoại. Đây là
      không thấy gì luôn và không chạy luôn."
 
-Câu Javis nói trong ảnh: "Em đang dò code để xem trong nhóm bot có lọc tin nhắn (theo mention,
+Câu Hana nói trong ảnh: "Em đang dò code để xem trong nhóm bot có lọc tin nhắn (theo mention,
 reply, hay AI tự quyết định) trước khi trả lời hay không, có kết quả em báo ngay." Rồi hết.
 
 Ba gốc rễ, test này canh cả ba:

@@ -86,7 +86,7 @@ check("đường dẫn ngoài brain bị bỏ", "passwd" not in files)
 # dẫn trần của channel_context cấm khoảng trắng, vì không cấm thì nó nuốt cả câu văn phía sau.
 # Chỗ này gần như luôn dính trong đời thật: brain mặc định tên là "Brain Default", tự nó đã
 # có khoảng trắng. Nên nhánh đường dẫn trần chỉ ăn với brain đặt ở đường không dấu cách (VPS
-# kiểu /opt/javis/brain), còn lối chính vẫn là link markdown - thứ CLAUDE.md đã dặn Javis
+# kiểu /opt/javis/brain), còn lối chính vẫn là link markdown - thứ CLAUDE.md đã dặn Hana
 # nhúng mỗi khi đưa file cho người dùng, và bắt được kể cả tên có khoảng trắng.
 check("CANARY: brain mặc định có khoảng trắng nên nhánh đường dẫn trần khó ăn",
       " " in str(main._default_brain_dir()), main._default_brain_dir())
@@ -104,7 +104,7 @@ check("và đường dẫn theo TRẦN để giao diện mở thẳng được",
       == main._files_rel(_ceil, broot / "05 - Projects" / "ke-hoach.md"))
 
 # ---- 3. Link -----------------------------------------------------------------
-check("link của Javis có", "https://elegant.vn/" in links)
+check("link của Hana có", "https://elegant.vn/" in links)
 check("link người dùng gửi cũng có", "https://moc-viet.vn/bang-gia" in links)
 check("link nhắc hai lần chỉ hiện một dòng", links.count("https://moc-viet.vn/bang-gia") == 1)
 _vai = {l["url"]: l["vai"] for l in d.get("links", [])}

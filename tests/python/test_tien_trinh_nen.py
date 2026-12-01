@@ -1,4 +1,4 @@
-"""Việc chạy nền engine bỏ lại: Javis nhận theo dõi, xong tự báo, tự làm tiếp (0.64.66).
+"""Việc chạy nền engine bỏ lại: Hana nhận theo dõi, xong tự báo, tự làm tiếp (0.64.66).
 
 Chủ repo báo 2026-09-27: "Đang render nền, xong mình ghép tiếng và gửi video" rồi im; video xong
 lúc 14:57, tới 16:14 hỏi "xong video chưa" mới biết. Test dựng lại đúng cơ chế bằng TIẾN TRÌNH

@@ -101,11 +101,11 @@ function fresh() {
   setHidden(false);
   await tick();
   check("visible again: a new run starts by itself", runs.length === 2);
-  runs[1].say("Javis");
-  check("visible again: the words heard before are kept", texts[texts.length - 1][0] === "xin chào Javis");
+  runs[1].say("Hana");
+  check("visible again: the words heard before are kept", texts[texts.length - 1][0] === "xin chào Hana");
   d.stop(); await tick(5);
   check("stop after the round trip gives the whole sentence",
-    states[states.length - 1] === "idle" && texts[texts.length - 1][0] === "xin chào Javis" && texts[texts.length - 1][1] === true);
+    states[states.length - 1] === "idle" && texts[texts.length - 1][0] === "xin chào Hana" && texts[texts.length - 1][1] === true);
 
   // 3. A normal end while hidden (the browser keeps listening there) restarts straight away.
   runs = []; states = []; texts = [];

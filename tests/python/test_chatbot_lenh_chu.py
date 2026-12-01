@@ -1,9 +1,9 @@
-"""The owner's order in "Javis soạn" (inbox draft with an instruction) wins over documents and the chat history.
+"""The owner's order in "Hana soạn" (inbox draft with an instruction) wins over documents and the chat history.
 
     python tests/run.py chatbot_lenh_chu      (no network, fake engine)
 
 Field report 2026-11-19: earlier in a Zalo chat the bot had said "em đã chuyển anh Đại kiểm tra lịch học". The owner
-then typed "lịch đã xác nhận 20h ngày 21 và ngày 22" and pressed Javis soạn; the draft still said "em chưa có lịch
+then typed "lịch đã xác nhận 20h ngày 21 và ngày 22" and pressed Hana soạn; the draft still said "em chưa có lịch
 xác nhận, em đã nhờ anh Đại kiểm tra". The order rode only as a soft note BEFORE the customer's words, while the
 system prompt said "no document matched: say you have no information". Locked here:
   1. With an order, the system prompt ends with the owner's order block, stated as confirmed facts above the

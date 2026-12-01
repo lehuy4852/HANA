@@ -50,7 +50,7 @@ try:
     check("Groq: tên model mặc định", main._default_model_name({}, "groq") == engine.GROQ_DEFAULT_MODEL)
     check("OpenRouter theo model đã đặt ở cài đặt cũ",
           main._default_model_name({"openrouter_model": "x/y"}, "openrouter") == "x/y")
-    check("ChatGPT: model Javis truyền cho Codex khi để trống",
+    check("ChatGPT: model Hana truyền cho Codex khi để trống",
           main._default_model_name({}, "openai-oauth") == "gpt-5.6-luna")
     check("Claude Code: model Claude đã đặt", main._default_model_name({"claude_model": "opus"}, "anthropic-cli") == "opus")
     (home / ".claude").mkdir()

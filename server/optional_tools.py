@@ -1,8 +1,8 @@
-"""Công cụ TUỲ CHỌN: thứ Javis dùng được nhưng không nhét sẵn vào bản cài.
+"""Công cụ TUỲ CHỌN: thứ Hana dùng được nhưng không nhét sẵn vào bản cài.
 
 Vì sao có tầng này
 ------------------
-Trình duyệt để Javis tự kiểm thử giao diện nặng cả trăm MB, mà phần lớn người dùng Javis không
+Trình duyệt để Hana tự kiểm thử giao diện nặng cả trăm MB, mà phần lớn người dùng Hana không
 lập trình và không bao giờ cần tới. Nhét sẵn vào ảnh Docker là bắt tất cả mọi người trả tiền
 băng thông và ổ đĩa cho một tính năng của thiểu số, mỗi lần cập nhật một lần. Bỏ hẳn thì người
 cần lại không có đường nào lấy.
@@ -12,7 +12,7 @@ SÁCH CÓ TÊN các công cụ tuỳ chọn, bỏ qua lúc đầu được, cài
 
 Ranh giới không lách được
 -------------------------
-Trong Docker, Javis chạy bằng user `javis` (uid 10001), mã nguồn để chỉ đọc. Nên phần nào cần
+Trong Docker, Hana chạy bằng user `javis` (uid 10001), mã nguồn để chỉ đọc. Nên phần nào cần
 `apt-get` thì PHẢI nằm sẵn trong ảnh (Dockerfile lo, xem lớp WITH_BROWSER_DEPS); ở đây chỉ làm
 được phần tải về thư mục ghi được. Chia đúng như vậy thì ảnh chỉ nặng thêm phần thư viện, còn
 bản thân trình duyệt chỉ tải khi có người bấm.
@@ -26,9 +26,9 @@ Default download on first start (0.375.0)
 The owner decided on 2026-10-28 that a browser is part of the basic experience (mbasic is gone,
 so reading pages and the Facebook plugins need a real one), so the button is no longer the only
 way in: `auto_install_browser()` runs once per server start and downloads the same headless
-shell in the background when the machine has nothing Javis can drive. It still stays out of the
+shell in the background when the machine has nothing Hana can drive. It still stays out of the
 Docker image: in STATE_DIR it survives updates. The download no longer has to match the Playwright
-version the MCP runs: since 16/11/2026 Javis hands the MCP the exact file (`executable_env()`),
+version the MCP runs: since 16/11/2026 Hana hands the MCP the exact file (`executable_env()`),
 because the two drifted apart and broke every Playwright call. It skips when a system Chrome/Edge exists, when the user pressed Remove
 (marker file), when JAVIS_SKIP_BROWSER is set, and when the image was built without the system
 libraries (JAVIS_BROWSER_DEPS=0), since the download could not run there anyway.
@@ -77,9 +77,9 @@ def _mo_ta_trinh_duyet() -> dict:
     return {
         "id": "browser",
         "ten": localefmt.chu("Trình duyệt (Chromium)", "Browser (Chromium)"),
-        "mo_ta": localefmt.chu("Cho Javis tự mở trang, chụp màn hình và kiểm thử giao diện sau khi sửa code. "
+        "mo_ta": localefmt.chu("Cho Hana tự mở trang, chụp màn hình và kiểm thử giao diện sau khi sửa code. "
                                "Cần cho kết nối Playwright.",
-                               "Lets Javis open pages, take screenshots and test the interface after editing code. "
+                               "Lets Hana open pages, take screenshots and test the interface after editing code. "
                                "Needed for the Playwright connection."),
         "dung_luong_uoc": localefmt.chu("khoảng 100 MB", "about 100 MB"),
     }
@@ -139,7 +139,7 @@ def _chrome_he_thong() -> str:
 # Đây là gốc của lỗi chủ repo báo 22/09: `_da_tai()` cũ trả về thư mục ĐẦU TIÊN mà `iterdir()`
 # đưa ra (thứ tự trên đĩa, không đoán trước được), rồi chỗ dò file chạy chỉ tìm mỗi tên
 # `chrome`. Rơi vào thư mục headless_shell là không thấy gì, nên trang Công cụ báo "Sẵn sàng"
-# còn chỗ dùng thật báo "Chưa có trình duyệt nào Javis lái được" - cùng một máy, hai câu trả
+# còn chỗ dùng thật báo "Chưa có trình duyệt nào Hana lái được" - cùng một máy, hai câu trả
 # lời ngược nhau.
 # Đường dẫn QUEN, thử trước vì nó nhanh (vài lần `is_file`). Bản đầy đủ trước, bản headless
 # rút gọn sau, ba hệ điều hành trong cùng một danh sách - một thư mục build chỉ chứa đúng một
@@ -221,27 +221,27 @@ def _binary_trong(thu_muc: Path) -> str:
 
 
 def chan_doan_trinh_duyet() -> str:
-    """Một câu nói Javis đã tìm Ở ĐÂU và thấy GÌ. Rỗng khi không có gì đáng nói.
+    """Một câu nói Hana đã tìm Ở ĐÂU và thấy GÌ. Rỗng khi không có gì đáng nói.
 
-    Vì sao đáng có: "Chưa có trình duyệt nào Javis lái được" là câu cụt - người đọc đã bấm tải
+    Vì sao đáng có: "Chưa có trình duyệt nào Hana lái được" là câu cụt - người đọc đã bấm tải
     và thấy báo xong rồi, nên câu đó chỉ nói họ sai mà không nói sai ở đâu. Chủ repo mắc kẹt ở
     đúng câu này qua hai phiên bản (22/09), và mỗi vòng hỏi lại tốn một lần cập nhật. Câu chẩn
     đoán biến một ảnh chụp màn hình thành đủ dữ kiện để sửa.
     """
     try:
         if not BROWSERS_DIR.exists():
-            return localefmt.chu(f"Javis đã tìm trong {BROWSERS_DIR} nhưng thư mục đó chưa có.",
-                                 f"Javis looked in {BROWSERS_DIR} but that folder does not exist.")
+            return localefmt.chu(f"Hana đã tìm trong {BROWSERS_DIR} nhưng thư mục đó chưa có.",
+                                 f"Hana looked in {BROWSERS_DIR} but that folder does not exist.")
         ten = sorted(d.name for d in BROWSERS_DIR.iterdir() if d.is_dir())
         if not ten:
-            return localefmt.chu(f"Javis đã tìm trong {BROWSERS_DIR} nhưng thư mục đó rỗng.",
-                                 f"Javis looked in {BROWSERS_DIR} but that folder is empty.")
-        return localefmt.chu(f"Javis đã tìm trong {BROWSERS_DIR}, thấy {', '.join(ten[:6])} "
+            return localefmt.chu(f"Hana đã tìm trong {BROWSERS_DIR} nhưng thư mục đó rỗng.",
+                                 f"Hana looked in {BROWSERS_DIR} but that folder is empty.")
+        return localefmt.chu(f"Hana đã tìm trong {BROWSERS_DIR}, thấy {', '.join(ten[:6])} "
                              f"nhưng không có file chạy nào bên trong.",
-                             f"Javis looked in {BROWSERS_DIR}, found {', '.join(ten[:6])} "
+                             f"Hana looked in {BROWSERS_DIR}, found {', '.join(ten[:6])} "
                              f"but no executable inside.")
     except OSError as e:
-        return localefmt.chu(f"Javis không đọc được {BROWSERS_DIR}: {e}", f"Javis could not read {BROWSERS_DIR}: {e}")
+        return localefmt.chu(f"Hana không đọc được {BROWSERS_DIR}: {e}", f"Hana could not read {BROWSERS_DIR}: {e}")
 
 
 def _so_ban(ten: str) -> int:
@@ -282,7 +282,7 @@ def duong_dan_chrome() -> str:
 
 
 def _da_tai() -> str:
-    """Thư mục bản Chromium Javis đã tải, rỗng nếu chưa có.
+    """Thư mục bản Chromium Hana đã tải, rỗng nếu chưa có.
 
     CỐ Ý không đòi thư mục phải có file chạy: hàm này còn trả lời câu "có gì để gỡ không" và
     "tính dung lượng ở đâu". Một lần tải hỏng dở dang vẫn phải gỡ được bằng nút, không thì
@@ -341,8 +341,8 @@ def _trang_thai_browser(d: dict, viec: dict) -> dict:
         tt, ly_do = "dang_cai", localefmt.chu("Đang tải trình duyệt về, việc này mất vài phút.",
                                                "Downloading the browser, this takes a few minutes.")
     elif tu_tai:
-        tt, ly_do = "san_sang", localefmt.chu("Javis đã tải sẵn một bản Chromium riêng.",
-                                               "Javis has downloaded its own copy of Chromium.")
+        tt, ly_do = "san_sang", localefmt.chu("Hana đã tải sẵn một bản Chromium riêng.",
+                                               "Hana has downloaded its own copy of Chromium.")
     elif chay_duoc:
         tt, ly_do = "san_sang", localefmt.chu(f"Dùng trình duyệt có sẵn trên máy: {chay_duoc}",
                                                f"Using the browser already on this machine: {chay_duoc}")
@@ -353,11 +353,11 @@ def _trang_thai_browser(d: dict, viec: dict) -> dict:
                                                "broke midway. Press Remove, then download again. ")
                                  + chan_doan_trinh_duyet())
     else:
-        tt, ly_do = "chua_cai", localefmt.chu("Máy này chưa có trình duyệt nào Javis lái được.",
-                                               "This machine has no browser Javis can drive yet.")
+        tt, ly_do = "chua_cai", localefmt.chu("Máy này chưa có trình duyệt nào Hana lái được.",
+                                               "This machine has no browser Hana can drive yet.")
     d.update({
         "trang_thai": tt, "ly_do": ly_do,
-        "go_duoc": bool(tai_ve),           # chỉ gỡ được thứ CHÍNH JAVIS tải về
+        "go_duoc": bool(tai_ve),           # chỉ gỡ được thứ CHÍNH HANA tải về
         "duong_dan": chay_duoc or tai_ve,
         "dung_luong": doc_mb(_dung_luong(BROWSERS_DIR)) if tai_ve else "",
     })
@@ -508,7 +508,7 @@ def bat_dau_cai(cong_cu: str = "browser") -> dict:
 
 
 def go(cong_cu: str = "browser") -> dict:
-    """Xoá bản Javis tự tải. KHÔNG bao giờ đụng tới trình duyệt có sẵn của máy."""
+    """Xoá bản Hana tự tải. KHÔNG bao giờ đụng tới trình duyệt có sẵn của máy."""
     if cong_cu not in CONG_CU:
         return {"ok": False, "error": localefmt.chu(f"không có công cụ tên {cong_cu!r}", f"no tool named {cong_cu!r}")}
     if cong_cu == "local_ear":
@@ -519,8 +519,8 @@ def go(cong_cu: str = "browser") -> dict:
         return local_stt.remove()
     goc = BROWSERS_DIR
     if not _da_tai():
-        return {"ok": False, "error": localefmt.chu("Không có bản nào do Javis cài để gỡ.",
-                                                    "There is no copy installed by Javis to remove.")}
+        return {"ok": False, "error": localefmt.chu("Không có bản nào do Hana cài để gỡ.",
+                                                    "There is no copy installed by Hana to remove.")}
     try:
         shutil.rmtree(goc, ignore_errors=True)
         _viec.pop(cong_cu, None)
@@ -600,7 +600,7 @@ def env_playwright() -> dict:
 
 ENV_EXECUTABLE = "PLAYWRIGHT_MCP_EXECUTABLE_PATH"
 # Ways a user points the Playwright MCP at a browser of their own choosing. Any one of them present
-# means Javis keeps its hands off: a CDP endpoint, the browser extension or a config file all make
+# means Hana keeps its hands off: a CDP endpoint, the browser extension or a config file all make
 # an executable path meaningless or wrong.
 _OWN_BROWSER_ENV = (ENV_EXECUTABLE, "PLAYWRIGHT_MCP_CDP_ENDPOINT", "PLAYWRIGHT_MCP_ENDPOINT",
                     "PLAYWRIGHT_MCP_EXTENSION", "PLAYWRIGHT_MCP_CONFIG")
@@ -611,10 +611,10 @@ _SHELL_NAMES = ("headless_shell", "headless_shell.exe", "chrome-headless-shell",
 
 
 def downloaded_executable() -> str:
-    """Runnable file of the browser Javis downloaded into BROWSERS_DIR, empty when there is none.
+    """Runnable file of the browser Hana downloaded into BROWSERS_DIR, empty when there is none.
 
     Unlike `duong_dan_chrome()` this never falls back to a system Chrome: it answers "what did
-    Javis itself put on this machine", which is the only file Javis may hand to the MCP unasked.
+    Hana itself put on this machine", which is the only file Hana may hand to the MCP unasked.
     """
     for d in _cac_ban_da_tai():
         if (path := _binary_trong(d)):
@@ -631,22 +631,22 @@ def _flag_in(args, flags) -> bool:
 
 
 def executable_env(env: dict, args=()) -> dict:
-    """`{PLAYWRIGHT_MCP_EXECUTABLE_PATH: <file>}` when the Playwright MCP should run Javis's download.
+    """`{PLAYWRIGHT_MCP_EXECUTABLE_PATH: <file>}` when the Playwright MCP should run Hana's download.
 
     Why this exists (16/11/2026, a team chat where every Playwright call failed): the connector runs
-    `@playwright/mcp@latest` and Javis's download button runs `playwright@latest install
+    `@playwright/mcp@latest` and Hana's download button runs `playwright@latest install
     --only-shell chromium`. Two packages on their own release schedule: that day the MCP (0.0.85,
     playwright-core 1.66.0-alpha) wanted the full build `chromium-1254`, the button fetched
     `chromium_headless_shell-1255` with Playwright 1.65.1, and that install garbage-collected
     1254. The MCP looks only for its own revision and never falls back to a headless shell, so
     it died with "Browser chrome-for-testing is not installed". Matching the two versions is a race
-    Javis cannot win for good; naming the file is not. With this variable the same MCP navigated
+    Hana cannot win for good; naming the file is not. With this variable the same MCP navigated
     and took screenshots on the 1255 headless shell.
 
     `env` is the connection's env as already resolved (the user's values first), `args` its
     command arguments. Returns `{}` whenever the user chose a browser themselves (another
     browser, their own path, a CDP endpoint, the extension, a config file, a flag in the args),
-    when Javis downloaded nothing, and when the only download is a headless shell but the user
+    when Hana downloaded nothing, and when the only download is a headless shell but the user
     asked to see the window, which a headless shell cannot show.
     """
     if any(str(env.get(k) or "").strip() for k in _OWN_BROWSER_ENV):
@@ -668,7 +668,7 @@ def trinh_duyet_mac_dinh() -> str:
     """Giá trị `browser` hợp lý cho connector Playwright trên máy này.
 
     Máy cá nhân có Chrome thì dùng luôn Chrome (không phải tải gì). Máy chủ Linux thì phải là
-    `chromium` - bản Javis tải về. Đặt sai chỗ này là connector đi tìm Google Chrome trên một
+    `chromium` - bản Hana tải về. Đặt sai chỗ này là connector đi tìm Google Chrome trên một
     container Debian và chết với câu lỗi không ai đoán ra.
     """
     if _da_tai():

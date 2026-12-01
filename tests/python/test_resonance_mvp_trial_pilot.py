@@ -57,8 +57,8 @@ def check(name, cond):
 FIX = json.loads((Path(ROOT) / "tests" / "fixtures" / "resonance" / "mvp_cases.json").read_text(encoding="utf-8"))
 PLAN = FIX["pilot"]
 BRAIN = Path(tempfile.mkdtemp(prefix="brain-m5p-")).resolve()
-(BRAIN / "Javis").mkdir(parents=True)
-(BRAIN / "Javis" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
+(BRAIN / "Hana").mkdir(parents=True)
+(BRAIN / "Hana" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
 KEY = main._brain_key(str(BRAIN))
 P = RS.Principal("agent", "javis", KEY)
 store = main._resonance_store()

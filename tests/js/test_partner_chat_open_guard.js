@@ -10,7 +10,7 @@
    - workspace.js: an open that hangs shows the error and its Retry after OPEN_WAIT_MS, and the box still unlocks (and
      the error goes) if the open finishes after all;
    - #1213 (the error showed on opens that were only slow): it waits while fetch-gop.js is retrying reads (its reconnect
-     band is on screen), the Javis Core POST is cut after CORE_SESSION_WAIT_MS instead of hanging for good, and app.js
+     band is on screen), the Hana Core POST is cut after CORE_SESSION_WAIT_MS instead of hanging for good, and app.js
      does not hand a load stuck in flight to the Retry that follows;
    - freshness.js: the first page opened on a new version drops the batch lists ("javis.batch.*") the previous
      version recorded, which Ctrl+Shift+R does not clear, and nothing else. */
@@ -97,7 +97,7 @@ async function openGuard() {
   check("#1213: once the retries end, the error and its Retry show", t.ident.innerHTML.includes("ws.err_session_slow"),
     t.ident.innerHTML);
 
-  // #1213: the Javis Core POST that never answers is cut, and the open ends with the error instead of hanging.
+  // #1213: the Hana Core POST that never answers is cut, and the open ends with the error instead of hanging.
   let sawSignal = false;
   t = run(() => new Promise(() => {}), { ctx: {
     AbortController,
@@ -109,8 +109,8 @@ async function openGuard() {
   } });
   const ended = t.ctx.moPhien({ slug: "javis-core", system: true }, false);
   const res = await Promise.race([ended, wait(400).then(() => "hung")]);
-  check("#1213: the Javis Core POST carries a time limit", sawSignal);
-  check("#1213: a Javis Core POST that hangs ends the open with the error", res === false
+  check("#1213: the Hana Core POST carries a time limit", sawSignal);
+  check("#1213: a Hana Core POST that hangs ends the open with the error", res === false
     && t.ident.innerHTML.includes("ws.err_session") && t.ctx.ready === false, { res, html: t.ident.innerHTML });
 
   for (const f of ["dashboard/i18n/vi.json", "dashboard/i18n/en.json"]) {

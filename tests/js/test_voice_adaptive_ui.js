@@ -29,6 +29,6 @@ assert.equal(ui.input('Mở khung chat'),false,'browser endpoint keeps the turn'
 now=0;interval();now=10000;interval();
 assert.deepEqual(sends,[],'nothing is sent by the adaptive layer');
 assert.ok(managed.length && managed.every(on=>on===false),'endpoint is never managed by the adaptive layer');
-assert.equal(ui.manual('Javis, mở chat'),false,'typed and spoken text go the normal way');
+assert.equal(ui.manual('Hana, mở chat'),false,'typed and spoken text go the normal way');
 assert.equal(ui.blocked(),false);assert.equal(ui.holding(),false);
 console.log('adaptive UI removed from settings, forced off');

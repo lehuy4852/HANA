@@ -8,7 +8,7 @@ phán xử luôn". This file guards:
   1. A reaction lands in the inbox as one line saying who reacted, with what, and to which message (the bot's own
      reply included: its id is attached when its echo comes back).
   2. The account's own reactions never count as the owner typing; the bot's own one is filed as the bot's.
-  3. A customer's reaction reaches the decider (the Agent, or the judge in a group) as an event; nothing in Javis
+  3. A customer's reaction reaches the decider (the Agent, or the judge in a group) as an event; nothing in Hana
      answers or ignores it on its own. Taking a reaction back is only recorded.
   4. The bot reacts only when the Agent (`[CAM_XUC:<name>]`) or the judge (`"reaction"`) says so, on the customer's
      message, never on a reaction; the marker never reaches the customer.

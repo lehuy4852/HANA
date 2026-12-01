@@ -3,7 +3,7 @@
     python tests/run.py workflow_runs
 
 Vì sao có kho này: trước đây bấm Chạy ở trang Quy trình thì kết quả stream vào một ngăn kéo
-tạm, đóng là mất. Hỏi Javis "quy trình chạy gần nhất ra sao" là không có gì để tra.
+tạm, đóng là mất. Hỏi Hana "quy trình chạy gần nhất ra sao" là không có gì để tra.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import os

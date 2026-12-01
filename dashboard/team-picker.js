@@ -2,7 +2,7 @@
  *
  * Máy tính: hộp giữa màn hình. Điện thoại (<= 640px): màn đầy đủ, footer cố định ở đáy. Gồm:
  * - ô tìm KHÔNG CẦN DẤU (tên, vai, mã, tag);
- * - hàng chip tag lấy từ trang Cộng sự (cùng tag của trợ lý), lọc một tag mỗi lần, đổi lọc KHÔNG mất người đã chọn;
+ * - hàng chip tag lấy từ trang Trợ lý (cùng tag của trợ lý), lọc một tag mỗi lần, đổi lọc KHÔNG mất người đã chọn;
  * - dòng trợ lý có ảnh, tên, vai; hàng chip người đã chọn (bấm x để bỏ);
  * - người tạo tự hiện "Bạn · Người tạo nhóm/quản lý", tách khỏi Điều phối (AI); Điều phối chọn ngay trên chip người đã
  *   chọn, bỏ người đang Điều phối thì báo rõ, không âm thầm giao cho người khác;
@@ -49,7 +49,7 @@
     return (roster || []).filter(function (a) { return a && a.slug && a.status !== "retired" && a.status !== "missing"; });
   }
 
-  // Tag của trang Cộng sự, theo khoá host cấp (`tag_keys`) để "Bán hàng" và "bán hàng" là một chip. Đếm số trợ lý.
+  // Tag của trang Trợ lý, theo khoá host cấp (`tag_keys`) để "Bán hàng" và "bán hàng" là một chip. Đếm số trợ lý.
   function tagsOf(roster) {
     var by = {}, order = [];
     live(roster).forEach(function (a) {

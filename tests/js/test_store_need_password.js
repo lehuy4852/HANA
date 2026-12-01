@@ -1,4 +1,4 @@
-// Javis Store: with no sign-in password the page says so and offers a button to the Account page.
+// Kho tiện ích: with no sign-in password the page says so and offers a button to the Account page.
 //
 //     node tests/js/test_store_need_password.js
 //
@@ -32,7 +32,7 @@ const win = { ic: () => "<svg></svg>", Alpine: { store: () => ({ go(id) { wentTo
 globalThis.Alpine = win.Alpine;
 
 const REFUSED = { ok: false, need_password: true,
-                  error: "Javis Store needs a sign-in password. Set one on the Account page, then sign in." };
+                  error: "Kho tiện ích needs a sign-in password. Set one on the Account page, then sign in." };
 new Function("window", "document", "fetch",
   fs.readFileSync(path.join(ROOT, "dashboard", "packs.js"), "utf8"))(
   win, doc, () => Promise.resolve({ json: () => Promise.resolve(REFUSED) }));
@@ -59,7 +59,7 @@ check("packs.js exposes render and showNeedPassword",
   const P2win = { ic: () => "", Alpine: win.Alpine };
   new Function("window", "document", "fetch",
     fs.readFileSync(path.join(ROOT, "dashboard", "packs.js"), "utf8"))(
-    P2win, doc, () => Promise.resolve({ json: () => Promise.resolve({ ok: false, error: "Sign in to Javis to manage packs." }) }));
+    P2win, doc, () => Promise.resolve({ json: () => Promise.resolve({ ok: false, error: "Sign in to Hana to manage packs." }) }));
   await P2win.JavisPacks.render(el2);
   check("with a password set, no Set-a-password button", !msg2.children.some(c => c.tag === "button"));
 

@@ -1,4 +1,4 @@
-"""What Javis does with a conversation's GitHub repos (spec docs/dev/2026-10-github-trong-chat-spec.md, sections 8-9).
+"""What Hana does with a conversation's GitHub repos (spec docs/dev/2026-10-github-trong-chat-spec.md, sections 8-9).
 
 After every saved turn (`after_turn`), for each attached repo whose worktree changed:
 
@@ -45,7 +45,7 @@ POLL_FAST_S = 30            # first ten minutes after a push
 POLL_SLOW_S = 120
 FAST_WINDOW_S = 600
 LOG_TAIL = 6000
-FIX_MARKER = "[Javis GitHub]"
+FIX_MARKER = "[Hana GitHub]"
 
 Notify = Callable[[str, str, bool], Awaitable[Any]]
 StartTurn = Callable[[str, str], Awaitable[bool]]
@@ -276,8 +276,8 @@ def _branch_taken(wt: str, name: str, cur: str) -> bool:
 def _final_branch(sid: str, repo: Dict[str, Any], title: str) -> str:
     """`javis/<slug>-<id6>` decided at the first push (spec 6); after that the branch never changes.
 
-    The name is always one Javis can push to without overwriting anything: when the chosen name is taken locally or
-    on GitHub by other history, `-2`, `-3`... is added. Javis never force-pushes, so a clash used to stop the job with
+    The name is always one Hana can push to without overwriting anything: when the chosen name is taken locally or
+    on GitHub by other history, `-2`, `-3`... is added. Hana never force-pushes, so a clash used to stop the job with
     "has commits this machine lacks" until someone renamed the branch by hand.
     """
     wt = repo["worktree"]
@@ -311,22 +311,22 @@ _PERM_RE = re.compile(r"(returned error: 403|returned error: 404|Permission to \
 
 
 def auth_message() -> str:
-    return _c("GitHub không nhận đăng nhập của Javis khi đẩy code: chưa kết nối, hoặc token đã hết hạn hay bị thu hồi. "
-              "Vào trang Kết nối, đăng nhập lại GitHub. Kết nối xong Javis tự đẩy lại ngay, không cần nhắn gì, code "
+    return _c("GitHub không nhận đăng nhập của Hana khi đẩy code: chưa kết nối, hoặc token đã hết hạn hay bị thu hồi. "
+              "Vào trang Kết nối, đăng nhập lại GitHub. Kết nối xong Hana tự đẩy lại ngay, không cần nhắn gì, code "
               "đã commit trên máy không mất.",
-              "GitHub did not accept Javis's sign-in when pushing: not connected, or the token expired or was revoked. "
-              "Sign in to GitHub again on the Connections page. Once connected Javis pushes again on its own, no "
+              "GitHub did not accept Hana's sign-in when pushing: not connected, or the token expired or was revoked. "
+              "Sign in to GitHub again on the Connections page. Once connected Hana pushes again on its own, no "
               "message needed; the committed code on this machine is safe.")
 
 
 def _perm_message(full_name: str) -> str:
     login = (github_repos.status().get("login") or "?") if github_repos.token() else "?"
     return _c(f"Tài khoản GitHub {login} không có quyền ghi vào {full_name}. Đăng nhập bằng nút Đăng nhập với GitHub thì "
-              "cài app Javis cho repository này (trang Kết nối, phần chọn repository); dùng token thì token cần quyền ghi Contents "
-              "(token cổ điển: quyền repository). Sửa xong Javis tự đẩy lại.",
-              f"GitHub account {login} cannot write to {full_name}. With Sign in with GitHub, install the Javis app on "
+              "cài app Hana cho repository này (trang Kết nối, phần chọn repository); dùng token thì token cần quyền ghi Contents "
+              "(token cổ điển: quyền repository). Sửa xong Hana tự đẩy lại.",
+              f"GitHub account {login} cannot write to {full_name}. With Sign in with GitHub, install the Hana app on "
               "this repository (Connections page, repository picker); with a token, it needs Contents write (classic token: the "
-              "repository scope). Once fixed Javis pushes again on its own.")
+              "repository scope). Once fixed Hana pushes again on its own.")
 
 
 def push_error(stderr: str, branch: str, full_name: str) -> PushError:
@@ -334,15 +334,15 @@ def push_error(stderr: str, branch: str, full_name: str) -> PushError:
     raw = str(stderr or "")
     msg = github_repos._redact(raw.strip().splitlines()[-1] if raw.strip() else "?")
     if "non-fast-forward" in raw or "fetch first" in raw:
-        return PushError(_c(f"Nhánh {branch} trên GitHub có commit mà máy này không có, Javis không ghi đè. ({msg})",
-                            f"Branch {branch} on GitHub has commits this machine lacks; Javis does not overwrite "
+        return PushError(_c(f"Nhánh {branch} trên GitHub có commit mà máy này không có, Hana không ghi đè. ({msg})",
+                            f"Branch {branch} on GitHub has commits this machine lacks; Hana does not overwrite "
                             f"them. ({msg})"), "diverged")
     if _AUTH_RE.search(raw):
         return PushError(auth_message(), "auth")
     if _PERM_RE.search(raw):
         return PushError(_perm_message(full_name), "perm")
-    return PushError(_c(f"Đẩy lên không được: {msg}. Javis tự thử lại sau ít phút.",
-                        f"Push failed: {msg}. Javis tries again in a few minutes."), "other")
+    return PushError(_c(f"Đẩy lên không được: {msg}. Hana tự thử lại sau ít phút.",
+                        f"Push failed: {msg}. Hana tries again in a few minutes."), "other")
 
 
 def fail_kind(e: BaseException) -> str:
@@ -373,7 +373,7 @@ def push(repo: Dict[str, Any], branch: str) -> Tuple[str, bool]:
 
 
 def pr_body(info: Dict[str, Any], report: Dict[str, Any], sid: str) -> str:
-    lines = ["Opened by Javis from a chat.", ""]
+    lines = ["Opened by Hana from a chat.", ""]
     if info.get("task"):
         lines += ["**Task**", "", "> " + str(info["task"])[:1500].replace("\n", "\n> "), ""]
     res = report.get("checks") or []
@@ -394,7 +394,7 @@ def pr_body(info: Dict[str, Any], report: Dict[str, Any], sid: str) -> str:
     eng = " ".join(x for x in (info.get("engine"), info.get("model")) if x)
     if eng:
         lines.append(f"Engine: {eng}")
-    lines.append(f"Javis chat: `{sid[:8]}`")
+    lines.append(f"Hana chat: `{sid[:8]}`")
     return "\n".join(lines)
 
 
@@ -420,7 +420,7 @@ def ship(sid: str, brain: str, repo: Dict[str, Any], report: Dict[str, Any]) -> 
     info = _session(sid)
     # The job's own request names the PR; the chat title only describes the chat's FIRST job.
     task_line = _task_title(str(info.get("task") or ""))
-    title = (task_line[:100] or (info.get("title") or "").strip() or _c("Thay đổi từ Javis", "Changes from Javis"))
+    title = (task_line[:100] or (info.get("title") or "").strip() or _c("Thay đổi từ Hana", "Changes from Hana"))
     row = st().ensure(sid, fn, brain=brain, worktree=repo["worktree"], base_branch=_base_name(repo),
                       engine=str(info.get("engine") or ""), model=str(info.get("model") or ""))
     pending = ship_failed(row)
@@ -438,7 +438,7 @@ def ship(sid: str, brain: str, repo: Dict[str, Any], report: Dict[str, Any]) -> 
         # The last PR of this chat is merged: what comes now is a new job on the branch the worktree is on.
         row = st().update(sid, fn, branch="", head_sha="", pr_number=0, pr_url="", pr_node_id="", ci="none",
                           integ="no_pr", post_merge="", merged_sha="", fix_rounds=0, rerun_used=0)
-    sha = commit_all(repo["worktree"], f"{title[:72]}\n\nJavis chat {sid[:8]}")
+    sha = commit_all(repo["worktree"], f"{title[:72]}\n\nHana chat {sid[:8]}")
     # The branch is fixed once a push to it went through. A name stored by a push that never did (GitHub held other
     # history under it, or a row from before the clash check) is not ours yet: decide again, else every retry and
     # the "Push again" button hit the same taken name forever (javisos-blog, 14/11/2026).
@@ -487,7 +487,7 @@ async def request_fix(row: Dict[str, Any], why: str, details: str, key: str) -> 
         "Làm đúng thứ tự: 1) tái hiện ĐÚNG lỗi này ở máy, trong thư mục làm việc của repo (chạy lại đúng lệnh đã đỏ); "
         "2) tìm nguyên nhân gốc rồi sửa; 3) chạy lại đúng lệnh đó cho xanh. KHÔNG bỏ qua, xoá hay nới test, không sửa "
         "workflow CI để cho xanh. Nếu lỗi không do thay đổi của nhánh này thì nói rõ vì sao và dừng. "
-        "Javis tự kiểm tra và đẩy lên sau lượt này.",
+        "Hana tự kiểm tra và đẩy lên sau lượt này.",
     ])
     started = False
     if _start_turn is not None:
@@ -497,9 +497,9 @@ async def request_fix(row: Dict[str, Any], why: str, details: str, key: str) -> 
             started = False
     if not started:
         reason = _c("Cần một lượt chat để sửa nhưng chưa mở được lượt tự động (máy chủ vừa khởi động lại?). "
-                    "Nhắn \"sửa tiếp\" để Javis làm.",
+                    "Nhắn \"sửa tiếp\" để Hana làm.",
                     "A fix turn is needed but could not start on its own (did the server restart?). "
-                    "Send \"keep fixing\" and Javis takes it from there.")
+                    "Send \"keep fixing\" and Hana takes it from there.")
         st().update(sid, fn, exec="stuck", stuck_reason=reason)
         await _say(sid, f"**{fn}**: {why}\n\n{details}\n\n{reason}", False, once=f"nofix:{key}")
     return started
@@ -687,7 +687,7 @@ async def retry_ship(sid: str, full_name: str, by_person: bool = False) -> Dict[
     key = _key(sid, fn)
     if key in _SHIPPING:
         if by_person:
-            raise github_repos.RepoError(_c("Javis đang đẩy repository này rồi, chờ chút.", "Javis is pushing this repository already."))
+            raise github_repos.RepoError(_c("Hana đang đẩy repository này rồi, chờ chút.", "Hana is pushing this repository already."))
         return row
     if not await asyncio.to_thread(github_repos.token):
         if by_person:
@@ -828,7 +828,7 @@ def _ci_snapshot(row: Dict[str, Any]) -> Dict[str, Any]:
 
 # Why a red job came with no log. The fix turn used to get only a link, and the engine went looking for a bug in code
 # that builds fine (owner, 23/11/2026: javisos-blog PR #58, a private repo whose job left no log at all).
-NO_LOG_DENIED = ("GitHub từ chối cho đọc log của job này (GitHub {status}): token GitHub của Javis thiếu quyền Actions "
+NO_LOG_DENIED = ("GitHub từ chối cho đọc log của job này (GitHub {status}): token GitHub của Hana thiếu quyền Actions "
                  "(Read). Người dùng cấp thêm ở thẻ GitHub trên trang Kết nối. Không có log thì đừng đoán lỗi trong code.")
 NO_LOG_NEVER_RAN = ("GitHub không có log cho job này: job gần như chắc chưa hề chạy (repo private hết phút GitHub "
                     "Actions, chạm hạn mức chi tiêu, hoặc máy chạy CI lỗi). Nếu đúng commit này "
@@ -891,7 +891,7 @@ async def check_row(row: Dict[str, Any]) -> Dict[str, Any]:
     except (GitHubError, github_repos.RepoError):
         return row      # GitHub unreachable or not connected: try again next tick, change nothing
     pr = snap["pr"] or {}
-    # The PR itself first: merged or closed by a person outside Javis.
+    # The PR itself first: merged or closed by a person outside Hana.
     if pr.get("merged"):
         return await on_merged(row, pr)
     if pr and pr.get("state") == "closed":
@@ -900,7 +900,7 @@ async def check_row(row: Dict[str, Any]) -> Dict[str, Any]:
         await _say(sid, f"**{fn}**: {reason}{_pr_tail(row)}", False, once=f"closed:{sid}:{fn}:{row['pr_number']}")
         return st().get(sid, fn) or row
     if snap["head"] != row["head_sha"]:
-        # A newer commit replaced the one Javis recorded: its CI result belongs to that commit only (spec 9.3).
+        # A newer commit replaced the one Hana recorded: its CI result belongs to that commit only (spec 9.3).
         row = st().update(sid, fn, head_sha=snap["head"], ci="pending", pushed_at=time.time(), rerun_used=0,
                           integ="pr_open")
     st().save_checks(fn, row["head_sha"], snap["items"])
@@ -951,9 +951,9 @@ async def on_red(row: Dict[str, Any], snap: Dict[str, Any]) -> Dict[str, Any]:
     logs, never_ran = await asyncio.to_thread(_failed_logs_info, row, failed)
     if await asyncio.to_thread(_base_also_red, row, names):
         reason = _c(f"CI đỏ ({', '.join(names)}) nhưng nhánh {row.get('base_branch')} cũng đỏ đúng các kiểm tra đó: "
-                    "không phải lỗi của thay đổi này. Javis không sửa lan ra ngoài phạm vi.",
+                    "không phải lỗi của thay đổi này. Hana không sửa lan ra ngoài phạm vi.",
                     f"CI is red ({', '.join(names)}) but {row.get('base_branch')} fails the same checks: not this "
-                    "change's fault. Javis does not widen the job to fix it.")
+                    "change's fault. Hana does not widen the job to fix it.")
         st().update(sid, fn, exec="stuck", stuck_reason=reason)
         await _say(sid, f"**{fn}**: {reason}{_pr_tail(row)}", False, once=f"basered:{sid}:{fn}:{row['head_sha']}")
         return st().get(sid, fn) or row
@@ -983,7 +983,7 @@ async def on_red(row: Dict[str, Any], snap: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _merge_blockers(row: Dict[str, Any], pr: Dict[str, Any]) -> List[str]:
-    """Why Javis must not merge this PR on its own right now (spec 11.1). Empty list = it may."""
+    """Why Hana must not merge this PR on its own right now (spec 11.1). Empty list = it may."""
     out = []
     rec = github_repos.find(row.get("brain") or "", row["full_name"]) or {}
     if not github_repos.auto_merge_on(rec):
@@ -1060,7 +1060,7 @@ def _download_base_for_merge(row: Dict[str, Any]) -> str:
 
     The engine that resolves the conflict has no token in its shell (github_repos docstring), and the clone is a
     partial one, so on a private repo it can neither fetch the base nor let git download, in the middle of the merge,
-    the file contents that merge reads. Javis does both here, with its token:
+    the file contents that merge reads. Hana does both here, with its token:
       1. fetch the base branch;
       2. download every file content that differs between each merge base and either side. `git diff --shortstat`
          reads both versions of every changed path, and git batches the download of the missing ones. That covers
@@ -1096,8 +1096,8 @@ async def _conflict(row: Dict[str, Any]) -> Dict[str, Any]:
         if failed:
             # No fix round: the merge could not work. `integ` is left alone, so the watcher keeps this row and the
             # next tick downloads again ("conflict" would take the row off its list).
-            reason += " " + _c(f"Javis chưa tải được nhánh chính về để gộp ({failed}), sẽ tự thử lại.",
-                               f"Javis could not download the base branch to merge it ({failed}) and will try again.")
+            reason += " " + _c(f"Hana chưa tải được nhánh chính về để gộp ({failed}), sẽ tự thử lại.",
+                               f"Hana could not download the base branch to merge it ({failed}) and will try again.")
             st().update(sid, fn, stuck_reason=reason)
             await _say(sid, f"**{fn}**: {reason}{_pr_tail(row)}", False,
                        once=f"conflict-wait:{sid}:{fn}:{row['head_sha']}")
@@ -1107,7 +1107,7 @@ async def _conflict(row: Dict[str, Any]) -> Dict[str, Any]:
     # A conflict is work for the chat: one fix round to merge the base branch in and resolve it. The engine only
     # merges; it is never asked to fetch, its shell has no GitHub credential.
     await request_fix(st().get(sid, fn) or row, _c("PR xung đột với nhánh chính", "The PR conflicts with the base"),
-                      f"Javis đã tải sẵn bản mới nhất của nhánh {row.get('base_branch')} về máy, không cần tải lại. "
+                      f"Hana đã tải sẵn bản mới nhất của nhánh {row.get('base_branch')} về máy, không cần tải lại. "
                       f"Trong thư mục làm việc của {fn}: `git merge origin/{row.get('base_branch')}`, "
                       "giải quyết xung đột giữ đúng ý của cả hai bên, chạy lại test. Không rebase, không force push.",
                       key)
@@ -1168,9 +1168,9 @@ async def on_green(row: Dict[str, Any], pr: Dict[str, Any]) -> Dict[str, Any]:
     blockers = await asyncio.to_thread(_merge_blockers, row, pr)
     if not blockers:
         return await merge_now(row, pr)
-    await _say(sid, _c(f"**{fn}**: CI xanh, PR #{row['pr_number']} sẵn sàng merge. Javis chưa tự merge vì "
+    await _say(sid, _c(f"**{fn}**: CI xanh, PR #{row['pr_number']} sẵn sàng merge. Hana chưa tự merge vì "
                        f"{'; '.join(blockers)}.{_pr_tail(row)}",
-                       f"**{fn}**: CI green, PR #{row['pr_number']} is ready to merge. Javis did not merge it because "
+                       f"**{fn}**: CI green, PR #{row['pr_number']} is ready to merge. Hana did not merge it because "
                        f"{'; '.join(blockers)}.{_pr_tail(row)}"), True, once=f"green:{sid}:{fn}:{row['head_sha']}")
     return row
 
@@ -1182,15 +1182,15 @@ async def on_no_ci(row: Dict[str, Any], pr: Dict[str, Any]) -> Dict[str, Any]:
         return await on_green(row, pr)      # conflict wording and state are the same
     st().update(sid, fn, integ="ready")
     await _say(sid, _c(f"**{fn}**: repository không có CI cho commit này. Kiểm tra ở máy đã qua; PR #{row['pr_number']} "
-                       f"chờ người bấm merge, Javis không tự merge khi không có CI.{_pr_tail(row)}",
+                       f"chờ người bấm merge, Hana không tự merge khi không có CI.{_pr_tail(row)}",
                        f"**{fn}**: no CI ran on this commit. Local checks passed; PR #{row['pr_number']} waits for a "
-                       f"person to merge, Javis never auto-merges without CI.{_pr_tail(row)}"), True,
+                       f"person to merge, Hana never auto-merges without CI.{_pr_tail(row)}"), True,
                once=f"noci:{sid}:{fn}:{row['head_sha']}")
     return st().get(sid, fn) or row
 
 
 async def on_merged(row: Dict[str, Any], pr: Dict[str, Any]) -> Dict[str, Any]:
-    """The PR was merged on GitHub (by a person, or by Javis on an earlier tick)."""
+    """The PR was merged on GitHub (by a person, or by Hana on an earlier tick)."""
     sid, fn = row["sid"], row["full_name"]
     if row.get("integ") == "merged":
         return row
@@ -1265,9 +1265,9 @@ async def maybe_next(sid: str) -> bool:
             started = False
     if not started:
         await _say(sid, _c(f"Việc kế tiếp đã tới lượt nhưng chưa tự mở được lượt chat: {job['text']}\n"
-                           "Nhắn \"làm tiếp\" để Javis bắt đầu.",
+                           "Nhắn \"làm tiếp\" để Hana bắt đầu.",
                            f"The next job is due but no automatic turn could start: {job['text']}\n"
-                           "Send \"go on\" and Javis starts it."), False, once=f"next:{job['id']}")
+                           "Send \"go on\" and Hana starts it."), False, once=f"next:{job['id']}")
     return started
 
 
@@ -1411,7 +1411,7 @@ async def cross_review(row: Dict[str, Any], provider: str = "", manual: bool = F
 
     Runs only when the repo's switch is on (once per commit, before the merge) or when a person asks (`manual`, any
     time before the merge, on `provider` when named). Findings hold the merge until the person picks "Fix them" or
-    "Skip and merge"; Javis no longer sends them to the author on its own."""
+    "Skip and merge"; Hana no longer sends them to the author on its own."""
     sid, fn, head = row["sid"], row["full_name"], row["head_sha"]
     gate = dict(row.get("gate") or {})
     if not manual and gate.get("reviewed_sha") == head:
@@ -1422,7 +1422,7 @@ async def cross_review(row: Dict[str, Any], provider: str = "", manual: bool = F
         gate["review_skipped"] = True
         gate.pop("review_running", None)
         row = st().update(sid, fn, gate=gate)
-        why = none_why or _c("Javis chưa sẵn sàng review.", "Javis is not ready to review.")
+        why = none_why or _c("Hana chưa sẵn sàng review.", "Hana is not ready to review.")
         await _say(sid, _c(f"**{fn}**: chưa review chéo được, {why}", f"**{fn}**: not cross-reviewed, {why}"), True,
                    once="" if manual else f"noreviewsay:{fn}:{head}")
         return row
@@ -1480,9 +1480,9 @@ async def cross_review(row: Dict[str, Any], provider: str = "", manual: bool = F
     await _say(sid, _c(f"**{fn}**: review chéo ({shown}) có {len(findings)} phát hiện.",
                        f"**{fn}**: cross review ({shown}) found {len(findings)} issue(s).") + "\n" +
                "\n".join(_finding_lines(findings)) + "\n\n" +
-               _c("Javis chưa merge. Bấm biểu tượng GitHub của cuộc trò chuyện, chọn **Sửa các lỗi này** hoặc **Bỏ qua, "
+               _c("Hana chưa merge. Bấm biểu tượng GitHub của cuộc trò chuyện, chọn **Sửa các lỗi này** hoặc **Bỏ qua, "
                   "merge**, hay nhắn ngay tại đây.",
-                  "Javis has not merged. Open the chat's GitHub icon and pick **Fix them** or **Skip and merge**, or "
+                  "Hana has not merged. Open the chat's GitHub icon and pick **Fix them** or **Skip and merge**, or "
                   "reply right here."),
                False, once="" if manual else f"reviewsay:{fn}:{head}")
     return st().get(sid, fn) or row
@@ -1587,9 +1587,9 @@ async def review_skip(sid: str, full_name: str, merge: bool = True) -> Dict[str,
 
 
 def _rerun_denied(status: int) -> str:
-    return _c(f"GitHub không cho chạy lại (GitHub {status}): token GitHub của Javis cần quyền Actions là Read and "
+    return _c(f"GitHub không cho chạy lại (GitHub {status}): token GitHub của Hana cần quyền Actions là Read and "
               "write. Cấp thêm ở thẻ GitHub trên trang Kết nối rồi thử lại.",
-              f"GitHub refused the rerun (GitHub {status}): Javis's GitHub token needs Actions set to Read and write. "
+              f"GitHub refused the rerun (GitHub {status}): Hana's GitHub token needs Actions set to Read and write. "
               "Grant it on the GitHub card of the Connections page, then try again.")
 
 
@@ -1630,8 +1630,8 @@ async def rerun_ci(sid: str, full_name: str) -> Dict[str, Any]:
     row = st().update(sid, full_name, head_sha=snap["head"], ci="running", pushed_at=time.time(), exec="running",
                       stuck_reason="", rerun_used=1, gate=gate)
     names = ", ".join(x["name"] for x in jobs)
-    await _say(sid, _c(f"**{full_name}**: đã chạy lại CI ({names}). Javis theo dõi kết quả như mọi lần.",
-                       f"**{full_name}**: CI rerun started ({names}). Javis follows the result as usual."), True)
+    await _say(sid, _c(f"**{full_name}**: đã chạy lại CI ({names}). Hana theo dõi kết quả như mọi lần.",
+                       f"**{full_name}**: CI rerun started ({names}). Hana follows the result as usual."), True)
     return {"rerun": [x["name"] for x in jobs], "row": _row_view(row)}
 
 
@@ -1646,7 +1646,7 @@ def _is_review_turn(user_message: str) -> bool:
 def lessons_path(brain: str, full_name: str):
     from pathlib import Path
     root = Path(_brain_root(brain) or brain or ".")
-    return root / "Javis" / "learned" / "repos" / (full_name.replace("/", "__") + ".md")
+    return root / "Hana" / "learned" / "repos" / (full_name.replace("/", "__") + ".md")
 
 
 def read_lessons(brain: str, full_name: str) -> List[str]:
@@ -1668,7 +1668,7 @@ def add_lesson(brain: str, full_name: str, lesson: str) -> bool:
     cur = (cur + [lesson])[-LESSONS_MAX:]
     p = lessons_path(brain, full_name)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(f"# Bài học của repo {full_name}\n\nJavis tự ghi khi một lỗi thật vừa được sửa. Mỗi dòng một bài học.\n\n"
+    p.write_text(f"# Bài học của repo {full_name}\n\nHana tự ghi khi một lỗi thật vừa được sửa. Mỗi dòng một bài học.\n\n"
                  + "\n".join(f"- {x}" for x in cur) + "\n", encoding="utf-8")
     return True
 
@@ -1733,7 +1733,7 @@ def reconcile_on_start() -> None:
     for row in st().running():
         if row["exec"] == "running" and row["ci"] not in ("pending", "running"):
             st().update(row["sid"], row["full_name"], exec="done" if row["head_sha"] else "idle")
-    # A review in flight when Javis stopped never finishes: its flag would hold the merge forever.
+    # A review in flight when Hana stopped never finishes: its flag would hold the merge forever.
     for row in st().active():
         gate = dict(row.get("gate") or {})
         if gate.pop("review_running", None):

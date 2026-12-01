@@ -4,7 +4,7 @@
 
 Owner report 2026-11-10: after an update every Claude turn died with
 "CLIConnectionError: Refusing to execute batch script '...\\npm\\claude.CMD'". The SDK (which now
-updates itself inside the 0.2.x series) refuses to spawn a .cmd/.bat as the CLI, and Javis passed
+updates itself inside the 0.2.x series) refuses to spawn a .cmd/.bat as the CLI, and Hana passed
 it whatever PATH resolved, which on an `npm install -g` machine is the shim.
 
 Covers: the native claude.exe is found from the shim (shim text, npm package layout, native
@@ -121,9 +121,9 @@ try:
     try:
         cc.tim_binary = lambda ten: str(s1)
         check("engine gets the native exe, not the shim", engine_cli_path() == str(e1))
-        check("it is Javis's own value in the env", cc._SDK_CLI_ENV["set"] == str(e1))
+        check("it is Hana's own value in the env", cc._SDK_CLI_ENV["set"] == str(e1))
         cc.tim_binary = lambda ten: str(e1)
-        check("PATH resolves a real exe again: Javis removes its own override",
+        check("PATH resolves a real exe again: Hana removes its own override",
               engine_cli_path() == str(e1) and "JAVIS_CLAUDE_CLI" not in os.environ)
         cc.tim_binary = lambda ten: str(s3)
         fake_bundled = str(big(Path(tempfile.mkdtemp()) / "claude_agent_sdk" / "_bundled" / "claude.exe"))
@@ -157,7 +157,7 @@ try:
         platform.system = lambda: "Windows"
         try:
             cc.tim_binary = lambda ten: str(s1)
-            check("SDK refuses the raw shim (the bug) and accepts what Javis now passes",
+            check("SDK refuses the raw shim (the bug) and accepts what Hana now passes",
                   T._is_windows_batch_cli(str(s1)) and not T._is_windows_batch_cli(cc.claude_cli_for_sdk()))
         finally:
             platform.system = _sys

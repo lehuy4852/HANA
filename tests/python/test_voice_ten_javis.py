@@ -1,8 +1,8 @@
-"""Nói "Javis" mà máy nghe chép "David" thì Javis vẫn hiểu là gọi mình (0.64.38).
+"""Nói "Hana" mà máy nghe chép "Hanna" / "Hà Na" thì Hana vẫn hiểu là gọi mình (0.64.38).
 
 0.64.32 gỡ lớp sửa tên ở cửa WebSocket cùng lúc với việc chặn AI viết lại câu, và dặn bộ não
-giọng "không tự đoán tên người". Kết quả (chủ dự án 24/09): Javis đáp "anh nói là David" và
-bong bóng giữ nguyên "David". Test này giữ cả ba mắt xích: lớp sửa tất định, chỗ gọi nó trước
+giọng "không tự đoán tên người". Kết quả (chủ dự án 24/09): trợ lý đáp "anh nói là <tên nghe nhầm>" và
+bong bóng giữ nguyên tên nghe nhầm. Test này giữ cả ba mắt xích: lớp sửa tất định, chỗ gọi nó trước
 khi lưu tin, và lời dặn bộ não giọng.
 """
 import os
@@ -19,11 +19,16 @@ import voice_brain  # noqa: E402
 class TenJavis(unittest.TestCase):
     def test_cau_that_cua_nguoi_dung(self):
         tv = nghe_sua.vocabulary({})
-        self.assertEqual(nghe_sua.sua("Ok bây giờ giọng nói chắc là tốt rồi đúng không David", tv),
-                         "Ok bây giờ giọng nói chắc là tốt rồi đúng không Javis")
-        self.assertEqual(nghe_sua.sua("David ơi", tv), "Javis ơi")
+        self.assertEqual(nghe_sua.sua("Ok bây giờ giọng nói chắc là tốt rồi đúng không Hanna", tv),
+                         "Ok bây giờ giọng nói chắc là tốt rồi đúng không Hana")
+        self.assertEqual(nghe_sua.sua("Hannah ơi", tv), "Hana ơi")
+        self.assertEqual(nghe_sua.sua("Hà Na ơi", tv), "Hana ơi")
         # Người thứ ba và câu không có tên thì để yên.
-        self.assertEqual(nghe_sua.sua("nhắn cho David là mai họp", tv), "nhắn cho David là mai họp")
+        self.assertEqual(nghe_sua.sua("nhắn cho Hanna là mai họp", tv), "nhắn cho Hanna là mai họp")
+        # Tên gần âm với tên cũ là người khác; tiếng Việt thường ngày không phải tên trợ lý.
+        for s in ("David ơi", "Ok bây giờ giọng nói chắc là tốt rồi đúng không David", "Jarvis ơi",
+                  "nhắn cho David là mai họp", "em thích ăn na", "Hà Nam mưa to", "ha ha"):
+            self.assertEqual(nghe_sua.sua(s, tv), s)
         self.assertEqual(nghe_sua.sua("Em phải trả lời vâng", tv), "Em phải trả lời vâng")
 
     def test_websocket_sua_ten_truoc_khi_luu(self):
@@ -37,12 +42,17 @@ class TenJavis(unittest.TestCase):
     def test_bo_nao_giong_hieu_theo_ngu_canh(self):
         p = voice_brain.SYSTEM_PROMPT
         self.assertIn("HIỂU CÂU THEO NGỮ CẢNH", p)
-        self.assertIn("không nói người dùng đã nói 'David'", p)
+        self.assertIn("tên bạn (Hana) thành 'Hanna', 'Ha na', 'Hà Na'", p)
+        self.assertIn("không nói người dùng đã nói 'Hà Na'", p)
+        self.assertNotIn("David", p)
+        self.assertNotIn("Jarvis", p)
         self.assertNotIn("NGUYÊN VĂN", voice_brain.GHI_CHU_TAT_LOC)
 
     def test_bo_nao_chinh_duoc_dan_hieu_theo_ngu_canh(self):
         import channel_context
-        self.assertIn("SPEECH RECOGNITION", channel_context.build_channel_block("dashboard"))
+        block = channel_context.build_channel_block("dashboard")
+        self.assertIn("SPEECH RECOGNITION", block)
+        self.assertNotIn("David", block)
 
     def test_rao_dien_giai(self):
         nhan = [("mở trang mô đồ", "mở trang Models"), ("mở web kếch", "mở Webcake"),

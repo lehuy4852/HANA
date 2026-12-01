@@ -1,10 +1,10 @@
-"""Cài trên Windows hoặc macOS là Javis tự chạy cùng máy và tự mở trình duyệt (0.306.0).
+"""Cài trên Windows hoặc macOS là Hana tự chạy cùng máy và tự mở trình duyệt (0.306.0).
 
     python tests/run.py tu_mo_cung_may
 
 Chủ repo 24/10/2026: "Mặc định cài javis trên win hoặc trên mac os thì em cài khởi động cùng trình duyệt giúp anh".
 Trước bản này tự khởi động phải bật tay (javis-autostart.bat install, ./bin/javis-autostart.sh install, hoặc nút
-trong dashboard) và khi bật thì chỉ chạy NỀN, mở máy lên không thấy Javis đâu. Checks:
+trong dashboard) và khi bật thì chỉ chạy NỀN, mở máy lên không thấy Hana đâu. Checks:
   1. Windows: start-javis.vbs có chế độ /open (chờ /health có giới hạn, mở cửa sổ app, không có Edge/Chrome thì
      trình duyệt mặc định); không /open thì vẫn chạy ngầm như cũ (nút Cập nhật gọi kiểu đó, không được bật tab).
   2. Windows: lệnh của dashboard và của javis-autostart.ps1 là MỘT chuỗi, lệnh cũ không /open không bị báo
@@ -48,7 +48,7 @@ i_open = vbs.find('If LCase(WScript.Arguments(0)) = "/open" Then MoDashboard')
 check("vbs: /open chỉ chạy SAU khi đã bật server", 0 < i_run < i_open, (i_run, i_open))
 check("vbs: chờ /health có giới hạn (60 lần, mỗi lần 1 giây)", "For i = 1 To 60" in vbs and '"/health"' in vbs)
 check("vbs: tôn trọng JAVIS_PORT", "%JAVIS_PORT%" in vbs)
-check("vbs: mở dạng cửa sổ app như JAVIS OS.bat", "--app=" in vbs and "msedge.exe" in vbs and "chrome.exe" in vbs)
+check("vbs: mở dạng cửa sổ app như HANA.bat", "--app=" in vbs and "msedge.exe" in vbs and "chrome.exe" in vbs)
 check("vbs: không có Edge/Chrome thì mở trình duyệt mặc định", "sh.Run url, 1, False" in vbs)
 check("vbs: phần mới chỉ dùng ASCII (wscript đọc file theo ANSI)",
       all(ord(c) < 128 for c in vbs[vbs.find("' 0.306.0"):]))

@@ -3,12 +3,12 @@
     python tests/python/test_project_learned.py
 
 Owner, 13/11/2026: the project drawer (instructions, files, links) should not wait for someone to fill it in by hand.
-Javis notes what it learns about a project while it works, attaches the documents dropped into the chat with one line
+Hana notes what it learns about a project while it works, attaches the documents dropped into the chat with one line
 saying what each holds, and the owner reads and fixes all of it in the drawer.
 
 What is guarded here, because each has a wrong version that looks reasonable:
 
-1. The INSTRUCTIONS stay the owner's. They are a behaviour contract; what Javis learns is data and lives in its own
+1. The INSTRUCTIONS stay the owner's. They are a behaviour contract; what Hana learns is data and lives in its own
    layer, under its own cap, with a line saying it is not an order.
 2. The learnt block is NOT part of `build_system_prompt`: the qualified native trial rebuilds that output from pinned
    readers that know nothing of the new tables. It is appended at the call sites.
@@ -94,7 +94,7 @@ check("an unknown op is refused", call({"op": "wipe", "project": pid}).startswit
 # ============================================================
 out = call({"op": "note_add", "project": pid, "text": "Khách chính là mẹ bỉm sữa 25-35 tuổi", "kind": "fact"})
 notes = st.list_project_notes(pid)
-check("note_add stores one line as Javis's own note",
+check("note_add stores one line as Hana's own note",
       len(notes) == 1 and notes[0]["source"] == "javis" and notes[0]["kind"] == "fact" and "Đã ghi" in out, out)
 nid = notes[0]["id"]
 out = call({"op": "note_add", "project": pid, "text": "khach chinh la me bim sua 25-35 tuoi!"})
@@ -226,7 +226,7 @@ check("a project of a brain whose folder is gone does not pass as the default br
 # ============================================================
 block = main._project_learned_block(pid)
 check("the block names the project and says its lines are data, not orders",
-      "JAVIS ĐÃ HỌC VỀ PROJECT: Hội Mình" in block and "not orders" in block)
+      "HANA ĐÃ HỌC VỀ PROJECT: Hội Mình" in block and "not orders" in block)
 check("it carries the notes, the owner's first",
       "Chốt giá gói năm 990k" in block and block.index("Chốt giá gói năm 990k") < block.index("25-40"), block)
 check("it says which document holds what", "bang-gia.md: Bảng giá 3 gói, bản 11/2026" in block
@@ -256,7 +256,7 @@ check("the notes of one turn are capped, and the block says how many were left o
 check("the newest notes are the ones kept", "Ghi chú số 39" in lines[0])
 
 # ============================================================
-# 8. The cap of the store: Javis's oldest note makes room, the owner's never does
+# 8. The cap of the store: Hana's oldest note makes room, the owner's never does
 # ============================================================
 cap_pid = st.create_project("Đầy", brain=str(BR))
 first = st.add_project_note(cap_pid, "ghi chú của chủ", source="owner")
@@ -264,7 +264,7 @@ for i in range(sessions.PROJECT_NOTES_CAP - 1):
     st.add_project_note(cap_pid, f"javis note {i}", source="javis")
 res = st.add_project_note(cap_pid, "one more", source="javis")
 kept = st.list_project_notes(cap_pid)
-check("past the cap the oldest note Javis wrote makes room, and the result names it",
+check("past the cap the oldest note Hana wrote makes room, and the result names it",
       len(kept) == sessions.PROJECT_NOTES_CAP and res["dropped"] == "javis note 0"
       and first["id"] in [n["id"] for n in kept])
 own_pid = st.create_project("Của chủ", brain=str(BR))
@@ -292,7 +292,7 @@ check("deleting the project deletes its notes and descriptions",
       st.list_project_notes(pid) == [] and st.project_asset_notes(pid) == {})
 
 # ============================================================
-# 9b. An assistant (cộng sự): documents and their descriptions live in its own file
+# 9b. An assistant (trợ lý): documents and their descriptions live in its own file
 # ============================================================
 import agent_assets  # noqa: E402
 

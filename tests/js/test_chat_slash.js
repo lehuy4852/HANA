@@ -13,7 +13,7 @@ check("parse: /notes hello", (() => { const r = S.parseSlash("/notes hello"); re
 check("parse: /notes tron -> arg rong", (() => { const r = S.parseSlash("/notes"); return r && r.cmd === "notes" && r.arg === ""; })());
 check("parse: chu HOA -> thuong", (() => { const r = S.parseSlash("/Notes X"); return r && r.cmd === "notes" && r.arg === "X"; })());
 check("parse: dau / tron -> null", S.parseSlash("/") === null);
-check("parse: khong phai lenh -> null", S.parseSlash("chao Javis") === null);
+check("parse: khong phai lenh -> null", S.parseSlash("chao Hana") === null);
 check("parse: khoang trang dau -> null", S.parseSlash("  /notes") === null);
 check("parse: arg nhieu dong giu nguyen", (() => { const r = S.parseSlash("/notes dong1\ndong2"); return r && r.arg === "dong1\ndong2"; })());
 
@@ -146,7 +146,7 @@ check("highlight: skill có thật ở đầu tin", JSON.stringify(V("/viet-emai
 check("highlight: skill giữa câu", JSON.stringify(V("nhờ /viet-email nhé")) === JSON.stringify({ start: 4, end: 15 }));
 check("highlight: đường dẫn và URL không tô", V("xem /home/user/x") === null && V("https://vd.com/new") === null && V("3/4 cái") === null);
 check("highlight: lệnh hệ thống giữa câu không tô (không chạy)", V("hãy /compact lại") === null);
-check("highlight: cộng sự giữa câu", V("hello /agent-writer") !== null);
+check("highlight: trợ lý giữa câu", V("hello /agent-writer") !== null);
 check("highlight: rỗng, không phải chuỗi", V("") === null && V(null) === null);
 check("cột lệnh: theo lệnh dài nhất, có sàn và trần",
   S.cotLenh([{ cmd: "new" }]) === 7 && S.cotLenh([{ cmd: "new" }, { cmd: "compact-long" }]) === 13 && S.cotLenh([{ cmd: "x".repeat(40) }]) === 18);
@@ -160,7 +160,7 @@ check("css: nền tô lệnh mở bằng box-shadow, không padding (gương ph�
   const m = css.match(/\.ci-hl \.ci-cmd \{([^}]*)\}/); return !!m && m[1].includes("box-shadow") && !/padding/.test(m[1]);
 })());
 
-// ---- 19/11/2026: lệnh gõ GIỮA hay CUỐI câu (chủ repo: "...làm luôn giúp anh /goal" mà Javis chỉ chat thường) ----
+// ---- 19/11/2026: lệnh gõ GIỮA hay CUỐI câu (chủ repo: "...làm luôn giúp anh /goal" mà Hana chỉ chat thường) ----
 S.setKnownSkills(["viet-email"]);
 S.setKnownPartners([{ slug: "writer" }, { slug: "seo-pro", name: "SEO" }], [{ slug: "writer", status: "active" }, { slug: "bao-cao", status: "active" }]);
 check("goal cuối câu chạy /goal, nội dung là phần chữ còn lại", (() => {

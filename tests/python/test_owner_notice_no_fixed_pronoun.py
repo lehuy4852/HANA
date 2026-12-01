@@ -2,7 +2,7 @@
 
 CLAUDE.md rule 9 (owner, 2026-09-14): Vietnamese address forms follow the user, there is no fixed default. The model
 follows a user who set "em" or "anh", but some lines the SERVER builds itself (appended under an answer, pushed to the
-chat, sent to the inbox) hardcoded "mình", so the user read them as Javis forgetting their choice. Seen in 0.551.1:
+chat, sent to the inbox) hardcoded "mình", so the user read them as Hana forgetting their choice. Seen in 0.551.1:
 
     Mình đang theo dõi việc chạy nền của lượt này:
     - `java 300`

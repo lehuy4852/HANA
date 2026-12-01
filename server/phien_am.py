@@ -93,7 +93,7 @@ TU_DIEN = {
     "github": "ghít hắp", "action": "ác sừn", "actions": "ác sừn", "micro": "mi cờ rô",
     "emma": "em ma", "email": "i meo", "emails": "i meo", "gmail": "gi meo",
     "google": "gu gồ", "facebook": "phây búc", "youtube": "diu túp", "tiktok": "tíc tóc",
-    "zalo": "da lô", "telegram": "te lơ gam", "javis": "gia vít", "jarvis": "gia vít",
+    "zalo": "da lô", "telegram": "te lơ gam", "hana": "ha na", "javis": "gia vít", "jarvis": "gia vít",
     "chatgpt": "chát gi pi ti", "openai": "ô pừn ây ai", "claude": "cờ lốt",
     "gemini": "giem mi nai", "groq": "gờ rốc", "deepseek": "đíp xíc", "grok": "gờ rốc", "codex": "cô đéc",
     "antigravity": "en ti gra vi ti", "hostinger": "hốt tinh gơ",
@@ -549,7 +549,7 @@ VOICES_BY_GENDER = {
 }
 _MALE_VOICES = ("namminh", "andrew", "brian", "william", "guy", "davis", "christopher", "eric",
                 "roger", "steffan", "ryan", "thomas", "liam")
-# Any other language (2026-11-15, owner: "Javis must talk in any language"): a script that names its
+# Any other language (2026-11-15, owner: "Hana must talk in any language"): a script that names its
 # language gets that language's own voice; other Latin text gets the multilingual voice of the gender.
 _SCRIPT_VOICES = (
     (re.compile(r"[\u3040-\u30ff]"), {"f": "ja-JP-NanamiNeural", "m": "ja-JP-KeitaNeural"}),   # kana first

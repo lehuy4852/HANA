@@ -31,7 +31,7 @@ check("card escapes the name", h.includes("Shopee &lt;b&gt;") && !h.includes("Sh
 check("card shows the status in words", h.includes("Còn đăng nhập") && h.includes('class="lv-st ok"'));
 check("card shows the domains", h.includes("<span>shopee.vn</span>"));
 check("card shows how many cookies, not their values", h.includes("12 cookie") && !/value|SPC_/i.test(h));
-check("switch is on when Javis may use it", /data-act="toggle" checked/.test(h));
+check("switch is on when Hana may use it", /data-act="toggle" checked/.test(h));
 check("card has Check, Update and more", h.includes('data-act="check"') && h.includes('data-act="replace"') && h.includes('data-act="more"'));
 
 h = LV.cardHtml(Object.assign({}, base, { allow_ai: false, status: "signed_out", status_note: "Trang chuyển về màn đăng nhập" }), NOW);
@@ -51,20 +51,20 @@ const intro = LV.introHtml();
 check("(i) text explains export, safety and the IP caveat", intro.includes("Cookie-Editor") && intro.includes("mã hoá") && intro.includes("VPS"));
 check("update form has no name field", !LV.pasteFormHtml(false).includes('data-f="name"'));
 
-// 2026-11-21: Javis can click and fill forms with a sign-in (Playwright browser). Owner: "khi add cookies nhớ cảnh báo
+// 2026-11-21: Hana can click and fill forms with a sign-in (Playwright browser). Owner: "khi add cookies nhớ cảnh báo
 // người dùng có thể chịu rủi ro". The add form says the risk in the open, before Save, and each card has its own switch.
 check("add form states the risk before the Save button", form.includes('class="lv-risk"')
   && form.indexOf('class="lv-risk"') < form.indexOf('data-f="save"') && form.includes(VI["lv.risk"]));
 check("the risk line fits in the open, its detail sits behind (i)", VI["lv.risk"].length <= 100 && EN["lv.risk"].length <= 100
   && ["lv.risk_key", "lv.risk_act", "lv.risk_inject", "lv.risk_seen", "lv.risk_lock", "lv.risk_own"].every((k) => LV.riskHtml().includes(VI[k]))
   && /infoPair\(riskMoreHtml\(\), tw\("lv\.risk_more"\)\)/.test(D("login-vault.js")));
-check("the risk says who carries it and that Javis acts for real", /tự chịu/.test(VI["lv.risk"]) && /risk is yours/.test(EN["lv.risk"])
+check("the risk says who carries it and that Hana acts for real", /tự chịu/.test(VI["lv.risk"]) && /risk is yours/.test(EN["lv.risk"])
   && /không hoàn tác/.test(VI["lv.risk_act_h"]) && /khoá tài khoản/.test(VI["lv.risk_lock"])
-  && /tài khoản riêng cho Javis/.test(VI["lv.risk_key"]));
+  && /tài khoản riêng cho Hana/.test(VI["lv.risk_key"]));
 check("update form does not repeat the risk", !LV.pasteFormHtml(false).includes("lv-risk"));
 h = LV.cardHtml(Object.assign({}, base, { allow_act: true, in_browser: true }), NOW);
 check("card has a second switch for clicking and filling forms", /data-act="toggle-act" checked/.test(h) && h.includes("Cho bấm và điền form"));
-check("card says when the sign-in sits in Javis's browser", h.includes(VI["lv.in_browser"]));
+check("card says when the sign-in sits in Hana's browser", h.includes(VI["lv.in_browser"]));
 h = LV.cardHtml(Object.assign({}, base, { allow_act: false }), NOW);
 check("a sign-in stored as read-only shows the act switch off", /data-act="toggle-act">/.test(h) && !h.includes(VI["lv.in_browser"]));
 h = LV.cardHtml(Object.assign({}, base, { allow_ai: false, allow_act: true }), NOW);
@@ -86,17 +86,18 @@ check("upload refuses files over 1 MB", /MAX_FILE = 1024 \* 1024/.test(lvSrc) &&
 
 const cons = D("console.js");
 check("sidebar: Connections group has logins", /ids: \["mcp", "packs", "channels", "logins"\]/.test(cons));
-// Owner, 2026-10-28: choosing the brain is Javis's own setting, not an outside connection: Models sits under System.
+// Owner, 2026-10-28: choosing the brain is Hana's own setting, not an outside connection: Models sits under System.
 check("sidebar: Models is in the System group", /ids: \["models", "settings", "share", "account"\], foot: true/.test(cons));
 check("sidebar: logins has the cookie icon", /logins: "cookie"/.test(cons));
 check("page is called Cookies in both languages", VI["page.logins.label"] === "Cookies" && EN["page.logins.label"] === "Cookies");
 check("cookie and file-up icons are vendored", /"cookie":/.test(D("vendor/lucide-icons.js")) && /"file-up":/.test(D("vendor/lucide-icons.js")));
 check("page delegates to login-vault.js", /id === "logins"[\s\S]{0,200}JavisLoginVault\.mount\(el\)/.test(cons));
-check("voice commands know the page", /"logins", "pet", "share"\]/.test(D("ui-actions.js")) && /"logins", "pet", "share",/.test(R("server/ui_targets.py")));
+// Hana appended "start" after "share" in both lists, so the list no longer ends right after "share".
+check("voice commands know the page", /var PAGES = \[[^\]]*"logins", "pet", "share"[,\]]/.test(D("ui-actions.js")) && /"logins", "pet", "share",/.test(R("server/ui_targets.py")));
 check("index.html loads the module", /login-vault\.js\?v=\d+/.test(D("index.html")));
 const ww = D("web-watch.js");
 check("watch form offers a sign-in", ww.includes('id="wwLogin"') && ww.includes("login_id:"));
-check("watch form lists only sign-ins Javis may use", /filter\(function \(x\) \{ return x\.allow_ai; \}\)/.test(ww));
+check("watch form lists only sign-ins Hana may use", /filter\(function \(x\) \{ return x\.allow_ai; \}\)/.test(ww));
 
 const keys = Object.keys(VI).filter((k) => k.startsWith("lv.") || k.startsWith("page.logins."));
 check("every lv key exists in English", keys.length > 30 && keys.every((k) => EN[k]));

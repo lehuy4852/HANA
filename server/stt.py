@@ -1,6 +1,6 @@
 """Nghe tin thoại: file âm thanh -> chữ (speech-to-text), qua Whisper của Groq.
 
-Vì sao Groq: Javis đã có sẵn ô nhập `groq_api_key` ở trang Models (Groq là một trong tám bộ
+Vì sao Groq: Hana đã có sẵn ô nhập `groq_api_key` ở trang Models (Groq là một trong tám bộ
 não), và Groq phục vụ Whisper trên CÙNG endpoint OpenAI-compat với model chat. Ai đã đấu Groq
 để chat thì không phải đăng ký thêm nhà cung cấp nào nữa mới ra lệnh bằng giọng nói được.
 
@@ -24,7 +24,7 @@ import stt_models
 # rõ là nó "nhớ lại" mấy câu outro dày đặc trong dữ liệu học. Tiếng Việt nổi tiếng nhất là
 # "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn". Đây là thứ nguy hiểm
 # một cách âm thầm: không phải lỗi mạng nên không có gì báo, nó lặng lẽ thành tin nhắn của
-# người dùng và Javis trả lời nó một cách nghiêm túc. Whisper cũng hay dán câu bịa vào TRƯỚC
+# người dùng và Hana trả lời nó một cách nghiêm túc. Whisper cũng hay dán câu bịa vào TRƯỚC
 # lời thật, nên phải cắt theo từng câu chứ không vứt cả lượt.
 #
 # Ranh giới: mẫu phải ĐỦ HẸP để không đụng lời nói thật. Người dùng bàn chuyện marketing hằng
@@ -62,7 +62,7 @@ _CHU_THICH = re.compile(
     r"[\[\(]\s*(music|nhạc|nhạc\s*nền|applause|vỗ\s*tay|laughter|cười|silence|im\s*lặng|"
     r"blank[_\s]*audio|inaudible|sound|tiếng\s*động)[^\]\)]{0,20}[\]\)]", re.I)
 _NOT_NHAC = re.compile("[♪♫♬♩]+")
-# Tách "câu" để soi từng mảnh. XUỐNG DÒNG cũng là ranh giới: khối điều khiển của Javis
+# Tách "câu" để soi từng mảnh. XUỐNG DÒNG cũng là ranh giới: khối điều khiển của Hana
 # (`[NGỮ CẢNH GIAO DIỆN: ...]`) đứng riêng một dòng, không tách ra thì nó dính vào câu bịa ngay
 # sau và bị cắt oan. Ba nhánh phủ HẾT mọi ký tự nên ghép lại là nguyên văn.
 _CAU = re.compile(r"[^.!?…\n]+[.!?…]*|[.!?…]+|\n")
@@ -187,10 +187,10 @@ STT_MODEL_MAC_DINH = stt_models.DEFAULTS["groq"]
 MAX_STT_MB = 24          # Groq chặn ở 25MB; chừa biên cho phần multipart bọc ngoài
 STT_TIMEOUT = 120.0      # tin thoại dài vài phút vẫn phải kịp, mạng VPS có lúc chậm
 
-# Câu Javis nói khi chưa đấu key. Để ở đây (không rải trong từng kênh) vì mọi kênh nói CÙNG
+# Câu Hana nói khi chưa đấu key. Để ở đây (không rải trong từng kênh) vì mọi kênh nói CÙNG
 # một chuyện: thiếu đúng một thứ, và thứ đó nằm ở đúng một chỗ trong dashboard.
 _HD_THIEU_KEY = (
-    "[Người dùng vừa gửi TIN THOẠI. Javis chưa nghe được vì chưa có bộ nghe nào - "
+    "[Người dùng vừa gửi TIN THOẠI. Hana chưa nghe được vì chưa có bộ nghe nào - "
     "thứ chuyển giọng nói thành chữ. Hãy nói với họ: muốn ra lệnh bằng ghi âm thì chọn MỘT trong ba cách: "
     "vào trang Models nối gói ChatGPT đang dùng (đăng nhập là xong, không cần key); hoặc ở trang Models dán "
     "API key của Groq (lấy ở console.groq.com, có gói miễn phí), "
@@ -213,7 +213,7 @@ def khoi_thoai(nghe, kenh):
     thật (gửi tin, đăng bài, đặt lịch, tiêu tiền) là loại sai không rút lại được. Đọc lại
     câu nghe được TRƯỚC khi làm là chỗ duy nhất người dùng bắt lỗi được.
     """
-    dan = (MARK_THOAI + f" qua {kenh}. Javis đã nghe thành chữ (có thể nhầm vài từ) - câu ở "
+    dan = (MARK_THOAI + f" qua {kenh}. Hana đã nghe thành chữ (có thể nhầm vài từ) - câu ở "
            "dưới. Cứ làm theo như user gõ tay. Nếu việc sắp làm có tác động RA NGOÀI (gửi "
            "tin, đăng bài, đặt lịch, tiêu tiền, sửa file) thì mở đầu bằng một dòng "
            "\"Mình nghe: ...\" rồi hỏi xác nhận trước khi làm.]")
@@ -225,18 +225,18 @@ def _mb(n):
 
 
 def loi_thanh_dong(ly_do, chi_tiet=""):
-    """Mã lỗi -> một dòng cho engine. Nội dung là LỜI DẶN Javis nói gì, không phải câu nói sẵn:
+    """Mã lỗi -> một dòng cho engine. Nội dung là LỜI DẶN Hana nói gì, không phải câu nói sẵn:
     kênh nào cũng đi qua engine nên giọng vẫn hợp ngữ cảnh (chủ hay khách, tiếng Việt hay không).
     """
     if ly_do == "thieu_key":
         return _HD_THIEU_KEY
     if ly_do == "qua_lon":
-        return ("[Người dùng gửi một tin thoại quá dài để Javis nghe " + chi_tiet + ". "
+        return ("[Người dùng gửi một tin thoại quá dài để Hana nghe " + chi_tiet + ". "
                 "Nhờ họ thu ngắn lại hoặc gõ chữ.]")
     if ly_do == "khong_nghe_ro":
-        return ("[Người dùng gửi tin thoại nhưng Javis nghe không ra chữ nào (có thể im lặng "
+        return ("[Người dùng gửi tin thoại nhưng Hana nghe không ra chữ nào (có thể im lặng "
                 "hoặc quá ồn). Nhờ họ thu lại gần micro hơn, hoặc gõ chữ.]")
-    return ("[Người dùng gửi tin thoại nhưng Javis nghe hỏng: " + (chi_tiet or "lỗi không rõ") +
+    return ("[Người dùng gửi tin thoại nhưng Hana nghe hỏng: " + (chi_tiet or "lỗi không rõ") +
             ". Nhờ họ gõ chữ, và báo là chỗ nghe giọng đang trục trặc.]")
 
 
@@ -247,7 +247,7 @@ async def groq_nghe(data, ten_file, api_key, model="", ngon_ngu=None, hotwords="
         {"ok": False, "ly_do": "thieu_key|rong|qua_lon|khong_nghe_ro|loi", "noi_voi_javis": "..."}
 
     `hotwords` là tham số `prompt` của Whisper: một danh sách tên riêng (hotwords) để nó ưu tiên
-    chép đúng chính tả "Javis", tên công cụ, tên dự án thay vì từ gần âm ("David"). Chỗ gọi
+    chép đúng chính tả "Hana", tên công cụ, tên dự án thay vì từ gần âm ("David"). Chỗ gọi
     lấy từ `nghe_sua.goi_y_whisper(nghe_sua.vocabulary(cfg))`; rỗng thì không gửi.
 
     `ngon_ngu` gợi ý cho Whisper. Ba giá trị có ý nghĩa KHÁC NHAU, đừng gộp:
@@ -380,13 +380,13 @@ async def _api_transcribe(url, ten, data, ten_file, api_key, mdl, ngon_ngu, hotw
         return {"ok": False, "ly_do": "loi", "noi_voi_javis": loi_thanh_dong("loi", loi[:200])}
 
 
-# ChatGPT plan ear (2026-11-08). Owner: "if the subscription already has a Whisper, use it". Of the four plans Javis
-# signs in with (ChatGPT, Claude, Antigravity, Grok) only ChatGPT gives Javis a way to hear: the dictation endpoint of
-# the ChatGPT and Codex Desktop apps, reached with the same ChatGPT login Javis already holds for chat and images
+# ChatGPT plan ear (2026-11-08). Owner: "if the subscription already has a Whisper, use it". Of the four plans Hana
+# signs in with (ChatGPT, Claude, Antigravity, Grok) only ChatGPT gives Hana a way to hear: the dictation endpoint of
+# the ChatGPT and Codex Desktop apps, reached with the same ChatGPT login Hana already holds for chat and images
 # (openai_oauth.valid_creds). No API key, nothing billed apart from the plan. Like the Codex chat endpoint it is not a
 # public API, so the shape below follows what the Codex Desktop app sends (multipart `file` plus an optional `language`,
 # answer {"text": ...}) and every failure hands over to the next ear instead of costing the sentence.
-# Claude, Antigravity and Grok have no such door: Claude's voice needs the login token Javis never reads, `agy` keeps
+# Claude, Antigravity and Grok have no such door: Claude's voice needs the login token Hana never reads, `agy` keeps
 # its session in the OS keyring, and xAI's speech-to-text is an API billed apart from SuperGrok.
 CHATGPT_STT_URL = "https://chatgpt.com/backend-api/transcribe"
 CHATGPT_STT_MODEL = "chatgpt-transcribe"     # a label for logs and the browser; the endpoint picks its own model

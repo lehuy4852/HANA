@@ -70,8 +70,8 @@ def _git_env(ws: str, index: Path) -> Dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update({
         "GIT_DIR": str(KHO), "GIT_WORK_TREE": str(ws), "GIT_INDEX_FILE": str(index),
-        "GIT_AUTHOR_NAME": "Javis", "GIT_AUTHOR_EMAIL": "javis@localhost",
-        "GIT_COMMITTER_NAME": "Javis", "GIT_COMMITTER_EMAIL": "javis@localhost",
+        "GIT_AUTHOR_NAME": "Hana", "GIT_AUTHOR_EMAIL": "hana@localhost",
+        "GIT_COMMITTER_NAME": "Hana", "GIT_COMMITTER_EMAIL": "hana@localhost",
         "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C",
     })
     return env

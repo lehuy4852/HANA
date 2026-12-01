@@ -114,7 +114,7 @@ const cut = (src, head) => {
   check("the morning sheet does not cover the opened task", t.S.sheet === null);
   t = tk({ ai: {}, tab: "me" }, ["r:r1"]);
   r = await t.openItem("r:r1");
-  check("a reminder switches to the Javis tab and opens", r === true && JSON.stringify(t.log) === '["tab:ai","detail:r:r1"]', t.log);
+  check("a reminder switches to the Hana tab and opens", r === true && JSON.stringify(t.log) === '["tab:ai","detail:r:r1"]', t.log);
   t = tk({ ai: {}, tab: "ai" }, [], ["k:j1"]);
   r = await t.show("j1");
   check("show() still opens a Kanban job, reloading once when it is new", r === true && JSON.stringify(t.log) === '["load","detail:k:j1"]', t.log);

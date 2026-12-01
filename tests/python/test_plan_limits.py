@@ -2,7 +2,7 @@
 
     python tests/run.py plan_limits
 
-Chủ repo 25/10 gửi ảnh "Plan usage limits" của Claude (phiên 9%, tuần 24%) và hỏi Javis có lấy
+Chủ repo 25/10 gửi ảnh "Plan usage limits" của Claude (phiên 9%, tuần 24%) và hỏi Hana có lấy
 được không. Claude Code tự phát `rate_limit_event` trong luồng, Codex phát
 `account/rateLimits/updated` và ghi `rate_limits` vào file rollout. Test này giữ ba đường đó.
 """
@@ -83,7 +83,7 @@ x = pl.doc(now=NOW)["codex"]
 check("Codex: 5 giờ 41%", x["five_hour"]["pct"] == 41, x)
 check("Codex: tuần 12%", x["seven_day"]["pct"] == 12, x)
 
-# 6. Codex rollout: snake_case, dòng token_count cuối cùng thắng; dùng Codex ngoài Javis cũng thấy.
+# 6. Codex rollout: snake_case, dòng token_count cuối cùng thắng; dùng Codex ngoài Hana cũng thấy.
 day = os.path.join(_TMP, "codex", "2026", "10", "25")
 os.makedirs(day)
 f = os.path.join(day, "rollout-2026-10-25T10-00-00-abc.jsonl")
@@ -135,7 +135,7 @@ check("engine lạ không ghi gì", "gemini-cli" not in json.load(open(os.path.j
 
 # 8b. Issue 1334: a report measured AFTER the refusal that shows the plan usable again lifts the refusal. Before,
 #     nothing ever cleared `het`: the owner reset the plan on the provider's site, later reports said "allowed"
-#     with a low number, and the ring still stayed red at 100% (and Javis's own work paused) until the old reset.
+#     with a low number, and the ring still stayed red at 100% (and Hana's own work paused) until the old reset.
 pl.ghi_het("claude-code", NOW + 9000, now=NOW + 100)
 pl.ghi_claude(RAW, now=NOW + 50)
 check("a report measured before the refusal keeps the ring red", "het" in pl.doc(now=NOW + 200)["claude"])
@@ -144,12 +144,12 @@ check("a report in the same second as the refusal keeps it red too", "het" in pl
 pl.ghi_claude(dict(RAW, status="rejected"), now=NOW + 150)
 c = pl.doc(now=NOW + 200)["claude"]
 check("a later report that still says rejected keeps it red", "het" in c and c["muc"] == "bad" and c["max"] == 100, c)
-check("Javis's own work waits while the plan refuses", pl.side_pause("anthropic-cli", now=NOW + 200)["paused"] is True)
+check("Hana's own work waits while the plan refuses", pl.side_pause("anthropic-cli", now=NOW + 200)["paused"] is True)
 pl.ghi_claude(RAW, now=NOW + 300)
 c = pl.doc(now=NOW + 400)["claude"]
 check("a later allowed report lifts the refusal: the ring follows the meter again",
       "het" not in c and c["muc"] == "ok" and c["max"] == 23, c)
-check("and Javis's own work runs again",
+check("and Hana's own work runs again",
       pl.side_pause("anthropic-cli", now=NOW + 400) == {"paused": False, "pct": 9, "resets_at": NOW + 11000},
       pl.side_pause("anthropic-cli", now=NOW + 400))
 pl.ghi_het("claude-code", NOW + 9000, now=NOW + 500)
@@ -282,8 +282,12 @@ check("Codex báo planType thì giữ lại", x["goi"] == "pro", x)
 
 import hashlib  # noqa: E402
 ev_pin = json.loads((ROOT / "docs/superpowers/evidence/2026-10-25-m5-native-qualification-cli310.json").read_text())
-check("CANARY: claude_sdk_engine.py giữ nguyên đúng bản đã kiểm định native",
-      hashlib.sha256((ROOT / "server/claude_sdk_engine.py").read_bytes()).hexdigest()
+# Hana fork: the rebrand changed only the brand word in this file's comments and messages (Javis -> Hana). The
+# evidence hash is of the source that was really qualified, so it stays; putting the old word back must give that
+# source byte for byte. Any other edit to the engine still fails here.
+import re as _re  # noqa: E402
+check("CANARY: claude_sdk_engine.py giữ nguyên đúng bản đã kiểm định native (chỉ khác chữ tên thương hiệu)",
+      hashlib.sha256(_re.sub(rb"\bHana\b", b"Javis", (ROOT / "server/claude_sdk_engine.py").read_bytes())).hexdigest()
       == ev_pin["source_hashes"]["claude_sdk_engine.py"])
 _cli = (ROOT / "server" / "claude_cli.py").read_text(encoding="utf-8")
 _eng = _cli[_cli.find("def claude_engine("):]

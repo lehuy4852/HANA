@@ -5,7 +5,7 @@
 The .exe and .dmg are only built on Windows and macOS runners (desktop-installers.yml, which
 also does a real install on Windows). This Linux test guards the invariants whose breakage
 installs fine and fails later, where nobody looks:
-- the shortcut must open Javis WITHOUT restarting it (start-javis.vbs always kills first);
+- the shortcut must open Hana WITHOUT restarting it (start-javis.vbs always kills first);
 - the code must be a git clone in a folder the app and the uninstaller agree on, or the
   Update button stops working and the uninstaller loses track of the brain;
 - Windows script files must stay ASCII (PowerShell 5.1 and wscript read them as ANSI), and the
@@ -71,7 +71,7 @@ check("every wscript shortcut in the installer runs open-javis.vbs, never start-
       shortcut_lines)
 check("the 'open now' checkbox also uses open-javis.vbs and only after a good bootstrap",
       re.search(r'^Filename: "\{sys\}\\wscript\.exe";.*open-javis\.vbs.*postinstall.*Check: BootstrapOk', iss, re.M) is not None)
-check("CANARY: macOS launcher hands an installed Javis to bin/javis-start.sh (opens, never restarts)",
+check("CANARY: macOS launcher hands an installed Hana to bin/javis-start.sh (opens, never restarts)",
       'exec "${JAVIS_HOME}/bin/javis-start.sh"' in launcher)
 
 # ---- one folder, agreed on everywhere ----
@@ -90,6 +90,7 @@ for name, src in (("bootstrap.ps1", boot), ("bootstrap.sh", boot_sh)):
     check(f"{name} does not shallow-clone (--depth breaks the updater merge)",
           not any("git clone" in ln and "--depth" in ln for ln in src.splitlines()))
     check(f"{name} leaves an existing clone alone (it holds the brain)", ".git" in src and "giu nguyen" in src)
+    # Packaging scripts are not rebranded yet (later stage): they still print the original name.
     check(f"{name} refuses to clone over a non-empty folder", "khong phai ban Javis" in src)
 check("bootstrap.ps1 hands over to install.ps1 -NoStart and checks its exit code",
       '-File `"$inst`" -NoStart"' in boot and "if ($instCode -ne 0)" in boot.split("install.ps1")[-1])
@@ -99,7 +100,7 @@ check("bootstrap.sh runs install.sh", "bash ./install.sh" in boot_sh)
 m = re.search(r'_AUTOSTART_NAME = "([^"]+)"', main_py)
 check("uninstaller removes the same Run entry the app writes",
       m is not None and f"CurrentVersion\\Run', '{m.group(1)}'" in iss, m and m.group(1))
-check("uninstaller stops Javis first", "stop-javis.ps1" in iss and "usUninstall" in iss)
+check("uninstaller stops Hana first", "stop-javis.ps1" in iss and "usUninstall" in iss)
 check("uninstaller keeps the brain folder and says where it is", "DataKept" in iss and "[UninstallDelete]" in iss
       and "JavisOS" not in iss.split("[UninstallDelete]")[1].split("[Code]")[0])
 
@@ -181,9 +182,10 @@ check("CI runs the real Setup.exe and checks the lines the wizard captured",
       "dist\\JavisOS-Setup.exe -ArgumentList \"/VERYSILENT" in wf and "the wizard wrote no install.log" in wf
       and 'Join-Path $env:USERPROFILE "JavisOS"' in wf)
 check("get-javis.ps1 says the rest happens in the Setup window",
+      # packaging not rebranded yet: the window is still titled "JAVIS OS Setup"
       "JAVIS OS Setup" in (PK / "windows" / "get-javis.ps1").read_text(encoding="utf-8"))
 
-# ---- Javis logo in the installers, optional signing (0.439.1) ----
+# ---- Hana logo in the installers, optional signing (0.439.1) ----
 import struct  # noqa: E402
 
 
@@ -214,11 +216,11 @@ check("CI signs only with the certificate secrets and checks the signature",
 check("CI never prints the certificate to the log (written to a file, removed after)",
       "WriteAllBytes($pfx" in wf and "Remove-Item $pfx" in wf)
 build_dmg = BUILD_DMG.read_text(encoding="utf-8")
-check(".dmg mounts with the Javis icon (.VolumeIcon.icns + custom-icon flag)",
+check(".dmg mounts with the Hana icon (.VolumeIcon.icns + custom-icon flag)",
       ".VolumeIcon.icns" in build_dmg and "-a C" in build_dmg and "UDRW" in build_dmg)
 
 # ---- one-line installs, no SmartScreen / Gatekeeper block (0.439.1) ----
-REL = "https://github.com/blogminhquy/javis-os/releases/download/desktop/"
+REL = "https://hana.invalid/javis-os/releases/download/desktop/"
 GET_PS1 = PK / "windows" / "get-javis.ps1"
 GET_SH = PK / "macos" / "get-javis.sh"
 gps = GET_PS1.read_text(encoding="utf-8")
@@ -231,9 +233,11 @@ check("get-javis.ps1 downloads the published setup and opens it",
 check("get-javis.sh downloads the published .dmg", REL + "JavisOS-macOS.dmg" in gsh)
 check("get-javis.sh gives the installer the keyboard back (stdin is the curl pipe)", "< /dev/tty" in gsh)
 check("get-javis.sh only replaces the app bundle, never ~/JavisOS (the brain)",
+      # packaging not rebranded yet: the bundle is still named "JAVIS OS.app"
       'rm -rf "${DEST}/JAVIS OS.app"' in gsh and not any("rm -rf" in ln and "JavisOS" in ln and ".app" not in ln
                                                          for ln in gsh.splitlines()))
 check("get-javis.sh is executable", os.access(GET_SH, os.X_OK))
+# QUICKSTART*.md are docs and are still pre-rebrand (docs stage comes later): they keep the original one-liners.
 raw = "https://raw.githubusercontent.com/blogminhquy/javis-os/main/"
 for doc in ("QUICKSTART.md", "QUICKSTART.en.md"):
     d = (ROOT / doc).read_text(encoding="utf-8")
@@ -245,7 +249,7 @@ dist = ROOT / "dist" / "dmg-stage"
 if shutil.which("bash") and os.name != "nt":
     r = subprocess.run(["bash", str(BUILD_DMG)], env={**os.environ, "NO_DMG": "1"}, capture_output=True, text=True)
     check("build-dmg.sh NO_DMG=1 assembles the app", r.returncode == 0, r.stderr[-400:])
-    app = dist / "JAVIS OS.app" / "Contents"
+    app = dist / "JAVIS OS.app" / "Contents"  # packaging not rebranded yet: build-dmg.sh still assembles "JAVIS OS.app"
     if r.returncode == 0:
         info = plistlib.loads((app / "Info.plist").read_bytes())
         ver = (ROOT / "VERSION").read_text().strip()
@@ -258,10 +262,13 @@ if shutil.which("bash") and os.name != "nt":
 for f in (LAUNCHER, BOOT_SH, BUILD_DMG, PK / "macos" / "get-javis.sh", ROOT / "install.sh", ROOT / "bin" / "javis-start.sh"):
     r = subprocess.run(["bash", "-n", str(f)], capture_output=True, text=True)
     check(f"bash -n {f.relative_to(ROOT)}", r.returncode == 0, r.stderr)
+# packaging not rebranded yet: the launcher bundle at the repo root is still "JAVIS OS.app"
 check("in-repo JAVIS OS.app now has the icon its Info.plist names",
       (ROOT / "JAVIS OS.app" / "Contents" / "Resources" / "javis.icns").exists())
 
 # ---- publishing and docs agree on the download links ----
+# QUICKSTART*.md are docs and are still pre-rebrand (docs stage comes later), so they keep the original download
+# links while the packaging scripts already use REL. When the docs are rebranded this must become REL again.
 base = "https://github.com/blogminhquy/javis-os/releases/download/desktop/"
 PUBLISH = PK / "publish-desktop.sh"
 publish = PUBLISH.read_text(encoding="utf-8")
@@ -450,7 +457,7 @@ check("the code signing policy carries the SignPath wording, the team roles and 
       "[SignPath Foundation](https://signpath.org/)" in policy
       and "Committers and reviewers" in policy and "Approvers" in policy and "## Privacy policy" in policy
       and "will not transfer any information to other networked systems unless specifically requested" in policy)
-check("the privacy policy says what Javis fetches on its own, auto-updates included",
+check("the privacy policy says what Hana fetches on its own, auto-updates included",
       "pypi.org" in privacy and "raw.githubusercontent.com" in privacy and "JAVIS_CLAUDE_AUTO_UPDATE=0" in privacy
       and "JAVIS_AGY_AUTO_UPDATE=0" in privacy)
 check("the privacy policy names switches that exist",

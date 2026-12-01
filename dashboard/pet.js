@@ -1,6 +1,6 @@
-/* pet.js - LINH VẬT của Javis: một khuôn mặt nhỏ nép ở mép màn hình, lấp ló nửa người.
+/* pet.js - LINH VẬT của Hana: một khuôn mặt nhỏ nép ở mép màn hình, lấp ló nửa người.
 
-   Đây KHÔNG phải đồ trang trí. Nó là "sự hiện diện" của Javis ở mọi trang: nhìn theo con trỏ,
+   Đây KHÔNG phải đồ trang trí. Nó là "sự hiện diện" của Hana ở mọi trang: nhìn theo con trỏ,
    chớp mắt, và đổi biểu cảm theo đúng trạng thái thật của lượt trả lời (nghe / nghĩ / nói /
    lỗi). Trạng thái không tự bịa: app.js gọi JavisPet.setState() ngay trong setOrbState(), tức
    là pet và chữ trên orb luôn nói cùng một điều.
@@ -40,6 +40,10 @@
     // đầu cánh (bán kính khoảng 100) vẫn nằm trong khung chân dung kể cả khi có vành 1,14 lần.
     // Đừng phóng quá 1,17: vành của ô chọn hình dáng bắt đầu chạm mép khung (bán kính 118).
     star:     { key: "pet.shape.star",     d: "M145 81 Q160 59.4 175 81 L177.9 85.1 Q195.8 110.7 225.8 119.9 L230.6 121.3 Q255.7 128.9 239.8 149.8 L236.8 153.8 Q217.9 178.8 218.5 210.1 L218.6 215.1 Q219.1 241.4 194.3 232.8 L189.6 231.1 Q160 220.8 130.4 231.1 L125.7 232.8 Q100.9 241.4 101.4 215.1 L101.5 210.1 Q102.1 178.8 83.2 153.8 L80.2 149.8 Q64.3 128.9 89.4 121.3 L94.2 119.9 Q124.2 110.7 142.1 85.1 Z" },
+    // BONG HOA 4 CANH: linh vat cua Hana, cung dang voi logo (dashboard/logo.svg, Huy chot mau 1 ngay 01/12/2026).
+    // Duong vien lien mot net = hop cua 4 canh elip (lech tam 52, ban truc 29 x 42) va dia tam r 24, lay mau 240 diem;
+    // sinh boi HANA/logo/gen_hana_logo.py. Logo thi tam TRANG va khong co mat; linh vat thi to dac de dat mat len.
+    flower:   { key: "pet.shape.flower",   d: "M160.0 66.0 L162.5 66.2 L164.9 66.6 L167.3 67.3 L169.6 68.4 L171.9 69.7 L174.1 71.3 L176.1 73.1 L178.0 75.1 L179.8 77.4 L181.5 79.8 L183.0 82.4 L184.3 85.1 L185.5 88.0 L186.5 91.0 L187.3 94.0 L188.0 97.1 L188.5 100.2 L188.8 103.4 L189.0 106.6 L189.0 109.8 L188.8 113.0 L188.4 116.2 L187.9 119.4 L187.2 122.6 L186.3 125.7 L185.1 129.0 L183.6 132.3 L181.6 136.0 L176.5 142.6 L177.0 143.0 L177.4 143.5 L184.0 138.4 L187.7 136.4 L191.0 134.9 L194.3 133.7 L197.4 132.8 L200.6 132.1 L203.8 131.6 L207.0 131.2 L210.2 131.0 L213.4 131.0 L216.6 131.2 L219.8 131.5 L222.9 132.0 L226.0 132.7 L229.0 133.5 L232.0 134.5 L234.9 135.7 L237.6 137.0 L240.2 138.5 L242.6 140.2 L244.9 142.0 L246.9 143.9 L248.7 145.9 L250.3 148.1 L251.6 150.4 L252.7 152.7 L253.4 155.1 L253.8 157.5 L254.0 160.0 L253.8 162.5 L253.4 164.9 L252.7 167.3 L251.6 169.6 L250.3 171.9 L248.7 174.1 L246.9 176.1 L244.9 178.0 L242.6 179.8 L240.2 181.5 L237.6 183.0 L234.9 184.3 L232.0 185.5 L229.0 186.5 L226.0 187.3 L222.9 188.0 L219.8 188.5 L216.6 188.8 L213.4 189.0 L210.2 189.0 L207.0 188.8 L203.8 188.4 L200.6 187.9 L197.4 187.2 L194.3 186.3 L191.0 185.1 L187.7 183.6 L184.0 181.6 L177.4 176.5 L177.0 177.0 L176.5 177.4 L181.6 184.0 L183.6 187.7 L185.1 191.0 L186.3 194.3 L187.2 197.4 L187.9 200.6 L188.4 203.8 L188.8 207.0 L189.0 210.2 L189.0 213.4 L188.8 216.6 L188.5 219.8 L188.0 222.9 L187.3 226.0 L186.5 229.0 L185.5 232.0 L184.3 234.9 L183.0 237.6 L181.5 240.2 L179.8 242.6 L178.0 244.9 L176.1 246.9 L174.1 248.7 L171.9 250.3 L169.6 251.6 L167.3 252.7 L164.9 253.4 L162.5 253.8 L160.0 254.0 L157.5 253.8 L155.1 253.4 L152.7 252.7 L150.4 251.6 L148.1 250.3 L145.9 248.7 L143.9 246.9 L142.0 244.9 L140.2 242.6 L138.5 240.2 L137.0 237.6 L135.7 234.9 L134.5 232.0 L133.5 229.0 L132.7 226.0 L132.0 222.9 L131.5 219.8 L131.2 216.6 L131.0 213.4 L131.0 210.2 L131.2 207.0 L131.6 203.8 L132.1 200.6 L132.8 197.4 L133.7 194.3 L134.9 191.0 L136.4 187.7 L138.4 184.0 L143.5 177.4 L143.0 177.0 L142.6 176.5 L136.0 181.6 L132.3 183.6 L129.0 185.1 L125.7 186.3 L122.6 187.2 L119.4 187.9 L116.2 188.4 L113.0 188.8 L109.8 189.0 L106.6 189.0 L103.4 188.8 L100.2 188.5 L97.1 188.0 L94.0 187.3 L91.0 186.5 L88.0 185.5 L85.1 184.3 L82.4 183.0 L79.8 181.5 L77.4 179.8 L75.1 178.0 L73.1 176.1 L71.3 174.1 L69.7 171.9 L68.4 169.6 L67.3 167.3 L66.6 164.9 L66.2 162.5 L66.0 160.0 L66.2 157.5 L66.6 155.1 L67.3 152.7 L68.4 150.4 L69.7 148.1 L71.3 145.9 L73.1 143.9 L75.1 142.0 L77.4 140.2 L79.8 138.5 L82.4 137.0 L85.1 135.7 L88.0 134.5 L91.0 133.5 L94.0 132.7 L97.1 132.0 L100.2 131.5 L103.4 131.2 L106.6 131.0 L109.8 131.0 L113.0 131.2 L116.2 131.6 L119.4 132.1 L122.6 132.8 L125.7 133.7 L129.0 134.9 L132.3 136.4 L136.0 138.4 L142.6 143.5 L143.0 143.0 L143.5 142.6 L138.4 136.0 L136.4 132.3 L134.9 129.0 L133.7 125.7 L132.8 122.6 L132.1 119.4 L131.6 116.2 L131.2 113.0 L131.0 109.8 L131.0 106.6 L131.2 103.4 L131.5 100.2 L132.0 97.1 L132.7 94.0 L133.5 91.0 L134.5 88.0 L135.7 85.1 L137.0 82.4 L138.5 79.8 L140.2 77.4 L142.0 75.1 L143.9 73.1 L145.9 71.3 L148.1 69.7 L150.4 68.4 L152.7 67.3 L155.1 66.6 L157.5 66.2 Z" },
   };
 
   // Mỗi bảng màu tự mang cả hai tông: [thân, vành quỹ đạo, dự phòng]. Tông theo giao diện đang bật
@@ -82,6 +86,8 @@
     cham:       { key: "pet.color.cham",       sun: ["#4052C9", "#969FDF", "#D8DBEE"], moon: ["#6A77CC", "#9BA3D9", "#1D1F2D"] },
     tim:        { key: "pet.color.tim",        sun: ["#AD55C3", "#D3A6DE", "#E9D9ED"], moon: ["#BA7CCA", "#D0AAD9", "#2A1D2D"] },
     ruby:       { key: "pet.color.ruby",       sun: ["#D83137", "#E78E91", "#F1D5D6"], moon: ["#D76064", "#E09497", "#2D1D1D"] },
+    // HANA la mau THUONG HIEU: trung dung logo (than #534AB7, vien #B9B3EA, xem dashboard/logo.svg).
+    hana:       { key: "pet.color.hana",       sun: ["#534AB7", "#B9B3EA", "#E3E1F5"], moon: ["#8782C7", "#B1ABE3", "#1E1D2D"] },
   };
 
   // Cỡ pet. Từ 0.64.39 cỡ là MỘT CON SỐ px do thanh trượt đặt (chủ dự án muốn kéo cho vừa ý
@@ -142,8 +148,8 @@
   // dùng màu có sẵn, để bấm lại ô tự chọn là ra đúng màu lần trước chứ không về một màu lạ.
   // Mặc định là LINH VẬT CHÍNH THỨC: ngôi sao màu cam, trùng logo (chủ dự án chốt 24/09, 0.64.47).
   // `image`: the owner's own picture (a name from the /avatars store, "" = the drawn face). `favicon`: also use that
-  // picture as the browser tab icon, so several Javis open side by side tell apart at a glance (owner, 2026-11-07).
-  var MAC_DINH = { enabled: true, shape: "star", palette: "cam", side: "right", pos: 0.62, size: 72, eye: "den", eyeSize: 1, color: "#fd6100", eyeColor: "#2a62b0", image: "", favicon: true };
+  // picture as the browser tab icon, so several Hana open side by side tell apart at a glance (owner, 2026-11-07).
+  var MAC_DINH = { enabled: false, shape: "flower", palette: "hana", side: "right", pos: 0.62, size: 72, eye: "trang", eyeSize: 1, color: "#534ab7", eyeColor: "#2a62b0", image: "", favicon: true };
   // Same name rule as server/avatar_upload.py: 20 hex characters of a content hash plus the real image type.
   var ANH_TEN = /^[0-9a-f]{20}\.(png|jpg|webp|gif)$/;
   function anhHopLe(v) { return typeof v === "string" && ANH_TEN.test(v); }
@@ -450,7 +456,7 @@
     el.dataset.out = "0";
     el.dataset.menu = "0";
     el.innerHTML =
-      '<button type="button" class="pet-body" aria-label="Javis">' +
+      '<button type="button" class="pet-body" aria-label="Hana">' +
         '<svg viewBox="0 0 320 320" aria-hidden="true">' +
           '<defs><clipPath id="javisPetClip"><path class="pet-clip"></path></clipPath></defs>' +
           '<g class="pet-rig">' +
@@ -534,7 +540,7 @@
     pFace.setAttribute("d", d);
     pRing.setAttribute("d", d);
     // Own picture: it fills the shape and the drawn eyes step aside (eyes painted over a photo look like stickers).
-    // The orbit ring and the body moves (hop, squish, shake) still show what Javis is doing.
+    // The orbit ring and the body moves (hop, squish, shake) still show what Hana is doing.
     if (pClip) pClip.setAttribute("d", d);
     if (pPhoto) {
       pPhoto.setAttribute("href", cfg.image ? "/avatars/" + cfg.image : "");
@@ -735,7 +741,7 @@
   function dung_lai() { if (nghiYen) raNghi(); if (raf) cancelAnimationFrame(raf); raf = 0; }
 
   // ---- NGHỈ YÊN (0.418.0): đứng yên thì để CSS diễn, JS ngủ ----
-  // Đo trên điện thoại giả lập (trang Cộng sự, app để yên): vòng vẽ JS 30 khung/giây của pet giữ luồng chính bận khoảng
+  // Đo trên điện thoại giả lập (trang Trợ lý, app để yên): vòng vẽ JS 30 khung/giây của pet giữ luồng chính bận khoảng
   // 26% thời gian và bắt trình duyệt tính lại bố cục mỗi khung; không có pet là 13%. Lúc pet ngồi yên (rảnh, không ai rê
   // chuột hay chạm, không phản ứng gì) chỉ còn vành quay chậm, mắt thỉnh thoảng liếc, chớp mắt và ngủ gật. Khi đó vòng JS
   // dừng hẳn: vành quay bằng một bộ hẹn giờ chậm (spinRingRest; trước 2026-11-12 là hoạt ảnh CSS petVanh), mắt liếc bằng
@@ -996,7 +1002,7 @@
         if (nutMic) nutMic.click();
         return;
       }
-      // Trợ lý và Quy trình là HAI TAB của cùng trang Cộng sự, không phải hai trang: đi qua
+      // Trợ lý và Quy trình là HAI TAB của cùng trang Trợ lý, không phải hai trang: đi qua
       // openTab() để mở đúng tab, chứ JavisNav.go("workspace") thì rơi vào tab đang nhớ dở
       // từ lần trước và cú bấm "Quy trình" có khi mở ra danh sách trợ lý.
       if (id === "agent" || id === "workflow") {
@@ -1299,7 +1305,7 @@
   }
   // ---- OWN PICTURE (mascot page only, opts.image) ----
   // Upload goes through the same store as partner avatars (JavisAvatar.uploadImage: cropped square, 256px, EXIF
-  // dropped in the browser). The drawn face stays underneath, so "Use the Javis face" brings it straight back.
+  // dropped in the browser). The drawn face stays underneath, so "Use the Hana face" brings it straight back.
   // The tab-icon switch shows only while a picture is in use: with none there is nothing to put on the tab.
   function anhHtml(v) {
     var coAnh = !!v.image;
@@ -1308,7 +1314,7 @@
       '<div class="aa-upload pet-upload"><button type="button" class="gcard-btn ghost" data-pet-upload>' +
       (typeof window.ic === "function" ? window.ic("image") : "") + " " +
       esc(t(coAnh ? "settings.pet_image_change" : "settings.pet_image_upload", "Upload a picture")) + '</button>' +
-      (coAnh ? '<button type="button" class="gcard-btn ghost" data-pet-unimg>' + esc(t("settings.pet_image_remove", "Use the Javis face")) + '</button>' : "") +
+      (coAnh ? '<button type="button" class="gcard-btn ghost" data-pet-unimg>' + esc(t("settings.pet_image_remove", "Use the Hana face")) + '</button>' : "") +
       '<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-pet-file hidden></div>' +
       '<div class="aa-upload-msg pet-upload-msg" role="status" aria-live="polite"></div>';
     if (coAnh) {
@@ -1433,13 +1439,16 @@
   // Bật linh vật thì chỗ logo hiện chính khuôn mặt ấy, để cả app nói cùng một nhân dạng.
   // TẮT linh vật, HOẶC người dùng đã tải logo riêng lên, thì trả lại thẻ <img src="/brand-logo">
   // nguyên bản: logo của người ta thì người ta quyết, một con vật không được đè lên.
-  // Chỉ thay RUỘT của ô dấu ấn, không thay cả khối thương hiệu: chữ "JAVIS OS" nằm cạnh đó
+  // Chỉ thay RUỘT của ô dấu ấn, không thay cả khối thương hiệu: chữ "HANA" nằm cạnh đó
   // trong cùng khối, thay cả khối là mỗi lần đổi hình dáng hay bảng màu lại xoá mất chữ.
   var LO_DAU_AN = ".rail-brand .brand-mark, .brand .brand-icon";
   var _logoRieng = false;      // người dùng đã tải logo riêng lên chưa
   // Tuỳ chọn chân dung khớp đúng con pet đang sống: màu thân tự chọn, màu mắt, cỡ mắt.
   function optsCfg() { return { mau: cfg.color, mat: cfg.eye, mauMat: cfg.eyeColor, coMat: cfg.eyeSize, anh: cfg.image }; }
-  function dungDauAn() { return !!cfg.enabled && !_logoRieng; }
+  // HANA: logo tren thanh ben LUON la logo that (/brand-logo), khong doi thanh mat linh vat. Huy chot logo 4 canh
+  // khong co mat (01/12/2026). Dat lai true neu muon quay ve cach cu "bat linh vat thi logo la khuon mat".
+  var BRAND_MARK_FOLLOWS_PET = false;
+  function dungDauAn() { return BRAND_MARK_FOLLOWS_PET && !!cfg.enabled && !_logoRieng; }
   function veDauAn() {
     var dung = dungDauAn();
     document.querySelectorAll(LO_DAU_AN).forEach(function (o) {

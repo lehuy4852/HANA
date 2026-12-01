@@ -95,7 +95,7 @@ def test_an_early_splash_never_uncovers_bare_keys():
 
 
 def test_splash_goes_soon_after_the_data_and_never_waits_long_for_a_slow_list():
-    """2026-11-12: a customer read the splash of a slow machine as "Javis loads slowly". The wait for the first page's
+    """2026-11-12: a customer read the splash of a slow machine as "Hana loads slowly". The wait for the first page's
     data has its own, shorter cap; a healthy page hands over within a tenth of a second of its last loader."""
     got = _node_json("[b.shouldHide(5000,0,1000),"                              # no page opened yet: stay
                      "b.shouldHide(1000,900,0),"                                # a loader is visible: stay

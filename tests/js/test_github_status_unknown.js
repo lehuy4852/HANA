@@ -2,9 +2,9 @@
 
        node tests/js/test_github_status_unknown.js
 
-Owner incident 2026-11-22: after a stranger took over the Javis account, the GitHub card read "Not connected" and the
+Owner incident 2026-11-22: after a stranger took over the Hana account, the GitHub card read "Not connected" and the
 owner could not tell whether GitHub was really signed out or the check had failed. The card, the composer panel, the
-team panel and the brain-backup box drew a network error, an expired Javis session (401) or a page that is not JSON
+team panel and the brain-backup box drew a network error, an expired Hana session (401) or a page that is not JSON
 exactly like a real "not connected". Only a real answer of the server may say "not connected" now; anything else shows
 "Could not check" with the reason and a retry.
 */
@@ -24,9 +24,9 @@ function check(name, cond) { console.log((cond ? "ok   " : "FAIL ") + name); if 
 
 // What each failure looks like once api() or console.js has read it.
 const FAILED = {
-  "a network error": { ok: false, error: "Could not reach the Javis server." },
+  "a network error": { ok: false, error: "Could not reach the Hana server." },
   "a page that is not JSON": { ok: false },
-  "an expired Javis session (401)": { error: "unauthorized", auth_required: true, setup_required: false },
+  "an expired Hana session (401)": { error: "unauthorized", auth_required: true, setup_required: false },
   "console.js after a failed fetch": {},
   "no answer at all": null,
 };
@@ -44,8 +44,8 @@ check("a real answer with GitHub signed out is \"off\"", st(REAL.off) === "off")
 
 // ---- the reason under "Could not check" ----
 const why = gh.unknownWhy || (() => ({}));
-check("an expired session asks to sign in again", why(FAILED["an expired Javis session (401)"]).key === "gh.unknown_signed_out");
-check("a network error names it", why(FAILED["a network error"]).text === "Could not reach the Javis server.");
+check("an expired session asks to sign in again", why(FAILED["an expired Hana session (401)"]).key === "gh.unknown_signed_out");
+check("a network error names it", why(FAILED["a network error"]).text === "Could not reach the Hana server.");
 check("no reason given falls back to the network line", why(FAILED["a page that is not JSON"]).key === "gh.err_net" &&
   why(null).key === "gh.err_net");
 

@@ -8,7 +8,7 @@
    - from then on the splash waits until no "Loading..." line (.pg-loading) is visible anywhere on the page: the page has
      its own data, not only its frame;
    - that wait is capped at DATA_MAX_MS (2026-11-12). A machine whose lists take long used to sit behind the splash for
-     the whole MAX_MS and read it as "Javis loads slowly"; now the app shows after a few seconds and the slow list keeps
+     the whole MAX_MS and read it as "Hana loads slowly"; now the app shows after a few seconds and the slow list keeps
      its own "Loading..." line, as it does on every later page;
    - it never stays longer than MAX_MS, whatever happens (a script error, a page that never starts);
    - only a loader that is really on screen counts (2026-11-12): the "Loading more..." line at the end of the endless
@@ -35,7 +35,7 @@
   // Is the node really on screen? (2026-11-12) A loader can have a box and still be out of sight: the endless chat list
   // ends with a "Loading more..." line (sessions-ui.js) that sits below the fold of its scrolling list for as long as
   // there are more chats than fit. Counting it as "the page is still loading" kept the splash up for the whole
-  // DATA_MAX_MS on every start of any Javis with more than a page of chats (measured: data ready after about 1 s, app
+  // DATA_MAX_MS on every start of any Hana with more than a page of chats (measured: data ready after about 1 s, app
   // shown at 4 s). `env` is for tests: { w, h, clips(el) }; a node with no geometry to ask counts as on screen.
   function onScreen(n, env) {
     if (!n.getBoundingClientRect) return true;

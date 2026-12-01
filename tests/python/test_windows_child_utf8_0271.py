@@ -3,7 +3,7 @@
     python tests/python/test_windows_child_utf8_0271.py
 
 A Team member on Windows ran a Python one-liner that printed Vietnamese sheet names and died with UnicodeEncodeError
-(cp1252). Every engine CLI Javis starts inherits the server environment, so config sets PYTHONUTF8 and
+(cp1252). Every engine CLI Hana starts inherits the server environment, so config sets PYTHONUTF8 and
 PYTHONIOENCODING there on Windows, at import time, keeping any value the user set.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401

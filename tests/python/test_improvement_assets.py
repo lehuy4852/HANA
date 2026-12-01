@@ -46,7 +46,7 @@ class ImprovementAssetTests(unittest.TestCase):
         self.assertEqual(source.ownership, "user_protected")
         self.assertEqual(source.canonical_ref, "skills/report/SKILL.md")
         self.assertEqual(self.path.read_bytes(), self.raw)
-        self.assertFalse((self.root / ".javis").exists())
+        self.assertFalse((self.root / ".hana").exists())
 
     def test_canonical_disabled_shadows_enabled_legacy_mirror(self):
         disabled = self.root / "skills" / ".disabled" / "report"

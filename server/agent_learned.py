@@ -1,6 +1,6 @@
-"""The Learned tab of an assistant (Cộng sự page, 2026-11-16).
+"""The Learned tab of an assistant (Trợ lý page, 2026-11-16).
 
-Owner, 16/11/2026: bring the project's self-learning into the Cộng sự page, rename its documents button to
+Owner, 16/11/2026: bring the project's self-learning into the Trợ lý page, rename its documents button to
 "Tài liệu & Đã học" and add a tab there. An assistant already learns on its own (`JAVIS_LESSON` lines go to
 `agent_lessons`), but since 0.190.0 nothing on screen showed what it had learnt. This tab is that list, kept as plain
 as the project's Learned tab: one row per lesson in use, with edit and remove, and a box to add one. No scopes to pick,

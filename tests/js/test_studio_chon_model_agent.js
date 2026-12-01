@@ -41,7 +41,7 @@ check("tìm thấy editAgent", i !== -1 && FN.length > 0);
 const CHAY = FN.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
 
 // Hai lượt mạng nền của form (danh sách skill + /settings) nằm trong duLieuForm(): nó giữ
-// kết quả một lát vì trang Cộng sự dựng lại form này mỗi lần bấm sang một trợ lý khác.
+// kết quả một lát vì trang Trợ lý dựng lại form này mỗi lần bấm sang một trợ lý khác.
 const k = SRC.indexOf("async function duLieuForm(");
 const FORM = SRC.slice(k, SRC.indexOf("\n  function quenForm", k));
 

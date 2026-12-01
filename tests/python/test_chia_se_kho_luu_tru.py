@@ -20,7 +20,7 @@ Ba điểm đáng canh, vì cả ba đều có cách làm sai trông hợp lý h
    ta đã lưu bỗng biến mất sau một bản cập nhật.
 
 3. KHÔNG NỚI LỚP CÁCH LY. Cách "dễ" là thêm `allow-same-origin` vào CSP; làm thế là gỡ đúng
-   cái chốt khiến Javis dám phục vụ HTML người dùng viết trên cùng tên miền với dashboard.
+   cái chốt khiến Hana dám phục vụ HTML người dùng viết trên cùng tên miền với dashboard.
    Test này khoá chuyện đó lại.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401

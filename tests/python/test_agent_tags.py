@@ -309,7 +309,7 @@ check("R1 thêm tag đã có (khác hoa thường) khi đang quá 20: không l�
 r = meta(B4, "nhieu", remove_tags=J("t00"))
 check("R1 bỏ tag khi đang quá 20 luôn được", r.status_code == 200 and r.json()["tags"] == NHIEU[1:], r.text)
 
-# R2 + R3. Dữ liệu API THẬT đưa vào mã thật của trang Cộng sự và Studio (tests/js/agent_tags_ui_probe.js).
+# R2 + R3. Dữ liệu API THẬT đưa vào mã thật của trang Trợ lý và Studio (tests/js/agent_tags_ui_probe.js).
 import subprocess  # noqa: E402
 B6 = brain_moi("javis-tags-r3-")
 NFD = "Viết"
@@ -339,10 +339,10 @@ if ui:
             theo_server.setdefault(k, set()).add(a["slug"])
     ws = {b.get("key"): b["n"] for b in ui["workspace"]["buckets"]}
     st = {b.get("key"): b["n"] for b in ui["studio"]["buckets"]}
-    check("R3 Cộng sự đếm đúng theo khoá server (Straße/STRASSE = 2, Viết = 3, Viet = 1)",
+    check("R3 Trợ lý đếm đúng theo khoá server (Straße/STRASSE = 2, Viết = 3, Viet = 1)",
           ws == {k: len(v) for k, v in theo_server.items()}, ws)
-    check("R3 Studio đếm giống hệt Cộng sự và server", st == ws, st)
-    check("R3 lọc theo khoá ra đúng tập agent của server (Cộng sự và Studio)",
+    check("R3 Studio đếm giống hệt Trợ lý và server", st == ws, st)
+    check("R3 lọc theo khoá ra đúng tập agent của server (Trợ lý và Studio)",
           all(sorted(theo_server[k]) == ui["workspace"]["filter"].get(k) == ui["studio"]["filter"].get(k)
               for k in theo_server), ui["workspace"]["filter"])
     check("R3 lọc theo TÊN 'STRASSE' cũng ra cả hai agent", ui["workspace"]["filterByName"].get("STRASSE") == ["a", "b"],

@@ -259,7 +259,7 @@ w.NO_CI_GRACE_S = 0
 run(w.tick())
 r = row()
 check("criterion 9: no checks after the grace time is no_ci, never green", r["ci"] == "no_ci" and r["integ"] == "ready")
-check("the chat is told Javis will not auto-merge without CI", any("CI" in t for _, t, _ in posted[-1:]))
+check("the chat is told Hana will not auto-merge without CI", any("CI" in t for _, t, _ in posted[-1:]))
 w.NO_CI_GRACE_S = 180
 
 # ---- required checks ----

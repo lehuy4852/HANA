@@ -5,7 +5,7 @@
 "Bị mất kết nối khi 1 người khác truy cập vào javis ở máy khác": every dashboard load asks /domain/status
 (branding.js loadExtras), and the route looked up the server's public IP (three HTTPS services, DNS + 4s timeout
 each, not cached when they failed) and resolved the saved domain ON THE EVENT LOOP. On a server whose DNS or outbound
-HTTPS is slow, one visitor opening Javis froze the whole server for 12 to 24 seconds (measured with Playwright: the
+HTTPS is slow, one visitor opening Hana froze the whole server for 12 to 24 seconds (measured with Playwright: the
 other open page's ping went unanswered past its 20s wait and it dropped with code "ping"). This file pins:
 
 1. while /domain/status waits on slow lookups, the event loop keeps running (other pages get their pong);

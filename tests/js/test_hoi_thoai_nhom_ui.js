@@ -83,7 +83,7 @@ check("CANARY: hộp xác nhận xoá project nói rõ hội thoại KHÔNG bị
 // ============================================================
 // 3. Ghim và xếp vào nhóm nằm trong menu "..." của hàng (2026-11-09)
 // ============================================================
-// "Chuyển vào project" VẮNG MẶT ở chế độ lọc theo kênh của trang Cộng sự - hội thoại của một
+// "Chuyển vào project" VẮNG MẶT ở chế độ lọc theo kênh của trang Trợ lý - hội thoại của một
 // trợ lý không xếp vào project được.
 check("menu của hàng có ghim / bỏ ghim",
   SESS.indexOf('smItem("pin", s.pinned ? "pin-off" : "pin", s.pinned ? "proj.pin_off" : "sess.pin_top")') !== -1);
@@ -148,8 +148,8 @@ check("CANARY: ghim xong thì bỏ cache danh sách (nếu không thứ tự cũ
 check("cache phân biệt theo cả bộ lọc project, không chỉ brain",
   /cached\.project === \(kenhLoc \? "" : curProject\(\)\)/.test(SESS));
 // Cùng lý do, và là cái bẫy mới của 0.59.4: hai chỗ gắn (cột lịch sử trang Trò chuyện và cột
-// lịch sử của một cộng sự) dùng CHUNG một biến cache, nên thiếu kênh trong khoá là mở trang
-// Cộng sự thấy nháy một nhịp danh sách hội thoại của cả brain rồi mới đúng.
+// lịch sử của một trợ lý) dùng CHUNG một biến cache, nên thiếu kênh trong khoá là mở trang
+// Trợ lý thấy nháy một nhịp danh sách hội thoại của cả brain rồi mới đúng.
 check("cache phân biệt theo cả KÊNH đang lọc", /cached\.kenh === kenhLoc/.test(SESS));
 
 // ============================================================

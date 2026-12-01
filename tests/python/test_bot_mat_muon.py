@@ -238,7 +238,7 @@ try:
                                   reasoning="off", progress=noop, runtime_trace=None, chat_id="u3", images=[str(IMG)]))
     check("a model that sees looks itself: no second model is asked", LOOKS == [] and len(SENT) == 1
           and isinstance(SENT[0][-1]["content"], list), (LOOKS, len(SENT)))
-    # (e) TOOL PATH, the real "Javis Vũ" case: the ChatGPT tool loop comes back empty (129 times that day). That is NOT the photo's
+    # (e) TOOL PATH, the real "Hana Vũ" case: the ChatGPT tool loop comes back empty (129 times that day). That is NOT the photo's
     #     fault: the same turn without tools must keep the photo, and no second model is asked.
     TOOL_CALLS = []
 

@@ -8,7 +8,7 @@ MỌI plugin, cộng đọc lại plugins.json cho TỪNG plugin bundled. Nay ca
 (mtime_ns, size).
 
 Hai rủi ro thật của kiểu cache này, test khoá cả hai:
-- THIU: sửa file mà cache không hết hạn -> user bật plugin mà Javis vẫn thấy tắt.
+- THIU: sửa file mà cache không hết hạn -> user bật plugin mà Hana vẫn thấy tắt.
 - BẨN: _read_state và _read_manifest đều bị nơi gọi SỬA TẠI CHỖ rồi ghi ngược ra file
   (plugins_host toggle), nên trả thẳng object trong cache là hỏng dữ liệu ngầm.
 """

@@ -1,9 +1,9 @@
-"""Kết quả của cộng sự phải quay VỀ khung Trò chuyện đã gọi nó bằng lệnh "/".
+"""Kết quả của trợ lý phải quay VỀ khung Trò chuyện đã gọi nó bằng lệnh "/".
 
     python tests/run.py bao_khung_goc
 
 Chuyện thật (chủ dự án báo 15/09): gõ "/quy-trinh" ở khung Trò chuyện thì trang nhảy hẳn sang
-Cộng sự, việc chạy ở đó, và khung vừa rời đi không bao giờ biết kết quả ra sao. Nay mỗi lần
+Trợ lý, việc chạy ở đó, và khung vừa rời đi không bao giờ biết kết quả ra sao. Nay mỗi lần
 chạy xong (hoặc hỏng) đẩy một tin ngược về đúng khung đó, kèm link mở lại hội thoại đã làm việc.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
@@ -45,13 +45,13 @@ check("co ten loai va ket qua", "Quy trình" in cuoi and cuoi.rstrip().endswith(
 check("co link mo dung cong su VA dung phien",
       f"(#cs=workflow:viet-bai:{phien_wf})" in cuoi)
 
-# Không có khung gốc (mở thẳng trang Cộng sự) thì KHÔNG đẩy đi đâu cả: đẩy bừa về một phiên
+# Không có khung gốc (mở thẳng trang Trợ lý) thì KHÔNG đẩy đi đâu cả: đẩy bừa về một phiên
 # nào đó là nhét kết quả vào cuộc trò chuyện người dùng không hề gọi nó.
 check("khong co khung goc thi khong day",
       asyncio.run(main._bao_ve_khung_goc("", "brain", "workflow", "viet-bai", phien_wf, "X")) is False)
 check("ket qua rong thi khong day",
       asyncio.run(main._bao_ve_khung_goc(goc, "brain", "agent", "ai-do", phien_wf, "  ")) is False)
-# Tự trỏ về chính mình = vòng lặp: phiên cộng sự nhận lại đúng tin nó vừa sinh ra.
+# Tự trỏ về chính mình = vòng lặp: phiên trợ lý nhận lại đúng tin nó vừa sinh ra.
 check("khung goc trung phien dang chay thi khong day",
       asyncio.run(main._bao_ve_khung_goc(phien_wf, "brain", "workflow", "viet-bai", phien_wf, "X")) is False)
 

@@ -3,7 +3,7 @@
     python tests/run.py chatbot_api_channel      (no network, fake engine)
 
 The first caller is a staff web app: its backend forwards a staff question to `POST /chatbot-api/v1/turn` with a key
-Javis generated, and shows the reply. The bot must keep every fence of a Chatbot, so this file pins, in code:
+Hana generated, and shows the reply. The bot must keep every fence of a Chatbot, so this file pins, in code:
 
   - the key: generated (>= 32 random bytes), shown once, kept only as a hash, compared in constant time, rotatable;
     an API token never opens this path and this key never opens another one;

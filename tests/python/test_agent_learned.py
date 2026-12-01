@@ -1,8 +1,8 @@
-"""The Learned tab of an assistant on the Cộng sự page (2026-11-16).
+"""The Learned tab of an assistant on the Trợ lý page (2026-11-16).
 
     python tests/run.py agent_learned
 
-Owner, 16/11/2026: bring the project's self-learning into the Cộng sự page, rename the button to
+Owner, 16/11/2026: bring the project's self-learning into the Trợ lý page, rename the button to
 "Tài liệu & Đã học" and add a tab. The tab reads and writes the lesson store the prompt already reads
 (`agent_lessons`), never a second one. Checked here, with a real store, a temporary brain and the real routes:
 - the list holds every active lesson (the owner's first) and the old MEMORY.md lines, nothing revoked;
@@ -158,7 +158,7 @@ check("the brain rides on every write (an assistant is a file, not a database ro
 check("lesson text is escaped when drawn", "esc(n.text)" in ui.split("function hocRowsHtml")[1].split("\n  function ")[0])
 check("the long explanation sits behind the (i) button",
       'info.btn(pdT("info.more"))' in ui.split("function paneHocTroLy")[1].split("\n  function ")[0])
-check("the Cộng sự button names both", 'S.loai === "agent" ? "ws.docs_learned" : "ws.files_links"' in ws)
+check("the Trợ lý button names both", 'S.loai === "agent" ? "ws.docs_learned" : "ws.files_links"' in ws)
 used = set(re.findall(r'pdT\("(ags\.[a-z_]+)"\)', ui)) | set(re.findall(r'"(ags\.(?:src|where)_[a-z]+)"', ui))
 for lang in ("vi", "en"):
     d = json.loads((ROOT / "dashboard" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))

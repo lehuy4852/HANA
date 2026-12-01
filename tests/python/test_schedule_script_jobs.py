@@ -66,8 +66,8 @@ check("without `script` a job is still a model task", sent[-1].get("mode") == "t
 
 # ---- the reminder store, real ----
 brain = Path(tempfile.mkdtemp(prefix="javis-script-brain-"))
-(brain / "Javis" / "scripts").mkdir(parents=True)
-(brain / "Javis" / "scripts" / "check_shop.py").write_text("print('ok')\n", encoding="utf-8")
+(brain / "Hana" / "scripts").mkdir(parents=True)
+(brain / "Hana" / "scripts" / "check_shop.py").write_text("print('ok')\n", encoding="utf-8")
 
 
 def atomic_write(path, text):

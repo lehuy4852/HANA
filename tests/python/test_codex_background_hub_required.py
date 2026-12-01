@@ -1,4 +1,4 @@
-"""Regression: a scheduled background job on Codex gets the Javis hub, or fails for real.
+"""Regression: a scheduled background job on Codex gets the Hana hub, or fails for real.
 
 Canary 2026-10-08/09 (one VPS, 0.84.4 to 0.86.102, two read-only scheduled reminders): 4 of 12 runs had no
 `mcp__javis__*` tool. Codex 0.161.0 waits only `mcp_optional_startup_grace_ms` (default 1 s,
@@ -43,7 +43,7 @@ os.environ["BRAINS_DIR"] = str(_TMP / "brains")
 os.environ["HOME"] = str(_TMP / "home")
 os.environ.pop("JAVIS_CODEX_SANDBOX", None)
 os.environ.pop("CODEX_HOME", None)
-for _d in ("state", "brains/Brain Default/Javis", "home"):
+for _d in ("state", "brains/Brain Default/Hana", "home"):
     (_TMP / _d).mkdir(parents=True, exist_ok=True)
 
 try:
@@ -250,7 +250,7 @@ FB = aux_engine._FallbackChain
 FINAL = lambda s: {"type": "final", "content": s}
 aux_engine.HUB_RETRY_WAIT_S = 0   # the retry of #1306 is exercised below; no real 30 s pause in a test
 # The exact stderr codex-cli 0.161.0 printed in the isolated probe of the 0.86.103 preflight (hub
-# never answered initialize, startup_timeout_sec = 20), through Javis's own error formatter, as
+# never answered initialize, startup_timeout_sec = 20), through Hana's own error formatter, as
 # CodexCLI.query does when Codex exits non-zero. The rmcp log line comes first.
 REQ_STDERR = [
     "2026-10-09T00:20:19.720107Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, "
@@ -345,7 +345,7 @@ evs = asyncio.run(collect(FB([codex, claude])))
 check("healthy Codex run: unchanged, Claude never runs", evs[-1] == FINAL("xong") and claude.ran == 0)
 
 # ---- 9. End to end at the reminder layer: a missing hub is a FAILED job, not a done one ---------
-REM_FILE = BRAIN / "Javis" / "reminders.json"
+REM_FILE = BRAIN / "Hana" / "reminders.json"
 sent = []
 
 

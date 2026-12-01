@@ -328,7 +328,7 @@ const pause = () => new Promise((r) => setTimeout(r, WAIT * 4));   // longer tha
   check("an answer arriving after a send is dropped", greyRest() === null && c.showing() === "");
   type("sau khi gửi");
   await pause();
-  check("after a send nothing is asked until Javis answers again", drafts.length === 0);
+  check("after a send nothing is asked until Hana answers again", drafts.length === 0);
   // Typed without marks: the server sends the whole sentence in its own spelling, and Tab takes that.
   input.value = "";
   p = c.request(CHAT);
@@ -402,7 +402,7 @@ const pause = () => new Promise((r) => setTimeout(r, WAIT * 4));   // longer tha
   await p1;
   check("an answer arriving after clear() is dropped", input.placeholder === "What should I do?" && c.current() === "");
 
-  // Javis has not answered yet: nothing asked.
+  // Hana has not answered yet: nothing asked.
   const before = pending.length;
   await c.request([{ role: "user", text: "hi" }]);
   check("the owner spoke last: no request", pending.length === before);

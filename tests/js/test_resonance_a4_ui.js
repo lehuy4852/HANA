@@ -2,7 +2,7 @@
 //
 //     python tests/run.py --js resonance_a4_ui -v
 //
-// Javis không cấp quyền ghi từ lời chat (D1): mọi đích mới hỏi trên thẻ. Request của Cho phép mang ĐÚNG yêu cầu, đường,
+// Hana không cấp quyền ghi từ lời chat (D1): mọi đích mới hỏi trên thẻ. Request của Cho phép mang ĐÚNG yêu cầu, đường,
 // mã và sha bản nháp đang hiện (thẻ cũ thì server trả 409). Khoá từ điển đủ hai thứ tiếng, không có gạch dài. Hàm thuần.
 "use strict";
 const fs = require("fs");
@@ -64,7 +64,7 @@ check("thẻ đầy đủ có dòng quyền", RS.viewHtml(pending).includes('dat
 check("tình trạng mới có nhãn", ["scope_pending", "scope_denied", "grant_revoked", "grant_missing"].every((r) =>
   RS.stateKey({ status: "active", block_reason: r }) === "resonance.st_" + r));
 check("Thu hồi quyền hỏi xác nhận một lần trước khi gửi", /revoke_grant" && !window\.confirm/.test(SRC));
-check("trang Cộng sự: engine nộp qua công cụ có dòng giải thích",
+check("trang Trợ lý: engine nộp qua công cụ có dòng giải thích",
   RA.supportHtml({ goal: true, chat_output: true, submit_tool: true }).includes(vi["resonance.a4_engine_submit"])
   && RA.supportHtml({ goal: false }).indexOf(vi["resonance.a4_engine_submit"]) < 0);
 
@@ -120,7 +120,7 @@ setTimeout(() => {
       "resonance.a4_approved_draft_pending"].every((k) => vi[k] && en[k]
       && !(vi[k] + en[k]).includes(String.fromCharCode(0x2014))));
 
-    // Soi giao diện A4 (trang Cộng sự): thẻ chat đang nhìn thấy và thẻ ngăn trợ lý (`rsa-card`, có thể đang ẩn, đứng
+    // Soi giao diện A4 (trang Trợ lý): thẻ chat đang nhìn thấy và thẻ ngăn trợ lý (`rsa-card`, có thể đang ẩn, đứng
     // SAU trong DOM) cùng một mục tiêu. Cho phép trên thẻ chat: thẻ chat phải đầy đủ và mang câu báo kết quả, không bị
     // thu gọn "xem thẻ mới nhất bên dưới" trong khi câu báo rơi vào thẻ ẩn.
     function domEl(cls) {
@@ -135,10 +135,10 @@ setTimeout(() => {
     RS.render(chatEl, afterGoal, vi["resonance.a4_approved_draft"]);
     global.document = savedDoc;
     const see = vi["resonance.see_latest"];
-    check("Cộng sự: Cho phép trên thẻ chat, thẻ chat cuối vẫn đầy đủ và mang câu báo đã đăng",
+    check("Trợ lý: Cho phép trên thẻ chat, thẻ chat cuối vẫn đầy đủ và mang câu báo đã đăng",
       chatEl.innerHTML.includes(vi["resonance.a4_approved_draft"]) && !chatEl.innerHTML.includes(see)
       && !chatEl.has("rs-old"), chatEl.innerHTML.slice(0, 200));
-    check("Cộng sự: thẻ ngăn trợ lý luôn đầy đủ; thẻ chat cũ hơn vẫn gọn",
+    check("Trợ lý: thẻ ngăn trợ lý luôn đầy đủ; thẻ chat cũ hơn vẫn gọn",
       !panelEl.innerHTML.includes(see) && !panelEl.has("rs-old") && oldChat.innerHTML.includes(see)
       && oldChat.has("rs-old"));
     if (fails) {

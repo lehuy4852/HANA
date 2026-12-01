@@ -1,5 +1,5 @@
 /* ============================================
-   JAVIS OS - Console layer (sidebar + pages)
+   HANA - Console layer (sidebar + pages)
    Tông màu kế thừa style.css (:root). Glassmorphism + glow.
    Cockpit (.hud) giữ nguyên; layer này bọc thêm bên ngoài.
    ============================================ */
@@ -24,7 +24,7 @@
 /* Header (.hud-top) thành thanh top TOÀN CỤC: luôn nằm trên cùng, cview quản lý bắt đầu dưới nó.
    .hud render sẵn phía sau → header (row 52px đầu) lộ ra; z-index để chắc chắn nổi trên cview. */
 .hud-top { position: relative; z-index: 45; }
-/* Nút điều khiển trợ lý (cài đặt, giọng nói, làm mới) chỉ thuộc cockpit Javis → ẩn khi đang ở trang quản lý */
+/* Nút điều khiển trợ lý (cài đặt, giọng nói, làm mới) chỉ thuộc cockpit Hana → ẩn khi đang ở trang quản lý */
 body.in-console .hud-actions { display: none; }
 
 /* ===== Rail (sidebar dọc, kính mờ) ===== */
@@ -83,7 +83,7 @@ body.in-console .hud-actions { display: none; }
   color: var(--accent); font-size: 22px;
 }
 /* Quầng sáng cam ở trên ô DẤU ẤN, không ở cả khối. filter của cha ăn xuống toàn bộ cây con,
-   và `filter:none` của con KHÔNG gỡ được nó - để nguyên ở .rail-brand là chữ "JAVIS OS"
+   và `filter:none` của con KHÔNG gỡ được nó - để nguyên ở .rail-brand là chữ "HANA"
    cũng phát sáng cam theo. */
 .rail-brand .brand-mark {
   display: flex; flex: none;
@@ -92,7 +92,7 @@ body.in-console .hud-actions { display: none; }
 /* Chữ hiệu: cùng kiểu với .brand-text trên thanh trên (đậm, giãn chữ) để hai chỗ là một
    thương hiệu chứ không phải hai. "OS" nhạt hơn, đúng như thanh trên vẫn vẽ. */
 .rail-brand-text {
-  font-family: var(--font); font-size: 14px; font-weight: 700; letter-spacing: 2.5px;
+  font-family: var(--font); font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
   color: var(--text); white-space: nowrap; filter: none;
 }
 .rail-brand-text i { font-style: normal; font-weight: 400; color: var(--text3); }
@@ -1489,7 +1489,7 @@ body.has-rail .hud { margin-left: var(--rail-w); width: calc(100% - var(--rail-w
 .ol-hint { font-size: 12px; color: var(--text3); margin-top: 8px; line-height: 1.55; }
 .ol-empty-line { padding: 16px 4px; color: var(--text3); font-size: 13.5px; }
 
-/* Khung chưa nối: ba bước đọc từ trên xuống, không có nút "tự cài" nào - Javis trong container
+/* Khung chưa nối: ba bước đọc từ trên xuống, không có nút "tự cài" nào - Hana trong container
    không có quyền chạy lệnh trên máy vật lý của người dùng. */
 .ol-empty { text-align: center; max-width: 620px; margin: 10px auto; padding: 34px 26px; }
 .ol-empty-ico { color: var(--accent); margin-bottom: 12px; }
@@ -2331,7 +2331,7 @@ body.has-rail .hud { margin-left: var(--rail-w); width: calc(100% - var(--rail-w
 @keyframes aa-think { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-3px) rotate(5deg); } }
 @keyframes aa-talk { 0%,100% { transform:scaleY(.7); } 50% { transform:scaleY(1.1); } }
 .aa-preview { display:flex; justify-content:center; padding:12px 0; min-height:112px; }
-/* Ảnh tự tải lên (0.176.0): tròn, phủ kín ô, cùng cỡ với hình Javis ở mọi chỗ vẽ. Hàng nút tải ảnh nằm ngay dưới ô xem thử. */
+/* Ảnh tự tải lên (0.176.0): tròn, phủ kín ô, cùng cỡ với hình Hana ở mọi chỗ vẽ. Hàng nút tải ảnh nằm ngay dưới ô xem thử. */
 .agent-avatar.has-img { border-radius:50%; overflow:hidden; background:var(--surface-2); }
 .agent-avatar.has-img img { display:block; width:100%; height:100%; object-fit:cover; }
 .aa-upload { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 6px; }
@@ -2904,7 +2904,7 @@ body.has-rail .hud { margin-left: var(--rail-w); width: calc(100% - var(--rail-w
 .ht-form input:focus { border-color: var(--info-line); outline: none; }
 .ht-form .cb-kenh-o { background: var(--surface-1); }
 .ht-form-acts { gap: 8px; }
-/* Ô trả lời khách (0.61.0): chỉ hiện khi kênh gửi được từ Javis. */
+/* Ô trả lời khách (0.61.0): chỉ hiện khi kênh gửi được từ Hana. */
 .ht-compose { border-top: 1px solid var(--hairline); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
 .ht-compose-note { font-size: 12.5px; color: var(--text3); display: flex; gap: 5px; align-items: center; }
 .ht-compose textarea { flex: 1 1 auto; min-width: 0; resize: vertical; padding: 8px 10px; border-radius: 9px;
@@ -4088,7 +4088,7 @@ span.tmp-lead { cursor: default; }
 .ws-item-text { flex: 1 1 auto; }
 .ws-item-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .ws-item-top > strong { flex: 1 1 auto; min-width: 0; }
-/* 0.185.0: Javis Core, the system assistant. A small System badge on its card; the row keeps the accent edge like a
+/* 0.185.0: Hana Core, the system assistant. A small System badge on its card; the row keeps the accent edge like a
    pinned one. */
 .ws-sys { flex: 0 0 auto; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.5;
   color: var(--accent); background: var(--accent-wash); border: 1px solid var(--accent); }
@@ -5031,3 +5031,29 @@ button.tm-quote-src:hover, button.tm-quote-src:focus-visible { border-color: var
   .tm-page.tm-mini .tm-new, .tm-page.tm-mini .tm-import { font-size: 0; gap: 0; padding: 8px; margin-left: 0; }
   .tm-page.tm-mini .tm-import svg, .tm-page.tm-mini .tm-import .ic { width: 18px; height: 18px; }
 }
+
+/* ===== HANA: Trang chu viec lam san (renderStartPage trong console.js) ===== */
+.hana-start { max-width: 980px; margin: 0 auto; padding: 28px 28px 48px; display: flex; flex-direction: column; gap: 26px; }
+.hana-start h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+.hana-start .hs-hint { margin: 0; color: var(--text2); font-size: 16px; }
+.hs-ask { display: flex; flex-wrap: wrap; gap: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 10px; }
+.hs-ask input { flex: 1 1 260px; min-height: 48px; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 16px; padding: 0 12px; }
+.hs-btn { min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--accent-solid); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.hs-h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: var(--text); }
+.hs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.hs-card { display: flex; gap: 14px; align-items: flex-start; text-align: left; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; color: var(--text); font: inherit; cursor: pointer; transition: border-color .15s; }
+.hs-card:hover { border-color: var(--accent-line); }
+.hs-ico { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-wash-2); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; }
+.hs-card b { display: block; font-size: 16px; font-weight: 600; }
+.hs-card .hs-d { display: block; font-size: 16px; color: var(--text2); margin-top: 2px; }
+.hs-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; }
+.hs-setup b { font-weight: 600; color: var(--text); }
+.hs-setup .hs-d { flex: 1 1 300px; color: var(--text2); font-size: 16px; }
+.hs-btn2 { min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg2); color: var(--accent-ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.hs-btn2:hover { border-color: var(--accent-line); }
+
+/* ===== HANA: dai tab cua Doi AI ===== */
+.hana-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 26px; border-bottom: 1px solid var(--glass-brd); flex: none; }
+.hana-tab { min-height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text2); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.hana-tab:hover { background: var(--accent-wash); color: var(--text); }
+.hana-tab.on { background: var(--accent-wash-2); color: var(--accent-ink); border-color: var(--accent-line); }

@@ -3,13 +3,13 @@
 
     python tests/run.py agy_dan_ma     (KHÔNG mạng)
 
-Sự cố 05/09 (chủ repo, Javis chạy Docker, trình duyệt trên máy Mac): gõ `agy` trong tab Code,
+Sự cố 05/09 (chủ repo, Hana chạy Docker, trình duyệt trên máy Mac): gõ `agy` trong tab Code,
 màn hình in ra link Google rồi đứng im - không có ô nào để điền mã, đăng nhập tắc ở đó.
 
 Bàn phím của terminal KHÔNG hỏng (pty thật, gõ được). Bệnh nằm ở chỗ `agy` chọn đường đăng
 nhập theo môi trường: thấy `SSH_CONNECTION` thì in link rồi CHỜ dán ngược URL callback vào;
 không thấy thì coi trình duyệt nằm cùng máy, mở một cổng loopback rồi nằm chờ im lặng. Terminal
-của Javis là pty ngay trên máy chủ nên không có biến SSH nào, luôn rơi vào đường thứ hai - mà
+của Hana là pty ngay trên máy chủ nên không có biến SSH nào, luôn rơi vào đường thứ hai - mà
 trình duyệt lại ở máy khác, nên mã không bao giờ về tới nơi.
 
 Test này giữ hai điều: `_env` khai phiên từ xa khi máy chủ không có màn hình, và hướng dẫn trên
@@ -106,8 +106,8 @@ finally:
 hd = antigravity_cli.login_huong_dan()
 check("hướng dẫn nói phải DÁN địa chỉ ngược vào terminal", "dán" in hd["ghi_chu"].lower())
 check("nói trước rằng localhost báo lỗi là bước ĐÚNG", "localhost" in hd["ghi_chu"].lower())
-check("vẫn giữ lời cảnh báo đăng nhập đúng user (trang Code trong Javis)",
-      "NGAY TRONG Javis" in hd["ghi_chu"] and "root" in hd["ghi_chu"])
+check("vẫn giữ lời cảnh báo đăng nhập đúng user (trang Code trong Hana)",
+      "NGAY TRONG Hana" in hd["ghi_chu"] and "root" in hd["ghi_chu"])
 check("có đường cứu hộ bằng curl cho bản agy cũ",
       "curl" in (hd.get("cuu_ho") or ""))
 

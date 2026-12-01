@@ -58,7 +58,7 @@ done
 # brings another major, drop them so npx installs them again instead of failing to load them. The
 # download cache next to them stays, so that reinstall needs little or no network.
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)"
-NODE_STAMP="$PERSIST_ROOT/.npm/.javis-node-major"
+NODE_STAMP="$PERSIST_ROOT/.npm/.hana-node-major"
 if [ -n "$NODE_MAJOR" ] && [ -d "$PERSIST_ROOT/.npm" ]; then
     if [ -f "$NODE_STAMP" ] && [ "$(cat "$NODE_STAMP" 2>/dev/null)" != "$NODE_MAJOR" ]; then
         rm -rf "$PERSIST_ROOT/.npm/_npx" 2>/dev/null || true

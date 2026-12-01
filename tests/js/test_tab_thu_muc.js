@@ -3,10 +3,10 @@
        node tests/js/test_tab_thu_muc.js
 
    Bản đầu của tính năng này viết hẳn một module cây riêng (dashboard/file-tree.js). Chủ repo
-   chỉ ra ngay: "sao cái phần thư mục em không bê nguyên cái cây y hệt bên Javis sang mà phải
+   chỉ ra ngay: "sao cái phần thư mục em không bê nguyên cái cây y hệt bên Hana sang mà phải
    dựng lại phức tạp thế, lại còn lỗi nữa chứ".
 
-   Đúng. Javis đã có cây Vault ở cột trái màn chính, kèm tìm theo tên và theo nội dung, tạo
+   Đúng. Hana đã có cây Vault ở cột trái màn chính, kèm tìm theo tên và theo nội dung, tạo
    file, tạo thư mục, làm mới, tô sáng file đang mở. Dựng bản thứ hai là chép lại từng đó thứ
    rồi để hai bản trôi lệch nhau - và bản mới thì chưa ai dùng thật nên lỗi nằm im ở đó.
 
@@ -79,14 +79,14 @@ check("CANARY: không vô hiệu hoá nút phóng to trình sửa",
   /\.chatpage-edit > \.note-editor:not\(\.ne-full\)/.test(CON));
 
 // ============================================================
-// 2c. Trang Cộng sự cũng mượn được trình sửa VÀ cây Vault (0.59.2)
+// 2c. Trang Trợ lý cũng mượn được trình sửa VÀ cây Vault (0.59.2)
 // ============================================================
-// Trang Cộng sự mang CÙNG lớp body.on-chat với trang Trò chuyện, nhưng khung sửa của nó tên
-// khác (#wsEdit). Trước 0.59.2 _borrowNoteEditor() tra cứng #chatPageEdit, nên ở trang Cộng sự
+// Trang Trợ lý mang CÙNG lớp body.on-chat với trang Trò chuyện, nhưng khung sửa của nó tên
+// khác (#wsEdit). Trước 0.59.2 _borrowNoteEditor() tra cứng #chatPageEdit, nên ở trang Trợ lý
 // `into` là null: bấm một file .md trong chat với trợ lý thì KHÔNG CÓ GÌ xảy ra - không lỗi,
 // không toast, chỉ là im lặng. Đó là loại hỏng tệ nhất vì không để lại dấu vết nào.
 const WS = D("workspace.js");
-check("trang Cộng sự có chỗ đứng riêng cho trình sửa", /id="wsEdit"/.test(WS));
+check("trang Trợ lý có chỗ đứng riêng cho trình sửa", /id="wsEdit"/.test(WS));
 // 0.63.4: cùng lỗi đó tái diễn ở trang Coding, vì danh sách id viết cứng lại thiếu một tên.
 // Nên bỏ danh sách: khung nào nhận trình sửa thì TỰ KHAI `data-ne-host`. Canary giữ nguyên ý
 // cũ (khung mặc định phải nhận mọi trang mượn khung chat) nhưng canh theo cơ chế mới, và canh
@@ -97,13 +97,13 @@ check("CANARY: _borrowNoteEditor dò khung bằng dấu khai, không bằng danh
 check("CANARY: mọi trang mượn khung chat đều khai khung trình sửa của mình",
   /id="chatPageEdit" data-ne-host/.test(CON) && /id="wsEdit" data-ne-host/.test(WS)
   && /id="cdEdit" data-ne-host/.test(D("coding.js")));
-// Ở trang Cộng sự, mở file là TẮT HẲN khung chat và trình sửa chiếm trọn khoang giữa (chủ dự
+// Ở trang Trợ lý, mở file là TẮT HẲN khung chat và trình sửa chiếm trọn khoang giữa (chủ dự
 // án chốt 16/09). Khác trang Trò chuyện, nơi hai bên vẫn đứng cạnh nhau: khoang giữa trang
-// Cộng sự đã bị cột danh sách và cột phải ăn mất ~570px, chia đôi thì bên nào cũng hẹp.
+// Trợ lý đã bị cột danh sách và cột phải ăn mất ~570px, chia đôi thì bên nào cũng hẹp.
 const CCSS = fs.readFileSync(path.join(ROOT, "dashboard", "console.css"), "utf8");
-check("khung sửa của trang Cộng sự chỉ hiện khi có file mở",
+check("khung sửa của trang Trợ lý chỉ hiện khi có file mở",
   /\.ws-main\.edit-on > \.ws-edit \{ display: flex; \}/.test(CCSS));
-check("CANARY: không vô hiệu hoá nút phóng to trình sửa ở trang Cộng sự",
+check("CANARY: không vô hiệu hoá nút phóng to trình sửa ở trang Trợ lý",
   /\.ws-edit > \.note-editor:not\(\.ne-full\)/.test(CCSS));
 check("mở file là trình sửa chiếm chỗ khung chat, ở MỌI khổ màn",
   /\.ws-main\.edit-on > \.ws-slot \{ display: none; \}/.test(CCSS));
@@ -114,12 +114,12 @@ check("CANARY: ẩn bằng display:none chứ không gỡ node chat khỏi khung
   && /id="wsSlot"/.test(WS));
 check("trang Trò chuyện vẫn giữ chốt tương ứng",
   /\.chatpage-slot \.transcript\{ flex:1 1 auto; min-height:0;/.test(CON));
-// 0.142.0: tab Thư mục của trang Cộng sự nhường chỗ cho tab Công việc. Cây thư mục chỉ còn ở màn chính và trang Trò
-// chuyện; trang Cộng sự không mượn nó nữa, nhưng vẫn trả về phòng phiên cũ còn giữ.
-check("cột phải trang Cộng sự có tab Công việc thay Thư mục", /data-rtab="cai"/.test(WS) && /data-rtab="viec"/.test(WS)
+// 0.142.0: tab Thư mục của trang Trợ lý nhường chỗ cho tab Công việc. Cây thư mục chỉ còn ở màn chính và trang Trò
+// chuyện; trang Trợ lý không mượn nó nữa, nhưng vẫn trả về phòng phiên cũ còn giữ.
+check("cột phải trang Trợ lý có tab Công việc thay Thư mục", /data-rtab="cai"/.test(WS) && /data-rtab="viec"/.test(WS)
   && !/data-rtab="files"/.test(WS));
-check("trang Cộng sự không còn mượn panel Vault", !/JavisVaultPanel\.borrow\(/.test(WS));
-check("CANARY: rời tab / rời trang Cộng sự đều trả cây Vault về",
+check("trang Trợ lý không còn mượn panel Vault", !/JavisVaultPanel\.borrow\(/.test(WS));
+check("CANARY: rời tab / rời trang Trợ lý đều trả cây Vault về",
   /function traCayThuMuc\(\)[^\n]*JavisVaultPanel\.giveBack\(\)/.test(WS)
   && /function roi\(\)[\s\S]{0,200}traCayThuMuc\(\)/.test(WS));
 check("CANARY: vẽ lại cột phải cũng trả cây về trước khi ghi đè",

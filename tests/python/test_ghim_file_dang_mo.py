@@ -85,7 +85,7 @@ _send = APP.split("function sendMessage(", 1)[1].split("\nfunction ", 1)[0]
 # 0.236.0: the wrap lives in boiNguCanh, shared with a file pasted during a Live call.
 _wrap = APP.split("function boiNguCanh(", 1)[1].split("\nfunction ", 1)[0]
 check("sendMessage wraps the message with boiNguCanh", "outMsg = boiNguCanh(outMsg," in _send)
-check("gửi kèm khối FILE ĐANG MỞ", "[FILE ĐANG MỞ trong trình sửa của Javis: ${pinnedNote.abs}" in _wrap)
+check("gửi kèm khối FILE ĐANG MỞ", "[FILE ĐANG MỞ trong trình sửa của Hana: ${pinnedNote.abs}" in _wrap)
 check("khối ghim đứng TRƯỚC nội dung user gõ (câu của user nối vào cuối)",
       re.search(r"outMsg = `\[FILE ĐANG MỞ[\s\S]{0,900}?\\n\\n\$\{outMsg\}`;", _wrap) is not None)
 check("bong bóng chat vẫn hiện câu GỐC của user, không lẫn khối ghim",
@@ -130,7 +130,7 @@ check("chip ghim trông như bấm được (con trỏ tay + viền nhấn khi r
       ".attach-chip.pinned { cursor: pointer; }" in STYLE
       and ".attach-chip.pinned:hover {" in STYLE
       and ".attach-chip.pinned .chip-edit {" in STYLE)
-check("system prompt dạy Javis xử lý khối FILE ĐANG MỞ",
+check("system prompt dạy Hana xử lý khối FILE ĐANG MỞ",
       "## The open file (the FILE ĐANG MỞ block)" in CLAUDE_MD
       and "write straight into this file" in CLAUDE_MD)
 check("doc Quản lý tệp tin mô tả tính năng ghim",

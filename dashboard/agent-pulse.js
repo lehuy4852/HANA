@@ -1,7 +1,7 @@
 /* Bảng Nhịp chủ động của một trợ lý (T3, 0.156.0; thiết kế 2026-10-15 mục 10, hợp đồng T3 mục 4).
 
    Hai chỗ dùng:
-   - Trang Cộng sự, cột phải của một trợ lý (workspace.js gọi `mount`): mọi ngữ cảnh (chat riêng, từng nhóm).
+   - Trang Trợ lý, cột phải của một trợ lý (workspace.js gọi `mount`): mọi ngữ cảnh (chat riêng, từng nhóm).
    - Dòng thành viên ở ngăn Nhóm (teams.js gọi `mount` với `only: "team:<id>"`): đúng ngữ cảnh của nhóm đó.
 
    Đọc GET /agents/{slug}/pulse; nút Đánh thức, Tạm dừng/Tiếp, Đặt lại nhịp, Quay lại thay đổi, Nhịp nhanh nhất gọi

@@ -194,14 +194,14 @@ check("engine: id chết bị bỏ ngay trong vòng đọc sự kiện",
       (ROOT / "server" / "claude_sdk_engine.py").read_text(encoding="utf-8"))
 check("dashboard: mất mạch thì mồi lại từ kho phiên (cùng cách Codex)",
       "_resume_failed = await _consume_claude(" in MAIN
-      and "Javis đang khôi phục ngữ cảnh từ lịch sử đã lưu" in MAIN)
+      and "Hana đang khôi phục ngữ cảnh từ lịch sử đã lưu" in MAIN)
 check("telegram: mất mạch thì mồi lại", "_rf = await _chay_claude(_cli_prompt)" in MAIN)
 
 # ============================================================
 # 6. Prompt: dặn ghi file vào TRONG vault, link tương đối, đếm file bằng tool
 # ============================================================
 _agentic = main.main_prompt_rendering.render_agentic_paths(
-    str(brain), brain / "agents", brain / "workflows", brain / "Javis/loops", brain / "skills")
+    str(brain), brain / "agents", brain / "workflows", brain / "Hana/loops", brain / "skills")
 check("production nối đúng renderer LỚP AGENTIC dùng chung",
       "base += main_prompt_rendering.render_agentic_paths(root, ag, wf, lp, sk)" in MAIN)
 check("LỚP AGENTIC dặn ghi FILE THƯỜNG vào trong vault bằng đường dẫn tuyệt đối",

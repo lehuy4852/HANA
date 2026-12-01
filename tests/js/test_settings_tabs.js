@@ -9,7 +9,21 @@ const src = fs.readFileSync(path.join(__dirname, "../../dashboard/console.js"), 
 const railCtx = { ICON: {}, GICON: {}, t: k => k };
 vm.createContext(railCtx);
 vm.runInContext(src.slice(src.indexOf("  const RAIL_ITEMS ="), src.indexOf("  // Nhãn nhóm chứa")) + "\nglobalThis.groups = railGroups();", railCtx);
-assert.deepEqual(Array.from(railCtx.groups.find(g => g.foot).items, i => i.id), ["models", "settings", "share", "account"]);  // Models moved under System (owner, 2026-10-28)
+// HANA (01/12/2026): the rail is five standalone rows plus ONE folded "Advanced" group; the pinned System (foot)
+// group is gone. Models still leads the folded group and Settings, Share, Account still close it, in that order.
+const ids = g => Array.from(g.items, i => i.id);
+assert.equal(railCtx.groups.length, 2, "five standalone rows and one folded group, nothing else");
+assert.ok(!railCtx.groups.some(g => g.foot), "no group is pinned to the foot of the rail any more");
+assert.deepEqual(ids(railCtx.groups[0]), ["start", "chat", "workspace", "tasks", "mcp"]);
+assert.ok(railCtx.groups[0].solo, "the top rows are a headerless block");
+const advanced = railCtx.groups[1];
+assert.equal(advanced.label, "nav.group.nang_cao");
+assert.equal(ids(advanced)[0], "models");
+assert.deepEqual(ids(advanced).slice(-3), ["settings", "share", "account"]);
+// The pages behind the AI team tab strip are reached from its tabs, not from the folded group.
+assert.ok(!ids(advanced).some(id => ["teams", "skills", "conversations"].includes(id)), "AI team tabs must not repeat in the folded group");
+const shown = railCtx.groups.flatMap(ids);
+assert.equal(new Set(shown).size, shown.length, "no page is listed twice on the rail");
 assert.ok(!railCtx.groups.flatMap(g => g.items).some(i => ["pet", "usage", "logs", "chatbots"].includes(i.id)),
   "legacy targets must not reappear through the ungrouped-items fallback");
 function fn(name) {

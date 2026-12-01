@@ -27,7 +27,7 @@ def check(name, cond):
 
 
 GH = {"VERSION": "0.64.66\n", "CHANGELOG": None, "loi_version": False}
-DEM = {"changelog": 0}
+DEM = {"changelog": 0, "goi": []}
 
 
 def _changelog(*ver):
@@ -50,6 +50,7 @@ class _FakeClient:
         return False
 
     async def get(self, url, **k):
+        DEM["goi"].append(url)
         if url.endswith("/VERSION"):
             if GH["loi_version"]:
                 raise httpx.ConnectError("mất mạng")
@@ -60,7 +61,7 @@ class _FakeClient:
         return _Resp(404, "")
 
 
-_goc_client, _goc_ver = httpx.AsyncClient, main._read_version
+_goc_client, _goc_ver, _goc_repo = httpx.AsyncClient, main._read_version, main.GITHUB_REPO
 
 
 def dat_lai():
@@ -71,6 +72,23 @@ def dat_lai():
 try:
     httpx.AsyncClient = _FakeClient
     main._read_version = lambda: "0.64.66"
+
+    # ---- 0. Hana fork: mặc định CHƯA đặt nguồn cập nhật (HANA_UPDATE_REPO trống) thì không hỏi ra ngoài ----
+    check("mặc định nguồn cập nhật để trống", os.getenv("HANA_UPDATE_REPO") or _goc_repo == "")
+    main.GITHUB_REPO = ""
+    dat_lai()
+    GH.update({"VERSION": "9.9.9\n", "CHANGELOG": _changelog("9.9.9")})
+    d = asyncio.run(main.version_info())
+    check("chưa đặt nguồn: không gọi địa chỉ nào bên ngoài", DEM["goi"] == [])
+    check("chưa đặt nguồn: không báo bản mới", not d["update_available"] and d["latest"] is None)
+
+    # Từ đây giả lập một kho phát hành, đặt đúng kiểu sản phẩm đọc (HANA_UPDATE_REPO -> main.GITHUB_REPO).
+    main.GITHUB_REPO = "vi-du/hana"
+    dat_lai()
+    asyncio.run(main._latest_remote_version("0.64.66"))
+    check("đã đặt nguồn: VERSION và CHANGELOG hỏi đúng kho đó", set(DEM["goi"]) == {
+        "https://raw.githubusercontent.com/vi-du/hana/main/VERSION",
+        "https://raw.githubusercontent.com/vi-du/hana/main/CHANGELOG.md"})
 
     # ---- 1. Đúng cảnh 27/09: VERSION còn cũ, CHANGELOG đã mới ----
     dat_lai()
@@ -123,7 +141,7 @@ try:
     check("main.py không còn tự đọc VERSION ở chỗ khác ngoài _latest_remote_version",
           src.count("/main/VERSION") == 1)
 finally:
-    httpx.AsyncClient, main._read_version = _goc_client, _goc_ver
+    httpx.AsyncClient, main._read_version, main.GITHUB_REPO = _goc_client, _goc_ver, _goc_repo
 
 if _fails:
     print("\nFAIL:", len(_fails), _fails)

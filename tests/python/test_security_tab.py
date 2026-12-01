@@ -2,14 +2,14 @@
 
     python tests/run.py security_tab      (no network)
 
-A VPS Javis had its username, password and 2FA changed by someone who edited settings.json on the server. The owner
+A VPS Hana had its username, password and 2FA changed by someone who edited settings.json on the server. The owner
 stayed signed in, nothing logged when or from where, and the way back was a Python one-liner in a root terminal.
 This file pins what now exists:
 
 1. Security log: sign-ins (ok, wrong password, wrong code), account changes, with IP and device, never a secret.
 2. Sign-in from a network never seen before is an alert for the owner.
 3. Security tab data (/auth/security): devices signed in, sign out one or all others; browser session only.
-4. settings.json account block edited outside Javis: every session ends, the event is logged and alerted.
+4. settings.json account block edited outside Hana: every session ends, the event is logged and alerted.
 5. JAVIS_RESET_2FA turns 2FA off once per value.
 6. AI engines are refused when a command or a tool call touches a secret file (secret_guard.py).
 7. Hostinger compose: port 7777 listens on 127.0.0.1 once DOMAIN_NAME is set.
@@ -137,7 +137,7 @@ check("username change logged with the old name",
 check("username change is an alert", any(x["event"] == "username_changed" for x in security_log.drain_alerts()))
 
 # ============================================================
-# 4. settings.json edited outside Javis
+# 4. settings.json edited outside Hana
 # ============================================================
 check("a stamp of the account block exists", (c.STATE_DIR / ".auth_stamp.json").is_file())
 check("nothing reported while the file matches", c.auth_guard_check(grace=0) is None)
@@ -163,9 +163,9 @@ c.SETTINGS_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encodi
 check("grace: first sight of a mismatch waits", c.auth_guard_check(grace=0.2) is None)
 time.sleep(0.25)
 check("grace: still mismatched later -> reported", c.auth_guard_check(grace=0.2) is not None)
-# Changes through Javis are never "outside".
+# Changes through Hana are never "outside".
 set_account(pw="matkhau-moi-1", user="owner")
-check("a write through Javis is not an outside edit", c.auth_guard_check(grace=0) is None)
+check("a write through Hana is not an outside edit", c.auth_guard_check(grace=0) is None)
 
 # ============================================================
 # 5. JAVIS_RESET_2FA

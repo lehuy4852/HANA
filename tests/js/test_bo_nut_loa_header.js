@@ -1,4 +1,4 @@
-/* Bỏ nút loa (bật/tắt giọng Javis) - trước ở thanh tiêu đề, nay cả trên thanh nhập.
+/* Bỏ nút loa (bật/tắt giọng Hana) - trước ở thanh tiêu đề, nay cả trên thanh nhập.
 
        node tests/js/test_bo_nut_loa_header.js
 
@@ -7,7 +7,7 @@
    02/09/2026: chủ repo chốt "không cần nút bật tắt loa nữa, chỉ cần mic, bật mic là bật loa".
    Nút thanh nhập (#ttsToggleBar) bỏ nốt; app.js gọi window.JavisTts.set() theo mic.
    01/10/2026 (0.65.19): công tắc trong Cài đặt nhanh (#qsTts) bỏ nốt vì trùng nút mic: bấm mic
-   là gọi Javis (bật loa), cúp máy là tắt. quick-settings.js vẫn phải chịu được khi thiếu nó.
+   là gọi Hana (bật loa), cúp máy là tắt. quick-settings.js vẫn phải chịu được khi thiếu nó.
 
    Bẫy của việc gỡ một element: app.js giữ nó ở một `const` cấp module rồi gọi thẳng
    `ttsToggle.addEventListener(...)` KHÔNG có chốt null. Gỡ nút mà quên dòng đó thì

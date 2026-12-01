@@ -485,7 +485,7 @@ def register(app, deps: ActivationApiDeps):
         except _ERRORS as error:
             return _fail(error)
 
-    # Automatic learning from chat: what Javis changed on its own, and undo.
+    # Automatic learning from chat: what Hana changed on its own, and undo.
     @app.get("/auto-learning")
     async def auto_learning_view(brain: str = "brain"):
         try:

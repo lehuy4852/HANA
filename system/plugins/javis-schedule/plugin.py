@@ -1,11 +1,11 @@
 """Plugin bundled: tool javis_schedule - tạo/liệt kê/huỷ việc định kỳ + nhắc hẹn từ chat.
 
-Trước tool này, chat muốn tạo việc định kỳ phải TỰ GÕ YAML frontmatter vào Javis/loops/<slug>.md,
+Trước tool này, chat muốn tạo việc định kỳ phải TỰ GÕ YAML frontmatter vào Hana/loops/<slug>.md,
 hoặc shell ra curl POST /reminders (reminders.py:17 mô tả đúng đường đó). Tool này gói cả hai kho
 lại sau MỘT tool duy nhất, tự route đúng chỗ theo bản chất lịch:
 
     - Lịch LẶP + BỀN ("120m", "mỗi 2 tiếng", "2h", "90 phút") -> ghi thẳng file
-      <vault_root>/Javis/loops/<slug>.md. Loop VỐN LÀ 1 file .md (self_improve.py) - scheduler
+      <vault_root>/Hana/loops/<slug>.md. Loop VỐN LÀ 1 file .md (self_improve.py) - scheduler
       nền tự đọc thư mục, không cần gọi API nào. KHÔNG dùng POST /loops vì route đó cần đăng
       nhập, plugin (chạy in-process từ mọi engine, kể cả localhost không có session) gọi không
       tới (main.py không liệt /loops vào _AUTH_LOCAL_EXACT).
@@ -201,7 +201,7 @@ def _yaml_scalar(s: str) -> str:
 
 
 def _loops_dir(vault_root: str) -> Path:
-    return Path(vault_root) / "Javis" / "loops"
+    return Path(vault_root) / "Hana" / "loops"
 
 
 _LOOP_MODES = ("suggest", "auto", "full")
@@ -216,7 +216,7 @@ _LOOP_MODE_MAC_DINH = "full"
 def _create_loop_file(vault_root: str, name: str, prompt: str, schedule: str,
                       owner_chat: str = "", brain_name: str = "", mode: str = "", bot_id: str = "",
                       agent: str = "") -> str:
-    """Ghi 1 loop mới vào <vault_root>/Javis/loops/<slug>.md. enabled luôn false (người dùng bật
+    """Ghi 1 loop mới vào <vault_root>/Hana/loops/<slug>.md. enabled luôn false (người dùng bật
     ở trang Việc); mode mặc định full, hạ xuống auto/suggest khi model truyền. Trùng slug (việc đã có) -> báo lỗi rõ, KHÔNG
     ghi đè - self_improve.py lấy định danh loop theo TÊN FILE nên đẻ bản ascii song song sẽ để
     bản gốc vẫn chạy, thành 2 loop làm cùng 1 việc."""
@@ -230,7 +230,7 @@ def _create_loop_file(vault_root: str, name: str, prompt: str, schedule: str,
     d = _loops_dir(vault_root)
     fp = d / f"{slug}.md"
     if fp.exists():
-        return (f"ERROR: đã có việc tên '{name}' (Javis/loops/{slug}.md) - "
+        return (f"ERROR: đã có việc tên '{name}' (Hana/loops/{slug}.md) - "
                  f"sửa nó thay vì tạo bản sao (vd đổi lịch/nội dung của file đó)")
     mode = str(mode or "").strip().lower() or _LOOP_MODE_MAC_DINH
     if mode not in _LOOP_MODES:
@@ -272,13 +272,13 @@ def _create_loop_file(vault_root: str, name: str, prompt: str, schedule: str,
     where = f" trong brain {brain_name}" if brain_name else ""
     ten_mode = {"full": "toàn quyền, tự thao tác ra ngoài", "auto": "chỉ ghi file nháp",
                 "suggest": "chỉ đọc rồi đề xuất"}[mode]
-    return (f"Đã tạo việc lặp '{name}'{where} (Javis/loops/{slug}.md), chạy mỗi {interval} phút, "
+    return (f"Đã tạo việc lặp '{name}'{where} (Hana/loops/{slug}.md), chạy mỗi {interval} phút, "
              f"mức quyền {mode} ({ten_mode}). Đang TẮT (enabled: false): người dùng vào tab Việc "
              f"trong dashboard bấm Bật thì nó mới chạy." + (FULL_LEVEL_NOTE if mode == "full" else ""))
 
 
 def _list_loops(vault_root: str) -> list:
-    """Đọc rút gọn mọi loop trong <vault_root>/Javis/loops. Không import self_improve.py (tránh
+    """Đọc rút gọn mọi loop trong <vault_root>/Hana/loops. Không import self_improve.py (tránh
     kéo theo main.py) - tự đọc frontmatter tối giản, đủ để liệt kê cho model đọc lại."""
     out = []
     if not vault_root:
@@ -319,7 +319,7 @@ def _cancel_loop_file(vault_root: str, slug: str) -> str:
     except Exception:
         return "ERROR: id không hợp lệ"
     if not fp.is_file():
-        return f"ERROR: không thấy việc lặp '{slug}' trong Javis/loops"
+        return f"ERROR: không thấy việc lặp '{slug}' trong Hana/loops"
     try:
         fp.unlink()
     except Exception as e:
@@ -372,7 +372,7 @@ async def _post_reminder(payload: dict, brain_name: str = "") -> str:
     if not data.get("ok"):
         if data.get("can_force"):
             # THIẾU ĐIỀU KIỆN, không phải lỗi cú pháp. Model TUYỆT ĐỐI không được tự vượt rào:
-            # phải nói thiếu gì rồi để user quyết. Đây đúng cái khách phàn nàn - Javis dựng cron
+            # phải nói thiếu gì rồi để user quyết. Đây đúng cái khách phàn nàn - Hana dựng cron
             # "báo qua Telegram" trong khi Telegram còn chưa đấu, rồi im lặng không nói gì.
             return (f"ERROR: {data.get('error')}\n"
                     "→ BÁO LẠI CHO USER đúng thứ còn thiếu ở trên và HỎI: đấu Telegram trước, "
@@ -397,8 +397,8 @@ async def _post_reminder(payload: dict, brain_name: str = "") -> str:
     if data.get("speak"):
         ra += " Kết quả sẽ kèm tin thoại đọc thành tiếng."
     if data.get("call"):
-        ra += (" Tới giờ Javis sẽ GỌI ĐẾN trên trang Javis đang mở: bấm Nghe là vào cuộc gọi và Javis đọc"
-               " kết quả; không mở Javis thì kết quả vẫn tới như tin nhắn thường.")
+        ra += (" Tới giờ Hana sẽ GỌI ĐẾN trên trang Hana đang mở: bấm Nghe là vào cuộc gọi và Hana đọc"
+               " kết quả; không mở Hana thì kết quả vẫn tới như tin nhắn thường.")
     return ra
 
 
@@ -446,7 +446,7 @@ def _turn_origin(vault_root: str) -> tuple:
     """(chat, assistant) of the turn creating the job, read from what the host set, never from the model.
 
     `chat` is `web:<session id>` on a dashboard turn, so the result goes back to the chat that asked. A partner chat
-    never sees the channel block that teaches the model this id, and the job used to land in Javis Core, success and
+    never sees the channel block that teaches the model this id, and the job used to land in Hana Core, success and
     failure alike. With no turn at all (an engine that cannot carry it yet), the running-turn ledger names the chat
     when exactly one chat of this brain is running (same rule as javis_task, 0.64.49). Any other turn (Kanban, a
     chatbot, Telegram) keeps what the model passed. `assistant` is the slug of the Partners-page assistant of that
@@ -492,8 +492,8 @@ def _script_time_payload(schedule: str):
 
 
 async def _create_script_job(vault_root: str, args: dict, name: str, script: str, schedule: str) -> str:
-    """A job that runs a script from Javis/scripts on schedule, no model involved (issue 1563: before, the model had to
-    call POST /reminders by hand). The server checks the file name (only a file in Javis/scripts, no path) on create."""
+    """A job that runs a script from Hana/scripts on schedule, no model involved (issue 1563: before, the model had to
+    call POST /reminders by hand). The server checks the file name (only a file in Hana/scripts, no path) on create."""
     time_payload, err = _script_time_payload(schedule)
     if err:
         return err
@@ -511,7 +511,7 @@ async def _do_create(vault_root: str, args: dict) -> str:
     script = str(args.get("script") or "").strip()
     if script:
         if not name or not schedule:
-            return "ERROR: a script job needs 'name', 'script' (a file name in Javis/scripts) and 'schedule'."
+            return "ERROR: a script job needs 'name', 'script' (a file name in Hana/scripts) and 'schedule'."
         return await _create_script_job(vault_root, args, name, script, schedule)
     if not name or not prompt or not schedule:
         return "ERROR: cần đủ 'name', 'prompt' và 'schedule' để tạo việc."
@@ -686,7 +686,7 @@ async def _do_list(vault_root: str) -> str:
     lines = []
     loops = _list_loops(vault_root)
     if loops:
-        lines.append("Việc LẶP (Javis/loops):")
+        lines.append("Việc LẶP (Hana/loops):")
         for lp in loops:
             trang = "bật" if lp["enabled"] else "tắt"
             lines.append(f"- [{lp['id']}] {lp['name']} - mỗi {lp['interval_min']} phút, "
@@ -747,7 +747,7 @@ def register(ctx) -> None:
         name="javis_schedule",
         description=(
             "Tạo/liệt kê/sửa/huỷ việc chạy ĐỊNH KỲ hoặc NHẮC HẸN ngay từ chat - thay vì tự gõ YAML "
-            "vào Javis/loops hay tự curl POST /reminders. GỌI khi user nói kiểu: 'tạo cho tôi "
+            "vào Hana/loops hay tự curl POST /reminders. GỌI khi user nói kiểu: 'tạo cho tôi "
             "việc mỗi 2 tiếng quét đơn' (op=create, schedule='120m' hoặc 'mỗi 2 tiếng'), '7h "
             "sáng nào cũng nhắc tôi doanh thu' (schedule='0 7 * * *'), '30 phút nữa nhắc tôi "
             "gọi khách' (schedule='30 phút nữa'), 'còn việc gì đang chạy không' (op=list), hoặc "
@@ -756,11 +756,11 @@ def register(ctx) -> None:
             "ĐỦ ĐIỀU KIỆN MỚI TẠO: trước khi op=create, tự hỏi việc này tới giờ chạy có ĐỦ thứ "
             "cần không (nguồn dữ liệu đã đấu chưa, kênh báo kết quả đã có chưa). Thiếu thì NÓI "
             "THẲNG thiếu gì và hỏi user, KHÔNG tạo trước rồi im lặng để nó chạy thất bại mỗi ngày. "
-            "CHỈ GỌI khi user ra lệnh rõ ràng với lịch tự động của Javis; KHÔNG gọi chỉ vì câu có "
+            "CHỈ GỌI khi user ra lệnh rõ ràng với lịch tự động của Hana; KHÔNG gọi chỉ vì câu có "
             "'đặt lịch', booking, tư vấn 1-1, cuộc hẹn, hoặc đang bàn về sản phẩm/UX/marketing. "
             "Trong các trường hợp đó phải trả lời hội thoại bình thường, không op=list/create/cancel. "
             "Tool TỰ CHỌN kho: lịch "
-            "LẶP+BỀN ('120m'/'2h'/'mỗi X tiếng'/'90 phút') ghi file Javis/loops/<slug>.md (sửa "
+            "LẶP+BỀN ('120m'/'2h'/'mỗi X tiếng'/'90 phút') ghi file Hana/loops/<slug>.md (sửa "
             "được trong Obsidian, mặc định TẮT + chỉ-gợi-ý, phải vào tab Việc bật tay); lịch giờ "
             "cố định lặp lại (cron 5 trường '0 7 * * *', macro '@daily') hoặc một lần ('30 phút "
             "nữa', '8h30', '2026-07-20 09:00') vào kho nhắc hẹn có sẵn."
@@ -789,7 +789,7 @@ def register(ctx) -> None:
                                              "'30 phút nữa', '8h30' (qua giờ hôm nay -> tự sang "
                                              "mai), hoặc đủ ngày giờ '2026-07-20 09:00'.")},
                 "script": {"type": "string",
-                           "description": ("op=create: a script FILE NAME in Javis/scripts (e.g. 'check_shop.py'; "
+                           "description": ("op=create: a script FILE NAME in Hana/scripts (e.g. 'check_shop.py'; "
                                            ".py/.sh/.ps1/.js/.bat). With it the job runs that script on schedule "
                                            "and no model at all (cheap, fits a check every minute); 'prompt' is "
                                            "optional; an interval like '1m' is fine, no 5-minute floor.")},
@@ -809,8 +809,8 @@ def register(ctx) -> None:
                 "speak": {"type": "boolean",
                           "description": "true = tới giờ gửi kèm TIN THOẠI đọc kết quả thành tiếng (user muốn nghe)."},
                 "call": {"type": "boolean",
-                         "description": ("true = tới giờ Javis GỌI ĐẾN như cuộc gọi trên trang Javis đang mở, user bấm "
-                                         "Nghe thì Javis đọc kết quả và nói chuyện tiếp (\"7h gọi đọc báo cáo cho anh\").")},
+                         "description": ("true = tới giờ Hana GỌI ĐẾN như cuộc gọi trên trang Hana đang mở, user bấm "
+                                         "Nghe thì Hana đọc kết quả và nói chuyện tiếp (\"7h gọi đọc báo cáo cho anh\").")},
                 "remember_last": {"type": "boolean",
                                   "description": ("true = mỗi lần chạy nhận lại kết quả lần trước (theo dõi, "
                                                   "báo cái mới). Chỉ cho nhắc hẹn tự làm, không cho loop.")},

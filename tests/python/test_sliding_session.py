@@ -3,7 +3,7 @@
     python tests/run.py sliding_session      (no network)
 
 Reported 2026-11-10: chat images stopped loading on the owner's PC tab. The session had been created exactly 30 days
-earlier and expired then however often Javis was used; the browser dropped the cookie at the same moment. The open tab
+earlier and expired then however often Hana was used; the browser dropped the cookie at the same moment. The open tab
 kept chatting over its WebSocket while every HTTP call, images included, got 401.
 
 Contract:

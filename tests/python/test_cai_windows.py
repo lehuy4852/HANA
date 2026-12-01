@@ -2,7 +2,7 @@
 
     python tests/run.py cai_windows
 
-Ba triệu chứng chủ dự án gặp khi nhờ Claude cài Javis trên máy Windows mới (16/09), cả ba đều
+Ba triệu chứng chủ dự án gặp khi nhờ Claude cài Hana trên máy Windows mới (16/09), cả ba đều
 cùng một gốc:
 
   1. Cài xong, mở localhost:7777, đăng nhập thì báo "thiếu CLI".
@@ -11,7 +11,7 @@ cùng một gốc:
   3. Có lúc còn báo thiếu claude-agent-sdk.
 
 Gốc bệnh:
-  - Javis dò binary bằng PATH cộng một danh sách thư mục mà TOÀN BỘ là đường Unix/mac
+  - Hana dò binary bằng PATH cộng một danh sách thư mục mà TOÀN BỘ là đường Unix/mac
     (/opt/homebrew, ~/.npm-global...). Trên Windows danh sách đó vô dụng.
   - PATH trên Windows nằm trong registry và bị mọi installer ghi vào. `setx` CẮT PATH ở 1024
     ký tự, nên một installer khác (đúng như Antigravity) có thể xoá sạch `%APPDATA%\\npm` khỏi
@@ -119,8 +119,8 @@ check("cả bốn CLI đều có cửa thoát bằng biến môi trường",
 # ============================================================
 _cau = cc.cau_thieu_cli("claude", "Claude")
 check("câu báo có lệnh cài cụ thể", "npm install -g @anthropic-ai/claude-code" in _cau)
-check("câu báo nhắc KHỞI ĐỘNG LẠI JAVIS (tiến trình giữ PATH cũ)",
-      "KHỞI ĐỘNG LẠI JAVIS" in _cau)
+check("câu báo nhắc KHỞI ĐỘNG LẠI HANA (tiến trình giữ PATH cũ)",
+      "KHỞI ĐỘNG LẠI HANA" in _cau)
 check("câu báo giữ nguyên cụm cũ để người quen vẫn nhận ra", _cau.startswith("Claude CLI chưa cài"))
 for _t, _l in (("codex", "npm install -g @openai/codex"),
                ("agy", "antigravity.google/cli/install"),
@@ -171,12 +171,12 @@ check("bản nhớ bị .gitignore che (STATE_DIR mặc định là server/)", _
 readme = (ROOT / "docs" / "i18n" / "vi" / "README.md").read_text(encoding="utf-8")
 readme_en = (ROOT / "README.md").read_text(encoding="utf-8")
 check("README nói một lệnh cài hết cho Windows", "install.ps1" in readme)
-check("README nhắc phải khởi động lại Javis khi cài thêm CLI",
+check("README nhắc phải khởi động lại Hana khi cài thêm CLI",
       "khởi động lại javis" in readme.lower())
 check("README không còn mời Gemini CLI (đã gỡ ở 0.50.0)", "Gemini CLI" not in readme)
 # Từ 0.66.0 README.md gốc là tiếng Anh: ba điều trên phải đúng ở cả bản đó.
 check("README (en) nói một lệnh cài hết cho Windows", "install.ps1" in readme_en)
-check("README (en) nhắc phải khởi động lại Javis khi cài thêm CLI", "restart javis" in readme_en.lower())
+check("README (en) nhắc phải khởi động lại Hana khi cài thêm CLI", "restart javis" in readme_en.lower())
 check("README (en) không mời Gemini CLI", "Gemini CLI" not in readme_en)
 
 if _fails:

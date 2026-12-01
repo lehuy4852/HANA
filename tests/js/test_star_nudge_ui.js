@@ -1,25 +1,25 @@
-/* Thẻ mời tặng sao GitHub (0.324.0): được gọi ở đúng khoảnh khắc, vẽ đúng thứ người dùng cần.
+/* Thẻ mời tặng sao GitHub đã GỠ khỏi Hana: dashboard không còn nạp, không còn lối vào nào.
 
        node tests/js/test_star_nudge_ui.js
 
-   Chủ repo 25/10/2026: mời ở khoảnh khắc vui (lần đầu thả tim là dễ nhất), viết cho người không
-   biết GitHub, hình minh hoạ trực quan, linh vật là ngôi sao của logo Javis, số sao không viết
-   cứng. Test này canh các dây nối dễ đứt im lặng: sửa chat-reactions.js hay app.js mà quên sự
-   kiện thì thẻ không bao giờ hiện, và không ai thấy lỗi. */
+   Bản gốc (0.324.0) mời người dùng tặng sao cho repo GitHub của tác giả gốc ở các khoảnh khắc vui (thả tim, việc
+   nền xong, cột mốc), có nút "Tặng sao" ở chân thanh bên và dòng "by ... Foundation" trỏ về trang của tác giả.
+   Hana là bản fork dùng riêng, không có repo công khai nào để tặng sao, nên tính năng bị gỡ có chủ đích:
+   dashboard/star-nudge.js và star-nudge.css đã xoá, index.html không còn nạp chúng.
+
+   Test cũ canh "thẻ hiện đúng lúc". Test này canh điều ngược lại, và canh luôn chỗ dễ vỡ im lặng nhất khi gỡ một
+   module: những chỗ CÒN gọi window.JavisStar (app.js, console.js) phải tự kiểm module có mặt hay không, không thì
+   trang Cập nhật hay lượt chat vỡ vì gọi vào thứ không tồn tại. */
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
+const DASH = path.join(ROOT, "dashboard");
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const SN = rd("dashboard/star-nudge.js");
-const CSS = rd("dashboard/star-nudge.css");
-const CR = rd("dashboard/chat-reactions.js");
-const APP = fs.readFileSync(path.join(ROOT, "dashboard/app.js")).toString("utf8");
-const CON = rd("dashboard/console.js");
 const IDX = rd("dashboard/index.html");
-const LOGO = rd("dashboard/logo.svg");
-const VI = JSON.parse(rd("dashboard/i18n/vi.json"));
-const EN = JSON.parse(rd("dashboard/i18n/en.json"));
+// Thẻ thật, không tính chú thích: một dòng chú thích cũ còn nhắc tên file thì không nạp gì cả.
+const IDX_THE = IDX.replace(/<!--[\s\S]*?-->/g, "");
+const JS = fs.readdirSync(DASH).filter((f) => f.endsWith(".js")).map((f) => ({ ten: f, src: rd("dashboard/" + f) }));
 
 const fails = [];
 const check = (ten, ok, them) => {
@@ -27,57 +27,45 @@ const check = (ten, ok, them) => {
   if (!ok) fails.push(ten);
 };
 
-// 1. Dây nối các khoảnh khắc vui
-check("thả tim/like thành công phát javis:react-positive",
-  /rv === "love" \|\| rv === "like"[\s\S]{0,160}javis:react-positive/.test(CR));
-check("star-nudge nghe sự kiện thả tim", /addEventListener\("javis:react-positive", function \(\) \{ moment\("heart"\); \}\)/.test(SN));
-check("app.js: việc nền trả kết quả là một khoảnh khắc", /data\.type === "inbox"[\s\S]{0,600}JavisStar\.moment\("work"\)/.test(APP));
-check("app.js: lượt làm từ 3 bước trở lên là một khoảnh khắc", /t\.buoc\.so\) \|\| 0\) >= 3[\s\S]{0,40}JavisStar\.moment\("work"\)/.test(APP));
-check("mở app thì hỏi server có cột mốc / bản mới không", /moment\("load"\)/.test(SN));
-check("trang Cập nhật có thẻ Ủng hộ Javis", /JavisStar\.theUngHo\(\)/.test(CON) && /\.sn-ho \.sn-go/.test(CON));
-check("nút Tặng sao ở góc trái", /querySelector\("\.rail-foot"\)/.test(SN) && /rf-star/.test(CSS));
-// Chủ repo 25/10: nhét nút vào cột phiên bản thì "Give a star" gãy làm hai dòng. Nút là hàng riêng,
-// trải hết bề ngang, chữ một dòng; thanh thu gọn chỉ còn ngôi sao.
-check("nút Tặng sao là hàng riêng, không nằm trong cột phiên bản",
-  !/rf-meta[\s\S]{0,80}appendChild\(b\)/.test(SN) && /\.rail-foot \{ flex-wrap: wrap; \}/.test(CSS) &&
-  /\.rail-foot \.rf-star \{[^}]*flex: 1 0 100%/.test(CSS));
-check("chữ nút một dòng", /\.rail-foot \.rf-star \{[^}]*white-space: nowrap/.test(CSS));
-check("thanh thu gọn: chỉ còn ngôi sao", /\.rail\.collapsed \.rail-foot \.rf-star-chu \{ display: none; \}/.test(CSS));
-check("index nạp css và js", /\/static\/star-nudge\.css\?v=\d+/.test(IDX) && /\/static\/star-nudge\.js\?v=\d+/.test(IDX));
+// 1. File của tính năng không còn
+check("đọc được các file .js của dashboard (" + JS.length + ")", JS.length > 50);
+["star-nudge.js", "star-nudge.css"].forEach((f) => {
+  check("dashboard/" + f + " đã xoá", !fs.existsSync(path.join(DASH, f)));
+});
 
-// 2. Không làm phiền
-check("không bung khi đang gõ dở hay tab đang ẩn", /function dangBan\(\)/.test(SN) && /document\.hidden/.test(SN));
-check("server bảo chưa thì nghỉ hỏi một lúc", /NGHI_HOI = 30 \* 60 \* 1000/.test(SN));
-check("bốn lựa chọn đều ghi về server", ["later", "never", "done", "dismiss"].every((a) => SN.includes('"' + a + '"')));
+// 2. index.html không nạp, không có lối vào
+check("index.html không còn thẻ nào nạp star-nudge", !/star-nudge/.test(IDX_THE));
+check("index.html không còn dòng tác giả 'by ... Foundation' ở chân thanh bên",
+  !/rf-author/.test(IDX_THE) && !/by (Javis|Hana) Foundation/i.test(IDX_THE));
+check("index.html không còn link về trang hay repo của tác giả gốc", !/javisos\.com|blogminhquy/i.test(IDX_THE));
+check("index.html không viết sẵn nút Tặng sao", !/rf-star|Tặng sao|Give a star/i.test(IDX_THE));
 
-// 3. Viết cho người không biết GitHub
-check("có hình minh hoạ nút Star, bản máy tính và bản điện thoại", /function minhHoa\(/.test(SN) && /sn-gh-dt/.test(SN));
-check("bước đăng nhập nhắc Continue with Google", /Continue with Google/.test(VI["star.step3"]) && /Continue with Google/.test(EN["star.step3"]));
-check("bước 2 nói đúng vị trí theo thiết bị", /dt \? "star\.step2_dt" : "star\.step2"/.test(SN));
-check("số sao đọc từ server, không viết cứng", /phanSo\(d\.count\)/.test(SN) && !/\b286\b/.test(SN));
+// 3. Không file nào còn dựng module hay nút của nó
+const dinhNghia = JS.filter((f) => /window\.JavisStar\s*=/.test(f.src)).map((f) => f.ten);
+check("không file nào còn định nghĩa window.JavisStar", dinhNghia.length === 0, dinhNghia.join(", "));
+// Nút "Tặng sao" từng được star-nudge.js gắn class rf-star rồi nhét vào .rail-foot. install-nudge.js chỉ HỎI
+// .rf-star để đứng phía trên nó (querySelector trả null thì insertBefore thành thêm vào cuối), nên được tha.
+const dungNut = JS.filter((f) => /rf-star/.test(f.src.replace(/querySelector\("\.rf-star"\)/g, ""))).map((f) => f.ten);
+check("không file nào còn dựng nút Tặng sao (rf-star)", dungNut.length === 0, dungNut.join(", "));
+// Chuỗi star.* còn nằm trong từ điển (không ai đọc tới). Điều phải canh là không file nào còn GỌI chúng,
+// vì gọi là chữ "Tặng sao" hiện lại trên giao diện.
+const dungChu = JS.filter((f) => /["'`]star\.[a-z0-9_]+["'`]/.test(f.src)).map((f) => f.ten);
+check("không file nào còn gọi khoá chữ star.*", dungChu.length === 0, dungChu.join(", "));
+const goiServer = JS.filter((f) => /fetch\([^)]*star-nudge/.test(f.src)).map((f) => f.ten);
+check("không file nào còn gọi route /star-nudge của server", goiServer.length === 0, goiServer.join(", "));
 
-// 4. Linh vật là ngôi sao của logo Javis
-const saoLogo = (LOGO.match(/<path d="(M145 81[^"]+)"/) || [])[1];
-const saoThe = (SN.match(/var SAO_JAVIS = ([\s\S]*?);\n/) || [])[1];
-const noiChuoi = saoThe ? saoThe.replace(/"\s*\+\s*"/g, "").replace(/^"|"$/g, "").trim() : "";
-check("đường hình sao trùng logo.svg", !!saoLogo && noiChuoi === saoLogo, noiChuoi.slice(0, 40));
-check("màu thân và viền của logo", /fill: #FD6100/.test(CSS) && /stroke: #FBBA9C/.test(CSS));
-
-// 5. Chữ đủ to cho điện thoại, có chừa cho người tắt chuyển động
-const nho = [...CSS.matchAll(/\.sn-[a-z-]+[^{]*\{[^}]*font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g)]
-  .filter((m) => !/sn-gh/.test(m[0]) && Number(m[1]) < 16).map((m) => m[0].split("{")[0].trim());
-check("chữ trong thẻ từ 16px (trừ hình minh hoạ GitHub)", nho.length === 0, nho.join(", "));
-check("tôn trọng prefers-reduced-motion", /prefers-reduced-motion: reduce/.test(CSS));
-
-// 6. Từ điển
-const ks = Object.keys(VI).filter((k) => k.startsWith("star."));
-check("vi và en cùng bộ khoá star.*", ks.length > 20 && ks.every((k) => k in EN) &&
-  Object.keys(EN).filter((k) => k.startsWith("star.")).every((k) => k in VI));
-const dung = [...SN.matchAll(/t\("(star\.[a-z0-9_]+)"/g)].map((m) => m[1]);
-const thieu = dung.filter((k) => !(k in VI));
-check("mọi khoá dùng trong JS đều có trong từ điển", thieu.length === 0, thieu.join(", "));
-["d30", "d100", "d365", "d730", "d1095"].forEach((k) => check("có nhãn kỷ niệm star." + k, ("star." + k) in VI));
-["heart", "work", "update", "manual"].forEach((k) => check("có lời chào star.hi_" + k, ("star.hi_" + k) in VI));
+// 4. Chỗ còn nhắc tới JavisStar phải tự đỡ được việc module vắng mặt
+const DO = /window\.JavisStar \?|if \(window\.JavisStar\)|&& window\.JavisStar\)|if \(_snGo\)/;
+const hoGoi = [];
+JS.forEach((f) => f.src.split("\n").forEach((dong, i) => {
+  if (/JavisStar\./.test(dong) && !/^\s*(\/\/|\*)/.test(dong) && !DO.test(dong)) hoGoi.push(f.ten + ":" + (i + 1));
+}));
+check("mọi chỗ còn gọi JavisStar đều kiểm module có mặt trước", hoGoi.length === 0, hoGoi.join(", "));
+// _snGo là nút trong thẻ "Ủng hộ" do JavisStar.theUngHo() vẽ; không có module thì thẻ rỗng và nút là null.
+const CON = rd("dashboard/console.js");
+check("trang Cập nhật: không có module thì không vẽ thẻ Ủng hộ",
+  /\$\{window\.JavisStar \? window\.JavisStar\.theUngHo\(\) : ""\}/.test(CON)
+  && /const _snGo = el\.querySelector\("\.sn-ho \.sn-go"\);\s*\n\s*if \(_snGo\) _snGo\.onclick/.test(CON));
 
 if (fails.length) { console.log("\n" + fails.length + " FAIL"); process.exit(1); }
 console.log("\nOK");

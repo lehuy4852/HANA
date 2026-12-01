@@ -112,7 +112,7 @@ const UA_CHROME = "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/128.0
       gui.length === 1 && gui[0] === "xem doanh thu tuần này", JSON.stringify(gui));
   }
 
-  // ---- 4. Mic bị tạm ngừng vì Javis đọc: bỏ cả chữ tạm, không gửi ----
+  // ---- 4. Mic bị tạm ngừng vì Hana đọc: bỏ cả chữ tạm, không gửi ----
   {
     const { SRGia, d } = nhanDangGia();
     const JavisVoice = napVoice(SRGia, UA_IPHONE);

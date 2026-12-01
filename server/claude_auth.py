@@ -2,14 +2,14 @@
 
 Vì sao có module này
 --------------------
-Trước 0.26.17, Javis TỰ ĐỌC access token OAuth mà Claude Code lưu trong
+Trước 0.26.17, Hana TỰ ĐỌC access token OAuth mà Claude Code lưu trong
 `~/.claude/.credentials.json` rồi gửi thẳng `Authorization: Bearer <token>` tới
 `api.anthropic.com/v1/messages`. Anthropic cấm đúng việc đó: token của gói Free/Pro/Max chỉ
 được dùng trong Claude Code và Claude.ai, và họ chặn hẳn các harness bên thứ ba từ 04/04/2026.
 Cách phát hiện của họ dựa vào dấu vân tay request (thiếu telemetry/heartbeat mà CLI chính chủ
-mới phát) - mà request Javis tự dựng thì không có gì trong số đó. Đường ấy đã được gỡ.
+mới phát) - mà request Hana tự dựng thì không có gì trong số đó. Đường ấy đã được gỡ.
 
-Nay Javis KHÔNG bao giờ đọc token của ai. Nó chạy binary `claude` (qua claude-agent-sdk) và
+Nay Hana KHÔNG bao giờ đọc token của ai. Nó chạy binary `claude` (qua claude-agent-sdk) và
 để chính sản phẩm của Anthropic lo phần đăng nhập. Còn lại đúng hai lựa chọn, người dùng tự
 chọn ở trang Models, và CẢ HAI giữ nguyên vẹn năng lực (Bash, WebFetch, MCP, nối phiên cũ):
 
@@ -23,9 +23,9 @@ chọn ở trang Models, và CẢ HAI giữ nguyên vẹn năng lực (Bash, Web
   `claude setup-token`, handed to `claude` as CLAUDE_CODE_OAUTH_TOKEN. Owner's report that day: the
   plan's sign-in "reached its time limit and cannot be renewed" and every bot and job stopped. A
   setup-token is Anthropic's own answer for unattended runs (Claude Code names it in that very error).
-  Javis still never reads the CLI's login: the owner gives this token to Javis on purpose.
+  Hana still never reads the CLI's login: the owner gives this token to Hana on purpose.
 
-Javis cố ý KHÔNG tắt cứng đường subscription: chủ máy được quyền tự cân rủi ro. Việc của
+Hana cố ý KHÔNG tắt cứng đường subscription: chủ máy được quyền tự cân rủi ro. Việc của
 module này là bảo đảm họ cân nó khi đã BIẾT, chứ không phải vì không ai nói.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ API_KEY = "api_key"
 TOKEN = "token"
 MODES = (SUBSCRIPTION, TOKEN, API_KEY)
 
-# A token from `claude setup-token` lives one year (the CLI says so when it makes one). Javis cannot read the date out of
+# A token from `claude setup-token` lives one year (the CLI says so when it makes one). Hana cannot read the date out of
 # the token, so it counts from the day the token was saved.
 TOKEN_DAYS = 365
 TOKEN_ENV = "CLAUDE_CODE_OAUTH_TOKEN"
@@ -47,14 +47,14 @@ _TOKEN_PREFIX = "sk-ant-oat01-"
 
 # Nguyên văn dán ở trang Models và trả kèm khi đặt việc nền chạy bằng gói subscription.
 # Đừng rút gọn: người đọc cần đủ ba thứ - phạm vi gói, cái gì có thể làm mình giống bot, và lối ra.
-# 0.352.0 (chủ repo): giọng nhẹ nhàng, nói đúng mức rủi ro. Có nguy cơ, nhưng Javis chưa ghi nhận
+# 0.352.0 (chủ repo): giọng nhẹ nhàng, nói đúng mức rủi ro. Có nguy cơ, nhưng Hana chưa ghi nhận
 # trường hợp nào bị khoá; gặp thì báo nhà phát triển để mọi người cùng biết.
 CANH_BAO_SUBSCRIPTION = (
     "Gói Claude Pro/Ultra được Anthropic tính cho việc dùng cá nhân thông thường của Claude Code. "
     "Chạy nền liên tục (loop, nhắc hẹn, việc Kanban, chatbot), chạy trên VPS, hoặc nhiều người "
     "dùng chung một tài khoản nằm ngoài phạm vi đó nên có nguy cơ bị khoá tài khoản, dù tới nay "
-    "Javis chưa ghi nhận trường hợp nào. Nếu bạn gặp, hãy báo cho nhà phát triển qua mục Issues "
-    "trên GitHub của Javis. Muốn chạy nền yên tâm hơn thì đổi sang API key ở trang Models, hoặc "
+    "Hana chưa ghi nhận trường hợp nào. Nếu bạn gặp, hãy báo cho nhà phát triển qua mục Issues "
+    "trên GitHub của Hana. Muốn chạy nền yên tâm hơn thì đổi sang API key ở trang Models, hoặc "
     "trỏ 'model việc nền' sang một provider khác."
 )
 
@@ -62,16 +62,16 @@ CANH_BAO_SUBSCRIPTION_EN = (
     "Anthropic counts a Claude Pro/Ultra plan for ordinary personal use of Claude Code. "
     "Continuous background runs (loops, reminders, Kanban work, chatbots), running on a VPS, "
     "or several people sharing one account fall outside that, so there is a risk of the account "
-    "being locked, although Javis has no reported case so far. If it happens to you, please tell "
-    "the developer through Issues on Javis's GitHub. For more peace of mind, switch to an API key "
+    "being locked, although Hana has no reported case so far. If it happens to you, please tell "
+    "the developer through Issues on Hana's GitHub. For more peace of mind, switch to an API key "
     "on the Models page, or point the 'background model' at another provider."
 )
 
 # Câu ngắn cho chỗ chật (badge, tooltip, dòng trạng thái).
-CANH_BAO_NGAN = ("Chạy nền bằng gói subscription có nguy cơ bị khoá tài khoản, dù Javis chưa ghi nhận "
+CANH_BAO_NGAN = ("Chạy nền bằng gói subscription có nguy cơ bị khoá tài khoản, dù Hana chưa ghi nhận "
                  "trường hợp nào. Dùng API key cho việc nền là yên tâm nhất.")
 CANH_BAO_NGAN_EN = ("Running background work on a subscription plan carries a risk of the account being "
-                    "locked, though Javis has no reported case so far. An API key is the safest choice.")
+                    "locked, though Hana has no reported case so far. An API key is the safest choice.")
 
 
 def che_do(settings: dict = None) -> str:

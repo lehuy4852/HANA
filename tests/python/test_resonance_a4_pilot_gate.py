@@ -404,8 +404,8 @@ with tempfile.TemporaryDirectory(prefix="a4-pilot-gate-r3-") as td:
 RSID, RGID = "aa2c8660c01540a2b2e78487c4e3173d", "g_8163e17553dc"
 T1, T2 = f"turn:msg:{RSID}:1", f"turn:msg:{RSID}:4"
 REAL_CARDS = [  # (id tin, khoá, revision, câu)
-    (3, T1, 1, "Javis đã lập mục tiêu từ việc này."),
-    (6, T2, 2, "Javis đã cập nhật cách hiểu mục tiêu."),
+    (3, T1, 1, "Hana đã lập mục tiêu từ việc này."),
+    (6, T2, 2, "Hana đã cập nhật cách hiểu mục tiêu."),
     (7, "outbox:3", 2, "Đã xong phần kiểm được của mục tiêu: ..."),
 ]
 REAL_OUTBOX = [(1, "goal.created", 1), (2, "goal.revised", 2), (3, "goal.waiting_human", 2)]

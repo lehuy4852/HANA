@@ -30,7 +30,7 @@ check("no plan name: the brand alone, never a guess", L.whoText("agy", "") === "
 check("each brain has its own empty-state line", ["claude", "codex", "grok", "agy"].every(b => vi[L.NONE_KEY[b]] && en[L.NONE_KEY[b]]));
 check("the popover asks for plan names, the ring after each turn does not", src.indexOf('"?goi=1"') !== -1 && /refresh\(true, true\)/.test(src));
 ["anthropic-api", "openai", "openrouter", "gemini", "groq", "deepseek", "ollama"].forEach(p =>
-  check(p + " has no ring (no plan meter Javis can read)", L.brainOf(p, {}) === ""));
+  check(p + " has no ring (no plan meter Hana can read)", L.brainOf(p, {}) === ""));
 
 check("under 50% is green", L.level(49) === "ok");
 check("50% turns amber", L.level(50) === "warn");

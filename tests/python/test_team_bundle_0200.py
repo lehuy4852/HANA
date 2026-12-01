@@ -60,7 +60,7 @@ check("preview lists members and skills", pv["ok"] and pv["members"] == ["lan", 
 check("plain bundle is not a team", tb.read_team_entry(zip_bytes) is None and not tb.preview(zip_bytes)["ok"])
 check("garbage is not a team", tb.read_team_entry(b"not a zip") is None)
 
-# An old Javis imports the same file as a plain bundle: the extra entry is ignored.
+# An old Hana imports the same file as a plain bundle: the extra entry is ignored.
 dst = Path(tempfile.mkdtemp(prefix="javis-teamdst-"))
 (dst / "agents").mkdir()
 (dst / "agents" / "minh.md").write_text("---\nname: Minh (mine)\n---\n", encoding="utf-8")

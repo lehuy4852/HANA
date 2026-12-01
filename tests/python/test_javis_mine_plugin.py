@@ -81,11 +81,11 @@ check("an ambiguous name asks back and ticks nothing", "HỎI LẠI" in out
       and not any(t.get("done_dates") for t in feat.load(str(VAULT))["tasks"]), out)
 out = asyncio.run(h({"op": "check", "name": "doc sach"}, ctx))
 read = next(t for t in feat.load(str(VAULT))["tasks"] if t["title"] == "Đọc sách 30 phút")
-check("a unique name (no diacritics) ticks the habit today, by Javis", out.startswith("OK") and read["done_dates"].get(today, {}).get("by") == "javis", out)
+check("a unique name (no diacritics) ticks the habit today, by Hana", out.startswith("OK") and read["done_dates"].get(today, {}).get("by") == "javis", out)
 check("the answer reports the streak", "Chuỗi giữ lửa: 1" in out, out)
 out = asyncio.run(h({"op": "check", "name": "chị Lan"}, ctx))
 lan = next(t for t in feat.load(str(VAULT))["tasks"] if t["title"].startswith("Gọi chị Lan"))
-check("a one-off task is marked done by Javis", out.startswith("OK") and lan["status"] == "done" and lan.get("done_by") == "javis", out)
+check("a one-off task is marked done by Hana", out.startswith("OK") and lan["status"] == "done" and lan.get("done_by") == "javis", out)
 check("an unknown name says so", "Không thấy" in asyncio.run(h({"op": "check", "name": "zzzz"}, ctx)))
 
 ctx2 = plugins_host.PluginContext("javis-mine", "bundled", ROOT / "system/plugins/javis-mine", "")

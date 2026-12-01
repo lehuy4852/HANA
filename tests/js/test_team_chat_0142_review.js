@@ -100,12 +100,12 @@ const team = { team_id: "tm1", leader_key: "ag_lan", creator: { kind: "owner", y
   members: [{ agent_key: "ag_lan", slug: "lan", name: "Lan", status: "active", role: "leader" },
     { agent_key: "ag_m", slug: "m", name: "Minh", status: "active", role: "member" }] };
 // 17/11/2026 (owner): "chữ điều phối đổi thành phó nhóm và người tạo ra nhóm mặc định là trưởng nhóm".
-check("đầu nhóm: 'Bạn + 2 cộng sự · Phó nhóm Lan'", TM.headLine(team) === "Bạn + 2 cộng sự · Phó nhóm Lan", TM.headLine(team));
+check("đầu nhóm: 'Bạn + 2 trợ lý · Phó nhóm Lan'", TM.headLine(team) === "Bạn + 2 trợ lý · Phó nhóm Lan", TM.headLine(team));
 check("chưa có điều phối: nói rõ", TM.headLine(Object.assign({}, team, { leader_key: null })).includes(vi["teams.no_leader_short"]));
 const mh = TM.membersHtml(team, [], null);
 check("ngăn Nhóm: dòng Bạn (tên đăng nhập do server cấp) · Người tạo nhóm/quản lý, đứng đầu", mh.indexOf("Bạn (minhquy)") >= 0 &&
   mh.indexOf("Bạn (minhquy)") < mh.indexOf("Lan") && mh.includes(vi["teams.pick.you_role"]), mh.slice(0, 300));
-check("vai trong nhóm: cộng sự dẫn nhóm là 'phó nhóm', không còn chữ 'điều phối'; 'trưởng nhóm' chỉ để gọi bạn",
+check("vai trong nhóm: trợ lý dẫn nhóm là 'phó nhóm', không còn chữ 'điều phối'; 'trưởng nhóm' chỉ để gọi bạn",
   Object.keys(vi).filter((k) => k.indexOf("teams.") === 0 && /điều phối/i.test(vi[k])).length === 0 &&
   Object.keys(en).filter((k) => k.indexOf("teams.") === 0 && /coordinat/i.test(en[k])).length === 0 &&
   Object.keys(vi).filter((k) => k.indexOf("teams.") === 0 && /trưởng nhóm/i.test(vi[k])).sort().join() === "teams.lead_badge,teams.pick.owner_badge");
@@ -197,7 +197,7 @@ check("hộp chọn không bị cuộn cả khung khi focus lại ô tick",
   /\.tmp-row \{ position: relative;/.test(consoleCss) && /\.tmp-dialog \{[^}]*overflow: hidden; overflow: clip;/.test(consoleCss));
 check("ghi chú cho chủ đọc không bị lọc (chỉ lọc mã như daily_cap)", teamsJs.includes("return !/^[a-z_]+$/.test(n);"));
 const consoleJs = fs.readFileSync(path.join(ROOT, "dashboard", "console.js"), "utf8");
-check("Vị trí file ở trang Cộng sự: mở trang Tệp tin (không còn tab Thư mục)",
+check("Vị trí file ở trang Trợ lý: mở trang Tệp tin (không còn tab Thư mục)",
   /if \(workspace\) \{[\s\S]{0,300}window\.JavisNav\.go\("files"\)/.test(consoleJs) && !/\[data-rtab="files"\]'\)\?\.click\(\)/.test(consoleJs));
 
 // ───────────── i18n đủ hai thứ tiếng ─────────────

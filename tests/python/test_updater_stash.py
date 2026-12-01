@@ -25,7 +25,7 @@ def git(repo, *args):
 with tempfile.TemporaryDirectory(prefix="javis-updater-stash-") as temp:
     repo = Path(temp)
     git(repo, "init")
-    git(repo, "config", "user.name", "Javis Test")
+    git(repo, "config", "user.name", "Hana Test")
     git(repo, "config", "user.email", "javis-test@example.invalid")
     target = repo / "config.txt"
     target.write_text("base\n", encoding="utf-8")

@@ -3,7 +3,7 @@
     python tests/run.py node_security      (no network)
 
 Node.js security release of 2026-10-21 (CVE-2026-111497 Brotli RCE and 9 more) fixed 22.23.4,
-24.22.1 and 26.12.1. Javis runs Claude Code, Codex and npx MCP servers on the machine's Node.js,
+24.22.1 and 26.12.1. Hana runs Claude Code, Codex and npx MCP servers on the machine's Node.js,
 so three places carry that floor: the Docker image pin, install.sh and server/node_security.py.
 This test keeps them in step and checks the News item only appears on an unpatched machine.
 """
@@ -54,7 +54,7 @@ check("notice id is scoped under the advisory id",
 check("notice links the official advisory", (item or {}).get("cta", {}).get("url") == ns.ADVISORY_URL)
 check("Windows notice says how to upgrade with winget", "winget" in (item or {}).get("body", ""))
 docker_item = ns.notice((20, 18, 0), "docker")
-check("Docker notice says to update Javis, not Node.js by hand",
+check("Docker notice says to update Hana, not Node.js by hand",
       "update.sh" in (docker_item or {}).get("body", ""), docker_item)
 _dash = re.compile("[–—]")
 for mode in ("docker", "windows", "native"):
@@ -76,7 +76,15 @@ check("install.sh node_floor matches node_security.PATCHED", floors == want, (fl
 
 ann = json.loads((ROOT / "ANNOUNCEMENTS.json").read_text(encoding="utf-8"))
 ids = [a.get("id") for a in ann.get("announcements", [])]
-check("ANNOUNCEMENTS.json carries the broadcast for older installs", ns.ADVISORY_ID in ids, ids)
+# Hana fork: the broadcast existed for installs older than this check (they only read the announcements file). Hana
+# starts at 1.0.0 with node_security built in, and its ANNOUNCEMENTS.json ships empty, so there is no broadcast to carry.
+# What still matters is checked below with a fixture: a broadcast, if one is ever published, gives way to the
+# machine's own result.
+check("ANNOUNCEMENTS.json ships empty: every Hana install has the machine-specific check instead", ids == [], ids)
+_BROADCAST = json.dumps({"announcements": [{"id": ns.ADVISORY_ID, "kind": "security", "priority": "high",
+                                            "title": "Node.js security releases", "summary": "Update Node.js."}]})
+check("the fixture broadcast is a valid announcement",
+      [a["id"] for a in __import__("main")._parse_announcements(_BROADCAST)] == [ns.ADVISORY_ID])
 
 # --- the feed replaces the broadcast with the machine's own result ------------------------------
 import main  # noqa: E402
@@ -87,7 +95,7 @@ async def _feed(version):
         return {"releases": [], "latest": "0", "current": "0"}
 
     async def fake_announcements():
-        broadcast = main._parse_announcements((ROOT / "ANNOUNCEMENTS.json").read_text(encoding="utf-8"))
+        broadcast = main._parse_announcements(_BROADCAST)
         return broadcast, None
 
     old = (main.changelog_index, main._load_community_announcements, ns.node_version)

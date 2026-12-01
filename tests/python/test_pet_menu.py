@@ -42,7 +42,7 @@ def post(items, rev):
 
 # ═════ never customised ═════
 m = get()
-check("a Javis that never saved a menu shows the default six", m["state"] == "default" and m["items"] == D and m["rev"] == 0, m)
+check("a Hana that never saved a menu shows the default six", m["state"] == "default" and m["items"] == D and m["rev"] == 0, m)
 check("the default is the menu the pet always had, in that order", D == ["chat", "agent", "workflow", "mic", "pet", "teams"])
 
 # ═════ add + reorder ═════
@@ -103,12 +103,12 @@ cfg[pet_menu.SETTINGS_KEY]["items"][0].pop("hidden")
 main.cfgmod.write_settings(cfg)
 check("and fixing it brings the menu back", get()["state"] == "custom")
 
-# ═════ an id a later Javis removed ═════
+# ═════ an id a later Hana removed ═════
 cfg = main.cfgmod.read_settings()
 cfg[pet_menu.SETTINGS_KEY]["items"].insert(1, {"actionId": "old-feature"})
 main.cfgmod.write_settings(cfg)
 m = get()
-check("an id this Javis no longer knows is kept, not lost", "old-feature" in m["items"] and m["state"] == "custom", m)
+check("an id this Hana no longer knows is kept, not lost", "old-feature" in m["items"] and m["state"] == "custom", m)
 r = post(m["items"] + ["models"], m["rev"])
 check("and a later save may keep it in place", r.status_code == 200 and get()["items"][1] == "old-feature", r.text)
 r = post([x for x in get()["items"] if x != "old-feature"], get()["rev"])

@@ -48,7 +48,7 @@ async def run_case(messages, monitored=True):
         try:
             await asyncio.wait_for(consume(), 0.5)
         except asyncio.TimeoutError:
-            raise AssertionError("Claude reported end_turn but Javis kept waiting for result") from None
+            raise AssertionError("Claude reported end_turn but Hana kept waiting for result") from None
     assert client.closed, "SDK connection must be closed"
     return events
 

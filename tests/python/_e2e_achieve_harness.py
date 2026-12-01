@@ -45,7 +45,7 @@ class Checks:
 
 
 class Server:
-    """Server Javis thật của checkout. start() đi qua cổng chi phí TRƯỚC khi dựng tiến trình; kill() không qua cổng
+    """Server Hana thật của checkout. start() đi qua cổng chi phí TRƯỚC khi dựng tiến trình; kill() không qua cổng
     (dừng luôn được phép). popen/health thay được trong test."""
 
     def __init__(self, *, root, port, base, env0, phase_ceiling, checks, cli="", popen=None, health=None):

@@ -3,7 +3,7 @@
     python tests/run.py autostart      (KHÔNG mạng, không đụng registry thật)
 
 Chủ repo gửi ảnh chụp trình duyệt sau khi mở máy (2026-08-09): `localhost:7777` trả
-ERR_CONNECTION_REFUSED, kèm "hình như chức năng mở Javis cùng máy startup đang không hoạt động".
+ERR_CONNECTION_REFUSED, kèm "hình như chức năng mở Hana cùng máy startup đang không hoạt động".
 
 Cả tính năng này nằm gọn trong một dòng registry `HKCU\\...\\Run` trỏ `wscript start-javis.vbs`.
 Dashboard đọc đúng dòng đó rồi kết luận "Bật". Vấn đề: dòng đó CÒN NGUYÊN trong ít nhất ba

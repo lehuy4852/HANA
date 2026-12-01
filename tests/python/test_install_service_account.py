@@ -1,8 +1,8 @@
-"""A fresh install started by root runs Javis as a regular account, not as root (owner, 2026-11-12).
+"""A fresh install started by root runs Hana as a regular account, not as root (owner, 2026-11-12).
 
     python tests/run.py install_service_account      (no network; needs bash)
 
-At Full access Javis lets Claude Code run any command without asking, and Claude Code refuses that mode under root:
+At Full access Hana lets Claude Code run any command without asking, and Claude Code refuses that mode under root:
 on a root install every Claude turn died with "SDK engine: ProcessError: Command failed with exit code 1". install.sh
 now creates a regular account for the service, and update.sh pulls and installs as the account that owns the folder.
 
@@ -30,7 +30,8 @@ UPDATE = (ROOT / "update.sh").read_text(encoding="utf-8")
 check("install.sh parses (bash -n)", subprocess.run(["bash", "-n", str(ROOT / "install.sh")]).returncode == 0)
 check("update.sh parses (bash -n)", subprocess.run(["bash", "-n", str(ROOT / "update.sh")]).returncode == 0)
 
-# ---- 1. install.sh: which account runs Javis ----
+# ---- 1. install.sh: which account runs Hana ----
+# install.sh is packaging and is not rebranded yet (later stage): its section header still says Javis.
 _start = INSTALL.index("# --- 0. Which account runs Javis ---")
 _end = INSTALL.index('pick_run_user "$@"')
 PICK = INSTALL[_start:_end]
@@ -170,14 +171,14 @@ check("everything root wrote is handed over before the service starts",
 check(".env is handed over the moment it is created (a re-run reads the account off it)",
       INSTALL.index("Created .env from template") < INSTALL.index("own .env") < INSTALL.index("# --- 7. minimal"))
 check("a tarball Node goes where the service account can reach it, not under /root",
-      "NODE_DIR=/opt/javis-node; LINK_DIR=/usr/local/bin" in INSTALL and '"$HOME/.javis/node/bin/node"' not in INSTALL)
+      "NODE_DIR=/opt/javis-node; LINK_DIR=/usr/local/bin" in INSTALL and '"$HOME/.hana/node/bin/node"' not in INSTALL)
 check("the Update button of a non-root service is given a user manager (linger)",
       'loginctl enable-linger "$RUN_AS"' in INSTALL)
 check("without systemd the server starts as the account, outside this terminal's session",
       "exec $DETACH runuser -u \"$RUN_AS\"" in INSTALL and "</dev/null >/dev/null 2>&1 &" in INSTALL)
 check("as_user gives the command the account's own HOME",
       'runuser -u "$RUN_AS" -- env HOME="$RUN_HOME"' in INSTALL)
-check("Javis never sets IS_SANDBOX by itself", "IS_SANDBOX=1" not in INSTALL.replace("IS_SANDBOX=1 is in .env", "")
+check("Hana never sets IS_SANDBOX by itself", "IS_SANDBOX=1" not in INSTALL.replace("IS_SANDBOX=1 is in .env", "")
       .replace("IS_SANDBOX=1 flag", "") and "IS_SANDBOX" not in UPDATE)
 
 # ---- 3. update.sh: root updates the files as the account that owns them ----

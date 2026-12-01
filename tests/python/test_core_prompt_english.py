@@ -1,12 +1,12 @@
-"""The rules Javis writes for the model are English; people still talk to it in any language.
+"""The rules Hana writes for the model are English; people still talk to it in any language.
 
     python tests/run.py core_prompt_english      (no network)
 
-Owner, 2026-11-15: "translate the rest of the Javis core into English, carefully, without breaking anything".
+Owner, 2026-11-15: "translate the rest of the Hana core into English, carefully, without breaking anything".
 CLAUDE.md was already English, but about 10,000 characters of channel rules, the token-saving capsule, the
-agentic paths, the skill router, the Javis Core role and a dozen smaller blocks were still Vietnamese, and
+agentic paths, the skill router, the Hana Core role and a dozen smaller blocks were still Vietnamese, and
 they are what the model reads last before it writes. An English speaker got a prompt that was a quarter
-Vietnamese, with mình/bạn examples, and Javis drifted into Vietnamese.
+Vietnamese, with mình/bạn examples, and Hana drifted into Vietnamese.
 
 What stays Vietnamese on purpose, and is allowed below:
 - the `# === ... ===` block headers: `context_runtime` measures blocks by them and CLAUDE.md names them;
@@ -114,7 +114,7 @@ for said in ("Current objective:", "This is a read-only planner.", "This is the 
 check("no Vietnamese round text left in the compiler", "Mục tiêu hiện tại" not in SRC and "Đây là vòng tổng hợp" not in SRC)
 
 # ---- 3. the blocks of the main prompt ----
-english("agentic paths", R.render_agentic_paths("/b", "/b/agents", "/b/workflows", "/b/Javis/loops", "/b/skills"))
+english("agentic paths", R.render_agentic_paths("/b", "/b/agents", "/b/workflows", "/b/Hana/loops", "/b/skills"))
 english("capability summary", R.render_capability_summary({
     "agents": [{"name": "Writer"}], "skills": [{"group": "Sales", "enabled": True}], "workflows": [],
     "loops": [{"name": "Daily", "enabled": True}], "plugins": [{"name": "Clock", "loaded": True, "tools": ["now"]}]}))
@@ -133,7 +133,7 @@ for header, block in (("BỘ NHỚ DÀI HẠN", R.render_memory_block("x", memor
     check(f"header '{header}' is still a measured marker",
           any(marker == f"# === {header}" for _, marker in context_runtime._SYSTEM_MARKERS))
 
-# ---- 4. attachments, project lessons, Javis Core, compaction ----
+# ---- 4. attachments, project lessons, Hana Core, compaction ----
 lines, sections = A.render_attachment_lists(
     [{"name": "a", "path": "a.md", "pinned": True}, {"name": "d", "path": "d/"}, {"name": "b", "path": "b.png", "pinned": True}],
     [{"url": "https://x.y", "pinned": True}], ["text"], list_max=10, allowed_suffixes={".md"}, file_max=100, total_max=100)
@@ -141,9 +141,9 @@ english("project documents", A.render_project_assets(lines, sections))
 english("chat documents", A.render_session_assets(lines, sections))
 english("project lessons guide", project_context.LEARN_GUIDE + project_context.BLOCK_NOTE + project_context.AGENT_GUIDE)
 check("the project lessons guide stays short", len(project_context.LEARN_GUIDE) <= 650, len(project_context.LEARN_GUIDE))
-english("Javis Core role", javis_core.definition()["body"])
-check("the Javis Core role stays small", len(javis_core.prompt_block()) < 2600, len(javis_core.prompt_block()))
-english("Javis Core naming lines", javis_core.identity_block(None))
+english("Hana Core role", javis_core.definition()["body"])
+check("the Hana Core role stays small", len(javis_core.prompt_block()) < 2600, len(javis_core.prompt_block()))
+english("Hana Core naming lines", javis_core.identity_block(None))
 english("resume wrapper", compaction.bootstrap_prompt(
     [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}] * 3, "next", max_chars=1000)
     .replace("[KHÔI PHỤC NGỮ CẢNH HỘI THOẠI]", "").replace("[HẾT LỊCH SỬ]", "")

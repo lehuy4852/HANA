@@ -50,11 +50,11 @@ def fake_encrypt(payload, *_a):
 
 
 webpush.ma_hoa = fake_encrypt
-asyncio.run(webpush.gui_het("Javis", "hi", "/?mo_phien=s1", tag="t", quiet_if_visible=True, session_id="s1"))
+asyncio.run(webpush.gui_het("Hana", "hi", "/?mo_phien=s1", tag="t", quiet_if_visible=True, session_id="s1"))
 check("payload carries the chat id", sent and '"session_id": "s1"' in sent[0] and '"quiet_if_visible": true' in sent[0],
       sent[:1])
 sent.clear()
-asyncio.run(webpush.gui_het("Javis", "hi", "/", tag="t"))
+asyncio.run(webpush.gui_het("Hana", "hi", "/", tag="t"))
 check("an ordinary push carries no chat id", sent and "session_id" not in sent[0], sent[:1])
 
 # --- wiring in the files the browser runs ---

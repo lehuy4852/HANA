@@ -1,7 +1,7 @@
 """Danh sách model LIVE từ chính Codex CLI.
 
 Codex app-server là giao diện ổn định mà các client Codex dùng để dựng model
-picker.  Hỏi ``model/list`` ở đây giúp Javis tự thấy model mới, model mặc định
+picker.  Hỏi ``model/list`` ở đây giúp Hana tự thấy model mới, model mặc định
 và các đợt ẩn/deprecate mà không phải ghim version model trong source.
 """
 from __future__ import annotations
@@ -80,14 +80,14 @@ _THANG = ("minimal", "low", "medium", "high", "xhigh", "max")
 
 
 def muc_cho(model: str, muc_javis: str) -> str:
-    """Mức của Javis -> mức effort của Codex, lấy từ THANG CỦA CHÍNH MODEL ĐÓ. "" = đừng truyền.
+    """Mức của Hana -> mức effort của Codex, lấy từ THANG CỦA CHÍNH MODEL ĐÓ. "" = đừng truyền.
 
     Không có bảng dịch chép tay, và đó là chủ ý: Codex đổi thang theo từng model và từng đợt
     (`minimal` chỉ vài model có, `xhigh` mới thêm sau). Bảng chép tay thì sai lặng lẽ, còn giá
     trị model không nhận thì hỏng cả lượt chat. Ở đây mọi giá trị trả ra đều LẤY TỪ danh sách
     mà chính Codex vừa khai cho model đó, nên không bao giờ gửi một mức nó không hiểu.
 
-    Luật: "ultra" là nấc trên cùng của Javis nên luôn ra nấc CAO NHẤT model có. Mấy nấc còn
+    Luật: "ultra" là nấc trên cùng của Hana nên luôn ra nấc CAO NHẤT model có. Mấy nấc còn
     lại lấy đúng tên nếu model có, không thì lùi xuống nấc thấp hơn gần nhất - lùi chứ không
     tiến, vì tiến là tiêu nhiều tiền hơn mức người dùng chọn.
     """
@@ -138,7 +138,7 @@ def _normalize_items(items: Any) -> list[dict]:
             "default_service_tier": raw.get("defaultServiceTier"),
         })
     # Codex thường đã xếp default đầu tiên. Bảo đảm điều đó để fallback của
-    # Javis cũng dùng đúng default hiện hành nếu upstream đổi thứ tự.
+    # Hana cũng dùng đúng default hiện hành nếu upstream đổi thứ tự.
     out.sort(key=lambda x: not x["is_default"])
     return out
 
@@ -209,7 +209,7 @@ def list_models(timeout: float = 20.0, cli_path: Optional[str] = None,
             "params": {
                 "clientInfo": {
                     "name": "javis_os",
-                    "title": "Javis OS",
+                    "title": "Hana",
                     "version": "1.0",
                 }
             },

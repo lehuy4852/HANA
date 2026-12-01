@@ -1,8 +1,8 @@
-"""Cloudflare là kết nối dựng sẵn của Javis, đi đôi với GitHub (chủ repo 2026-11-05).
+"""Cloudflare là kết nối dựng sẵn của Hana, đi đôi với GitHub (chủ repo 2026-11-05).
 
     python tests/run.py cloudflare_mac_dinh
 
-Trước đây Cloudflare chỉ có trong Javis Store (gói `javis.cloudflare`, rồi `javis.cloudflare-oauth`
+Trước đây Cloudflare chỉ có trong Kho tiện ích (gói `javis.cloudflare`, rồi `javis.cloudflare-oauth`
 cho đường đăng nhập web). Giờ cả hai cách nằm trong `system/mcp-catalog.json`, gom một thẻ nhóm.
 
 Test canh ba điều:

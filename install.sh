@@ -114,7 +114,7 @@ pick_run_user "$@"
 
 # A Node.js tarball and the links to it go where the service account can reach them.
 if [ -n "$RUN_AS" ]; then NODE_DIR=/opt/javis-node; LINK_DIR=/usr/local/bin; TAR_OWNER="--no-same-owner"
-else NODE_DIR="$HOME/.javis/node"; LINK_DIR="$HOME/.local/bin"; TAR_OWNER=""; fi
+else NODE_DIR="$HOME/.hana/node"; LINK_DIR="$HOME/.local/bin"; TAR_OWNER=""; fi
 
 # --- 1. python3 >= 3.10 + venv + pip ---
 # HARD FLOOR 3.10: uvicorn pinned in requirements.txt needs >=3.10 (every release from

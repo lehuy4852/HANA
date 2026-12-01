@@ -1,7 +1,7 @@
 """Plan usage limits (0.329.0): how much of the subscription's 5-hour and weekly allowance is used.
 
 The composer ring shows these two meters for the brains that run on a plan the user already pays
-for: Claude Code signed in to Pro/Max, and ChatGPT through Codex. Javis never reads either login
+for: Claude Code signed in to Pro/Max, and ChatGPT through Codex. Hana never reads either login
 token, so the numbers come from what the two CLIs report on their own:
 
 - Claude Code sends a `rate_limit_event` in its stream after each request (hooked by `cai_vao_claude_sdk`). `rate_limit_info.raw`
@@ -157,7 +157,7 @@ def ghi(brain: str, snap: dict, now: float = None):
 
     A report measured AFTER a refusal that shows the plan usable again lifts that refusal (`het`): the owner
     reset the plan on the provider's site, or the window reopened early. Otherwise the ring stayed red and
-    Javis's own work stayed paused until the reset time the old refusal named. A report measured before the
+    Hana's own work stayed paused until the reset time the old refusal named. A report measured before the
     refusal, or in the same second, never lifts it."""
     if not any(k in snap for k in (NAM_GIO, TUAN)):
         return
@@ -355,7 +355,7 @@ def _doc_rollout(path: str) -> Optional[dict]:
 
 
 def quet_codex(now: float = None) -> Optional[dict]:
-    """Newest Codex rollout files (Codex used inside or outside Javis) -> the latest snapshot, if newer
+    """Newest Codex rollout files (Codex used inside or outside Hana) -> the latest snapshot, if newer
     than what is stored. Only the 3 newest files are opened, and an unchanged file is not reread."""
     now = time.time() if now is None else now
     try:
@@ -391,7 +391,7 @@ BRAIN_THEO_PROVIDER = {"anthropic-cli": "claude", "openai-oauth": "codex", "grok
 
 
 def side_pause(provider: str, now: float = None, model: str = "") -> dict:
-    """Should the work Javis starts on its own (self-learning, suggestions, judges) wait on this plan?
+    """Should the work Hana starts on its own (self-learning, suggestions, judges) wait on this plan?
 
     {"paused": bool, "pct": int, "resets_at": epoch or 0}. Paused while the 5-hour window is at SAT percent or
     more, or while the plan has refused a turn; it lifts by itself when the window resets. That work is the
@@ -458,7 +458,7 @@ def doc(now: float = None) -> dict:
 def ten_goi(raw: str, nha: str = "") -> str:
     """Name a plan CODE the provider sent ("max" -> "Max", "chatgpt_plus" -> "Plus", "SuperGrok" stays).
 
-    No name table in Javis's code (owner, 2026-11-04): vendors rename plans (Anthropic's Max 20x became
+    No name table in Hana's code (owner, 2026-11-04): vendors rename plans (Anthropic's Max 20x became
     Ultra on 2026-10-30 under the same code "max"; OpenAI sells the code "prolite" as Pro), so a table
     here goes stale the day they do. Order: the vendor's own name (callers try `ten_goi_claude` first),
     then javis-store's catalog for provider `nha` (`plan_names`, refreshed without a release), then the
@@ -507,7 +507,7 @@ def ten_goi_claude(config_dir=None, email: str = "") -> str:
 
     Claude Code fetches the account profile itself and stores `organization.plan_display_name` as
     `oauthAccount.planDisplayName` in its config file `.claude.json`. That file holds no token (the
-    login lives in `.credentials.json` or the OS keyring), so Javis reads only that one field and never
+    login lives in `.credentials.json` or the OS keyring), so Hana reads only that one field and never
     touches a credential. `email`: the account `claude auth status` reports; a config written by a
     different account is ignored instead of naming someone else's plan."""
     for f in _file_claude_json(config_dir):

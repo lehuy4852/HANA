@@ -1,5 +1,5 @@
 /* Mascot own picture (2026-11-07): the pet shows an uploaded picture cut to its shape, and the same picture can
-   become the browser tab icon so several Javis open side by side tell apart.
+   become the browser tab icon so several Hana open side by side tell apart.
 
        node tests/js/test_pet_own_picture.js
 
@@ -71,7 +71,7 @@ check("mascot editor has the upload button", ed0.indexOf("data-pet-upload") >= 0
 check("no tab icon switch before a picture exists", ed0.indexOf("data-pet-favicon") < 0);
 const ed1 = P.editorHtml(Object.assign(P.get(), { image: NAME }), { size: true, vanh: true, image: true });
 check("tab icon switch shows with a picture, on by default", /data-pet-favicon checked/.test(ed1));
-check("button back to the Javis face shows with a picture", ed1.indexOf("data-pet-unimg") >= 0);
+check("button back to the Hana face shows with a picture", ed1.indexOf("data-pet-unimg") >= 0);
 check("shape picker previews the picture", (ed1.match(/<image href="\/avatars\//g) || []).length >= 6);
 const edOff = P.editorHtml(Object.assign(P.get(), { image: NAME, favicon: false }), { image: true });
 check("switch reflects favicon:false", edOff.indexOf("data-pet-favicon>") >= 0 && !/data-pet-favicon checked/.test(edOff));

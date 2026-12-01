@@ -1,4 +1,4 @@
-"""Danh bạ tên gói (04/11/2026): tên gói đang bán lấy từ javis-store, không ghi cứng trong mã Javis.
+"""Danh bạ tên gói (04/11/2026): tên gói đang bán lấy từ javis-store, không ghi cứng trong mã Hana.
 
     python tests/run.py plan_names
 

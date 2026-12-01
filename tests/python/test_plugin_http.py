@@ -2,7 +2,7 @@
 
     python tests/run.py plugin_http      (KHÔNG mạng)
 
-Sinh ra để "Javis trong ChatGPT" rời lõi thành một gói trong kho, nên file này khoá đúng những
+Sinh ra để "Hana trong ChatGPT" rời lõi thành một gói trong kho, nên file này khoá đúng những
 ranh giới lõi phải giữ hộ mọi gói, kể cả gói viết ẩu:
 
 1. Mặc định một đường phải đăng nhập bằng TRÌNH DUYỆT (cookie), token API không mở được.

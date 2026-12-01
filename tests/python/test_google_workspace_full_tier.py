@@ -134,7 +134,7 @@ TOOLS = {
 check("the fixture is the whole tier (119 tools)", len(TOOLS) == 119, len(TOOLS))
 
 # Not read-only by MCP's own hint, yet nothing changes on Google's side: they open a sign-in, or save
-# an attachment on the machine running Javis. Reviewed one by one; the catalog lists them too.
+# an attachment on the machine running Hana. Reviewed one by one; the catalog lists them too.
 REVIEWED_READ = {"start_google_auth", "download_chat_attachment", "get_gmail_attachment_content"}
 check("the catalog records the reviewed read tools",
       REVIEWED_READ <= set(ws_raw.get("ghi_da_can_nhac") or []), ws_raw.get("ghi_da_can_nhac"))

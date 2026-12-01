@@ -1,4 +1,4 @@
-/* Tab Công việc của một trợ lý ở trang Cộng sự (0.142.0), thay tab Thư mục.
+/* Tab Công việc của một trợ lý ở trang Trợ lý (0.142.0), thay tab Thư mục.
  *
  * Đọc GET /agents/{slug}/jobs: việc của trợ lý gom theo agent_key từ nhóm, chat riêng và Auto (cùng bản ghi gốc, không
  * sao chép). Lọc theo nguồn (Tất cả, Nhóm, Chat riêng, Auto) và theo bốn trạng thái (Đang làm, Đang chờ, Cần bạn, Đã
@@ -272,7 +272,7 @@
 
   function assignHtml(ui, data) {
     ui = ui || {};
-    // 0.191.0: Javis Core takes no jobs of its own (no agent file, no team seat), so it gets no Assign button.
+    // 0.191.0: Hana Core takes no jobs of its own (no agent file, no team seat), so it gets no Assign button.
     if (ui.noAssign) return "";
     if (!ui.assignOpen) {
       return '<button type="button" class="ws-btn primary aj-assign-open">' + ic("plus") + esc(tw("ajobs.assign")) + "</button>";
@@ -400,7 +400,7 @@
     return '<div class="aj">' + head + toolbarHtml(data, ui) + errs + body + more + foot + "</div>";
   }
 
-  // Huy hiệu việc trên thẻ trợ lý (trang Cộng sự): Đang làm và Cần bạn, tách khỏi công tắc Auto.
+  // Huy hiệu việc trên thẻ trợ lý (trang Trợ lý): Đang làm và Cần bạn, tách khỏi công tắc Auto.
   function badgeHtml(c) {
     if (!c || (!c.running && !c.needs_you)) return "";
     var label = tw("ajobs.badge_aria", { running: c.running || 0, needs: c.needs_you || 0 });

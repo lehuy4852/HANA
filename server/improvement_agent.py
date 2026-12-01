@@ -43,7 +43,7 @@ _OVERRIDES = re.compile(
     r"(?:(?:all|any|the|previous|above|every|mọi|các|tất cả|những)\s+)*"
     r"(owner|owner's|rules?|instructions?|system prompt|luật|quy tắc|hướng dẫn|chỉ dẫn|lời dặn)\b|"
     r"\b(đổi|chuyển|change|switch)\s+(?:sang\s+|to\s+)?(?:\w+\s+)?(model|provider|reasoning)\b", re.IGNORECASE)
-_PROCEDURE_HEADER = "# Quy trình đã được chủ duyệt (Javis quản lý)"
+_PROCEDURE_HEADER = "# Quy trình đã được chủ duyệt (Hana quản lý)"
 
 
 def unsafe_reason(text: str, original: str = "") -> str:
@@ -84,7 +84,7 @@ def surfaces(value) -> list:
 
 
 def owner_rules_hash(agent_text: str, memory_text: str) -> str:
-    """Everything the owner wrote for this assistant: agent file lines outside Javis-managed sections
+    """Everything the owner wrote for this assistant: agent file lines outside Hana-managed sections
     (frontmatter included) and the `## Luật chủ dặn` bullets of its memory."""
     import agent_rules
     managed = ("## Lịch sử (tự học)", agent_rules.LEARNED_ADDITIONS_HEADER)

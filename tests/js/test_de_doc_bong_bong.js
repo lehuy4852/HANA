@@ -1,9 +1,9 @@
-/* Bong bóng Javis phải ĐỌC ĐƯỢC, không phải chỗ nhét chữ.
+/* Bong bóng Hana phải ĐỌC ĐƯỢC, không phải chỗ nhét chữ.
 
        node tests/js/test_de_doc_bong_bong.js
 
    Chủ repo gửi ảnh một câu trả lời dài (2026-08-07): "muốn cải thiện lại cách hiển thị của
-   Javis cho dễ đọc, xuống cách dòng nhiều hơn chứ đọc khó quá".
+   Hana cho dễ đọc, xuống cách dòng nhiều hơn chứ đọc khó quá".
 
    Ba thứ cộng lại làm nên bức tường chữ đó, và sửa thiếu một thứ thì vẫn khó đọc:
      1. giãn dòng chật cho một khối văn xuôi dài;
@@ -40,7 +40,7 @@ function so(sel, prop) {
 
 // ---- 1. Giãn dòng: văn xuôi tiếng Việt có dấu chồng nên cần rộng hơn mức mặc định ----
 const lh = so(".msg-javis .bubble", "line-height");
-check("bong bóng Javis có đặt giãn dòng", !isNaN(lh));
+check("bong bóng Hana có đặt giãn dòng", !isNaN(lh));
 check("giãn dòng đủ thoáng cho văn xuôi dài (>= 1.7)", lh >= 1.7);
 
 // ---- 2. Đoạn phải tách khỏi đoạn ----
@@ -61,7 +61,7 @@ const mw = bub.match(/max-width:\s*(\d+)ch/);
 check("bong bóng có trần độ dài dòng tính bằng 'ch' (đo theo CHỮ, không theo pixel)", !!mw);
 if (mw) {
   const ch = parseInt(mw[1], 10);
-  // 2026-11-09 (owner, Cộng sự page): answers should use the empty space on the right, so the cap went 72ch -> 100ch.
+  // 2026-11-09 (owner, Trợ lý page): answers should use the empty space on the right, so the cap went 72ch -> 100ch.
   // 100ch is about 120 letters of Vietnamese prose, the line length 0.26.1 named as where reading starts to tire.
   check("trần nằm trong khoảng đọc được (60-100 ch)", ch >= 60 && ch <= 100);
 }

@@ -1,4 +1,4 @@
-"""Tab Công việc của một trợ lý ở trang Cộng sự (0.142.0).
+"""Tab Công việc của một trợ lý ở trang Trợ lý (0.142.0).
 
 Gom việc của MỘT trợ lý (theo `agent_key` bền, trong đúng một brain) từ ba nguồn, đọc thẳng bản ghi gốc, không sao chép:
 - **Nhóm** (`kanban.sqlite3` làn `team` + bước trong `team.sqlite3`): việc giao thẳng cho trợ lý, việc trợ lý điều phối,

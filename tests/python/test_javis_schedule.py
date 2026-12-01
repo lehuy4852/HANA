@@ -3,7 +3,7 @@
     python tests/run.py javis_schedule
 
 Bối cảnh: trước tool này, chat muốn tạo việc định kỳ phải TỰ GÕ YAML frontmatter vào
-Javis/loops/<slug>.md, hoặc shell ra curl POST /reminders (reminders.py:17). Tool gói cả hai
+Hana/loops/<slug>.md, hoặc shell ra curl POST /reminders (reminders.py:17). Tool gói cả hai
 lại và tự route: nhắc/cron/một-lần -> kho reminders; việc lặp + bền -> file .md.
 
 KHÔNG chạm mạng: mọi test đều gọi hàm thuần hoặc ghi file trong thư mục tạm.
@@ -57,23 +57,23 @@ _vault = tempfile.mkdtemp(prefix="javis-vault-")
 res = sched._create_loop_file(_vault, name="Quét đơn mỗi 2 tiếng",
                               prompt="Mỗi vòng đọc số đơn hôm nay qua MCP POS rồi ghi nháp.",
                               schedule="120m", owner_chat="123")
-f = Path(_vault) / "Javis" / "loops" / "quet-don-moi-2-tieng.md"
-check("loop: ghi đúng <vault>/Javis/loops/<slug>.md", f.is_file())
+f = Path(_vault) / "Hana" / "loops" / "quet-don-moi-2-tieng.md"
+check("loop: ghi đúng <vault>/Hana/loops/<slug>.md", f.is_file())
 body = f.read_text(encoding="utf-8") if f.is_file() else ""
 check("loop: frontmatter có type: loop", "type: loop" in body)
 check("loop: MẶC ĐỊNH enabled: false (user bấm Bật ở trang Việc)", "enabled: false" in body)
 # 2026-09-10: chủ repo bỏ luật "không giao tự động tiền/đơn/đăng bài/nhắn khách", nên loop tạo
 # qua chat mặc định toàn quyền. Muốn nhẹ hơn thì truyền muc_quyen.
-check("loop: MẶC ĐỊNH mode: full (Javis tự thao tác)", "mode: full" in body)
+check("loop: MẶC ĐỊNH mode: full (Hana tự thao tác)", "mode: full" in body)
 check("loop: kết quả nói rõ mức quyền", "toàn quyền" in str(res))
 _res_nhe = sched._create_loop_file(_vault, name="Chỉ đọc rồi báo",
                                    prompt="Mỗi vòng đọc số đơn rồi đề xuất.",
                                    schedule="60m", mode="suggest")
-_f_nhe = Path(_vault) / "Javis" / "loops" / "chi-doc-roi-bao.md"
+_f_nhe = Path(_vault) / "Hana" / "loops" / "chi-doc-roi-bao.md"
 check("loop: muc_quyen=suggest hạ được xuống mode: suggest",
       _f_nhe.is_file() and "mode: suggest" in _f_nhe.read_text(encoding="utf-8"))
 _res_la = sched._create_loop_file(_vault, name="Mode lạ", prompt="x", schedule="60m", mode="sieu-cap")
-_f_la = Path(_vault) / "Javis" / "loops" / "mode-la.md"
+_f_la = Path(_vault) / "Hana" / "loops" / "mode-la.md"
 check("loop: mode lạ kẹp về full, không nổ",
       _f_la.is_file() and "mode: full" in _f_la.read_text(encoding="utf-8"))
 check("loop: interval_min từ '120m'", "interval_min: 120" in body)
@@ -106,7 +106,7 @@ for _nm in _boundary_names:
     _v = tempfile.mkdtemp(prefix="javis-vault-yaml-")  # vault riêng: tránh 2 tên trùng slug ("@weird"/"!weird")
     _res = sched._create_loop_file(_v, name=_nm, prompt="x", schedule="120m")
     check(f"yaml-safe tên {_nm!r}: tạo không lỗi", not str(_res).startswith("ERROR"))
-    _files = list((Path(_v) / "Javis" / "loops").glob("*.md"))
+    _files = list((Path(_v) / "Hana" / "loops").glob("*.md"))
     check(f"yaml-safe tên {_nm!r}: ghi đúng 1 file", len(_files) == 1)
     if _files:
         _body = _files[0].read_text(encoding="utf-8")
@@ -124,7 +124,7 @@ for _nm in _boundary_names:
 _v_owner = tempfile.mkdtemp(prefix="javis-vault-yaml-")
 sched._create_loop_file(_v_owner, name="Việc test owner", prompt="x", schedule="120m",
                         owner_chat='chat"tiem-an-loi')
-_f_owner = list((Path(_v_owner) / "Javis" / "loops").glob("*.md"))
+_f_owner = list((Path(_v_owner) / "Hana" / "loops").glob("*.md"))
 if _f_owner:
     _fm_owner_text = _f_owner[0].read_text(encoding="utf-8").split("---")[1]
     try:
@@ -271,7 +271,7 @@ check("I3 AN TOÀN: tạo loop với lịch mơ hồ -> ERROR rõ ràng, KHÔNG 
 check("I3 AN TOÀN: ERROR gợi ý cách sửa (số+đơn vị hoặc cron)",
       "cron" in _res_amb.lower() or "đơn vị" in _res_amb)
 check("I3 AN TOÀN: không có file .md nào được ghi khi lịch mơ hồ",
-      not list((Path(_vault_amb) / "Javis" / "loops").glob("*.md")))
+      not list((Path(_vault_amb) / "Hana" / "loops").glob("*.md")))
 
 # Mốc giờ cố định lặp hằng ngày -> route sang reminder + cron đúng giờ, KHÔNG phải interval 420.
 check("I3: 'mỗi sáng 7h' -> route 'reminder' (cron), không còn là loop interval=420 phút",
@@ -336,12 +336,12 @@ try:
     _r = asyncio.run(sched._do_update(_vault_up, {"id": "r1"}))
     check("1482: no field at all is still an error", _r.startswith("ERROR"))
     sched._create_loop_file(_vault_up, name="Vong quet", prompt="x", schedule="120m", owner_chat="1")
-    _loop_id = next((Path(_vault_up) / "Javis" / "loops").glob("*.md")).stem
-    _before = (Path(_vault_up) / "Javis" / "loops" / f"{_loop_id}.md").read_text(encoding="utf-8")
+    _loop_id = next((Path(_vault_up) / "Hana" / "loops").glob("*.md")).stem
+    _before = (Path(_vault_up) / "Hana" / "loops" / f"{_loop_id}.md").read_text(encoding="utf-8")
     _r = asyncio.run(sched._do_update(_vault_up, {"id": _loop_id, "name": "Moi", "muc_quyen": "suggest"}))
     check("1482: a loop refuses fields it cannot take, names them, and its file is untouched",
           _r.startswith("ERROR") and "muc_quyen" in _r
-          and (Path(_vault_up) / "Javis" / "loops" / f"{_loop_id}.md").read_text(encoding="utf-8") == _before)
+          and (Path(_vault_up) / "Hana" / "loops" / f"{_loop_id}.md").read_text(encoding="utf-8") == _before)
 finally:
     sched._update_reminder = _real_update_reminder
 

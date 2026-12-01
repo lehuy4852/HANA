@@ -104,7 +104,7 @@ check("mở file = MƯỢN đúng #noteEditor của khung chat, không dựng tr
 check("bấm tên file / nút Sửa / nút Xem đều đi vào trình sửa dính",
       CONSOLE.count("moTrongTrang(rel, it)") >= 2 and "moTrongTrang(it.path, target)" in CONSOLE)
 # 0.63.5: khung mặc định KHÔNG còn tra theo danh sách id viết cứng. Danh sách đó đã cắn hai
-# lần đúng một kiểu (trang Cộng sự 0.59.2, trang Coding 0.63.4): trang mới có khung tên khác,
+# lần đúng một kiểu (trang Trợ lý 0.59.2, trang Coding 0.63.4): trang mới có khung tên khác,
 # không nằm trong danh sách, nên bấm file LẶNG LẼ không mở gì. Nay khung nào nhận trình sửa thì
 # tự khai `data-ne-host`. Canary giữ nguyên ý cũ (hàm vẫn nhận `into`, và vẫn có khung mặc định
 # cho đường gọi không truyền gì) nhưng canh theo cơ chế mới, cộng chốt danh sách cứng không về.

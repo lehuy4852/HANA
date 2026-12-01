@@ -3,7 +3,7 @@
  *     node tests/js/test_tien_trinh_buoc.js
  *
  * Vì sao có file này: chủ dự án báo (2026-09-22, kèm ảnh chụp Claude Code) rằng lượt chat lâu
- * thì không biết Javis đang làm gì. Dashboard vốn CÓ nhận sự kiện tool_call, nhưng
+ * thì không biết Hana đang làm gì. Dashboard vốn CÓ nhận sự kiện tool_call, nhưng
  * showActivity() chỉ có một dòng duy nhất: bước mới ghi đè bước cũ, hết lượt thì xoá sạch.
  *
  * Hai thứ đáng khoá bằng test, vì đó đúng là hai chỗ đã hỏng:
@@ -72,7 +72,7 @@ check("thiếu cả tên lẫn content: không lòi undefined", trong.indexOf("u
 
 // ---- 4. Sự kiện KHÔNG phải tool_call thì không sinh bước ---------------------------------
 check("status không sinh bước",
-  S.nhan(null, { type: "status", content: "Javis đang suy nghĩ..." }).ds.length === 0);
+  S.nhan(null, { type: "status", content: "Hana đang suy nghĩ..." }).ds.length === 0);
 check("stream không sinh bước",
   S.nhan(null, { type: "stream", content: "Doanh thu" }).ds.length === 0);
 
@@ -168,7 +168,7 @@ check("chip hoạt động dùng chung nhãn (nhanDong)", S.nhanDong(goiCt("Read
 const doc2 = S.ve(null, S.nhan(null, goiCt("Bash", "echo \"<b>\"")), false).querySelector(".steps-list").innerHTML;
 check("detail cũng được escape", doc2.indexOf("<b>") === -1 && doc2.indexOf("&lt;b&gt;") !== -1, doc2);
 
-// ---- 15. The turn's plan (owner, 08/11/2026: Claude shows a Plan checklist, Javis showed nothing) ----------------
+// ---- 15. The turn's plan (owner, 08/11/2026: Claude shows a Plan checklist, Hana showed nothing) ----------------
 const todo = (items) => ({ type: "tool_call", tool: "TodoWrite", content: "x",
   plan: { op: "set", items: items } });
 let ps = S.nhan(null, todo([{ text: "Read the code", status: "completed" },

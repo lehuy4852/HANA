@@ -41,7 +41,7 @@ try:
     (brain_a / "agents").mkdir(parents=True)
     brain_b.mkdir()
     agent = brain_a / "agents" / "javis-vu.md"
-    agent.write_text("---\nname: Javis Vũ\n---\n", encoding="utf-8")
+    agent.write_text("---\nname: Hana Vũ\n---\n", encoding="utf-8")
     pack_vault._ghi_so("javis.demo", {"brain": str(brain_a), "items": {
         "agents/javis-vu": {"loai": "agents", "slug": "javis-vu", "duong": str(agent), "hash": pack_vault._hash(agent)}}})
 

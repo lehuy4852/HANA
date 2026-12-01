@@ -48,7 +48,7 @@ check("a long answer is cut for the bell", len(N.notice_text("a" * 5000)) <= N.M
 src_main = (SERVER / "main.py").read_text(encoding="utf-8")
 check("the follow-up turn opens with the shared head", "turn_done_notice.FOLLOWUP_HEAD} {mo_ta}" in src_main)
 check("run_turn rings the bell for a long turn", "await _bao_luot_dai_xong(conv_sid, brain, turn_tag" in src_main)
-check("the long-turn push stays quiet on a device showing Javis", "push_if_away=True" in src_main)
+check("the long-turn push stays quiet on a device showing Hana", "push_if_away=True" in src_main)
 sw = (ROOT / "dashboard" / "sw.js").read_text(encoding="utf-8")
 check("the service worker honours quiet_if_visible", "d.quiet_if_visible" in sw and "c.focused" in sw)
 

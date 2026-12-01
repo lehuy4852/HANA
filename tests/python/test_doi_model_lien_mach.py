@@ -3,7 +3,7 @@
 
     python tests/run.py doi_model
 
-Lỗi thật (người dùng báo 22/08/2026): đang chat, đổi sang model khác, Javis không nhớ đoạn
+Lỗi thật (người dùng báo 22/08/2026): đang chat, đổi sang model khác, Hana không nhớ đoạn
 đang nói và trả lời một câu không liên quan.
 
 Nguyên nhân, hai lỗi chồng nhau, đều nằm ở chỗ VÔ HIỆU MẠCH NATIVE:

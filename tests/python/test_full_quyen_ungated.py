@@ -12,7 +12,7 @@ Chủ vào bảo "đăng lại đi" trong chat thường thì nó đăng ngay. T
 nền là không.
 
 Gốc rễ: Gmail / Google Drive / Google Calendar đấu vào TÀI KHOẢN Claude, không nằm trong
-registry MCP của Javis. Chúng chỉ gọi được bằng tool NATIVE `mcp__<tên>__*`, mà tool native chỉ
+registry MCP của Hana. Chúng chỉ gọi được bằng tool NATIVE `mcp__<tên>__*`, mà tool native chỉ
 xuất hiện khi phiên Claude chạy KHÔNG có allowlist (`allowed_tools=None` → SDK nạp
 `setting_sources`). Bất kỳ thứ gì âm thầm dựng lại rào ở mức full đều giết cả nhóm công cụ đó,
 và model - vốn chỉ thấy "gọi tool không được" - sẽ đổ cho quyền, làm chủ đi sửa nhầm chỗ.
@@ -140,8 +140,8 @@ _src_loop = (SERVER / "self_improve.py").read_text(encoding="utf-8")
 check("loop mức full -> allowed_tools=None",
       'tag="loop", allowed_tools=None' in _src_loop)
 
-# `strict` = chỉ dùng MCP của Javis. Ở mức full nó phải bị bỏ qua, nếu không thì mở allowlist
-# rồi lại khoá cửa sau: connector ambient nằm NGOÀI registry của Javis.
+# `strict` = chỉ dùng MCP của Hana. Ở mức full nó phải bị bỏ qua, nếu không thì mở allowlist
+# rồi lại khoá cửa sau: connector ambient nằm NGOÀI registry của Hana.
 _src_main = (SERVER / "main.py").read_text(encoding="utf-8")
 _ham = _src_main[_src_main.index("def _apply_mcp("):_src_main.index("def _apply_mcp(") + 2200]
 check("CANARY: mức full KHÔNG bao giờ bật strict-mcp-config",

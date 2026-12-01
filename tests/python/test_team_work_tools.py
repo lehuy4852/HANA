@@ -125,7 +125,7 @@ check("the tool engine has the hub attached at the private chat level (full) and
       and Path(tb.javis_vault).resolve() == Path(main._brain_root(t["brain_id"])).resolve()
       and not getattr(tb, "allowed_tools", None), (getattr(tb, "javis_mode", None), getattr(tb, "allowed_tools", None)))
 check("the tool engine is not the empty team sandbox", tb is not None and "team_cwd" not in str(tb.cwd))
-check("Codex tool turns get the Javis MCP profile", seen["tools"] and seen["tools"][0]["codex_profile"] is main._write_codex_profile)
+check("Codex tool turns get the Hana MCP profile", seen["tools"] and seen["tools"][0]["codex_profile"] is main._write_codex_profile)
 check("the Work prompt carries the tool note, not the text-only note",
       tb is not None and TR.WORK_TOOLS_NOTE in (tb.system_prompt or "") and TR.TEXT_ONLY_NOTE not in (tb.system_prompt or ""))
 turns = tm.turns(t["team_id"])

@@ -1,4 +1,4 @@
-"""Plugin bundled: tool `javis_goal` - bộ não tự lập hoặc cập nhật mục tiêu bền (Javis Resonance, M2).
+"""Plugin bundled: tool `javis_goal` - bộ não tự lập hoặc cập nhật mục tiêu bền (Hana Resonance, M2).
 
 Vì sao là tool của bộ não
 =========================
@@ -17,7 +17,7 @@ Host làm phần code làm chắc hơn model
   list và update không thấy mục tiêu của agent khác.
 
 Hiện tool (`visible_fn`) chỉ là gợi ý: trong lượt thì theo agent của lượt, ngoài lượt thì khi brain có ít nhất một
-agent bật. Cổng thật nằm trong handler. Công tắc theo brain cũ (`Javis/resonance.json`) không còn cấp quyền.
+agent bật. Cổng thật nằm trong handler. Công tắc theo brain cũ (`Hana/resonance.json`) không còn cấp quyền.
 Từ M3 mục tiêu được làm tiếp ở NỀN (resonance.advance qua scheduler) trong hạn mức lượt gọi riêng; kết quả,
 việc chờ xác nhận hay lý do phải dừng tự về đúng khung chat. Kết quả trả về dặn bộ não nói đúng điều đó và
 không hứa thời điểm. Bộ thực thi nền CHỈ có lời người dùng và khung mục tiêu, không đọc được file hay dữ liệu.
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-_NOTE = ("Lưu ý: mục tiêu sẽ được Javis làm tiếp ở NỀN từng bước, trong hạn mức {budget} lượt gọi model; "
+_NOTE = ("Lưu ý: mục tiêu sẽ được Hana làm tiếp ở NỀN từng bước, trong hạn mức {budget} lượt gọi model; "
          "kết quả, việc cần người dùng xác nhận hay lý do phải dừng tự hiện trong khung chat này. Nói đúng như vậy, "
          "đừng hứa thời điểm cụ thể. Bộ thực thi nền chỉ có lời người dùng và khung mục tiêu, KHÔNG đọc được file "
          "hay dữ liệu khác: phần cần dữ liệu thì làm ngay trong lượt này.")
@@ -119,7 +119,7 @@ _PLAIN = " Không lập mục tiêu; trả lời người dùng bình thường.
 
 def _scope_note(store, p, g, mref: str) -> str:
     """A4: phạm vi ghi của revision này và mã bàn giao (`handoff`) của lượt, để bộ não nộp sản phẩm qua
-    javis_submit_deliverable và nói ĐÚNG với người dùng. Javis không cấp quyền ghi từ lời chat: đích mới luôn chờ
+    javis_submit_deliverable và nói ĐÚNG với người dùng. Hana không cấp quyền ghi từ lời chat: đích mới luôn chờ
     chủ dự án bấm Cho phép trên thẻ."""
     try:
         import resonance as R
@@ -135,7 +135,7 @@ def _scope_note(store, p, g, mref: str) -> str:
     elif st == "pending":
         lines.append(f"Phạm vi ghi: CHƯA được cho phép. Thẻ mục tiêu sẽ hỏi chủ dự án có cho ghi vào {path} không. "
                      "Nói đúng như vậy; đừng nói đã ghi hay sẽ tự ghi. Bản bạn nộp bây giờ chỉ được giữ làm nháp; "
-                     "chủ dự án bấm Cho phép thì Javis đăng đúng bản đó.")
+                     "chủ dự án bấm Cho phép thì Hana đăng đúng bản đó.")
     elif st in ("revoked", "denied", "missing"):
         lines.append("Phạm vi ghi: không có quyền ghi lúc này (chủ dự án đã thu hồi hay chưa cho phép).")
     if b is not None and b.get("status") == "live" and path:
@@ -155,10 +155,10 @@ def _turn(vault_root):
     t = turn_context.current()
     if t is None:
         return ("ERROR: Không xác định được lượt chat đang gọi tool (engine này chưa mang được ngữ cảnh lượt tới "
-                "Javis)." + _PLAIN)
+                "Hana)." + _PLAIN)
     ag = t.get("agent") or {}
     if not ag.get("key"):
-        return ("ERROR: Cộng hưởng chỉ dùng trong cuộc trò chuyện với một trợ lý đã bật Cộng hưởng (trang Cộng sự)."
+        return ("ERROR: Cộng hưởng chỉ dùng trong cuộc trò chuyện với một trợ lý đã bật Cộng hưởng (trang Trợ lý)."
                 + _PLAIN)
     sid, mid = str(t.get("session_id") or ""), int(t.get("message_id") or 0)
     if not sid or mid <= 0:
@@ -168,7 +168,7 @@ def _turn(vault_root):
     store = RS.shared()
     _a, why = R.agent_gate(store, _brain_id(vault_root), ag["key"], ag.get("config_version"))
     if why:
-        return (f"ERROR: Cộng hưởng của trợ lý này đang tắt hoặc vừa đổi ({why}). Chủ dự án bật lại ở trang Cộng sự "
+        return (f"ERROR: Cộng hưởng của trợ lý này đang tắt hoặc vừa đổi ({why}). Chủ dự án bật lại ở trang Trợ lý "
                 "rồi gửi lại tin." + _PLAIN)
     text = luot_dang_chay.loi_cua_luot(f"web:{sid}", mid, vault_root)
     if text is None:
@@ -311,7 +311,7 @@ _SCHEMA = {
 
 
 _SUBMIT_MSG = {
-    "no_turn": "Không xác định được lượt chat đang gọi (engine này chưa mang được ngữ cảnh lượt tới Javis).",
+    "no_turn": "Không xác định được lượt chat đang gọi (engine này chưa mang được ngữ cảnh lượt tới Hana).",
     "not_agent_turn": "Chỉ nộp được trong cuộc trò chuyện với một trợ lý đã bật Cộng hưởng.",
     "invalid_content": "content phải là toàn văn sản phẩm, không rỗng.",
     "path_rejected": "Đường đích không nhận (ngoài brain, có . hay .., đuôi không phải .md/.txt, hay thư mục cấm).",
@@ -325,7 +325,7 @@ _SUBMIT_MSG = {
     "scope_decided": "Chủ dự án đã quyết phạm vi; lượt này không nộp thêm được.",
     "revision_changed": "Mục tiêu đã sang revision khác; nộp theo handoff mới.",
     "agent_changed": "Công tắc trợ lý vừa đổi; không nhận lời nộp.",
-    "storage_error": "Javis chưa lưu được bản nộp; thử lại sau.",
+    "storage_error": "Hana chưa lưu được bản nộp; thử lại sau.",
 }
 
 
@@ -355,7 +355,7 @@ async def javis_submit_deliverable(args, ctx):
         return f"ERROR {code}: {_SUBMIT_MSG.get(code, code)}{extra}"
     st = res["status"]
     what = {"candidate": "chờ host đăng vào file đích cuối lượt",
-            "awaiting_scope": "giữ làm NHÁP; file đích chưa được cho phép, chủ dự án bấm Cho phép thì Javis đăng đúng "
+            "awaiting_scope": "giữ làm NHÁP; file đích chưa được cho phép, chủ dự án bấm Cho phép thì Hana đăng đúng "
                               "bản này",
             "published": "đã đăng"}.get(st, st)
     return (f"Đã nhận bản nộp {res['submission_id']} (sha256 {res['sha256'][:12]}, {res['size']} byte): {what}."

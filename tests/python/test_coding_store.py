@@ -5,7 +5,7 @@
 Bốn thứ file này canh, đều là loại hỏng lặng lẽ hoặc hỏng đắt:
 
 1. **Thư mục KHÔNG phải repo git vẫn nhận.** Bản 0.63.0 từ chối kèm câu "chạy git init trước
-   đi"; chủ dự án chỉ ra đó là bắt người dùng làm việc vặt cho vừa mô hình dữ liệu của Javis.
+   đi"; chủ dự án chỉ ra đó là bắt người dùng làm việc vặt cho vừa mô hình dữ liệu của Hana.
    Nay git là thuộc tính ĐỌC RA, và ba thứ phụ thuộc git từ chối RIÊNG chúng kèm lời chỉ đường,
    chứ không chặn ở cửa vào.
 
@@ -54,7 +54,7 @@ def repo_moi(ten):
     d = tempfile.mkdtemp(prefix=f"javis-{ten}-")
     git(["init", "-q", "-b", "main"], d)
     git(["config", "user.email", "test@javis.local"], d)
-    git(["config", "user.name", "Javis Test"], d)
+    git(["config", "user.name", "Hana Test"], d)
     Path(d, "README.md").write_text("xin chao\n", encoding="utf-8")
     git(["add", "-A"], d)
     git(["commit", "-q", "-m", "khoi tao"], d)

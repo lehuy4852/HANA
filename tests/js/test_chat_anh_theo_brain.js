@@ -6,7 +6,7 @@
    quay lai la no mat khong hien thi nhu cu nua, no con gap tinh trang la no da gui anh va tai
    lieu roi xong no xoa tren chat di".
 
-   Javis khong xoa anh. Duong dan anh trong tin nhan la TUONG DOI ("attachments/x.png"), khong
+   Hana khong xoa anh. Duong dan anh trong tin nhan la TUONG DOI ("attachments/x.png"), khong
    mang brain. Moi lan ve lai, bo render ghep no voi brain DANG CHON tren thanh cong cu. Mo lai
    mot hoi thoai cu trong khi dang o brain khac -> URL tro sai cho -> 404 -> the <img> chay
    onerror va bi THAY bang o xam, nen nhin nhu anh bi xoa.

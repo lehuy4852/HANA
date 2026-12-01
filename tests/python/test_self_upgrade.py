@@ -3,14 +3,14 @@
     python tests/run.py self_upgrade -v
 
 Owner: "khi anh yêu cầu nó cải tiến thì nó cũng có thể thay đổi được chính nó và cải tiến toàn bộ hệ thống được",
-scope: everything in the brain and Javis's own code. Checked here, no model, no network:
+scope: everything in the brain and Hana's own code. Checked here, no model, no network:
 - only a turn the owner started may change anything (Auto's wake-ups, customer bots and turnless runs may not);
 - only the brain's own definitions (agents, skills, workflows, loops, memory, its CLAUDE.md), never plugins, hidden
   folders, the learning switch or anything outside the brain;
 - every save keeps a backup with an id; undo restores it (a created file is removed), an undo can be undone, a file
   edited again after the change keeps its current text in the undo;
 - a definition file that would no longer load is refused (frontmatter, skill description over 150 characters);
-- Javis's own code: attached next to the chat's other repos only on an install that can push to the official repo;
+- Hana's own code: attached next to the chat's other repos only on an install that can push to the official repo;
   anywhere else (no write access, GitHub not connected) nothing is cloned and op=report gives a prefilled issue link;
 - update: only reads the versions and sends the owner to the Update page, it NEVER starts an update (owner,
   23/11/2026: "anh không muốn tự update mà người dùng phải vào trang update để cập nhật lên");
@@ -66,7 +66,7 @@ check("không có lượt (loop, engine không mang khoá): không", not SU.owne
 
 # ═════ được sửa gì ═════
 for p, kind in (("agents/lan.md", "agent"), ("skills/viet-email/SKILL.md", "skill"), ("workflows/bao-cao.md", "workflow"),
-                ("Javis/loops/quet-don.md", "loop"), ("memory/agents/lan/MEMORY.md", "memory"),
+                ("Hana/loops/quet-don.md", "loop"), ("memory/agents/lan/MEMORY.md", "memory"),
                 ("CLAUDE.md", "brain_rules"), (str(BR / "agents" / "lan.md"), "agent")):
     try:
         got = SU.resolve(root, p)[2]
@@ -133,7 +133,7 @@ finally:
     system_sync.is_system_skill = _orig
 check("skill hệ thống: sửa được, kèm ghi chú không còn tự cập nhật theo app", "note" in c5, c5)
 
-# ═════ mã nguồn Javis ═════
+# ═════ mã nguồn Hana ═════
 import github_repos  # noqa: E402
 from github_api import GitHubError  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
@@ -201,7 +201,7 @@ url = SU.report_url("Zalo  ảnh lớn\nbị lỗi", "Gửi ảnh 12 MB thì l�
 q = parse_qs(urlparse(url).query)
 check("link báo lỗi: mở trang tạo issue của repo gốc", url.startswith(f"https://github.com/{SU.SOURCE_REPO}/issues/new?"), url)
 check("link báo lỗi: tiêu đề một dòng, nội dung kèm phiên bản", q["title"] == ["Zalo ảnh lớn bị lỗi"]
-      and q["body"][0].startswith("Gửi ảnh 12 MB") and q["body"][0].endswith("Javis v0.606.1"), q)
+      and q["body"][0].startswith("Gửi ảnh 12 MB") and q["body"][0].endswith("Hana v0.606.1"), q)
 big = SU.report_url("Lỗi dài", "Dòng chẩn đoán dài. " * 2000)
 check("nội dung quá dài: cắt cho vừa link, có ghi chú đã cắt", len(big) <= SU.REPORT_URL_MAX
       and "cut to fit" in parse_qs(urlparse(big).query)["body"][0], len(big))
@@ -308,14 +308,14 @@ check("main: chỉ nối phiên bản, không nối đường chạy cập nhậ
       and src.count("await _update_core()") == 1)
 check("prompt trợ lý: chủ bảo cải tiến thì dùng javis_improve, không ai bảo thì chỉ đề xuất",
       "CHỦ bảo cải tiến" in src and "`javis_improve`" in src)
-check("prompt trợ lý: không tự cập nhật, chỉ sang trang Cập nhật", "Javis KHÔNG tự cập nhật" in src
+check("prompt trợ lý: không tự cập nhật, chỉ sang trang Cập nhật", "Hana KHÔNG tự cập nhật" in src
       and "op=update để máy lên bản mới" not in src)
 plugin_src = (ROOT / "system/plugins/javis-improve/plugin.py").read_text(encoding="utf-8")
 check("op=source không còn dặn gọi op=update sau merge", "op=update để máy này cập nhật" not in plugin_src
       and "KHÔNG tự lên bản" in plugin_src)
 claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
 core = (ROOT / "system" / "agents" / "javis-core.md").read_text(encoding="utf-8")
-check("CLAUDE.md và vai Javis Core: cải tiến khi chủ yêu cầu qua javis_improve",
+check("CLAUDE.md và vai Hana Core: cải tiến khi chủ yêu cầu qua javis_improve",
       "`javis_improve`" in claude_md and "`javis_improve`" in core)
 for f in ("server/self_upgrade.py", "system/plugins/javis-improve/plugin.py", "system/plugins/javis-improve/plugin.yaml"):
     text = (ROOT / f).read_text(encoding="utf-8")

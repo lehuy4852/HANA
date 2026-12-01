@@ -2,7 +2,7 @@
 
     python tests/run.py agy_prompt_dai      (KHÔNG mạng, không cần cài agy)
 
-Người dùng báo 2026-08-30, kèm ảnh: hội thoại 33 tin bằng tiếng Việt, và Javis trả về hai
+Người dùng báo 2026-08-30, kèm ảnh: hội thoại 33 tin bằng tiếng Việt, và Hana trả về hai
 bong bóng đỏ
 
     OSError: [Errno 7] Argument list too long: '/opt/javis/agy'
@@ -18,7 +18,7 @@ Hai lỗi chồng nhau, và cái thứ nhất giải thích vì sao chỉ tiến
    trông như ngẫu nhiên.
 
 2. Không có lưới an toàn. E2BIG nổ ở `Popen` bị gói thành chuỗi `OSError: ...` rồi bắn thẳng
-   ra người dùng - một câu họ không sửa được gì, và lượt chat mất trắng, dù Javis có sẵn hai
+   ra người dùng - một câu họ không sửa được gì, và lượt chat mất trắng, dù Hana có sẵn hai
    đường không trần (stdin, file ngữ cảnh) nằm ngay đó.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401

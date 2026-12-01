@@ -1,8 +1,8 @@
-/* Trang Cộng sự không còn "thi thoảng không thấy gì" vì một lượt tải danh sách CŨ về muộn (0.88.4).
+/* Trang Trợ lý không còn "thi thoảng không thấy gì" vì một lượt tải danh sách CŨ về muộn (0.88.4).
 
        node tests/js/test_cong_su_danh_sach_cu.js
 
-   Chủ repo báo 09/10/2026 kèm ảnh: brain "My Bullet Journal" có trợ lý mà trang Cộng sự hiện "Chưa có cộng sự
+   Chủ repo báo 09/10/2026 kèm ảnh: brain "My Bullet Journal" có trợ lý mà trang Trợ lý hiện "Chưa có trợ lý
    nào". Mở app thẳng vào trang này: danh sách brain từ server chưa về nên ô chọn brain tạm là brain mặc định,
    trang tải danh sách của brain đó (rỗng); brain thật về thì trang dựng lại và tải đúng. Lượt tải cũ vẫn đang
    bay, và nếu nó về SAU thì nó đè danh sách đúng bằng danh sách rỗng. Ngoài ra server trả {"error"} cũng bị

@@ -7,7 +7,7 @@
    hành động, đánh giá không có kết quả xen giữa.
 2. API thẻ không giữ event loop: goal_view chậm (giả lập đọc đĩa chậm) chạy ở luồng phụ, một timer 10 ms vẫn đúng giờ
    khi có nhiều GET đồng thời.
-3. Header Server-Timing có trên response HTTP (để tách thời gian Javis xử lý với thời gian đi qua proxy).
+3. Header Server-Timing có trên response HTTP (để tách thời gian Hana xử lý với thời gian đi qua proxy).
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import asyncio

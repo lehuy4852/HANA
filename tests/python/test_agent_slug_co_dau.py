@@ -2,7 +2,7 @@
 
     python tests/run.py agent_slug_co_dau      (KHÔNG mạng, brain tạm)
 
-Chủ repo báo 09/10/2026 kèm ảnh: trang Cộng sự, tab Cài đặt của trợ lý "Bống Work" luôn báo "Không tải
+Chủ repo báo 09/10/2026 kèm ảnh: trang Trợ lý, tab Cài đặt của trợ lý "Bống Work" luôn báo "Không tải
 được trợ lý này" dù trợ lý vẫn chạy. File của nó là `agents/bống-work.md`: `_slugify` của POST /agents
 giữ nguyên chữ Việt, còn GET /agents/get (và xoá, xuất) kiểm slug bằng `valid_slug` chỉ nhận A-Z0-9,
 nên mọi trợ lý đặt tên có dấu đều hỏng ở mấy chỗ đó. Bộ mẫu Studio còn dính một lỗi cùng gốc: quy

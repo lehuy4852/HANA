@@ -1,6 +1,6 @@
-"""Keep tests away from the live Javis they may be started next to.
+"""Keep tests away from the live Hana they may be started next to.
 
-Owner incident 2026-11-22 (and 2026-11-12 before it): on a VPS, Javis itself runs this repo's tests inside the live
+Owner incident 2026-11-22 (and 2026-11-12 before it): on a VPS, Hana itself runs this repo's tests inside the live
 container, whose environment holds JAVIS_STATE_DIR=/data/state (the real settings.json), BRAINS_DIR=/brains and
 JAVIS_ADMIN_PASSWORD. tests/run.py passed that environment to every test, and about two hundred test files only set
 their temp state folder with `os.environ.setdefault("JAVIS_STATE_DIR", ...)`, which keeps the live one. A test that

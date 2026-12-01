@@ -69,7 +69,7 @@ check("tin của trợ lý không vẽ trạng thái lượt", !TM.messageHtml({
 const TP = require(path.join(ROOT, "dashboard", "team-picker.js"));
 TP.setStrings(vi);
 const roster = [
-  { slug: "ban-hang", name: "Javis Vũ Zalo", role: "Trợ lý chăm khách", tags: ["Bán hàng"], tag_keys: ["bán hàng"] },
+  { slug: "ban-hang", name: "Hana Vũ Zalo", role: "Trợ lý chăm khách", tags: ["Bán hàng"], tag_keys: ["bán hàng"] },
   { slug: "coach", name: "Coach Mục Tiêu & Kỷ Luật", role: "Huấn luyện", tags: ["Cá nhân"], tag_keys: ["cá nhân"] },
   { slug: "viet", name: "Người Viết <i>", role: "Viết bài", tags: ["Bán hàng", "Nội dung"], tag_keys: ["bán hàng", "nội dung"] },
   { slug: "cu", name: "Đã nghỉ", status: "retired", tags: ["Bán hàng"] },
@@ -121,7 +121,7 @@ check("chữ hộp chọn 16px, vùng chạm 44px", /\.tmp-dialog \{[^}]*font-si
 const indexHtml = fs.readFileSync(path.join(ROOT, "dashboard", "index.html"), "utf8");
 check("team-picker.js nạp trước teams.js", napTruoc("team-picker.js", "teams.js", indexHtml));
 
-// ───────────── tab Công việc ở trang Cộng sự ─────────────
+// ───────────── tab Công việc ở trang Trợ lý ─────────────
 const AJ = require(path.join(ROOT, "dashboard", "agent-jobs.js"));
 AJ.setStrings(vi);
 const data = { ok: true, board: "off", max_workers: 2, errors: [],
@@ -159,7 +159,7 @@ check("form Giao việc giữ chữ đang gõ, tên trợ lý escape, lỗi hi�
 check("chưa có việc: lời gợi ý", AJ.html({ jobs: [], counts: {}, errors: [] }, {}).includes(vi["ajobs.empty"]));
 check("lỗi tải: có Thử lại", AJ.html(null, { error: true }).includes("aj-reload"));
 const ws = fs.readFileSync(path.join(ROOT, "dashboard", "workspace.js"), "utf8");
-check("trang Cộng sự: Lịch sử, Công việc, Cài đặt; tài liệu vẫn có nút riêng", /var TAB_PHAI = \["lichsu", "viec", "cai"\]/.test(ws)
+check("trang Trợ lý: Lịch sử, Công việc, Cài đặt; tài liệu vẫn có nút riêng", /var TAB_PHAI = \["lichsu", "viec", "cai"\]/.test(ws)
   && ws.includes('id="wsFiles"') && ws.includes("JavisAgentJobs.mount"));
 check("mở việc nhóm đi đúng nhóm và lọc đúng việc", /JavisTeams\.open\(teamId, taskId\)/.test(ws)
   && /function open\(teamId, taskId\)/.test(fs.readFileSync(path.join(ROOT, "dashboard", "teams.js"), "utf8")));

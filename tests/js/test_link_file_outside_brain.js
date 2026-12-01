@@ -2,7 +2,7 @@
 
        node tests/js/test_link_file_outside_brain.js
 
-   Owner request 2026-11-09: Javis builds teaching decks in ~/Documents and names them in chat, but
+   Owner request 2026-11-09: Hana builds teaching decks in ~/Documents and names them in chat, but
    the chat only linked brain paths, so the name was dead text. Now a full path in inline code or a
    markdown link renders as a.jv-flocal; a click POSTs it to /files/open-local. Paths inside the
    brain keep opening in the app, and relative, /files/raw and file:///wiki links keep their old rules.
@@ -32,7 +32,7 @@ check("~/ path is local", local("~/Downloads/report.pdf") === "~/Downloads/repor
 check("file:// with %20 is local and decoded", local("file:///Users/a/b%20c/x.html") === "/Users/a/b c/x.html");
 check("Windows path is local", local("C:\\Users\\q\\a.docx") === "C:/Users/q/a.docx");
 check("path inside the brain stays a vault link",
-  JSON.stringify(localTarget("/Users/a/Javis OS/brains/Brain Default/wiki/x.md")) === JSON.stringify({ vault: "wiki/x.md" }));
+  JSON.stringify(localTarget("/Users/a/Hana/brains/Brain Default/wiki/x.md")) === JSON.stringify({ vault: "wiki/x.md" }));
 check("relative vault path is not local", localTarget("wiki/x.md") === null);
 check("file:///wiki/x.md keeps the old vault rule", localTarget("file:///wiki/x.md") === null);
 check("/files/raw link is not local", localTarget("/files/raw?brain=brain&path=x.md") === null);
@@ -46,7 +46,7 @@ const h0 = mdToHtml("Xong: `" + DECK + "` va [Navigator](</Users/a/Documents/U4/
 check("away from the machine: no local link at all", !/jv-flocal/.test(h0), h0);
 check("away from the machine: the whole path stays readable in the code", h0.includes("<code>" + DECK + "</code>"), h0);
 
-setLocalOpen(true);     // from here on: a browser on the machine that runs Javis
+setLocalOpen(true);     // from here on: a browser on the machine that runs Hana
 const h1 = mdToHtml("Xong: `" + DECK + "`");
 check("inline code renders a jv-flocal link", /class="jv-flocal jv-fcode"/.test(h1) && h1.includes('data-local-path="' + DECK + '"'), h1);
 check("inline code shows just the file name", h1.includes("<code>06_Vocab_WordForms.html</code>"), h1);

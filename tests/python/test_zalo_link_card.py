@@ -2,7 +2,7 @@
 
     python tests/run.py zalo_link_card      (no network)
 
-Owner report 19/11/2026: a link Javis sent on Zalo showed as bare text, while the same link typed in the Zalo app
+Owner report 19/11/2026: a link Hana sent on Zalo showed as bare text, while the same link typed in the Zalo app
 shows the page's title and thumbnail. Zalo's card is built by the SENDER, so the reply has to go out through
 `zalo_send_link`. This file guards:
 1. The first link is found without the punctuation around it.

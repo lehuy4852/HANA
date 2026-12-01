@@ -2,7 +2,7 @@
 
     python tests/run.py run_command_quyen
 
-Đây là tool NGUY HIỂM NHẤT mà Javis cấp cho engine không native, nên phần lớn phép thử ở đây
+Đây là tool NGUY HIỂM NHẤT mà Hana cấp cho engine không native, nên phần lớn phép thử ở đây
 là phép thử CHẶN chứ không phải phép thử chạy.
 
 Ba rào phải giữ, mỗi rào có phép thử riêng:

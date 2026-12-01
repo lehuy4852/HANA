@@ -17,8 +17,8 @@ Test này khoá ba trần đó tách bạch ở CẢ HAI engine, và khoá luôn
 dùng phải đọc ra được là nên mở hội thoại mới, chứ không phải chỉ được bảo đi sửa biến môi
 trường mà đa số không biết đặt ở đâu.
 
-Bổ sung 2026-08-07 (v0.25.6): trần 180s bị BỎ HẲN làm mặc định. Chủ repo gửi ảnh: bảo Javis
-"thiết kế cho anh file .md", Javis nói "viết file luôn" rồi bị chém ở giây 180. Lý do là phép
+Bổ sung 2026-08-07 (v0.25.6): trần 180s bị BỎ HẲN làm mặc định. Chủ repo gửi ảnh: bảo Hana
+"thiết kế cho anh file .md", Hana nói "viết file luôn" rồi bị chém ở giây 180. Lý do là phép
 đo sai chứ không phải con số nhỏ - SDK chỉ phát message khi model kết thúc một khối, nên suốt
 lúc model suy nghĩ ở mức nỗ lực cao hoặc soạn nội dung file dài để đưa vào tool Write, kênh im
 hoàn toàn dù mọi thứ đang chạy đúng. Nay hai trần đo-sự-im-lặng mặc định KHÔNG GIỚI HẠN; trần

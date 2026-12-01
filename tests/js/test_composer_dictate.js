@@ -66,18 +66,18 @@ function buttons(state) {
 check("empty box: mic and voice chat, no send", buttons({}) === "dict,voiceBtn");
 check("typed text: voice chat turns into send", buttons({ text: "chào" }) === "dict,sendBtn");
 check("an attachment alone also shows send", buttons({ atts: [{ path: "a.png" }] }) === "dict,sendBtn");
-check("Javis answering, empty box: mic and stop", buttons({ processing: true }) === "dict,stopBtn");
-// 2026-11-19 (owner): typing while Javis works turns Stop into the add-on send, one button in one spot.
-check("Javis answering with typed text: Stop turns into send (add-on)", buttons({ processing: true, text: "thêm" }) === "dict,sendBtn");
-check("Javis answering with an attachment: send takes Stop's spot", buttons({ processing: true, atts: [{ path: "a.png" }] }) === "dict,sendBtn");
+check("Hana answering, empty box: mic and stop", buttons({ processing: true }) === "dict,stopBtn");
+// 2026-11-19 (owner): typing while Hana works turns Stop into the add-on send, one button in one spot.
+check("Hana answering with typed text: Stop turns into send (add-on)", buttons({ processing: true, text: "thêm" }) === "dict,sendBtn");
+check("Hana answering with an attachment: send takes Stop's spot", buttons({ processing: true, atts: [{ path: "a.png" }] }) === "dict,sendBtn");
 check("the send in Stop's spot is unlocked when text arrives without a keystroke",
   /if \(isProcessing\) sendBtn\.disabled = !boSung \|\| \(sendBtn\.dataset \|\| \{\}\)\.wsLock === "1";/.test(app));
 buttons({ processing: true, atts: [{ path: "a.png" }] });
-check("an attachment added while Javis works: the send is pressable", buttons.last.sendBtn.disabled === false);
+check("an attachment added while Hana works: the send is pressable", buttons.last.sendBtn.disabled === false);
 buttons({ processing: true });
-check("empty box while Javis works: send stays locked behind Stop", buttons.last.sendBtn.disabled === true);
-check("dictating while Javis works: Stop steps aside for send", /\.hud-voice\.dictating #stopBtn \{ display: none !important; \}/.test(css));
-check("Javis speaking aloud, nothing running: Stop stays", buttons({ speaking: true, text: "thêm" }) === "dict,stopBtn");
+check("empty box while Hana works: send stays locked behind Stop", buttons.last.sendBtn.disabled === true);
+check("dictating while Hana works: Stop steps aside for send", /\.hud-voice\.dictating #stopBtn \{ display: none !important; \}/.test(css));
+check("Hana speaking aloud, nothing running: Stop stays", buttons({ speaking: true, text: "thêm" }) === "dict,stopBtn");
 check("in a call: the red hang-up stays, the dictate mic steps aside", buttons({ call: true }) === "voiceBtn");
 check("the box value is watched, so code that empties or fills it flips the button too",
   /Object\.defineProperty\(chatInput, "value"/.test(app) && /set\(v\) \{ d\.set\.call\(this, v\); try \{ updateStopBtn\(\); \}/.test(app));
@@ -118,8 +118,8 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   runs[0].say("xin chào", true);
   runs[0].onend();                       // Chrome stops after a silence, the owner has not pressed stop
   check("a run ended by the browser restarts while still recording", runs.length === 2 && d.active());
-  runs[1].say("Javis", false);
-  check("the new run keeps the words heard before", texts[texts.length - 1] === "xin chào Javis");
+  runs[1].say("Hana", false);
+  check("the new run keeps the words heard before", texts[texts.length - 1] === "xin chào Hana");
   d.stop(); await tick();
   check("stop ends with idle and no further run", states[states.length - 1] === "idle" && runs.length === 2 && !d.active());
 

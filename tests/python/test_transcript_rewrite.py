@@ -9,7 +9,7 @@ vocabulary and the chat context; fast first (a main brain on an API key first, e
 the main brain's CLI last); an answer that is not a rewrite (an answer to the
 question, a much longer text, empty) or a failure falls through to the quick API and then the rules; results are
 cached; POST /stt/fix with `final` runs the rewrite and still never errors; main.py wires the main brain in a
-sandbox with no tools; the Whisper prompt keeps "Javis" at its end.
+sandbox with no tools; the Whisper prompt keeps "Hana" at its end.
 
 2026-11-12 (owner report, iPad, English user): an English dictation came back translated into Vietnamese. Pins: the
 prompt says to keep the language and marks a sentence that is not Vietnamese; a rewrite that turned such a sentence
@@ -40,7 +40,7 @@ def check(name, cond):
 
 
 HEARD = "ok anh vừa thêm cross rồi groq và test thử xem travis os đã nghe được chưa"
-MEANT = "Ok anh vừa thêm cả Groq rồi, test thử xem Javis OS đã nghe được chưa."
+MEANT = "Ok anh vừa thêm cả Groq rồi, test thử xem Hana đã nghe được chưa."
 seen = []
 
 
@@ -74,7 +74,7 @@ check("the main brain's rewrite is the answer", res == {"text": MEANT, "source":
 p = seen[-1]
 check("prompt carries the heard sentence inside its tags", "<cau_may_chep>\n" + HEARD + "\n</cau_may_chep>" in p)
 check("prompt carries the chat context", "Anh vừa thêm khoá Groq ở trang Models" in p and "Dạ em thấy rồi" in p)
-check("prompt carries the vocabulary (Javis, AI terms)", "Javis" in p and "Groq" in p and "Claude" in p)
+check("prompt carries the vocabulary (Hana, AI terms)", "Hana" in p and "Groq" in p and "Claude" in p)
 check("prompt asks for a rewrite of every mishearing, not a word list", "kể cả những từ không có trong danh sách" in p)
 check("prompt forbids answering the sentence", "KHÔNG trả lời" in transcript_fix.REWRITE_SYSTEM)
 
@@ -88,7 +88,7 @@ check("the same sentence and context ask the model once", len(seen) == 1)
 
 # ---- answers that are not a rewrite fall through ----
 async def answers(prompt):
-    return ("Dạ, em đã kiểm tra rồi ạ. Javis OS đang nghe tốt, khoá Groq đã được nhận, anh có thể thử nói một câu dài "
+    return ("Dạ, em đã kiểm tra rồi ạ. Hana đang nghe tốt, khoá Groq đã được nhận, anh có thể thử nói một câu dài "
             "hơn để em xem lại độ chính xác của phần chép lời, và nếu cần em sẽ hướng dẫn anh cách bật thêm tai nghe.")
 
 
@@ -106,17 +106,17 @@ quick = []
 
 async def fake_quick(pick, prompt, sentence):
     quick.append(pick[0])
-    return "Kiểm tra giúp anh Javis đã nghe được chưa."
+    return "Kiểm tra giúp anh Hana đã nghe được chưa."
 
 
 transcript_fix._ASK = boom
 transcript_fix._ask_quick_api = fake_quick
 res = run({"model": {"groq_api_key": "gk"}}, "kiểm tra giúp anh travis đã nghe được chưa")
 check("Groq key with a CLI main brain: Groq rewrites", res["source"] == "groq" and quick == ["groq"]
-      and res["text"] == "Kiểm tra giúp anh Javis đã nghe được chưa.")
-res = run({}, "kiểm tra giúp anh jarvis đã nghe được chưa")
-check("no model at all: the word rules still run (Jarvis -> Javis)",
-      res["source"] == "rules" and "Javis" in res["text"])
+      and res["text"] == "Kiểm tra giúp anh Hana đã nghe được chưa.")
+res = run({}, "kiểm tra giúp anh hanna đã nghe được chưa")
+check("no model at all: the word rules still run (hanna -> Hana)",
+      res["source"] == "rules" and res["text"] == "kiểm tra giúp anh Hana đã nghe được chưa")
 
 
 async def wrapped(prompt):
@@ -129,12 +129,12 @@ order = []
 
 async def main_ok(prompt):
     order.append("main")
-    return "Kiểm tra giúp anh Javis đã nghe được chưa."
+    return "Kiểm tra giúp anh Hana đã nghe được chưa."
 
 
 async def quick_ok(pick, prompt, sentence):
     order.append(pick[0])
-    return "Kiểm tra giúp anh Javis đã nghe được chưa."
+    return "Kiểm tra giúp anh Hana đã nghe được chưa."
 
 
 async def quick_down(pick, prompt, sentence):
@@ -270,10 +270,10 @@ real_labels = voice_ear._mcp_labels
 voice_ear._mcp_labels = lambda: ["Kết nối số %d rất dài tên tiếng Việt" % i for i in range(80)]
 words = voice_ear.vocab({})
 voice_ear._mcp_labels = real_labels
-check("vocab: the connections come first, Javis last (closest to the audio)", words[-1] == "Javis")
+check("vocab: the connections come first, Hana last (closest to the audio)", words[-1] == "Hana")
 hw = nghe_sua.goi_y_whisper(words)
-check("Whisper prompt: within the length cap and still ending with Javis",
-      len(hw) <= nghe_sua.MAX_GOI_Y and hw.endswith("Javis."))
+check("Whisper prompt: within the length cap and still ending with Hana",
+      len(hw) <= nghe_sua.MAX_GOI_Y and hw.endswith("Hana."))
 
 if _fails:
     print(f"\nFAIL - {len(_fails)} check(s)")

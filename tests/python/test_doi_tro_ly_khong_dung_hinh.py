@@ -3,7 +3,7 @@
     python tests/run.py doi_tro_ly
 
 Chủ repo báo 23/09 kèm ảnh: trợ lý chạy Gemini qua Antigravity CLI đang trả lời, bấm sang
-trợ lý khác thì màn hình không đổi một lúc lâu. Trang Cộng sự đổi trợ lý bằng ba request nối
+trợ lý khác thì màn hình không đổi một lúc lâu. Trang Trợ lý đổi trợ lý bằng ba request nối
 nhau (/sessions?channel=..., /sessions/new, /sessions/{id}), nên hễ event loop của server bị
 chặn là cả ba xếp hàng chờ. Test này khoá bốn chỗ từng chặn loop:
 

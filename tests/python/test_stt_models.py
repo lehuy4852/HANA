@@ -2,7 +2,7 @@
 
     python tests/run.py stt_models      (no network: the vendors' model lists are faked)
 
-Owner: "pick the vendor's best Whisper by itself when they upgrade, no hand update in Javis". Locks:
+Owner: "pick the vendor's best Whisper by itself when they upgrade, no hand update in Hana". Locks:
   - the ranking per vendor on realistic lists: newest full-size model, never English-only, preview, diarize or lite;
   - a sentence never waits for the list (the default is used, the list is fetched in the background);
   - discovery is off in tests (JAVIS_NO_STT_MODEL_DISCOVERY) and a pinned model always wins;
@@ -52,7 +52,7 @@ def run(coro):
 
 
 check("tests never ask a vendor for its models", os.environ.get(sm.OFF_ENV) == "1")
-check("the starting points are the models Javis used before",
+check("the starting points are the models Hana used before",
       (stt.STT_MODEL_MAC_DINH, stt.OPENAI_STT_MODEL, stt.GEMINI_STT_MODEL)
       == ("whisper-large-v3", "gpt-4o-transcribe", "gemini-2.5-flash"))
 
@@ -266,7 +266,7 @@ stt_gate.compare = REAL_COMPARE
 gate_mod = stt_gate
 try:
     ANSWERS["new-en"] = {"m1": "Mở bảng điều khiển quảng cáo Facebook rồi báo cáo lợi nhuận tuần này",
-                         "m3": "Javis ơi kiểm tra hàng tồn kho của sản phẩm bulong",
+                         "m3": "Hana ơi kiểm tra hàng tồn kho của sản phẩm bulong",
                          "m4": "Tạo một quy trình mới tên là báo cáo hằng ngày",
                          "m10": "Tăng ngân sách của chiến dịch tiếp thị lại lên hai triệu"}
     r = run(gate_mod.compare("groq", "k", "whisper-large-v3", "new-en"))

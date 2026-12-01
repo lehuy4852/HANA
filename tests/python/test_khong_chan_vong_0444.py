@@ -65,7 +65,7 @@ def test_github_install_count_failure_is_remembered(monkeypatch):
 def test_loop_events_reads_only_existing_log_files():
     import task_stats
     with tempfile.TemporaryDirectory() as d:
-        folder = Path(d) / "Javis" / "loop-log"
+        folder = Path(d) / "Hana" / "loop-log"
         folder.mkdir(parents=True)
         (folder / "2026-11-01.md").write_text("## [2026-11-01 08:30] tong-hop · loop\nok\n", encoding="utf-8")
         (folder / "2026-11-03.md").write_text("## [2026-11-03 09:15] tong-hop · loop\nLỗi: x\n", encoding="utf-8")

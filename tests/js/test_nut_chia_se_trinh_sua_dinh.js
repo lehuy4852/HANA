@@ -3,7 +3,7 @@
        node tests/js/test_nut_chia_se_trinh_sua_dinh.js
 
    Chủ dự án 18/09, ngay sau khi nhận bản 0.59.39: "mở 1 file đây, không thấy nút chia sẻ file
-   ở đâu". Đúng: Javis có HAI khung mở file khác hẳn nhau, và bản trước chỉ gắn nút vào một cái.
+   ở đâu". Đúng: Hana có HAI khung mở file khác hẳn nhau, và bản trước chỉ gắn nút vào một cái.
 
      - trình sửa modal  (dashboard/file-editor.js, bung giữa màn hình, mở từ link file trong chat)
      - trình sửa ĐỊNH   (dashboard/console.js #noteEditor, mở từ cây vault ở cột trái)
@@ -105,7 +105,7 @@ function chayCommonBtns(coShareBtn) {
     "actions", "rel", "it", "document", "window", "ic", "esc",
     "_neRenameCur", "_neDeleteCur", "_vtRaw", "_dlFile", "_neSyncFull", "closeNote", "X_ICON", "fbrain",
     thanCommon);
-  fn(actions, "Javis/AGENTS.md", { name: "AGENTS.md", ext: ".md", type: "file" },
+  fn(actions, "Hana/AGENTS.md", { name: "AGENTS.md", ext: ".md", type: "file" },
      doc, win, ic, esc,
      () => {}, () => {}, (r) => "/files/raw?path=" + r, () => {}, () => {}, () => {}, "<svg></svg>",
      () => "brain");
@@ -119,7 +119,7 @@ check("thanh nút của trình sửa định CÓ nút Chia sẻ", coNut,
 check("nút Chia sẻ mang đúng chú giải", r1.actions.children.some(
   (n) => chu(n).indexOf(tt("fedit.share_title")) >= 0));
 check("gọi JavisShareBtn đúng 1 lần", r1.goiShare.length === 1, r1.goiShare.length);
-check("truyền đúng đường dẫn file đang mở", r1.goiShare[0] && r1.goiShare[0].p === "Javis/AGENTS.md",
+check("truyền đúng đường dẫn file đang mở", r1.goiShare[0] && r1.goiShare[0].p === "Hana/AGENTS.md",
   r1.goiShare[0] && r1.goiShare[0].p);
 check("truyền ô #neShare làm chỗ vẽ thanh link", r1.goiShare[0] && r1.goiShare[0].host === r1.hopShare);
 // Mở file B ngay sau file A: thanh link của A không được dính lại.
@@ -185,7 +185,7 @@ async function chayShareBtn() {
     "document", "window", "fetch", "location", "navigator", "setTimeout",
     "ic", "esc", "tw", "injectCss", "elShareModal", "infoBtn", "infoBody",
     thanShare + "\nreturn btn;");
-  const btn = fn("brain", "Javis/AGENTS.md", host, "",
+  const btn = fn("brain", "Hana/AGENTS.md", host, "",
     { createElement: el }, win, fetchGia, win.location, {}, () => {},
     ic, esc, tt, () => {}, null, () => "", (h) => '<div class="info-body">' + h + "</div>");
   await new Promise((r) => setTimeout(r, 0));

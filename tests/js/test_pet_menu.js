@@ -95,11 +95,13 @@ check("the module exposes JavisPetMenu", !!(PM && PM.renderSettings && PM.menuEn
   check("pet menu: default six in order", rows.map((r) => r.id).join() === "chat,agent,workflow,mic,pet,teams");
   check("pet menu: the mic row says what a press will do", rows[3].label === vi["pet.menu.mic_on"] && PM.menuEntries({ mic: true })[3].label === vi["pet.menu.mic_off"]);
   check("settings list names the mic as a toggle, not by its current state", PM.entry("mic").label === vi["petmenu.mic_label"]);
-  check("the assistants item is called Cộng sự, like its page", PM.entry("agent").label === "Cộng sự" && vi["page.workspace.label"] === "Cộng sự");
+  // HANA: trang workspace nay tên "Đội AI" và gồm bốn tab; mục này mở tab Trợ lý, nên nó phải cùng tên với TAB đó.
+  check("the assistants item is called Trợ lý, like the tab it opens on the Đội AI page",
+    PM.entry("agent").label === "Trợ lý" && vi["doiai.tab.workspace"] === "Trợ lý" && vi["page.workspace.label"] === "Đội AI");
   win.navigator.mediaDevices = undefined;
   check("mic without browser permission is unavailable, with the reason", PM.entry("mic").why === vi["petmenu.why_mic"]);
   win.navigator.mediaDevices = { getUserMedia() {} };
-  check("a page this Javis lacks is unavailable, with the reason", PM.entry("account").why === vi["petmenu.why_page"]);
+  check("a page this Hana lacks is unavailable, with the reason", PM.entry("account").why === vi["petmenu.why_page"]);
   check("a page takes the icon of its rail item", PM.entry("tasks").icon.indexOf("list-checks") >= 0);
   check("an unknown id is shown as no longer available", PM.entry("old-thing").gone && PM.entry("old-thing").why === vi["petmenu.why_gone"]);
 
@@ -145,7 +147,7 @@ check("the module exposes JavisPetMenu", !!(PM && PM.renderSettings && PM.menuEn
   // Remove anything (owner: "tắt luôn cả các chức năng mặc định ... có thể tắt hết sạch được luôn")
   click(btn({ "data-pm-remove": true }, 1));
   h = host.innerHTML;
-  check("the X removes a DEFAULT item too (row 1 is Chat)", order() === 6 && h.indexOf("Trò chuyện") < 0 && h.indexOf("Cộng sự") >= 0);
+  check("the X removes a DEFAULT item too (row 1 is Chat)", order() === 6 && h.indexOf("Trò chuyện") < 0 && h.indexOf("Trợ lý") >= 0);
   check("removing is a change to save", !/data-pm-save disabled/.test(h) && win.JavisLeaveGuard.fn() === vi["petmenu.leave"]);
   for (let i = 0; i < 6; i++) click(btn({ "data-pm-remove": true }, 0));
   h = host.innerHTML;
@@ -162,14 +164,14 @@ check("the module exposes JavisPetMenu", !!(PM && PM.renderSettings && PM.menuEn
   check("picker lists the catalog features", (ph.match(/data-pm-pick=/g) || []).length === H.CATALOG.length);
   check("a feature already on the menu says Added and cannot be picked",
     /data-pm-pick="teams" disabled[^>]*>[\s\S]*?Đã thêm/.test(ph));
-  check("an unavailable feature shows why and cannot be picked", /data-pm-pick="account" disabled[\s\S]*?Bản Javis này không có trang này/.test(ph));
+  check("an unavailable feature shows why and cannot be picked", /data-pm-pick="account" disabled[\s\S]*?Bản Hana này không có trang này/.test(ph));
   check("the picker has a search box", pick.innerHTML.indexOf("data-pm-q") >= 0);
   const pickBtn = (id) => ({ disabled: false, getAttribute: () => id });
   pick.listeners.click[0]({ target: { closest: (s) => (s === "[data-pm-pick]" ? pickBtn("teams") : null) } });
   check("picking one already there adds nothing", order() === 7);
   pick.listeners.click[0]({ target: { closest: (s) => (s === "[data-pm-pick]" ? pickBtn("tasks") : null) } });
   check("picking a new feature adds it at the end and closes the picker",
-    order() === 8 && /data-i="7"[\s\S]*Nhiệm vụ/.test(host.innerHTML) && !doc.body.kids.some((k) => k.id === "petMenuPick"));
+    order() === 8 && vi["page.tasks.label"] === "Việc" && /data-i="7"[\s\S]*Việc/.test(host.innerHTML) && !doc.body.kids.some((k) => k.id === "petMenuPick"));
 
   // Save: network error keeps the draft and the running menu
   const before = PM.current().join();

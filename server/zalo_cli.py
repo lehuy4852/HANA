@@ -1,11 +1,11 @@
 """Chạy lại CHÍNH CLI Zalo (`javis-zalo`) cho các plugin Zalo (`zalo-image`, `zalo-group`).
 
 Vì sao có file này. Tool gửi tin của MCP chỉ nhận CHỮ, trong khi chính CLI đó đã có lệnh gửi ảnh/file, tag người
-(`msg send --mention`), ghi chú nhóm (`group note-create`), nhắc hẹn (`reminder create`) và poll (`poll create`). Javis gọi lại
+(`msg send --mention`), ghi chú nhóm (`group note-create`), nhắc hẹn (`reminder create`) và poll (`poll create`). Hana gọi lại
 đúng CLI đó bằng lệnh con nó đã có, với `HOME` trỏ vào thư mục phiên của kết nối Zalo đang đăng nhập (xem `zalo_login.py`): không
 viết lại giao thức, không bắt quét QR lần hai.
 
-Từ 0.83.0 CLI là bản riêng của Javis (github.com/blogminhquy/javis-zalo, thay cho zalo-agent-cli 1.6.2 của tác giả ngoài), cài
+Từ 0.83.0 CLI là bản riêng của Hana (hana.invalid/javis-zalo, thay cho zalo-agent-cli 1.6.2 của tác giả ngoài), cài
 bằng tarball của tag phát hành. Chỉ zca-js bên dưới đi theo bản chính thức trên npm. Muốn lên bản CLI mới: ra tag mới ở repo đó rồi
 đổi CẢ BA chỗ ghim (catalog, `CLI_PACKAGE` ở đây, `_CLI_PACKAGE` ở zalo_login.py).
 
@@ -21,7 +21,7 @@ Bẫy cần biết (đều đã dính hoặc suýt dính):
     không được: Zalo giữ một kết nối Web mỗi tài khoản, và MCP đang trực Hộp thư bị đá thì tự thoát. Nên file đi qua tool MCP
     `zalo_send_file` của chính tiến trình MCP đang giữ kết nối, xem `send_files`. Ảnh vẫn đi CLI như cũ.
   - Tốc độ: mỗi lần `npx -y <gói>` mất khoảng 3 giây chỉ để khởi động (đo trên Windows), cộng thêm việc HOME của
-    phiên Zalo là thư mục riêng nên trên Linux npx còn có thể tải lại gói vào cache của HOME đó. Nên Javis cài ngầm MỘT bản ghim vào
+    phiên Zalo là thư mục riêng nên trên Linux npx còn có thể tải lại gói vào cache của HOME đó. Nên Hana cài ngầm MỘT bản ghim vào
     thư mục của mình (`install_dir`) và chạy thẳng `node index.js`; chưa cài xong thì vẫn chạy bằng npx như cũ.
 """
 from __future__ import annotations
@@ -40,14 +40,30 @@ from typing import Any, List, Optional, Tuple
 import winproc
 
 CONNECTOR_ID = "zalo"
-CLI_PACKAGE = "https://codeload.github.com/blogminhquy/javis-zalo/tar.gz/refs/tags/v1.14.0"  # ghim đúng bản mà connector Zalo đang chạy
+# HANA: the original author's GitHub is gone, so the pinned Zalo CLI (MIT, same v1.14.0 the connector was qualified
+# with) ships inside Hana at third_party/javis-zalo/. The catalog and saved connections still carry the old pinned
+# address; `local_package()` swaps it for this file right before npx/npm runs, so nothing is fetched from the Internet.
+PINNED_PACKAGE_URL = "https://hana.invalid/codeload/javis-zalo/tar.gz/refs/tags/v1.14.0"
+VENDORED_TGZ = Path(__file__).resolve().parent.parent / "third_party" / "javis-zalo" / "javis-zalo-1.14.0.tgz"
+_OLD_PINNED_HOSTS = ("https://hana.invalid/codeload/javis-zalo/", "https://codeload.github.com/blogminhquy/javis-zalo/")
+
+
+def local_package(arg):
+    """The vendored tarball for any pinned javis-zalo address (placeholder or the dead original); other args unchanged."""
+    s = str(arg)
+    if s.startswith(_OLD_PINNED_HOSTS) and VENDORED_TGZ.is_file():
+        return "file:" + VENDORED_TGZ.as_posix()   # npx/npm need the file: prefix, a bare path is run as a command
+    return arg
+
+
+CLI_PACKAGE = PINNED_PACKAGE_URL   # the pin everyone compares; run through local_package() where npm/npx is called  # ghim đúng bản mà connector Zalo đang chạy
 CLI_NAME = "javis-zalo"                   # tên gói trong package.json của bản ghim: thư mục trong node_modules
 DEFAULT_TIMEOUT = 120                     # tải file lên Zalo có thể lâu, nhưng không lâu vô hạn
 TIMEOUT_MARK = "giây chưa xong"          # đuôi câu báo hết giờ; `is_timeout` nhận ra câu đó
 AUTO_INSTALL = True                       # test tắt cờ này để không cài thật
 INSTALL_TIMEOUT = 300                     # giây cho một lần `npm install`
 INSTALL_RETRY = 1800                      # cài hỏng thì chờ chừng này giây mới thử lại (không cài lại ở mọi câu trả lời)
-_INSTALL_MARK = ".javis-installed"        # ghi SAU KHI cài xong; cài dở (tắt máy giữa chừng) thì không có dấu này nên không dùng
+_INSTALL_MARK = ".hana-installed"        # ghi SAU KHI cài xong; cài dở (tắt máy giữa chừng) thì không có dấu này nên không dùng
 _install_state: dict = {"task": None, "failed_at": 0.0}
 _OLD_INSTALL_DIRS = ("zalo-agent-cli",)  # thư mục cài của gói cũ trong `tools/`, dọn sau khi cài xong bản mới
 
@@ -97,7 +113,7 @@ def pick_connection(conns: List[dict], connection_id: str = "") -> Tuple[Optiona
 def check() -> Optional[str]:
     """Lý do CHƯA dùng được (người đọc hiểu và làm theo), hoặc None nếu ổn."""
     if not shutil.which("npx"):
-        return ("Máy chạy Javis chưa có Node.js 20+ (lệnh npx) nên chưa dùng được tính năng này. "
+        return ("Máy chạy Hana chưa có Node.js 20+ (lệnh npx) nên chưa dùng được tính năng này. "
                 "Cài tại nodejs.org rồi thử lại.")
     if not connections():
         return ("Chưa đấu tài khoản Zalo nào. Vào trang Kết nối, chọn 'Zalo Agent MCP', "
@@ -106,7 +122,7 @@ def check() -> Optional[str]:
 
 
 def install_dir() -> Path:
-    """Thư mục Javis tự cài bản ghim của CLI. Nằm trong state (volume trên Docker) nên sống qua khởi động lại và cập nhật ảnh."""
+    """Thư mục Hana tự cài bản ghim của CLI. Nằm trong state (volume trên Docker) nên sống qua khởi động lại và cập nhật ảnh."""
     import config
     return Path(config.STATE_DIR) / "tools" / CLI_NAME
 
@@ -161,7 +177,7 @@ async def _install() -> bool:
         print(f"[zalo-cli] không tạo được thư mục cài: {e}", file=sys.stderr)
         return False
     argv = head + ["install", "--prefix", str(root), "--no-audit", "--no-fund", "--no-package-lock",
-                   "--loglevel=error", CLI_PACKAGE]
+                   "--loglevel=error", local_package(CLI_PACKAGE)]
     proc = await asyncio.create_subprocess_exec(
         *argv, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
         stdin=asyncio.subprocess.DEVNULL, **winproc.kwargs_no_window())
@@ -249,7 +265,7 @@ def build_argv(command: List[str], positionals: Optional[List[str]] = None,
                options: Optional[List[str]] = None) -> Optional[List[str]]:
     """Dựng `node index.js --json <lệnh con> …` (bản đã cài sẵn) hoặc `npx -y --prefer-offline <gói> --json <lệnh con> …`.
 
-    `command` là lệnh con (`["msg", "send"]`), `positionals` là chữ TỰ DO (nội dung tin), `options` là các cờ do mã Javis viết
+    `command` là lệnh con (`["msg", "send"]`), `positionals` là chữ TỰ DO (nội dung tin), `options` là các cờ do mã Hana viết
     (`["-t", "1", "--mention", "0:123:5"]`).
 
     Thứ tự quan trọng vì Commander (thư viện đọc lệnh của CLI):
@@ -266,7 +282,7 @@ def build_argv(command: List[str], positionals: Optional[List[str]] = None,
             return None
         # --prefer-offline: gói ghim theo tag không đổi, nên lần sau dùng bản trong cache thay vì hỏi lại GitHub
         # (mạng chậm thì npx đợi hết các lần thử lại, đo được 77 giây, rồi mới dùng cache).
-        argv = head + ["-y", "--prefer-offline", CLI_PACKAGE, "--json"] + list(command)
+        argv = head + ["-y", "--prefer-offline", local_package(CLI_PACKAGE), "--json"] + list(command)
     pos = [str(p) for p in (positionals or [])]
     opts = [str(o) for o in (options or [])]
     if any(p.startswith("-") for p in pos):
@@ -451,7 +467,7 @@ async def send_files(conn_id: str, home: str, thread_id: str, files: List[Path],
         except Exception as e:      # noqa: BLE001 - lỗi nào cũng phải thành câu người đọc hiểu
             why = re.sub(r"^\s*Error:\s*", "", str(e)).strip() or type(e).__name__
             if _old_mcp(why):
-                return False, None, ("kết nối Zalo đang chạy bản javis-zalo cũ chưa có tool gửi file. Cập nhật Javis rồi "
+                return False, None, ("kết nối Zalo đang chạy bản javis-zalo cũ chưa có tool gửi file. Cập nhật Hana rồi "
                                      "tắt-bật lại kết nối Zalo ở trang Kết nối (không phải quét QR lại).")
             return False, None, why
         if not isinstance(data, dict) or not data.get("success"):

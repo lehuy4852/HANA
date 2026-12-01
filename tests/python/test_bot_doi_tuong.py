@@ -46,7 +46,7 @@ def check(name, cond, them=""):
 
 G, G2 = "5550001", "5550009"       # nhóm đã chọn / nhóm lạ
 P, Q = "5550002", "5550003"        # người đã chọn / người lạ
-CONN = {"id": "dt-1", "label": "Javis Vũ", "connector_id": "zalo"}
+CONN = {"id": "dt-1", "label": "Hana Vũ", "connector_id": "zalo"}
 CONN2 = {"id": "dt-2", "label": "Nick hai", "connector_id": "zalo"}   # mỗi tài khoản chỉ một bot
 zc._ket_noi = lambda: [dict(CONN), dict(CONN2)]
 
@@ -155,7 +155,7 @@ check("với `all` mọi nhóm đã được phép nên KHÔNG có gì để ch�
 now = time.time()
 for i, (chat, loai, ten, ai) in enumerate([
         (P, "private", "", "Học viên A"), (Q, "private", "", "Học viên B"),
-        (G, "group", "Lớp Javis OS", "Học viên A"), (G2, "group", "", "Học viên C")]):
+        (G, "group", "Lớp Hana", "Học viên A"), (G2, "group", "", "Học viên C")]):
     conversations.ghi_su_kien({
         "channel": "zalo_personal", "account_id": "dt-2", "account_name": "Nick hai",
         "external_chat_id": chat, "chat_type": loai, "chat_title": ten, "sender_type": "customer",
@@ -167,7 +167,7 @@ ds = chatbot_cuoc_chat.danh_sach(bot5.get("accounts") or [], "", 50, chatbot_run
 by = {d["id"]: d for d in ds}
 check("liệt kê đủ cuộc chat đã biết của tài khoản, cả nhóm lẫn người", set(by) >= {P, Q, G, G2}, list(by))
 check("có loại và tên hiển thị (người: tên khách; nhóm: tên nhóm)",
-      by[G]["loai"] == "group" and by[G]["ten"] == "Lớp Javis OS" and by[P]["loai"] == "private"
+      by[G]["loai"] == "group" and by[G]["ten"] == "Lớp Hana" and by[P]["loai"] == "private"
       and by[P]["ten"] == "Học viên A", (by[G], by[P]))
 check("nhóm chưa rõ tên hiện tên dự phòng, KHÔNG mượn tên người nhắn",
       by[G2]["ten"].startswith("Nhóm") and "Học viên C" not in by[G2]["ten"], by[G2])
@@ -178,14 +178,14 @@ check("ô tìm lọc theo tên", [d["id"] for d in tim] == [G], [d["id"] for d i
 # Owner, 18/11/2026: a ticked group the list did not hold (search, or past the page) showed as a bare id.
 ten = chatbot_cuoc_chat.ten_da_chon(bot5.get("accounts") or [], [P, G, G2, "khong-co-trong-hop-thu"])
 check("`ten_da_chon` trả tên thật của các cuộc chat đang tick, dù ô tìm lọc mất chúng",
-      ten.get(P) == "Học viên A" and ten.get(G) == "Lớp Javis OS", ten)
+      ten.get(P) == "Học viên A" and ten.get(G) == "Lớp Hana", ten)
 check("nhóm chưa rõ tên vẫn ra tên dự phòng 'Nhóm …', không phải id trần, không mượn tên người nhắn",
       ten.get(G2, "").startswith("Nhóm") and ten.get(G2) != G2 and "Học viên C" not in ten.get(G2, ""), ten)
 check("id Hộp thư chưa từng thấy thì không có tên (form giữ id như cũ)", "khong-co-trong-hop-thu" not in ten, ten)
 mot = chatbot_cuoc_chat.danh_sach(bot5.get("accounts") or [], "", 1, [], bot5)
 by1 = {d["id"]: d for d in mot}
 check("dòng đã chọn không bị giới hạn trang cắt mất, và mang tên thật",
-      by1.get(P, {}).get("ten") == "Học viên A" and by1.get(G, {}).get("ten") == "Lớp Javis OS", mot)
+      by1.get(P, {}).get("ten") == "Học viên A" and by1.get(G, {}).get("ten") == "Lớp Hana", mot)
 private_chats = chatbot_cuoc_chat.danh_sach(
     bot5["accounts"], limit=1, cho=[{"chat_id": G2, "loai": "group"}], bot=bot5, chat_type="private")
 check("group chats and approvals cannot take up the private chat limit",
@@ -220,7 +220,7 @@ async def _goi_gia(conn, tool, args):
         GUI.append(dict(args))
         return {"success": True}
     if tool == "zalo_list_threads":
-        return {"threads": [{"threadId": G, "name": "Lớp Javis OS", "threadType": "group"},
+        return {"threads": [{"threadId": G, "name": "Lớp Hana", "threadType": "group"},
                             {"threadId": G2, "name": "Nhóm lạ", "threadType": "group"},
                             {"threadId": P, "name": "Học viên A", "threadType": "dm"},
                             {"threadId": Q, "name": "Học viên B", "threadType": "dm"}]}
@@ -286,14 +286,14 @@ async def dau_cuoi():
 
     GUI.clear()
     del LUOT[:]
-    KHO.append(_tin(G2, "7770001", "@Javis Vũ cho hỏi", "e4", 1))
+    KHO.append(_tin(G2, "7770001", "@Hana Vũ cho hỏi", "e4", 1))
     await doc()
     check("audience=chon: nhóm lạ có tag vẫn im (chưa cho phép)", not GUI and not LUOT, (GUI, LUOT))
 
     ok, err = chatbot_store.update_bot(e2e, {"audience": "all", "xac_nhan_rui_ro": True})
     assert ok, err
     chatbot_runtime.bo_nhom_cho(e2e)
-    KHO.append(_tin(G2, "7770001", "@Javis Vũ hỏi cái này", "e5", 1))
+    KHO.append(_tin(G2, "7770001", "@Hana Vũ hỏi cái này", "e5", 1))
     await doc()
     check("audience=all: nhóm CHƯA khai mà có tag thì được trả lời (type=1 vào đúng nhóm)",
           len(GUI) == 1 and GUI[0]["threadId"] == G2 and GUI[0]["threadType"] == 1, GUI)

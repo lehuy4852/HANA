@@ -109,7 +109,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
                         include_skills: bool = True,
                         lang: "lang_mod.LangDecision | str | None" = None,
                         project_id: str = "", session_id: str = "") -> str:
-    """CLAUDE.md + nạp MEMORY.md của vault đang chọn → Javis luôn nhớ ngữ cảnh.
+    """CLAUDE.md + nạp MEMORY.md của vault đang chọn → Hana luôn nhớ ngữ cảnh.
 
     `project_id`: hội thoại đang nằm trong project nào. Có thì ghép thêm hướng dẫn riêng +
     danh sách tài liệu của project đó (xem `_project_block`).
@@ -151,7 +151,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
         except Exception:
             pass
         base += _javis_core_block(session_id)
-    # Đường dẫn lớp Agentic của vault đang làm việc (để Javis tạo agent/workflow/loop qua chat)
+    # Đường dẫn lớp Agentic của vault đang làm việc (để Hana tạo agent/workflow/loop qua chat)
     root = _brain_root(brain)
     system_sync.ensure_synced(root)   # brain nào cũng có đủ năng lực hệ thống (1 lần/process, rẻ)
     try:
@@ -167,7 +167,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     except Exception:
         pass
     ag, wf = _agents_dir(brain), _workflows_dir(brain)
-    lp = Path(root) / "Javis" / "loops"
+    lp = Path(root) / "Hana" / "loops"
     sk = _skills_dir(brain)
     base += (
         "\n\n# === LỚP AGENTIC (agentic layer: the working vault) ===\n"
@@ -206,16 +206,16 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     # gọi list_skills còn _skill_router_block gọi list_enabled_meta (vốn chỉ là list_skills
     # lọc lại), nên cả cây skill bị đi và parse YAML HAI lần mỗi lượt chat - đo được 18ms
     # mỗi lần trên brain 30 skill. Lỗi thì để None và mỗi khối tự quét như cũ.
-    # Quét LUÔN, kể cả khi bỏ khối router. Khối "NĂNG LỰC JAVIS HIỆN CÓ" chỉ ĐẾM skill và
+    # Quét LUÔN, kể cả khi bỏ khối router. Khối "NĂNG LỰC HANA HIỆN CÓ" chỉ ĐẾM skill và
     # liệt kê tên nhóm (vài chục ký tự), nên nó không phải chỗ tốn token; nhưng đưa cho nó một
-    # danh sách rỗng thì Javis sẽ tự khai là mình không có skill nào - một câu SAI, và sai theo
+    # danh sách rỗng thì Hana sẽ tự khai là mình không có skill nào - một câu SAI, và sai theo
     # hướng khiến nó đi tạo lại thứ đã có.
     try:
         _skills = skill_router.list_skills(root, _lma)
     except Exception:
         _skills = None
     try:
-        base += _javis_capability_summary(brain, _skills)   # chỉ mục năng lực LIVE (mọi engine biết Javis có gì)
+        base += _javis_capability_summary(brain, _skills)   # chỉ mục năng lực LIVE (mọi engine biết Hana có gì)
     except Exception:
         pass
     try:
@@ -224,7 +224,7 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     except Exception:
         pass
     # Đồng hồ. Cùng một dòng với capsule của đường tiết kiệm (context_compiler.dong_ho), để
-    # bật hay tắt tiết kiệm thì Javis vẫn biết bây giờ mấy giờ y như nhau. Model không có
+    # bật hay tắt tiết kiệm thì Hana vẫn biết bây giờ mấy giờ y như nhau. Model không có
     # đồng hồ, và tool `javis_now` thì không phải đường nào cũng phát tool.
     # Khối NGÔN NGỮ + đồng hồ đi CÙNG NHAU và đi CUỐI, sát chỗ model bắt đầu trả lời.
     # Ngôn ngữ đặt ở cuối vì luật càng gần chỗ sinh chữ thì model càng ít trôi; đồng hồ
@@ -232,13 +232,13 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     base += "\n\n# === BÂY GIỜ ===\n" + context_compiler.dong_ho(lang=_lma)
     base += lang_mod.khoi_ngon_ngu(_lq or lang_mod.LangDecision(_lma, "default", 1.0, True))
     try:
-        # 1 dòng MỨC DÙNG để Javis TRẢ LỜI được khi user hỏi "token tiêu bao nhiêu" (chi tiết ở panel).
+        # 1 dòng MỨC DÙNG để Hana TRẢ LỜI được khi user hỏi "token tiêu bao nhiêu" (chi tiết ở panel).
         _t = usage_store.summary().get("today", {}).get("total", {})
         if _t.get("in") or _t.get("out"):
             _c = f", ~${_t.get('cost', 0):.4f}" if _t.get("cost") else ""
-            base += (f"\n\n# === MỨC DÙNG HÔM NAY (today's usage, measured by Javis) ===\n"
+            base += (f"\n\n# === MỨC DÙNG HÔM NAY (today's usage, measured by Hana) ===\n"
                      f"{_t.get('in', 0):,} tokens in + {_t.get('out', 0):,} tokens out over "
-                     f"{_t.get('turns', 0)} turns{_c}. Javis MEASURES these tokens ITSELF; they are NOT the "
+                     f"{_t.get('turns', 0)} turns{_c}. Hana MEASURES these tokens ITSELF; they are NOT the "
                      f"subscription plan's quota (most providers do not expose account quotas through the "
                      f"API). Per-provider detail is in the 'Usage' panel of the dashboard.")
     except Exception:
@@ -246,8 +246,8 @@ def build_system_prompt(brain: str = "brain", include_memory: bool = True,
     return base
 
 def _javis_capability_summary(brain: str, skills=None) -> str:
-    """Bản LIVE gọn (capped) chèn vào system prompt: để engine nào cũng biết Javis có gì.
-    Skill nhiều -> chỉ đếm + nhóm (chi tiết ở Javis/index.md), tránh phình context.
+    """Bản LIVE gọn (capped) chèn vào system prompt: để engine nào cũng biết Hana có gì.
+    Skill nhiều -> chỉ đếm + nhóm (chi tiết ở Hana/index.md), tránh phình context.
     skills: cây skill đã quét sẵn, xem _gather_capabilities."""
     try:
         c = _gather_capabilities(brain, skills)
@@ -255,7 +255,7 @@ def _javis_capability_summary(brain: str, skills=None) -> str:
         return ""
     if not any(c.values()):
         return ""
-    parts = ["\n\n# === NĂNG LỰC JAVIS HIỆN CÓ (current capabilities: details and triggers in `Javis/index.md`) ==="]
+    parts = ["\n\n# === NĂNG LỰC HANA HIỆN CÓ (current capabilities: details and triggers in `Hana/index.md`) ==="]
     if c["agents"]:
         parts.append("Agents: " + ", ".join(a["name"] for a in c["agents"][:30]))
     if c["skills"]:
@@ -302,7 +302,7 @@ def _skill_router_block(brain: str, root: str, skills=None) -> str:
         # slug kể cả skill không nằm trong danh sách trên, nên một skill bị cắt vẫn dùng được
         # nếu model biết tên. Câu cũ chỉ trỏ sang một file mà model không đọc.
         lines.append(f"…(+{con_lai} more skills not listed here - the full list is in "
-                     f"`Javis/index.md`, and `javis_use_skill(name=<slug>)` loads one directly "
+                     f"`Hana/index.md`, and `javis_use_skill(name=<slug>)` loads one directly "
                      f"when you know its name)")
     lines.append(
         "HOW TO USE: when the user's request MATCHES the description of a skill above, LOAD that skill "
@@ -384,7 +384,7 @@ class MainRenderingTests(unittest.TestCase):
         prompt = main.build_system_prompt(str(self.brain), project_id="project-1", session_id="session-1")
         blocks = ["KERNEL:", "HỒ SƠ NGƯỜI DÙNG", "BỘ NHỚ DÀI HẠN", "GHI NHỚ MỚI ĐANG TẮT", "<PROJECT RULES>",
                   "<SESSION ASSET REFERENCES>", "<CORE ROLE>", "LỚP AGENTIC", main._RESONANCE_GOAL_HINT,
-                  "NĂNG LỰC JAVIS HIỆN CÓ", "SKILL KHẢ DỤNG", "BÂY GIỜ", "NGÔN NGỮ", "MỨC DÙNG HÔM NAY"]
+                  "NĂNG LỰC HANA HIỆN CÓ", "SKILL KHẢ DỤNG", "BÂY GIỜ", "NGÔN NGỮ", "MỨC DÙNG HÔM NAY"]
         self.assertEqual([prompt.index(block) for block in blocks], sorted(prompt.index(block) for block in blocks))
         without_memory = main.build_system_prompt(str(self.brain), include_memory=False)
         # #1349: the profile is a behaviour contract and stays; only the brain's memory index is left out.
@@ -501,8 +501,8 @@ class MainRenderingTests(unittest.TestCase):
     def test_actual_production_skill_budget_selection_remains_outside_renderer(self):
         self.fixture()
         self.skills = [{"slug": f"skill-{i:02}", "name": f"Skill {i}", "description": "Do work", "enabled": True} for i in range(8)]
-        (self.brain / "Javis").mkdir()
-        (self.brain / "Javis" / "skill-usage.json").write_text('{"skill-07":{"pinned":true}}', encoding="utf-8")
+        (self.brain / "Hana").mkdir()
+        (self.brain / "Hana" / "skill-usage.json").write_text('{"skill-07":{"pinned":true}}', encoding="utf-8")
         with patch.object(main.skill_router, "SKILL_LIST_MAX", 2):
             old = self.legacy_namespace()["_skill_router_block"]
             actual = main._skill_router_block(str(self.brain), str(self.brain), self.skills)
@@ -524,8 +524,8 @@ class MainRenderingTests(unittest.TestCase):
         self.assertEqual(R.render_clock_language("FIXED CLOCK", "\nLANGUAGE"), "\n\n# === BÂY GIỜ ===\nFIXED CLOCK\nLANGUAGE")
         self.assertEqual(R.render_usage_block({}), "")
         self.assertEqual(R.render_usage_block({"in": 0, "out": 0, "turns": 2, "cost": 3.0}), "")
-        expected = ("\n\n# === MỨC DÙNG HÔM NAY (today's usage, measured by Javis) ===\n"
-                    "1,234 tokens in + 5 tokens out over 2 turns, ~$0.1200. Javis MEASURES these tokens ITSELF; they "
+        expected = ("\n\n# === MỨC DÙNG HÔM NAY (today's usage, measured by Hana) ===\n"
+                    "1,234 tokens in + 5 tokens out over 2 turns, ~$0.1200. Hana MEASURES these tokens ITSELF; they "
                     "are NOT the subscription plan's quota (most providers do not expose account quotas through the "
                     "API). Per-provider detail is in the 'Usage' panel of the dashboard.")
         self.assertEqual(R.render_usage_block({"in": 1234, "out": 5, "turns": 2, "cost": 0.12}), expected)
@@ -540,7 +540,7 @@ class MainRenderingTests(unittest.TestCase):
             R.render_profile_block("Rule")
             R.render_memory_block("Memory", memory_cap=100)
             R.render_project_instructions("Project", "Rule", instructions_max=100)
-            paths = R.render_agentic_paths("/brain", "/brain/agents", "/brain/workflows", "/brain/Javis/loops", "/brain/skills")
+            paths = R.render_agentic_paths("/brain", "/brain/agents", "/brain/workflows", "/brain/Hana/loops", "/brain/skills")
             R.render_capability_summary(self.caps)
             R.render_skill_router([], skills_dir="/brain/skills")
             R.render_clock_language("clock", "language")

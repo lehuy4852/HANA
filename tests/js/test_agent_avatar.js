@@ -113,7 +113,7 @@ assert.equal(swatch[1],'#112233');
   assert.equal(JSON.stringify(v), JSON.stringify({shape:'star',palette:'custom',color:'#fa4f05',eye:'custom',eyeColor:'#2a62b0',eyeSize:1.3}));
   assert.deepEqual(A.formFields(v), {avatar_shape:'star',avatar_palette:'custom',avatar_eye_size:'1.3',
     avatar_color:'#fa4f05',avatar_eye:'custom',avatar_eye_color:'#2a62b0',avatar_image:'none'});
-  // 0.176.0: ảnh tự tải lên. of() chỉ giữ tên đúng dạng kho ảnh đặt; html() vẽ <img> thay hình Javis; formFields gửi tên
+  // 0.176.0: ảnh tự tải lên. of() chỉ giữ tên đúng dạng kho ảnh đặt; html() vẽ <img> thay hình Hana; formFields gửi tên
   // ảnh, không có ảnh thì "none" (gỡ ảnh: FastAPI coi ô form rỗng là không gửi).
   const IMG = '0123456789abcdef0123.webp';
   const vi = A.of({avatar:{shape:'star',palette:'jade',image:IMG}});

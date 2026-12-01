@@ -11,7 +11,7 @@ that message, both covered here:
   1. "trần cho phép" instead of "300s". `ap_tran_khoi_dong` writes the SDK env var itself on the
      first turn, so from the second turn it sees the var, assumes the USER set it and returns
      None, and the error text lost its number.
-  2. "almost always a data source (MCP)" was a guess. Javis never looked at what `claude` printed
+  2. "almost always a data source (MCP)" was a guess. Hana never looked at what `claude` printed
      and never recorded whether `claude` reached the hub at all, so the message could not tell
      "hub too slow" from "claude never got that far (login, network, update)".
 

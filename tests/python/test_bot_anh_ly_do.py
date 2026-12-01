@@ -3,7 +3,7 @@
     python tests/run.py bot_anh_ly_do      (KHÔNG mạng)
 
 Chủ repo báo 10/10/2026: bot nhóm Zalo vẫn trả lời "Em không xem được ảnh kèm tin này", sau cả bản 0.88.3. Câu đó là nhãn
-`_KEM_ANH`, tức Javis biết tin có ảnh nhưng không có ảnh nào tới model. Bốn khả năng: tin không kèm link ảnh, tải ảnh hỏng,
+`_KEM_ANH`, tức Hana biết tin có ảnh nhưng không có ảnh nào tới model. Bốn khả năng: tin không kèm link ảnh, tải ảnh hỏng,
 bộ não của bot không nhận ảnh (Antigravity, Grok Build), hoặc model từ chối ảnh. Trước bản này lý do chỉ in ra stderr của
 server, mà bot chạy trên VPS nên không ai đọc được. Giờ lý do đi vào trường `canh_bao` của nhật ký bot.
 """

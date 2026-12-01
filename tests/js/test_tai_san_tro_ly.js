@@ -4,7 +4,7 @@
 
    Chủ repo 21/09: "agent cũng sẽ thêm được file và link kiểu như bên gom project của trò
    chuyện ấy". Điều đáng canh KHÔNG phải là "có nút chưa" mà là CÓ ĐÚNG MỘT ngăn kéo: chép
-   thêm một bản thứ hai cho trang Cộng sự thì hai bản trôi lệch nhau ngay lần sửa đầu (sửa
+   thêm một bản thứ hai cho trang Trợ lý thì hai bản trôi lệch nhau ngay lần sửa đầu (sửa
    luật ghim bên này, quên bên kia, và người dùng gặp hai cái khung trông y hệt nhau mà hành
    xử khác nhau).
 
@@ -33,13 +33,13 @@ const check = (ten, ok, them) => {
 // 1. MỘT ngăn kéo, ba chế độ
 // ============================================================
 check("có chế độ agent", /function pdLaAgent\(\) \{ return pdCheDo === "agent"; \}/.test(SU));
-// 0.64.19: thêm `giuCongSu` để trang Cộng sự giữ công tắc phạm vi khi chuyển qua lại.
+// 0.64.19: thêm `giuCongSu` để trang Trợ lý giữ công tắc phạm vi khi chuyển qua lại.
 check("mở khung cho một trợ lý", /async function openAgentDrawer\(slug, ten(, giuCongSu)?\)/.test(SU));
 check("và nạp danh sách từ route của trợ lý",
   /fetch\("\/agents\/" \+ encodeURIComponent\(slug\) \+ "\/assets\?brain="/.test(SU));
 check("pdApi trỏ đúng gốc của trợ lý",
   /pdLaAgent\(\)\) return "\/agents\/" \+ encodeURIComponent\(\(agentTS \|\| \{\}\)\.slug \|\| ""\) \+ "\/assets"/.test(SU));
-// CANARY: không có bản ngăn kéo thứ hai cho trang Cộng sự.
+// CANARY: không có bản ngăn kéo thứ hai cho trang Trợ lý.
 check("CANARY: chỉ có MỘT hàm vẽ ngăn kéo", (SU.match(/function veDrawer\(/g) || []).length === 1);
 check("CANARY: không dựng pane riêng cho trợ lý",
   !/function paneAgentFile/.test(SU) && !/function paneAgentLink/.test(SU));
@@ -98,7 +98,7 @@ check("đổi ngôn ngữ giữa chừng thì mở lại ĐÚNG chế độ tr�
 // ============================================================
 // 5. Lối vào: nút trong Cài đặt trợ lý
 // ============================================================
-check("trang Cộng sự gọi được ngăn kéo của trợ lý",
+check("trang Trợ lý gọi được ngăn kéo của trợ lý",
   /moKhungAgent: openAgentDrawer/.test(SU));
 check("trình sửa trợ lý có nút mở khung tài liệu", /id="agAssets"/.test(ST));
 check("nút gọi đúng cầu nối, không dựng khung riêng",

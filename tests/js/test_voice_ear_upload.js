@@ -1,7 +1,7 @@
 // Tai nghe lại dạng tải lên (0.65.15): ba chỗ khiến câu không tới được tai.
 //   1. Lượt ĐẦU sau khi tải trang trên máy tính: bộ ghi bắt đầu sau Web Speech nên bị coi là
 //      thiếu tiếng. Nay chờ luồng mic rồi mới mở nhận dạng; lệnh dừng trong lúc chờ vẫn có hiệu lực.
-//   2. Rào chú ý chặn "David ơi..." trước khi tai kịp nghe lại "Javis ơi...".
+//   2. Rào chú ý chặn "Hả na ơi..." trước khi tai kịp nghe lại "Hana ơi...".
 //   3. Chế độ tự nhiên chốt câu bằng cách huỷ phiên, huỷ luôn bản ghi (commitWithEar).
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -74,23 +74,23 @@ test('a near-wake draft rejected by focus is re-checked on the ear text', async 
   const received = [];
   const accepted = [];
   const { voice, context } = setup(t => received.push(t), {
-    acceptTranscript: t => { accepted.push(t); return /^javis/i.test(t); },
-    wakeCandidate: t => /^david/i.test(t),
+    acceptTranscript: t => { accepted.push(t); return /^hana/i.test(t); },
+    wakeCandidate: t => /^hả na/i.test(t),
   });
   voice.sttUpload = true; voice._recComplete = true;
   voice._stopRecorder = async () => new Blob(['x'.repeat(3000)]);
-  context.fetch = async () => ({ ok: true, json: async () => ({ ok: true, text: 'Javis ơi mở trang kết nối' }) });
-  voice.onTranscript('David ơi mở trang kết nối');
+  context.fetch = async () => ({ ok: true, json: async () => ({ ok: true, text: 'Hana ơi mở trang kết nối' }) });
+  voice.onTranscript('Hả na ơi mở trang kết nối');
   await voice._sttDelivery;
-  assert.deepEqual(received, ['Javis ơi mở trang kết nối']);
-  assert.deepEqual(accepted, ['David ơi mở trang kết nối', 'Javis ơi mở trang kết nối']);
+  assert.deepEqual(received, ['Hana ơi mở trang kết nối']);
+  assert.deepEqual(accepted, ['Hả na ơi mở trang kết nối', 'Hana ơi mở trang kết nối']);
 });
 
 test('ordinary noise rejected by focus is never uploaded', async () => {
   const received = [];
   let fetched = 0;
   const { voice, context } = setup(t => received.push(t), {
-    acceptTranscript: () => false, wakeCandidate: t => /^david/i.test(t),
+    acceptTranscript: () => false, wakeCandidate: t => /^hả na/i.test(t),
   });
   voice.sttUpload = true; voice._recComplete = true;
   context.fetch = async () => { fetched++; return { ok: true, json: async () => ({ ok: true, text: 'x' }) }; };

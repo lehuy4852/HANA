@@ -1,10 +1,10 @@
 """Plugin bundled: tool `javis_workflow` - đọc lịch sử chạy quy trình, từ MỌI engine.
 
 Vì sao tồn tại: kho `workflow_runs` (server/workflow_runs.py) ghi mọi lần chạy quy trình, nhưng
-bộ não chính không có đường nào tới nó. Người dùng hỏi "quy trình vừa chạy ra sao" là Javis
+bộ não chính không có đường nào tới nó. Người dùng hỏi "quy trình vừa chạy ra sao" là Hana
 trả lời trống, đúng lỗi chủ dự án báo 2026-09-15. Tool này chỉ ĐỌC (min_mode readonly), nên
 chạy được cả ở chế độ suggest. Muốn chạy quy trình thì giao việc Kanban (javis_task, route
-wf:<slug>) hoặc vào trang Cộng sự.
+wf:<slug>) hoặc vào trang Trợ lý.
 
 Khoá brain: kho ghi `_brain_key` = đường dẫn tuyệt đối đã resolve của brain, nên ở đây cũng
 resolve `ctx.vault_root` cùng cách. `vault_root` rỗng thì báo lỗi rõ, không rơi về brain khác.
@@ -116,7 +116,7 @@ def register(ctx):
         "slug nếu có, limit mặc định 10. op=show: một lần chạy đầy đủ (đầu vào, từng bước, kết quả) "
         "theo id. Dùng khi người dùng hỏi quy trình vừa chạy ra sao, kết quả lần trước, hay quy "
         "trình nào đang chờ duyệt. Chỉ đọc; muốn chạy quy trình thì dùng javis_task với route "
-        "wf:<slug> hoặc trang Cộng sự.",
+        "wf:<slug> hoặc trang Trợ lý.",
         _chay,
         schema={
             "type": "object",

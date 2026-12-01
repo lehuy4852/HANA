@@ -4,8 +4,8 @@
 
 What happened (blogminhquy/javisos-blog): every request in the chat began with "[NGỮ CẢNH GIAO DIỆN: trang=workspace]",
 so every job's branch was named from that line. The first job took `javis/ngu-canh-giao-dien-trang-workspace-<id>`.
-A later job's rename to the same name failed, Javis fell back to `javis/<id>`, which GitHub still held from an
-old squashed PR, and the push stopped with "has commits this machine lacks, Javis does not overwrite them".
+A later job's rename to the same name failed, Hana fell back to `javis/<id>`, which GitHub still held from an
+old squashed PR, and the push stopped with "has commits this machine lacks, Hana does not overwrite them".
 
 Covered: the PR title and branch come from the person's own words, not the bracketed blocks; a name taken locally
 or on GitHub by other history gets `-2`, `-3`...; the push then goes through without any force.
@@ -120,7 +120,7 @@ fake.add_branch("acme/app", short2, "OLD3.md", "old squashed job of chat 2\n")
 w.commit_all(str(wt2), "huy hiệu Hostinger")
 S().ensure(SID2, "acme/app", brain=BRAIN, worktree=str(wt2), base_branch="main")
 S().update(SID2, "acme/app", branch=short2, exec="stuck", title="huy hiệu Hostinger",
-           stuck_reason="Nhánh trên GitHub có commit mà máy này không có, Javis không ghi đè.",
+           stuck_reason="Nhánh trên GitHub có commit mà máy này không có, Hana không ghi đè.",
            gate={"ship_failed": {"kind": "diverged", "tries": 23, "at": 0, "next_at": 0, "task": "huy hiệu Hostinger"}})
 posted.clear()
 try:

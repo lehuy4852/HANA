@@ -33,8 +33,13 @@ prompt = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
 
 check("catalog chạy bản CLI riêng javis-zalo ghim theo tag phát hành, dùng cache trước",
       zalo["command"] == "npx"
-      and zalo["args"] == ["-y", "--prefer-offline", zalo_cli.CLI_PACKAGE, "mcp", "start"]
-      and zalo_cli.CLI_PACKAGE.startswith("https://codeload.github.com/blogminhquy/javis-zalo/tar.gz/refs/tags/v"))
+      and zalo["args"] == ["-y", "--prefer-offline", zalo_cli.PINNED_PACKAGE_URL, "mcp", "start"]
+      and zalo_cli.PINNED_PACKAGE_URL.startswith("https://hana.invalid/codeload/javis-zalo/tar.gz/refs/tags/v"))
+# HANA: the pinned address is swapped for the copy shipped in third_party/ right before npx runs (no Internet fetch).
+check("bản CLI Zalo đóng gói sẵn có trong Hana và được dùng thay địa chỉ ghim",
+      zalo_cli.VENDORED_TGZ.is_file()
+      and zalo_cli.local_package(zalo_cli.PINNED_PACKAGE_URL) == "file:" + zalo_cli.VENDORED_TGZ.as_posix()
+      and zalo_cli.local_package("mcp-server-gsc") == "mcp-server-gsc")
 check("kết nối Zalo đã đăng nhập bằng bản 1.6.2 tự sang bản mới (lenh_cu)",
       {"command": "npx", "args": ["-y", "zalo-agent-cli@1.6.2", "mcp", "start"]} in zalo["lenh_cu"])
 
@@ -67,10 +72,11 @@ check("hai plugin Zalo cũ đã được gỡ",
       and not (ROOT / "system/plugins/zalo-send/plugin.py").exists()
       and not (ROOT / "system/plugins/zalo-send/plugin.yaml").exists())
 
-guide_url = "https://github.com/blogminhquy/javis-os/blob/main/docs/12-zalo.md"
+guide_url = "https://hana.invalid/javis-os/blob/main/docs/12-zalo.md"
 check("catalog trỏ nút hướng dẫn đến doc GitHub", zalo["auth"]["guide_url"] == guide_url)
 check("doc nêu đủ mười một tool và link repo javis-zalo",
       all(name in doc for name in expected_read | {"zalo_mark_read", "zalo_send_message", "zalo_review_join_requests"})
+      # docs/ is still pre-rebrand (docs stage comes later): docs/12-zalo.md keeps the original repository link.
       and "https://github.com/blogminhquy/javis-zalo" in doc)
 check("prompt cho gửi trực tiếp, không phụ thuộc listener/tool cũ",
       "do NOT demand a listener be" in prompt
@@ -78,7 +84,7 @@ check("prompt cho gửi trực tiếp, không phụ thuộc listener/tool cũ",
       and "do NOT use the old `javis_zalo_send` tool" in prompt)
 
 
-# Đăng nhập QR: CLI báo hỏng bằng {"event": "login_error", "message": ...} (src/commands/login.js). Trước 0.83.0 Javis
+# Đăng nhập QR: CLI báo hỏng bằng {"event": "login_error", "message": ...} (src/commands/login.js). Trước 0.83.0 Hana
 # chỉ nhận "error"/"failed", nên QR hết hạn hay bị Zalo từ chối thì modal không nói lý do thật.
 class _FakeProc:
     def __init__(self, lines):

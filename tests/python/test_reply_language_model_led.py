@@ -1,10 +1,10 @@
-"""The MODEL picks the reply language; Javis only stops pushing Vietnamese at it.
+"""The MODEL picks the reply language; Hana only stops pushing Vietnamese at it.
 
     python tests/run.py reply_language_model_led      (no network)
 
 Field report 2026-11-15 (community member, Claude Code engine, Sonnet): "I set from the start that it
 must answer me in English, and since yesterday I had to remind it more than ten times." Screenshot: an
-English chat, Javis answers in Vietnamese with mình/bạn, she writes "Shit. English pls!".
+English chat, Hana answers in Vietnamese with mình/bạn, she writes "Shit. English pls!".
 
 Owner's decision the same day: "Claude and ChatGPT already follow the user's language, so do not pass
 a language variable, let the model handle it." So the server reads no "English pls" command and pins
@@ -97,8 +97,8 @@ check("channel block ends with the language line", block.rstrip().endswith(chann
 check("the closing line is the same for every chat (prompt cache)",
       channel_context.LANGUAGE_LAST_WORD in channel_context.build_channel_block("telegram", {"chat_id": 1}))
 
-# ---- 4. Javis's own context blocks do not decide the detected language ----
-for prefix in ("[FILE ĐANG MỞ trong trình sửa của Javis: notes/x.md]\n\n",
+# ---- 4. Hana's own context blocks do not decide the detected language ----
+for prefix in ("[FILE ĐANG MỞ trong trình sửa của Hana: notes/x.md]\n\n",
                "[NGỮ CẢNH GIAO DIỆN: trang=tasks]\n\n",
                "[File đính kèm để ĐỌC (đường dẫn):\n- /tmp/a.png\n]\n\n"):
     msg = prefix + "Can you summarize these tasks for me?"

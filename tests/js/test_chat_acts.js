@@ -40,9 +40,9 @@ check("tin user: có nút copy", has(h, 'data-act="copy"'));
 check("tin user: có nút trích dẫn", has(h, 'data-act="quote"'));
 check("tin user: nút không submit form", (h.match(/type="button"/g) || []).length === 3);
 
-// ---- 4. Tin Javis: CHỈ giờ + copy ----
+// ---- 4. Tin Hana: CHỈ giờ + copy ----
 // Nút "Trả lời lại câu hỏi phía trên" bỏ ở 0.52.13 (chủ repo yêu cầu): nó nằm ngay cạnh nút
-// sao chép - thao tác hay dùng nhất dưới một câu trả lời - nên bấm trượt một ly là Javis chạy
+// sao chép - thao tác hay dùng nhất dưới một câu trả lời - nên bấm trượt một ly là Hana chạy
 // lại cả lượt, tốn tiền và mất câu trả lời đang đọc.
 h = A.actsHtml("javis", TS);
 check("tin javis: có giờ", has(h, "msg-time"));
@@ -67,7 +67,7 @@ h = A.actsHtml("user", TS);
 check("nhãn có dấu: Tua lại", has(h, "Tua lại từ câu này"));
 check("nhãn có dấu: Sao chép", has(h, "Sao chép nội dung"));
 
-// ---- 6. Tìm ngược lên tin người dùng gần nhất (nút trả lời lại ở tin Javis) ----
+// ---- 6. Tìm ngược lên tin người dùng gần nhất (nút trả lời lại ở tin Hana) ----
 function node(cls, text) {
   return {
     classList: { contains: function (c) { return cls.split(" ").indexOf(c) !== -1; } },

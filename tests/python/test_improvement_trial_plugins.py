@@ -57,7 +57,7 @@ class PluginProjectionTests(unittest.TestCase):
 
     def plugin(self, slug="alpha", *, source="bundled", enabled=True, tools=("demo_ping",), code=None, extra=""):
         base = {"bundled": self.bundled, "user": self.state / "plugins", "vault": self.brain / "plugins",
-                "legacy": self.brain / "Javis" / "plugins"}[source]
+                "legacy": self.brain / "Hana" / "plugins"}[source]
         path = base / slug
         path.mkdir(parents=True, exist_ok=True)
         manifest = {"name": "Alpha", "description": "base description", "enabled": enabled,
@@ -147,7 +147,7 @@ class PluginProjectionTests(unittest.TestCase):
         self.warm()
         value = self.capture()
         self.assertEqual([(row["slug"], row["source"]) for row in value["plugins"]], [("alpha", "vault"), ("beta", "user")])
-        self.assertEqual(value["layout"], "Javis/plugins")
+        self.assertEqual(value["layout"], "Hana/plugins")
         (self.brain / "plugins").mkdir()
         with self.assertRaisesRegex(ValueError, "runtime_stale"):
             self.capture()

@@ -1,5 +1,5 @@
 """
-system_sync.py - Tầng NĂNG LỰC HỆ THỐNG của Javis OS (tách khỏi dữ liệu người dùng trong brain).
+system_sync.py - Tầng NĂNG LỰC HỆ THỐNG của Hana (tách khỏi dữ liệu người dùng trong brain).
 
 Vấn đề giải quyết: trước đây các chức năng mặc định (skill javis-builder, ingest/query/lint,
 loop tự-cải-tiến) được seed create-if-missing vào TỪNG brain → brain tạo ở bản cũ không bao
@@ -18,9 +18,9 @@ Kiến trúc mới - 2 tầng rõ ràng:
 Skill trong brain có CANONICAL phẳng <brain>/skills/<slug>/SKILL.md (cùng hướng agents/workflows/
 memory). Tầng hệ thống được cài vào canonical đó qua sync có manifest, rồi MIRROR sang
 <brain>/.claude/skills để Claude Code nạp NATIVE ở ngữ cảnh cwd=brain (workflow/loop/learn/lint) -
-mirror chỉ là bản phái sinh (bonus), router chính của Javis không phụ thuộc nó. Brain cũ để skill
+mirror chỉ là bản phái sinh (bonus), router chính của Hana không phụ thuộc nó. Brain cũ để skill
 ở .claude/skills được migrate_brain() dời sang skills/ (idempotent, 1 chiều, không mất data):
-  - Manifest <brain>/.javis/system-manifest.json ghi hash bản đã cài của từng file hệ thống.
+  - Manifest <brain>/.hana/system-manifest.json ghi hash bản đã cài của từng file hệ thống.
   - Thiếu → cài (kể cả khi user lỡ xoá: file hệ thống tự hồi phục như file HĐH; muốn ngừng
     dùng thì TẮT skill - chuyển vào skills/.disabled - sync tôn trọng, không bật lại).
   - Có + CHƯA bị user sửa (hash khớp manifest, hoặc khớp bộ hash các bản đã ship LEGACY_HASHES)
@@ -56,7 +56,7 @@ import fastyaml
 PROJECT_ROOT = Path(__file__).parent.parent
 SYSTEM_SKILLS_DIR = PROJECT_ROOT / ".claude" / "skills"
 SYSTEM_LOOPS_DIR = PROJECT_ROOT / "system" / "loops"
-MANIFEST_REL = Path(".javis") / "system-manifest.json"
+MANIFEST_REL = Path(".hana") / "system-manifest.json"
 
 # Frontmatter key của loop mà user/UI chỉnh trong vận hành bình thường → KHÔNG tính là "đã sửa"
 # và được BẢO TOÀN khi update. (self_improve.save_loop rewrite các key này khi user bật/tắt.)
@@ -333,7 +333,7 @@ def _cap_desc(text: str, cap: int) -> Optional[str]:
     skill vượt trần 150 ký tự của chính dự án (dài nhất 1.018), tổng mô tả 10.095 ký tự nạp
     mỗi phiên; ép đúng trần còn 3.892, giảm 61%. Bản canonical trong `skills/` GIỮ NGUYÊN chữ
     của người dùng - mirror vốn là bản phái sinh. Không mất năng lực: mô tả chỉ để định tuyến,
-    thân skill vẫn nạp đủ khi được gọi, và router của Javis xưa nay đã cắt đúng ở 150 rồi.
+    thân skill vẫn nạp đủ khi được gọi, và router của Hana xưa nay đã cắt đúng ở 150 rồi.
     """
     out = text or ""
     tran = _het_frontmatter(out)
@@ -597,7 +597,7 @@ def sync_brain(brain_root) -> dict:
                     enabled_p, disabled_p = _skill_paths(root, slug, rel)
                     dst = disabled_p if off else enabled_p
                 else:
-                    dst = root / "Javis" / "loops" / f"{slug}.md"
+                    dst = root / "Hana" / "loops" / f"{slug}.md"
 
                 entry = files.get(key) or {}
                 if not dst.exists():

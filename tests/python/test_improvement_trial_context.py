@@ -68,7 +68,7 @@ class TrialContextTests(unittest.TestCase):
         self.assertIsNotNone(first["identity"])
         self.assertNotIn("Keep the owner's rule", str(result["sources"]))
         self.assertEqual(self.owner.read_bytes(), self.owner_raw)
-        self.assertFalse((self.root / ".javis").exists())
+        self.assertFalse((self.root / ".hana").exists())
 
     def test_same_plan_and_bytes_replay_deterministically_without_mutating_plan(self):
         sources = [self.source(), self.source("shared-memory", "memory/MEMORY.md")]

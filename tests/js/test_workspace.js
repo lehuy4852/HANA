@@ -1,4 +1,4 @@
-/* Trang Cộng sự (dashboard/workspace.js): sắp xếp, chọn phiên, tiến độ quy trình.
+/* Trang Trợ lý (dashboard/workspace.js): sắp xếp, chọn phiên, tiến độ quy trình.
 
        node tests/js/test_workspace.js
 
@@ -22,7 +22,7 @@ function check(name, cond) { console.log((cond ? "ok   " : "FAIL ") + name); if 
 // Sắp xếp: mốc gần nhất lên đầu, chưa có mốc xếp sau theo tên
 const wfs = [{ slug: "a", name: "Bản tin", last_run_at: 0 }, { slug: "b", name: "Viết bài", last_run_at: 50 }, { slug: "c", name: "Ads", last_run_at: 99 }, { slug: "d", name: "Zalo", last_run_at: 0 }];
 check("xep quy trinh theo lan chay gan nhat", W.sapXep(wfs, "last_run_at").map(x => x.slug).join(",") === "c,b,a,d");
-const ags = [{ slug: "x", name: "Người viết", last_chat_at: 0 }, { slug: "y", name: "Javis", last_chat_at: 3 }];
+const ags = [{ slug: "x", name: "Người viết", last_chat_at: 0 }, { slug: "y", name: "Hana", last_chat_at: 3 }];
 check("xep tro ly theo lan chat gan nhat", W.sapXep(ags, "last_chat_at").map(x => x.slug).join(",") === "y,x");
 
 // Lọc: tìm không dấu + nhóm
@@ -31,7 +31,7 @@ check("loc theo chu khong dau", W.loc(ds, "nguoi viet", "").map(x => x.slug).joi
 check("loc theo nhom", W.loc(ds, "", "Finance").map(x => x.slug).join() === "b");
 
 // ============================================================
-// NHÓM: gom cộng sự theo `group` khi xem "Tất cả" (0.59.46)
+// NHÓM: gom trợ lý theo `group` khi xem "Tất cả" (0.59.46)
 // ============================================================
 // Chủ repo 20/09: gom nhiều agent thành nhóm khác nhau, giống thư mục dự án bên Trò chuyện.
 {
@@ -388,7 +388,7 @@ check("phan tram", W.phanTram(W.tienDoMoi(4)) === 0 && W.phanTram(st) === 100);
 
   // ---- Rời trang thì XOÁ câu đang tìm ----
   // S.q sống ở mức module, còn ô nhập chết theo DOM của trang. Giữ lại câu tìm là lần sau quay
-  // vào danh sách đã bị lọc mà ô tìm rỗng và đang thu: cộng sự biến mất, không lời giải thích.
+  // vào danh sách đã bị lọc mà ô tìm rỗng và đang thu: trợ lý biến mất, không lời giải thích.
   ctx.S.q = "ke toan";
   ctx.veDanhSach();
   check("CANARY: dang loc thi danh sach that su thieu nguoi",
@@ -458,7 +458,7 @@ check("phan tram", W.phanTram(W.tienDoMoi(4)) === 0 && W.phanTram(st) === 100);
 }
 
 // ============================================================
-// MÀN KHỞI ĐẦU khi chưa có cộng sự nào (0.59.9)
+// MÀN KHỞI ĐẦU khi chưa có trợ lý nào (0.59.9)
 // ============================================================
 // Chuyện thật 15/09: brain chưa có trợ lý lẫn quy trình thì cột giữa chỉ còn một dòng chữ,
 // bấm vào đâu cũng không ra gì, còn nút "Thử lại" lúc tải hỏng thì xoá luôn câu lỗi mà không
@@ -608,7 +608,7 @@ check("studio.js editAgent nhan host + onSaved", /function editAgent\(a, opts\)/
 }
 
 // ============================================================
-// Gọi cộng sự từ khung Trò chuyện thì kết quả phải quay VỀ khung đó (0.59.3)
+// Gọi trợ lý từ khung Trò chuyện thì kết quả phải quay VỀ khung đó (0.59.3)
 // ============================================================
 {
   const mainPy = fs.readFileSync(path.join(root, "server", "main.py"), "utf8");
@@ -659,7 +659,7 @@ check("studio.js editAgent nhan host + onSaved", /function editAgent\(a, opts\)/
 // Màn điện thoại: thanh đầu trang xếp HAI DÒNG (0.59.11)
 // ============================================================
 // Lỗi thật chủ dự án chụp lại trên iPhone: nút mở danh sách, "File & link", "Hội thoại mới" và
-// nút mở cột phải chen hết một dòng, ô tên cộng sự bị bóp còn ĐÚNG MỘT CHỮ CÁI ("C" và "C.").
+// nút mở cột phải chen hết một dòng, ô tên trợ lý bị bóp còn ĐÚNG MỘT CHỮ CÁI ("C" và "C.").
 // Hàng nút ở trên; tên và icon nhỏ ở hàng riêng phía dưới.
 {
   const css = fs.readFileSync(path.join(root, "dashboard", "console.css"), "utf8");
@@ -764,7 +764,7 @@ check("studio.js editAgent nhan host + onSaved", /function editAgent\(a, opts\)/
 // ============================================================
 // Roi trang Cong su: TRA khung chat ve bo nao chinh (0.59.15)
 // ============================================================
-// Khung chat la node MUON: trang Cong su, trang Tro chuyen va man Javis dung CHUNG mot khung.
+// Khung chat la node MUON: trang Cong su, trang Tro chuyen va man Hana dung CHUNG mot khung.
 // Roi trang ma khong lam gi thi doan chat voi tro ly con nam nguyen o hai cho kia, va
 // savedSessionId van la phien agent:<slug> nen tin go tiep BAY VAO PHIEN CUA TRO LY. Chu du an
 // bao 16/09: "2 chuc nang chat khac nhau, nguoi dung se hoi kho hieu".

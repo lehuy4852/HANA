@@ -1,7 +1,7 @@
 """A cold chat turn says why it was cold, and a thread about to be rotated gets its new process opened ahead.
 
 Measured 2026-11-23 on two weeks of real turns: 65% of Claude turns were cold and the `engine.first_output` event did
-not say why. Reading the history back, 38% of all turns were cold because Javis had just rotated the thread (a new
+not say why. Reading the history back, 38% of all turns were cold because Hana had just rotated the thread (a new
 thread never matched the process kept for the old one), 13% because the process had idled out, 9% were first turns.
 
 Expected:
@@ -323,7 +323,7 @@ node = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and
 space = {}
 exec(compile(ast.Module(body=[node], type_ignores=[]), "main._cold_reason", "exec"), space)
 reason = space["_cold_reason"]
-check("no thread, Javis rotated it this turn", reason("new_thread", rotated=True) == "thread_rotated")
+check("no thread, Hana rotated it this turn", reason("new_thread", rotated=True) == "thread_rotated")
 check("no thread, a new chat", reason("new_thread") == "new_chat")
 check("the old thread was gone and the turn was retried", reason("turn_not_clean", lost=True) == "thread_lost")
 check("a pool reason is kept as it is, rotated or not",

@@ -300,8 +300,8 @@ async def turns(*clis):
     return out, st
 
 
-(r1, r2), st = asyncio.run(turns({"instructions": "LUAT JAVIS", "warm_key": "conv-w"},
-                                 {"instructions": "LUAT JAVIS", "warm_key": "conv-w"}))
+(r1, r2), st = asyncio.run(turns({"instructions": "LUAT HANA", "warm_key": "conv-w"},
+                                 {"instructions": "LUAT HANA", "warm_key": "conv-w"}))
 rows = argv_log()
 spawns = [r for r in rows if isinstance(r, list) and r[-1:] == ["app-server"]]
 tstart = [r["thread/start"] for r in rows if isinstance(r, dict) and "thread/start" in r]
@@ -310,9 +310,9 @@ check("deltas: the answer arrives piece by piece and is not sent again as a bloc
       [e["content"] for e in r1 if e["type"] == "text"] == ["DO", "NE"])
 check("deltas: final still carries the whole answer", any(e.get("content") == "DONE" for e in r1 if e["type"] == "final"))
 check("instructions go once, as developerInstructions of thread/start",
-      len(tstart) == 1 and tstart[0].get("developerInstructions") == "LUAT JAVIS")
+      len(tstart) == 1 and tstart[0].get("developerInstructions") == "LUAT HANA")
 check("the message itself no longer carries the instructions",
-      len(tturns) == 2 and all("LUAT JAVIS" not in json.dumps(t["input"]) for t in tturns))
+      len(tturns) == 2 and all("LUAT HANA" not in json.dumps(t["input"]) for t in tturns))
 check("warm: the second turn runs on the same process (one spawn, no resume, two turns)",
       len(spawns) == 1 and not any(isinstance(r, dict) and "thread/resume" in r for r in rows))
 check("warm: the second turn says it was warm and has its own answer",
@@ -320,10 +320,10 @@ check("warm: the second turn says it was warm and has its own answer",
       and any(e.get("content") == "DONE" for e in r2 if e["type"] == "final"))
 check("warm: the pool held one codex slot and served one hit", st["hits"] == 1 and st["admitted"] == 1)
 
-(r1,), st = asyncio.run(turns({"instructions": "LUAT JAVIS", "session_id": "old-thread"}))
+(r1,), st = asyncio.run(turns({"instructions": "LUAT HANA", "session_id": "old-thread"}))
 tturns = [r["turn/start"] for r in argv_log() if isinstance(r, dict) and "turn/start" in r]
 check("a thread from before 0.382.0 (rules only in its first message) still gets them in front of the message",
-      len(tturns) == 1 and json.dumps(tturns[0]["input"], ensure_ascii=False).count("LUAT JAVIS") == 1)
+      len(tturns) == 1 and json.dumps(tturns[0]["input"], ensure_ascii=False).count("LUAT HANA") == 1)
 check("a thread opened with developerInstructions is on record", codex_steer.carries_instructions("th1")
       and not codex_steer.carries_instructions("old-thread"))
 

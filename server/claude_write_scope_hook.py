@@ -4,7 +4,7 @@ A loop, reminder or Kanban job at the "auto" level runs Claude Code with a tool 
 Grep, LS plus the hub. The whitelist checks tool NAMES. Write and Edit are Claude Code's own tools, they take any path
 on the machine, and the hub's rule for files that run or configure code (`mcp_hub._ghi_vung_bao_ve`, 2026-11-05) only
 covers the hub's `javis_write_file`. So text an auto job read (a web page, an email, a customer message) could make it
-write `<brain>/Javis/loops/x.md` with `mode: full`, or `<brain>/plugins/x/plugin.py`, and climb to Full access or to
+write `<brain>/Hana/loops/x.md` with `mode: full`, or `<brain>/plugins/x/plugin.py`, and climb to Full access or to
 Python inside the server.
 
 On a whitelisted run that is not at Full access this hook refuses a write that
@@ -78,14 +78,14 @@ def refusal_for(tool_name: str, tool_input, roots: list, cwd=None) -> str:
         except ValueError:
             continue
         if team_gate.protected_rel(rel):
-            return _text(raw, "đây là nơi chứa mã chạy hoặc việc chạy toàn quyền (plugins/, Javis/, .claude, .git, "
+            return _text(raw, "đây là nơi chứa mã chạy hoặc việc chạy toàn quyền (plugins/, Hana/, .claude, .git, "
                               "cấu hình engine)")
         return ""
     return _text(raw, "nằm ngoài bộ não và thư mục làm việc của việc này")
 
 
 def _text(path: str, why: str) -> str:
-    return (f"Javis CHẶN ghi vào '{path}': {why}. Việc này đang chạy dưới mức Toàn quyền nên chỉ ghi được file thường "
+    return (f"Hana CHẶN ghi vào '{path}': {why}. Việc này đang chạy dưới mức Toàn quyền nên chỉ ghi được file thường "
             "trong bộ não đang làm việc. Đây là rào bảo mật, không phải lỗi ổ đĩa hay sandbox. Ghi nội dung vào chỗ "
             "khác trong bộ não (ví dụ drafts/), hoặc đưa nội dung vào câu trả lời để chủ tự lưu.")
 
@@ -103,7 +103,7 @@ def make_hook(engine):
         try:
             why = refusal_for(name, (input_data or {}).get("tool_input") or {}, roots, cwd)
         except Exception as e:  # noqa: BLE001
-            why = f"Javis không kiểm được đường dẫn ghi của lời gọi này ({type(e).__name__}), đã chặn."
+            why = f"Hana không kiểm được đường dẫn ghi của lời gọi này ({type(e).__name__}), đã chặn."
         if not why:
             return {}
         try:

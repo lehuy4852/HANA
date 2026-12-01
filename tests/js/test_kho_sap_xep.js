@@ -33,7 +33,7 @@ globalThis.localStorage = { getItem: (k) => (k in kho ? kho[k] : null), setItem:
 
 const goi = (o) => Object.assign({
   kind: "agent", description: { vi: "mo ta" }, tier: "data", verified: true, nguon: "kho",
-  author: { name: "Javis" }, version: "1.0.0", installed: false,
+  author: { name: "Hana" }, version: "1.0.0", installed: false,
   download: { url: "https://x/y.zip", sha256: "a" }, nhom: "Lap trinh", upstream: {},
 }, o);
 const B = goi({ id: "javis.b", name: { vi: "Bao" }, updated: "2026-10-01" });

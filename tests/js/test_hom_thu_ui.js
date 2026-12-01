@@ -53,7 +53,7 @@ check("CANARY: mở thư gọi JavisSessions.open (quay về hội thoại đã 
   /window\.JavisSessions\.open\(item\.session_id\)/.test(noti));
 check("CANARY: KHÔNG mở hội thoại mới khi đọc thư",
   noti.indexOf("JavisSessions.new()") === -1);
-check("0.191.0: thư không gắn hội thoại thì mở trong Javis Core (chép sang đó một lần, kèm nguồn)",
+check("0.191.0: thư không gắn hội thoại thì mở trong Hana Core (chép sang đó một lần, kèm nguồn)",
   /if \(!item\.session_id\) \{ closePanel\(\); hoiCore\("inbox", item\.id\); return; \}/.test(noti));
 
 // ---- 3. Đã-đọc nằm ở server ----
@@ -112,7 +112,7 @@ check("trả kèm Service-Worker-Allowed: /", main.indexOf('"Service-Worker-Allo
 check("client đăng ký đúng /sw.js với scope /", /register\("\/sw\.js", \{ scope: "\/" \}\)/.test(push));
 check("sw.js có handler push + notificationclick",
   sw.indexOf('addEventListener("push"') !== -1 && sw.indexOf('addEventListener("notificationclick"') !== -1);
-check("CANARY: bấm thông báo thì FOCUS tab Javis đang mở, không đẻ tab thứ hai",
+check("CANARY: bấm thông báo thì FOCUS tab Hana đang mở, không đẻ tab thứ hai",
   sw.indexOf("c.focus()") !== -1 && sw.indexOf("matchAll") !== -1);
 // 0.418.0: một ngoại lệ HẸP (chủ repo duyệt 30/10/2026, giai đoạn 3 hiệu năng): chỉ trang "/" và từ điển i18n, LUÔN hỏi
 // máy chủ trước, bản đã giữ chỉ dùng khi máy chủ không với tới được. Hành vi chạy thật ở test_hieu_nang_gd3.js.
@@ -128,18 +128,18 @@ check("push mang tham số mo_thu để về đúng mẩu thư", main.indexOf("m
 check("client đọc mo_thu rồi mở đúng thư đó", noti.indexOf('get("mo_thu")') !== -1);
 check("xoá tham số khỏi URL để F5 không mở lại", /history\.replaceState/.test(noti));
 
-// ---- 7b. Thư của TRỢ LÝ / QUY TRÌNH mở ở trang Cộng sự (0.59.22) ----
+// ---- 7b. Thư của TRỢ LÝ / QUY TRÌNH mở ở trang Trợ lý (0.59.22) ----
 // Đổ nó vào khung chat của bộ não chính thì hai chuyện xảy ra cùng lúc: người dùng nhìn một
-// đoạn chat với trợ lý trên màn Javis mà không hiểu vì sao, và phiên đang mở trở thành phiên
+// đoạn chat với trợ lý trên màn Hana mà không hiểu vì sao, và phiên đang mở trở thành phiên
 // của trợ lý nên tin gõ tiếp bay thẳng vào đó - đúng lỗi bản 0.59.15 đã chữa cho đường rời
 // trang, hòm thư mở lại nó bằng một cửa khác.
 const ws = read("dashboard/workspace.js");
 check("server ghi KÊNH của hội thoại vào mẩu thư",
   /kenh = str\(\(get_store\(\)\.get_session\(sid\) or \{\}\)\.get\("channel"\)/.test(main)
   && /channel=kenh/.test(main));
-check("client nhận ra thư của cộng sự qua kênh",
+check("client nhận ra thư của trợ lý qua kênh",
   /\^\(agent\|workflow\):\(\.\+\)\$/.test(noti));
-check("thư của cộng sự mở bằng trang Cộng sự, kèm ĐÚNG mã hội thoại",
+check("thư của trợ lý mở bằng trang Trợ lý, kèm ĐÚNG mã hội thoại",
   /JavisWorkspace\.openCommand\(cs\.loai, cs\.slug, item\.session_id\)/.test(noti));
 check("CANARY: thư thường vẫn mở bằng JavisSessions.open như cũ",
   /JavisSessions\.open\(item\.session_id\)/.test(noti));
@@ -169,7 +169,7 @@ check("moPhien mở ĐÚNG hội thoại được chỉ định, không lấy cu
   vm.createContext(ctx); vm.runInContext(doan, ctx);
 
   ctx.moThu({ id: "1", session_id: "s-cs", channel: "workflow:gui-zalo" });
-  check("CHẠY THẬT: thư của quy trình đi thẳng sang trang Cộng sự",
+  check("CHẠY THẬT: thư của quy trình đi thẳng sang trang Trợ lý",
     JSON.stringify(goi) === JSON.stringify([["ws", "workflow", "gui-zalo", "s-cs"]]), goi);
 
   goi.length = 0;
@@ -185,7 +185,7 @@ check("moPhien mở ĐÚNG hội thoại được chỉ định, không lấy cu
   goi.length = 0;
   ctx.window.JavisWorkspace = null;
   ctx.moThu({ id: "4", session_id: "s-cs2", channel: "agent:ke-toan" });
-  check("CANARY: chưa nạp module Cộng sự thì lui về khung chat chứ không nuốt cú bấm",
+  check("CANARY: chưa nạp module Trợ lý thì lui về khung chat chứ không nuốt cú bấm",
     goi.some((x) => x[0] === "chat" && x[1] === "s-cs2"), goi);
 }
 

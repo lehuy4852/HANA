@@ -11,7 +11,7 @@ Two entry points:
 The word-level fix:
 
 Two passes, in order:
-  1. Rules (nghe_sua.sua): known cases (Jarvis -> Javis, Javis OS, Groq/Grok...). Free, instant, and
+  1. Rules (nghe_sua.sua): known cases (Jarvis -> Hana, Hana, Groq/Grok...). Free, instant, and
      always there even with no model at all.
   2. Model: reads the sentence after the rules and fixes words the rules do not know, guided by the
      vocabulary. The model is picked in this order:
@@ -44,7 +44,7 @@ is tried, and when none keeps the language the words stay as heard.
     `MAX_REWRITE_CHARS` now keeps every word and only gets the word rules.
 Each rewrite logs how long each step took (numbers only), so a slow one can be traced.
 
-2026-11-22 (owner: "chức năng viết lại lời của Javis đang bị quá chậm", ChatGPT and Claude give the text back at once
+2026-11-22 (owner: "chức năng viết lại lời của Hana đang bị quá chậm", ChatGPT and Claude give the text back at once
 after stop): a sentence a speech MODEL heard (the ear: the ChatGPT plan, Groq, OpenAI, Gemini) is already punctuated
 and spelled, which is all the ChatGPT and Claude apps do on stop. The browser asks for it with `quick`, and then
 `rewrite_transcript` only tries what answers in about a second (a main brain on an API key, the quick API key) and never

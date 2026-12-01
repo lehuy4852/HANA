@@ -1,5 +1,5 @@
 """
-Đăng nhập Zalo bằng QR ngay trong UI Javis (connector "zalo" - CLI javis-zalo).
+Đăng nhập Zalo bằng QR ngay trong UI Hana (connector "zalo" - CLI javis-zalo).
 Flow: POST /connect/zalo/start → spawn `npx -y --prefer-offline <gói> login --json` với HOME
 cô lập riêng cho tài khoản → bắt event {"event":"qr", dataUrl} đưa lên modal →
 user quét bằng app Zalo → thành công thì TỰ TẠO connection (config.home_dir trỏ
@@ -30,7 +30,7 @@ _sessions = {}        # sid -> {state, qr, label, conn_id, error, proc, home, ts
 
 _SUCCESS_EVENTS = {"login", "login_success", "success", "ready", "logged_in", "authenticated"}
 _ERROR_EVENTS = {"error", "failed", "login_error"}   # CLI in {"event":"login_error","message":...} khi QR hỏng
-_CLI_PACKAGE = "https://codeload.github.com/blogminhquy/javis-zalo/tar.gz/refs/tags/v1.14.0"  # trùng zalo_cli.CLI_PACKAGE và catalog
+_CLI_PACKAGE = __import__("zalo_cli").CLI_PACKAGE  # HANA: cùng bản đóng gói sẵn với zalo_cli
 
 
 def _sweep():
@@ -44,7 +44,7 @@ def _npx_argv():
     npx = shutil.which("npx")
     if not npx:
         return None
-    argv = [npx, "-y", "--prefer-offline", _CLI_PACKAGE, "login", "--json"]
+    argv = [npx, "-y", "--prefer-offline", __import__("zalo_cli").local_package(_CLI_PACKAGE), "login", "--json"]
     if npx.lower().endswith((".cmd", ".bat")):
         argv = ["cmd.exe", "/c"] + argv
     return argv
@@ -125,9 +125,9 @@ def _finish_ok(sess, obj):
         ten = str(dup.get("label") or "Zalo")
         sess.update(state="error", duplicate=True, error=localefmt.chu(
             f"Nick Zalo vừa quét đã kết nối sẵn ở \"{ten}\". Hai kết nối cùng một nick sẽ giành nhau và bot lỡ tin, nên "
-            "Javis không thêm kết nối này. Muốn nối nick khác: mở app Zalo bằng nick đó rồi quét lại.",
+            "Hana không thêm kết nối này. Muốn nối nick khác: mở app Zalo bằng nick đó rồi quét lại.",
             f"The Zalo account you scanned is already connected as \"{ten}\". Two connections of one account take the "
-            "connection from each other and the bots miss messages, so Javis did not add this one. To connect another "
+            "connection from each other and the bots miss messages, so Hana did not add this one. To connect another "
             "account, open the Zalo app signed in as that account and scan again."))
         return
     label = (obj.get("displayName") or obj.get("display_name") or obj.get("name")
@@ -226,8 +226,8 @@ def start(label=None):
     _sweep()
     argv = _npx_argv()
     if not argv:
-        return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy Javis - tải tại nodejs.org",
-                                                    "Node.js 20+ (the npx command) must be installed on the machine running Javis - download it at nodejs.org")}
+        return {"ok": False, "error": localefmt.chu("Cần cài Node.js 20+ (lệnh npx) trên máy chạy Hana - tải tại nodejs.org",
+                                                    "Node.js 20+ (the npx command) must be installed on the machine running Hana - download it at nodejs.org")}
     sid = uuid.uuid4().hex[:10]
     slug = mcp_store._slugify(label or "zalo")
     # Kèm sid: 2 tài khoản đặt CÙNG tên gợi nhớ vẫn phải 2 home riêng (account active của

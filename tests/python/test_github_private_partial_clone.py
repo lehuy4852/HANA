@@ -2,7 +2,7 @@
 
     python tests/run.py github_private_partial_clone      (no network: local fake GitHub over HTTP; needs git)
 
-Javis clones with `--filter=blob:none`, so the clone holds the file contents of what was checked out at clone time and
+Hana clones with `--filter=blob:none`, so the clone holds the file contents of what was checked out at clone time and
 nothing newer: a later `git fetch` brings commits and trees only. The first checkout that needs a newer file makes git
 fetch that content by itself, from origin, in the middle of the command. On a private repo that hidden fetch needs
 the token like any other; without it, attaching the repo to a new chat failed with "could not read Username"
@@ -11,7 +11,7 @@ the token like any other; without it, attaching the repo to a new chat failed wi
 The other GitHub tests use `file://` remotes, which ignore the filter and never ask for a token, so they could not see
 this. Here the remote is served over HTTP and refuses every request that does not carry the token.
 
-Covered, each one a checkout Javis runs itself:
+Covered, each one a checkout Hana runs itself:
   1. Attaching to a new chat after a commit landed on the default branch.
   2. Moving a chat onto another base branch ("Change branch").
   3. Restarting the chat's branch from the updated base after a merge.

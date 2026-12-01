@@ -12,8 +12,8 @@
    (xem test_chon_skill_va_phan_trang.js), nên phần lớn test này canh chuyện dùng chung.
 
    Từ 0.62.0, trình sửa TRỢ LÝ không còn ô nhóm: gom nhóm trợ lý chỉ còn một chỗ duy nhất là
-   thanh nhóm ở cột trái trang Cộng sự. Phần C canh đúng điều đó, cả hai phía (form không gửi
-   `group`, và trang Cộng sự bỏ miếng vá đồng bộ ngược).
+   thanh nhóm ở cột trái trang Trợ lý. Phần C canh đúng điều đó, cả hai phía (form không gửi
+   `group`, và trang Trợ lý bỏ miếng vá đồng bộ ngược).
 
    Phần cuối canh một bẫy MẤT CHỮ trong form sửa Workflow: render() chạy lại mỗi lần thêm
    hoặc xoá bước, nên ô nào lấy value từ `w` sẽ bị vẽ đè về giá trị cũ, im lặng. */
@@ -137,7 +137,7 @@ check("form Agent KHÔNG còn ô nhóm",
   !SRC.includes('id="agGroupSel"') && !SRC.includes('id="agGroup"'));
 check("lưu Agent KHÔNG gửi group (server giữ nguyên nhóm đang có)",
   !/group: nhomLuu\(/.test(SRC));
-check("trang Cộng sự bỏ luôn miếng vá đồng bộ nhóm vào form",
+check("trang Trợ lý bỏ luôn miếng vá đồng bộ nhóm vào form",
   !WS.includes("function dongBoNhomForm"));
 check("gom nhóm trợ lý vẫn còn NGUYÊN ở cột trái (thanh nhóm + menu Chuyển sang nhóm)",
   WS.includes('id="wsGroup"') && /nutMenu\("folder", t\("ws\.move_group"\)/.test(WS));

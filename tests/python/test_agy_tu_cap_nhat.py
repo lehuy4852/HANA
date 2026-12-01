@@ -1,12 +1,12 @@
-"""Antigravity CLI (`agy`) phải tự lên bản mới, để model mới tự hiện trong Javis (0.137.0).
+"""Antigravity CLI (`agy`) phải tự lên bản mới, để model mới tự hiện trong Hana (0.137.0).
 
     python tests/run.py agy_tu_cap_nhat
 
-Báo lỗi 14/10/2026: Gemini 4 Argon ra rồi mà Javis không có. Danh sách model của Antigravity lấy
+Báo lỗi 14/10/2026: Gemini 4 Argon ra rồi mà Hana không có. Danh sách model của Antigravity lấy
 thẳng từ `agy models`, nên thứ kẹt là chính binary: bản Docker cài `agy` một lần vào ổ dữ liệu lúc
 khởi động rồi không bao giờ cập nhật, bản cài trên máy thì chỉ tự cập nhật khi người ta mở `agy` gõ
 tay. Cùng bệnh Claude Code đã chữa ở `claude_update`, khác một điều: đường này chạy cả trong Docker
-vì `agy` nằm ở thư mục của chính user chạy Javis.
+vì `agy` nằm ở thư mục của chính user chạy Hana.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import asyncio
@@ -65,7 +65,7 @@ try:
     check("vừa thử xong thì chưa tới hạn chạy lại", not au.den_han())
     check("qua 24 giờ thì tới hạn", au.den_han(time.time() + au.CHU_KY + 1))
 
-    # 2. Docker vẫn cập nhật (khác Claude Code): agy nằm ở thư mục của user chạy Javis
+    # 2. Docker vẫn cập nhật (khác Claude Code): agy nằm ở thư mục của user chạy Hana
     deploy_info.deploy_mode = lambda: "docker"
     claude_update._chay, _t = _gia_chay("1.3.5", "1.4.0")
     _kq = au.cap_nhat("tu_dong")

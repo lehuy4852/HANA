@@ -18,11 +18,11 @@ What makes it safe to do unattended:
 
   Read only, and plainly so. Only calls that are DECLARED reads are recorded (the catalogue lists
   them, or the tool's own name says get/list/search/report...), and each is checked again at replay
-  time; anything else stops the replay. A tool nobody described is never repeated by Javis.
+  time; anything else stops the replay. A tool nobody described is never repeated by Hana.
 
   Only what it understands. Dates are understood in the form YYYY-MM-DD. A chain whose arguments
   carry a period in any other form (a month "2026-11", a week number, "01/11/2026", a timestamp) is
-  never learned, because Javis could not move it to the next day.
+  never learned, because Hana could not move it to the next day.
 
   Self-correcting. If the model calls one of the recipe's own tools again after a replay, the
   prefetch was not what the job needed: that counts against the recipe like a failed replay.
@@ -30,7 +30,7 @@ What makes it safe to do unattended:
   Fail open. A replayed step that errors, a changed task text, a tool that is gone: the job runs
   exactly as it did before recipes existed. Two failed replays in a row delete the recipe.
 
-  Visible. One JSON file per job in <brain>/Javis/recipes/. Delete the file to forget the recipe.
+  Visible. One JSON file per job in <brain>/Hana/recipes/. Delete the file to forget the recipe.
 
 The model is told which arguments were used for every prefetched call, so a wrong period is
 visible to it, and it is told it may call any tool again.
@@ -202,7 +202,7 @@ _PERIOD_TEXT_RES = (
 
 
 def unmovable_period(steps: list) -> str:
-    """"" when every period in the arguments is a YYYY-MM-DD date. Otherwise what was found: a period Javis
+    """"" when every period in the arguments is a YYYY-MM-DD date. Otherwise what was found: a period Hana
     cannot recompute for another day, so the chain must not become a recipe."""
     def walk(node, key=""):
         if isinstance(node, dict):
@@ -339,7 +339,7 @@ def replay_done(vault_root: str, job: str, ok: bool, reason: str = "", steps: Op
 
 def _path(vault_root: str, key: str) -> Path:
     safe = re.sub(r"[^A-Za-z0-9_.-]", "_", key)[:120]
-    return Path(vault_root) / "Javis" / "recipes" / f"{safe}.json"
+    return Path(vault_root) / "Hana" / "recipes" / f"{safe}.json"
 
 
 def load(vault_root: str, job: str) -> Optional[dict]:
@@ -429,7 +429,7 @@ def finish(vault_root: str, job: str, *, ok: bool, task: str, mode: str, run_day
         "version": VERSION, "job": key, "task_sha": sha, "mode": str(mode or ""), "skeleton": skel,
         "slots": slots, "days": [run_day.isoformat()], "observations": 1, "replays": 0, "fails": 0,
         "recorded_at": int(time.time()),
-        "note": "Read calls Javis repeats for this recurring job before the model starts. Delete this file to "
+        "note": "Read calls Hana repeats for this recurring job before the model starts. Delete this file to "
                 "forget it.",
     })
     return "learned" if old is None else "reset"
@@ -510,8 +510,8 @@ def prompt_block(results: list, run_day: Optional[date] = None) -> str:
     lines = [
         "",
         "",
-        f"DỮ LIỆU JAVIS ĐÃ LẤY SẴN ({run_day.isoformat()}): đây là các lệnh ĐỌC mà việc này đã tự gọi ở những lần chạy "
-        "trước, Javis vừa chạy lại cho kỳ hiện tại. Dùng luôn, không cần tìm tool hay gọi lại. KIỂM TRA tham số "
+        f"DỮ LIỆU HANA ĐÃ LẤY SẴN ({run_day.isoformat()}): đây là các lệnh ĐỌC mà việc này đã tự gọi ở những lần chạy "
+        "trước, Hana vừa chạy lại cho kỳ hiện tại. Dùng luôn, không cần tìm tool hay gọi lại. KIỂM TRA tham số "
         "(nhất là ngày) của từng lệnh có khớp việc được giao không; sai kỳ hoặc thiếu dữ liệu thì cứ gọi tool như "
         "bình thường. Mọi hành động ra ngoài (gửi, đăng, tạo) vẫn do bạn quyết định và tự làm.",
     ]

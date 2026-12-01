@@ -1,9 +1,9 @@
-"""Nhờ Javis qua chat thêm một MCP thì nó phải HIỆN ở trang Kết nối.
+"""Nhờ Hana qua chat thêm một MCP thì nó phải HIỆN ở trang Kết nối.
 
     python tests/run.py them_mcp_qua_chat
 
-Bug gốc (người dùng báo 2026-08-06): "yêu cầu Javis thêm mcp nào đó thì nó đang không hiện ra
-phần kết nối". Nguyên nhân: Javis không có tool nào ghi được vào kho kết nối, nên đường duy nhất
+Bug gốc (người dùng báo 2026-08-06): "yêu cầu Hana thêm mcp nào đó thì nó đang không hiện ra
+phần kết nối". Nguyên nhân: Hana không có tool nào ghi được vào kho kết nối, nên đường duy nhất
 là `claude mcp add` - thứ rơi vào config riêng của Claude Code, không nằm ở khu "Đã kết nối" của
 trang Kết nối mà lọt xuống khu gập "Kết nối sẵn của Claude Code và Codex" (mặc định ĐÓNG).
 
@@ -122,7 +122,7 @@ r = chay(op="add", name="Context7", url="https://mcp.context7.com/mcp",
 c = tim_theo_ten("Context7")
 check("MCP qua mạng đấu được từ chat", c is not None)
 check("thử kết nối OK thì để BẬT", bool(c) and c.get("enabled") is True)
-check("mức quyền mặc định là chỉ đọc (Javis không tự nâng quyền)", bool(c) and c.get("perm") == "readonly")
+check("mức quyền mặc định là chỉ đọc (Hana không tự nâng quyền)", bool(c) and c.get("perm") == "readonly")
 check("header xác thực có được lưu", bool(c) and "Authorization" in (c.get("header_keys") or []))
 check("báo lại số tool tìm thấy", "7 tool" in r)
 

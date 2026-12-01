@@ -73,7 +73,7 @@ check("missing settings.json: exits 1", reset_auth.main(["--state-dir", str(stat
 # The real loader agrees: an emptied account means no login and no admin to restore.
 import config as c  # noqa: E402
 c.SETTINGS_PATH.write_text(json.dumps(clear := reset_auth.clear_auth(before)), encoding="utf-8")
-check("Javis reads the cleared file as 'no password yet'", not c.auth_enabled(c.read_settings()))
+check("Hana reads the cleared file as 'no password yet'", not c.auth_enabled(c.read_settings()))
 check("and still as an installed machine (no first-run wizard)", c._da_cai_dat(clear))
 check("no env left -> nothing re-provisioned at boot", c.provision_admin_from_env() == "")
 

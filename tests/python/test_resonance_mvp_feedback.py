@@ -38,7 +38,7 @@ OWNER = RS.Principal("owner", "owner", KEY)
 store = main._resonance_store()
 import _resonance_agent as RA  # noqa: E402  - A1: Cộng hưởng bật theo trợ lý qua API của chủ dự án
 RA.preapprove()  # A4: chủ dự án cho phép phạm vi ngay sau khi lập (D1); xem _resonance_agent.preapprove
-# Phiên của một trợ lý (kênh agent:<slug>), như trang Cộng sự mở: /goal-requests chỉ nhận tin của phiên trợ lý đang bật.
+# Phiên của một trợ lý (kênh agent:<slug>), như trang Trợ lý mở: /goal-requests chỉ nhận tin của phiên trợ lý đang bật.
 SID = main.get_store().create_session(brain=BRAIN, engine="test", model="test", channel=f"agent:{RA.SLUG}")
 USER = "Viết giúp anh ghi chú Inbox/ke-hoach.md liệt kê ba việc: gọi thợ, nộp báo cáo, mua quà. Anh sẽ duyệt."
 GOOD = "# Kế hoạch\n\n- Gọi thợ\n- Nộp báo cáo\n- Mua quà\n"
@@ -196,8 +196,8 @@ code, body = api("post", f"/goals/{g2.id}/feedback", json={"kind": "outcome_acce
 check("Đạt yêu cầu từ thẻ revision cũ: 409", code == 409)
 
 # ───────────── test_feedback_cross_brain ─────────────
-(Path(OTHER) / "Javis").mkdir(parents=True, exist_ok=True)
-(Path(OTHER) / "Javis" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
+(Path(OTHER) / "Hana").mkdir(parents=True, exist_ok=True)
+(Path(OTHER) / "Hana" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
 r = client.get(f"/goals/{g2.id}", params={"brain": OTHER})
 check("test_feedback_cross_brain: đọc mục tiêu của brain khác qua brain này: 404", r.status_code == 404)
 r = client.post(f"/goals/{g2.id}/feedback", params={"brain": OTHER},
@@ -432,7 +432,7 @@ finally:
 check("goal-requests: lập mục tiêu từ tin của người dùng (một lượt bộ lập mục tiêu)",
       code == 200 and body["goal"]["understanding"] == "Gom ghi chú mới trong Inbox mỗi tuần")
 check("goal-requests: cùng tin gửi lại trả đúng mục tiêu cũ", code2 == 200 and body2["goal"]["goal_id"] == body["goal"]["goal_id"])
-mid_a = main.get_store().append_message(SID, "assistant", "Đây là câu trả lời của Javis.")
+mid_a = main.get_store().append_message(SID, "assistant", "Đây là câu trả lời của Hana.")
 code, body = api("post", "/goal-requests", json={"message_ref": R.message_ref(SID, mid_a)})
 check("goal-requests: tin của trợ lý không lập được mục tiêu", code == 400)
 

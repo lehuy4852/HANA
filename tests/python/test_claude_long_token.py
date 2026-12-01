@@ -5,7 +5,7 @@
 Owner's report that day: Claude Code's sign-in "reached its time limit and cannot be renewed" and every bot and job
 stopped. A one-year token made by `claude setup-token` and handed to the CLI as CLAUDE_CODE_OAUTH_TOKEN is Anthropic's
 own answer for unattended runs. The Models card now has a third "Runs on" choice: the long-lived token, got with one
-button (Javis runs the command: link, then the code the page shows) or pasted.
+button (Hana runs the command: link, then the code the page shows) or pasted.
 
 Covered here:
   1. claude_auth: the `token` mode, the env every `claude` gets, the token's check and its year;

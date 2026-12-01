@@ -5,7 +5,7 @@
 The bug: `codex_steer._recipe` looked for the lane argument with the bare prefix `mcp_servers.javis.http_headers.`.
 The flattened hub profile puts `...http_headers.Authorization="Bearer <hub token>"` in argv ahead of the turn key, so
 the prewarm replaced the hub Bearer with the lane key. Every prewarmed process then got 401 from /hub/mcp and the next
-chat turn ran without a single Javis tool.
+chat turn ran without a single Hana tool.
 
 Pinned here, with no Codex binary and no network:
   1. argv built from a real hub profile + vault override + turn key: the prewarm keeps `Authorization`,

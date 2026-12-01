@@ -1,10 +1,10 @@
-"""Cài được NHIỀU bản Javis trên cùng một VPS, mỗi bản một link riêng.
+"""Cài được NHIỀU bản Hana trên cùng một VPS, mỗi bản một link riêng.
 
     python tests/run.py nhieu_ban
 
 Không cần pytest, không cần Docker, không chạm mạng.
 
-Bối cảnh (chủ repo báo, 2026-08-12): "Javis đang không cài được nhiều bản trên cùng 1 VPS".
+Bối cảnh (chủ repo báo, 2026-08-12): "Hana đang không cài được nhiều bản trên cùng 1 VPS".
 Bản thân app đã đa-bản-được từ lâu (JAVIS_PORT, JAVIS_STATE_DIR đều đọc từ biến môi trường);
 chỗ chặn nằm hết ở FILE CÀI ĐẶT, và đều là cùng một loại lỗi: một cái tên hoặc một con số bị
 đóng cứng ở nơi Docker/Traefik/systemd định danh theo phạm vi TOÀN MÁY.
@@ -149,6 +149,7 @@ check("multi: thu cổng về loopback bằng biến JAVIS_BIND ở file gốc",
 check("multi: thiếu DOMAIN_NAME thì báo lỗi rõ chứ không dựng site rỗng",
       "${DOMAIN_NAME:?" in src("docker-compose.multi.yml"))
 check("bản Caddy cũ nói rõ nó chỉ dành cho máy chạy MỘT bản",
+      # deploy files are not rebranded yet (packaging stage comes later): the comment still says JAVIS.
       "MỘT BẢN JAVIS" in src("docker-compose.https.yml"))
 
 # ============================================================
@@ -185,7 +186,7 @@ os.environ.pop("JAVIS_PORT", None)
 check("bỏ biến thì quay lại tên cũ", mcp_hub.codex_profile_name() == "javis")
 
 # Hai nơi ghi profile (hub bật / hub tắt) phải dùng CHUNG một tên, lệch nhau là Codex đọc
-# một file mà Javis ghi file kia.
+# một file mà Hana ghi file kia.
 main_src = (SERVER / "main.py").read_text(encoding="utf-8")
 check("main.py dùng chung hàm đặt tên của hub, không tự ghi 'javis'",
       "mcp_hub.codex_profile_path()" in main_src

@@ -50,7 +50,7 @@ const json = v => Promise.resolve({ json: () => Promise.resolve(v) });
 global.fetch = (url, init) => {
   url = String(url);
   if (url.indexOf("/voice/ear") !== -1) return json({ kind: "upload" });
-  if (url.indexOf("/stt/fix") !== -1) { calls.push("fix"); log.push("fix"); return json({ ok: true, text: "Javis OS đã nghe được rồi." }); }
+  if (url.indexOf("/stt/fix") !== -1) { calls.push("fix"); log.push("fix"); return json({ ok: true, text: "Hana đã nghe được rồi." }); }
   if (url.indexOf("/stt") !== -1) { calls.push("stt"); log.push("stt"); return json({ ok: true, text: "javis os đã nghe được rồi" }); }
   return json({});
 };
@@ -82,7 +82,7 @@ function fresh() {
   runs[0].end(); await settle();
   check("the recording was sent once", calls.filter(c => c === "stt").length === 1);
   check("the ear's text went through the rewrite", calls.filter(c => c === "fix").length === 1 && log.indexOf("stt") < log.indexOf("fix"));
-  check("the rewritten sentence is the final text", texts[texts.length - 1][0] === "Javis OS đã nghe được rồi." && texts[texts.length - 1][1]);
+  check("the rewritten sentence is the final text", texts[texts.length - 1][0] === "Hana đã nghe được rồi." && texts[texts.length - 1][1]);
   check("transcribing was reported once, then idle",
     states.filter(s => s === "transcribing").length === 1 && states[states.length - 1] === "idle");
 

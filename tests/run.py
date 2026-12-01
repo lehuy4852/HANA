@@ -1,4 +1,4 @@
-"""Chạy toàn bộ test của Javis (Python + JS). Chạy từ ĐÂU cũng được.
+"""Chạy toàn bộ test của Hana (Python + JS). Chạy từ ĐÂU cũng được.
 
     python tests/run.py                  # tất cả
     python tests/run.py zalo             # chỉ file có 'zalo' trong tên
@@ -50,7 +50,7 @@ CHAY_RIENG = frozenset({
 def child_env(base=None) -> dict:
     """The environment every test file gets: this one, minus the live machine's folders and deploy settings.
 
-    Owner incident 2026-11-22: Javis runs these tests inside its own container, whose environment points at the real
+    Owner incident 2026-11-22: Hana runs these tests inside its own container, whose environment points at the real
     settings.json and holds the admin password, and a test then wrote the owner's account. See tests/python/_live_env.py.
     """
     sys.path.insert(0, str(PY_DIR))

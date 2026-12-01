@@ -50,10 +50,11 @@ const doc = {
     return e;
   },
 };
+// HANA: linh vật mặc định TẮT (MAC_DINH.enabled = false), nên test bật nó qua cấu hình đã lưu, như người dùng bật trong Cài đặt.
 new Function("window", "document", "localStorage", "fetch", "requestAnimationFrame", "cancelAnimationFrame",
   "performance", "CustomEvent", "FormData", "setTimeout", "clearTimeout",
   fs.readFileSync(path.join(ROOT, "dashboard", "pet.js"), "utf8"))(
-  win, doc, { getItem: () => null, setItem() {} }, () => Promise.reject(new Error("offline")),
+  win, doc, { getItem: (k) => (k === "javis.pet" ? JSON.stringify({ enabled: true }) : null), setItem() {} }, () => Promise.reject(new Error("offline")),
   (cb) => { hangRaf.push(cb); return hangRaf.length; }, () => {}, { now: () => now },
   function () {}, function () { this.append = () => {}; }, henGio, () => {});
 const P = win.JavisPet;

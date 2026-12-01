@@ -1,6 +1,6 @@
 // The dashboard starts on the brain the owner picked, even when the brain list cannot be loaded at once.
 //
-// User report 08/11/2026: create team A, update Javis, team A is gone from the Teams page (Javis Core still knows it);
+// User report 08/11/2026: create team A, update Hana, team A is gone from the Teams page (Hana Core still knows it);
 // create team B, update again, team B is gone and team A is back. The page had opened while the server restarted
 // after the update: app.js could not select the saved brain (its option only comes with GET /brains), fell back to
 // Brain Default, and brains-ui.js never retried the failed /brains, so the whole visit (Teams page included) ran on

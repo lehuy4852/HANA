@@ -68,7 +68,7 @@ tv = voice_ear.vocab({"voice": {"hotwords": "Webcake"}})
 # 2026-11-06: the connections go first and the assistant's name plus the owner's words LAST, next to the audio
 # (Whisper keeps only the end of its prompt).
 check("từ mồi có tên trợ lý, từ người dùng khai và tên kết nối MCP",
-      tv[-2:] == ["Javis", "Webcake"] and "Pancake POS" in tv and "Gmail" in tv)
+      tv[-2:] == ["Hana", "Webcake"] and "Pancake POS" in tv and "Gmail" in tv)
 check("từ mồi không lặp tên trợ lý khi kết nối trùng tên", [t.lower() for t in tv].count("javis") == 1)
 check("lớp sửa mờ nghe_sua.vocabulary KHÔNG nhận tên MCP",
       "Pancake POS" not in nghe_sua.vocabulary({"voice": {"hotwords": "Webcake"}}))
@@ -160,7 +160,7 @@ class _Resp:
     status_code = 200
 
     def json(self):
-        return {"text": "Javis ơi mở Claude Code"}
+        return {"text": "Hana ơi mở Claude Code"}
 
 
 class _Client:
@@ -180,12 +180,12 @@ class _Client:
 _goc_client = stt.httpx.AsyncClient
 stt.httpx.AsyncClient = _Client
 try:
-    out = asyncio.run(stt.openai_nghe(b"x" * 4000, "v.webm", "sk-test", "", "", hotwords="Javis, ChatGPT."))
+    out = asyncio.run(stt.openai_nghe(b"x" * 4000, "v.webm", "sk-test", "", "", hotwords="Hana, ChatGPT."))
     check("openai_nghe posts to OpenAI transcriptions with gpt-4o-transcribe, the key and the prompt",
           sent.get("url") == stt.OPENAI_STT_URL and sent["form"].get("model") == "gpt-4o-transcribe"
-          and sent.get("auth") == "Bearer sk-test" and sent["form"].get("prompt") == "Javis, ChatGPT."
+          and sent.get("auth") == "Bearer sk-test" and sent["form"].get("prompt") == "Hana, ChatGPT."
           and "language" not in sent["form"])
-    check("openai_nghe returns the text in the shared shape", out == {"ok": True, "text": "Javis ơi mở Claude Code",
+    check("openai_nghe returns the text in the shared shape", out == {"ok": True, "text": "Hana ơi mở Claude Code",
                                                                       "model": "gpt-4o-transcribe"})
     out = asyncio.run(stt.openai_nghe(b"x" * 4000, "v.webm", "", ""))
     check("no OpenAI key -> thieu_key, no request", out["ly_do"] == "thieu_key")

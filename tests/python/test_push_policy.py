@@ -162,7 +162,7 @@ check("budget lowers the verdict", 'why="budget"' in main)
 check("filtered important notices wait for the digest", "push_policy.queue_digest(" in main)
 check("chat answers pass the filter and the throttle", 'notify_policy.decide("answer"' in main and "chat_throttled" in main)
 check("the push body is the next step, not the report cut", 'push_body' in main and '(item.get("summary") or item["body"])' not in main)
-check("chat answers no longer title themselves Javis", "title, body, f\"/?mo_phien={conv_sid}\"" in main)
+check("chat answers no longer title themselves Hana", "title, body, f\"/?mo_phien={conv_sid}\"" in main)
 check("the bell shows the week and the controls", "/push/stats" in noti and "data-push-budget" in noti and "data-push-digest" in noti)
 check("settings keep budget and digest", '["daily_budget"] = ' in main and '["digest"] = "off" if' in main)
 

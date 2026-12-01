@@ -1,5 +1,5 @@
 // ============================================
-// JAVIS OS - Studio: Agents / Skills / Workflows
+// HANA - Studio: Agents / Skills / Workflows
 // ============================================
 (function () {
   // Locale để định dạng số/ngày. Lấy từ i18n chứ KHÔNG khoá "vi-VN": người dùng đổi
@@ -24,7 +24,7 @@
   const fd = (obj) => { const f = new FormData(); Object.entries(obj).forEach(([k, v]) => f.append(k, v)); return f; };
 
   // ===== Hai lượt mạng NỀN của trình sửa trợ lý: danh sách skill + /settings (dựng ô chọn model) =====
-  // Ở trang Cộng sự, form này dựng lại MỖI LẦN bấm sang một trợ lý khác, nên cứ một cú bấm là
+  // Ở trang Trợ lý, form này dựng lại MỖI LẦN bấm sang một trợ lý khác, nên cứ một cú bấm là
   // thêm hai lượt mạng chen vào cùng lúc với /sessions và /agents của chính trang đó - trình
   // duyệt chỉ mở 6 kết nối một lúc, và /settings thì còn đi dò từng binary CLI trên đĩa. Chủ
   // dự án 22/09: "load phần trợ lý và phần cài đặt rất chậm".
@@ -125,7 +125,7 @@
   // Studio đã tách thành các trang sidebar riêng. openStudio = điều hướng rail (giữ tương thích
   // cho nút header & dải số liệu .bstat ở đáy graph). Console gọi loader qua window.JavisStudio.
   //
-  // Hai trang "agents" và "workflows" ĐÃ BỎ, cả hai gộp vào trang Cộng sự (workspace). Nút cũ
+  // Hai trang "agents" và "workflows" ĐÃ BỎ, cả hai gộp vào trang Trợ lý (workspace). Nút cũ
   // vẫn truyền tên trang cũ (dải .bstat trong index.html, nút Studio trên thanh đầu), nên đổi
   // tên ở ĐÂY thay vì đi sửa từng nút: gọi go("agents") bây giờ là đi tới một trang không tồn
   // tại, rail không sáng mục nào và khung giữa trắng trơn.
@@ -133,7 +133,7 @@
   // must work from the first second, moved to app.js together with this renaming of the old page names.
   window.JavisStudio = {
     workflows: loadWorkflows, agents: loadAgents, skills: loadSkills,
-    // Trang Cộng sự mượn chính hai trình sửa này (xem editAgent/editWorkflow) + nút Xuất.
+    // Trang Trợ lý mượn chính hai trình sửa này (xem editAgent/editWorkflow) + nút Xuất.
     editAgent: editAgent, editWorkflow: editWorkflow, exportItem: exportItem, importItems: importItems,
     // Trang Models gọi sau khi cắm/ngắt key: ô chọn model trong form trợ lý dựng từ /settings.
     quenForm: quenForm,
@@ -150,7 +150,7 @@
   const NHOM_MD = "Chung";                     // nhóm mặc định khi file chưa khai `group`
   const nhomCua = (x) => (x && String(x.group || "").trim()) || NHOM_MD;
   // Ô CHỌN NHÓM trong trình sửa trợ lý đã BỎ ở 0.62.0 (chủ repo 21/09: "xoá nhóm ở đây vì đã
-  // có phần gom nhóm rồi"). Gom nhóm nay chỉ còn MỘT chỗ: thanh nhóm ở cột trái trang Cộng sự
+  // có phần gom nhóm rồi"). Gom nhóm nay chỉ còn MỘT chỗ: thanh nhóm ở cột trái trang Trợ lý
   // và menu "Chuyển sang nhóm" của từng mục. Hai chỗ cùng đặt một field là chỗ nào cũng có thể
   // ghi đè chỗ kia - đúng lỗi phải vá bằng dongBoNhomForm() suốt từ 0.59.2. Server giữ nguyên
   // nhóm cũ khi form không gửi `group` (xem main.save_agent), nên bỏ ô đi là hết hẳn lớp lỗi ấy.
@@ -182,13 +182,13 @@
 
   // TAG của AGENT (0.100.0, docs/dev/agent-tags.md): agent mang nhiều tag thay cho một nhóm; quy trình
   // và skill vẫn dùng nhóm. Cột phân loại của trang agent liệt kê tag (agent nhiều tag được đếm ở
-  // mỗi tag nhưng chỉ hiện MỘT lần trong danh sách) và "Chưa gắn tag". Gắn/bỏ tag làm ở trang Cộng sự.
+  // mỗi tag nhưng chỉ hiện MỘT lần trong danh sách) và "Chưa gắn tag". Gắn/bỏ tag làm ở trang Trợ lý.
   // Giá trị lọc "Chưa gắn tag": bắt đầu bằng dấu cách nên không bao giờ trùng tên tag thật (server cắt
   // khoảng trắng hai đầu), và đi qua thuộc tính data-cat mà không bị trình duyệt đổi (khác ký tự NUL).
   const TAG_NONE = " none";
   const tagsCua = (x) => (x && Array.isArray(x.tags)) ? x.tags.map(String)
     : ((g) => (g && g !== NHOM_MD ? [g] : []))(String((x && x.group) || "").trim());
-  // Khoá định danh do HOST cấp (`tag_keys`, Unicode casefold ở server), cùng định nghĩa với trang Cộng sự và
+  // Khoá định danh do HOST cấp (`tag_keys`, Unicode casefold ở server), cùng định nghĩa với trang Trợ lý và
   // server (review PR #617 vòng 1, R3). NFC + toLowerCase chỉ là đường lùi cho server cũ chưa trả `tag_keys`.
   // `state.cat` của trang agent giữ KHOÁ; "ALL" viết hoa không thể là khoá casefold nên không trùng tag thật.
   const khoaTag = (s) => { let v = String(s == null ? "" : s); try { v = v.normalize("NFC"); } catch (e) {} return v.toLowerCase(); };
@@ -297,7 +297,7 @@
   async function loadWorkflows() {
     _injectStudioCss();
     const panel = document.getElementById("panel-workflows");
-    // Trang "Quy trình" riêng đã gộp vào trang Cộng sự, nên panel này thường KHÔNG có trong
+    // Trang "Quy trình" riêng đã gộp vào trang Trợ lý, nên panel này thường KHÔNG có trong
     // DOM. Không chặn ở đây thì mọi lời gọi còn sót (nút cũ, onSaved mặc định) ném TypeError
     // giữa chừng và nuốt luôn phần việc đứng sau nó.
     if (!panel) return;
@@ -514,7 +514,7 @@
 
   // ===== Workflow editor =====
   let agentsCache = [];
-  // `tuyChon.onSaved` thay cho loadWorkflows(): trang Cộng sự gọi hàm này lúc panel Studio
+  // `tuyChon.onSaved` thay cho loadWorkflows(): trang Trợ lý gọi hàm này lúc panel Studio
   // không có trong DOM, gọi loadWorkflows() ở đó là ghi vào node không tồn tại. (Tên tham số
   // KHÔNG đặt là `opts` vì thân hàm đã có một `const opts` khác - danh sách <option> của ô
   // chọn agent.)
@@ -610,7 +610,7 @@
       // Cùng luật với #saveAg: khoá nút trong lúc gửi, ĐỌC kết quả rồi mới đóng. Bản cũ đóng
       // khung và báo onSaved() vô điều kiện, nên lưu hỏng (server 400, mất mạng) trông y hệt
       // lưu xong - người dùng đóng tab rồi mới biết mất bài. Và onSaved phải nhận `saved`:
-      // trang Cộng sự dựa vào `saved.slug` để chọn đúng quy trình vừa tạo.
+      // trang Trợ lý dựa vào `saved.slug` để chọn đúng quy trình vừa tạo.
       box.querySelector("#saveWf").onclick = async () => {
         captureSteps();
         if (!ten.trim()) return alert(t("studio.need_name"));
@@ -647,7 +647,7 @@
   async function loadAgents() {
     _injectStudioCss();
     const panel = document.getElementById("panel-agents");
-    if (!panel) return;   // cùng lý do với loadWorkflows: trang Trợ lý riêng đã gộp vào Cộng sự
+    if (!panel) return;   // cùng lý do với loadWorkflows: trang Trợ lý riêng đã gộp vào Trợ lý
     panel.innerHTML = `<div class="empty pg-loading">${esc(t("common.loading"))}</div>`;
     // Bản NHẸ: lưới thẻ chỉ hiện tên/vai/nhóm; bấm Sửa thì layAgentDay() lấy prompt.
     const d = await api(`/agents?brain=${encodeURIComponent(brain())}&prompt=0`);
@@ -701,17 +701,17 @@
   // đoán, mà đoán sai thì chạy nhầm nhà và nhầm cả hoá đơn.
   const MODEL_SEP = "::";
 
-  // `opts.host` = vẽ form thẳng vào một khung có sẵn (cột phải trang Cộng sự) thay vì bật
-  // modal #studioEditor. Vì sao cần: trang Cộng sự muốn sửa trợ lý NGAY cạnh khung chat, mà
+  // `opts.host` = vẽ form thẳng vào một khung có sẵn (cột phải trang Trợ lý) thay vì bật
+  // modal #studioEditor. Vì sao cần: trang Trợ lý muốn sửa trợ lý NGAY cạnh khung chat, mà
   // dựng bản form thứ hai ở đó là hai bản trôi lệch nhau ngay lần sửa đầu tiên (chọn model,
   // chọn skill, avatar... đều đã nằm ở đây). `opts.onSaved` thay cho loadAgents(): trang gọi
   // tự quyết vẽ lại cái gì, vì panel Studio có thể đang không tồn tại trong DOM.
   // (`opts.dsNhom` của bản cũ đã bỏ cùng ô chọn nhóm - xem khối NHÓM ở đầu file.)
   async function editAgent(a, opts) {
     opts = opts || {};
-    // Có host thì KHÔNG đụng vào modal: mở/đóng nó sẽ che mất cả trang Cộng sự.
+    // Có host thì KHÔNG đụng vào modal: mở/đóng nó sẽ che mất cả trang Trợ lý.
     const moDong = (mo) => { if (!opts.host) editor.classList.toggle("open", mo); };
-    // Nói "đang tải" ngay: ở cột phải trang Cộng sự, khung này trống trơn suốt lúc chờ mạng
+    // Nói "đang tải" ngay: ở cột phải trang Trợ lý, khung này trống trơn suốt lúc chờ mạng
     // trông y như app bị treo.
     if (opts.host && opts.host.isConnected && !opts.host.childElementCount) {
       opts.host.innerHTML = `<div class="empty pg-loading">${esc(t("common.loading"))}</div>`;
@@ -835,7 +835,7 @@
     const nutTaiLieu = box.querySelector("#agAssets");
     if (nutTaiLieu) nutTaiLieu.onclick = () => {
       if (!(a && a.slug)) return;
-      // Ở trang Cộng sự (opts.host) thì mở ngăn có công tắc phạm vi, đứng sẵn ở "của trợ lý":
+      // Ở trang Trợ lý (opts.host) thì mở ngăn có công tắc phạm vi, đứng sẵn ở "của trợ lý":
       // bấm từ Cài đặt trợ lý là ý muốn gắn cho trợ lý. Ở Studio thì cuộc đang mở không liên
       // quan gì tới trợ lý này, nên vẫn mở ngăn riêng của trợ lý như cũ.
       if (opts.host && window.JavisChatSide && window.JavisChatSide.moTaiLieu)
@@ -903,7 +903,7 @@
     const mPick = box.querySelector("#agModelPick");
     const ngoaiKhung = (e) => {
       if (!mPop || !mPop.isConnected) { dropPopListeners(); return; }
-      // So bằng CHÍNH phần tử, không phải closest("#agModelPick"): trang Cộng sự có thể đang
+      // So bằng CHÍNH phần tử, không phải closest("#agModelPick"): trang Trợ lý có thể đang
       // mở form trong cột phải trong khi Studio bật thêm form trong modal, tức hai khung cùng
       // id trên một trang - so theo id là bấm vào khung này lại không đóng khung kia.
       // 0.348.0: follow the click's path, not e.target. Clicking a provider name redraws the list right away
@@ -1379,7 +1379,7 @@
   }
 
   // Thanh xuất: hiện khi đã tick ít nhất một skill. Gói .zip đã sẵn cấu trúc chuẩn
-  // skills/<slug>/SKILL.md nên KHÔNG có ô chọn định dạng: cùng một gói nhập lại được vào Javis
+  // skills/<slug>/SKILL.md nên KHÔNG có ô chọn định dạng: cùng một gói nhập lại được vào Hana
   // và giải nén vào .claude là Claude Code dùng ngay.
   function veThanhChon() {
     const bar = document.getElementById("skBulk"); if (!bar) return;

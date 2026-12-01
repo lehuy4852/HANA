@@ -59,7 +59,7 @@ def dung_brain(ten, n_note, n_an=0, sau=0):
     for i in range(n_note):
         (d / "notes" / f"note-{i}.md").write_text(f"# ghi chú {i}\n", encoding="utf-8")
     for i in range(n_an):
-        # .claude/skills = bản mirror do CHÍNH Javis sinh ra, không phải note của user
+        # .claude/skills = bản mirror do CHÍNH Hana sinh ra, không phải note của user
         p = d / ".claude" / "skills" / f"sk-{i}"
         p.mkdir(parents=True, exist_ok=True)
         (p / "SKILL.md").write_text("---\nname: x\n---\n", encoding="utf-8")
@@ -97,7 +97,7 @@ check("thư mục ẩn '.an-di' KHÔNG lọt vào danh sách brain", ".an-di" no
 check("đúng một brain được đánh dấu mặc định",
       sum(1 for b in r["brains"] if b["is_default"]) == 1)
 
-# ---- 1. Không đếm .md trong thư mục hệ thống (.claude/skills là mirror Javis tự sinh) ----
+# ---- 1. Không đếm .md trong thư mục hệ thống (.claude/skills là mirror Hana tự sinh) ----
 check(f"Brain A đếm 12 note, KHÔNG cộng 5 file trong .claude (được {ten['Brain A']['notes']})",
       ten["Brain A"]["notes"] == 12)
 tat_ca = len(list((BASE / "Brain A").rglob("*.md")))

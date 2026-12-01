@@ -5,7 +5,7 @@
 No network: api.weixin.qq.com is faked with httpx.MockTransport. What is guarded, in order of what
 would hurt most if it broke:
 
-  1. The webhook is a PUBLIC URL. A request whose signature was not made with Javis's own token, or
+  1. The webhook is a PUBLIC URL. A request whose signature was not made with Hana's own token, or
      whose timestamp is old, is refused before any bot sees it. An account that has an
      EncodingAESKey takes encrypted messages only, and only ones that open with ITS key and carry
      ITS AppID.
@@ -459,7 +459,7 @@ check("POST with a bad signature is refused", r.status_code == 401 and not p.got
 r = client.post("/wechat/webhook", content=body)
 check("POST without a signature is refused", r.status_code == 401 and not p.got, r.status_code)
 r = client.post("/wechat/webhook", params=q, content=body)
-check("POST signed with Javis's Token is handed over and answered success",
+check("POST signed with Hana's Token is handed over and answered success",
       r.status_code == 200 and r.text == "success" and len(p.got) == 1, (r.status_code, r.text))
 r = client.post("/wechat/webhook", params=q, content=b"x" * (wc.MAX_BODY + 10))
 check("an oversized POST is refused unread", r.status_code == 413, r.status_code)

@@ -96,8 +96,8 @@ async def rules_and_triage():
           r["decision"] == "invalid" and r["reason"] == "number_out_of_range")
     k = lambda v: ev({"dedup": {"business_paths": ["id"]}}, '{"id": ' + v + "}")["business_key"]["hash"]  # noqa: E731
     check("R1 P3: 1 and 1.0 are one business key (as eq says), \"1\" another", k("1") == k("1.0") != k('"1"'))
-    decomposed = '{"items": [{"name": "Gói TRỢ LÝ AI JAVIS"}]}'
-    r = ev({"filter": {"path": "items[*].name", "op": "contains", "value": "TRỢ LÝ AI JAVIS", "quantifier": "any"}},
+    decomposed = '{"items": [{"name": "Gói TRỢ LÝ AI HANA"}]}'
+    r = ev({"filter": {"path": "items[*].name", "op": "contains", "value": "TRỢ LÝ AI HANA", "quantifier": "any"}},
            decomposed)
     check("R1 P3: text in decomposed Unicode (NFD) matches the composed value (NFC compare)", r["decision"] == "run", r)
 
@@ -111,7 +111,7 @@ async def receiving():
     app = FastAPI()
     app.include_router(f.router)
     cl = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t")
-    # R2 P2-5: a provider-checked hook takes a real delivery that carries no Javis token.
+    # R2 P2-5: a provider-checked hook takes a real delivery that carries no Hana token.
     hg, tg, err = f.create("/b1", name="GitHub", target="task", text="x", verify={"provider": "github", "secret": "gh-secret-1"})
     assert hg, err
     raw = b'{"action": "opened"}'
@@ -125,7 +125,7 @@ async def receiving():
                                                                               "X-Hub-Signature-256": "sha256=00"})
     plain, tp, _ = f.create("/b1", name="Thường", target="task", text="x")
     no_tok = await cl.post(f"/hooks/{plain['id']}", content=b"{}")
-    check("R2 P2-5: a signed GitHub delivery without the Javis token is received (202); a wrong signature is 401 even "
+    check("R2 P2-5: a signed GitHub delivery without the Hana token is received (202); a wrong signature is 401 even "
           "with the token; a hook without a provider still needs its token",
           ok.status_code == 202 and bad.status_code == 401 and tok_bad_sig.status_code == 401
           and no_tok.status_code == 401, (ok.status_code, ok.text[:200], bad.status_code, tok_bad_sig.status_code))
@@ -386,7 +386,7 @@ async def privacy_and_ops():
     code_x, resp_x = await f.accept_body(dict(hx, enabled=True), b"{}", "application/json", "")
     check("R1 P3: a hook switched off after the token check stores nothing (401)", code_x == 401
           and not st.page(hook_id=hx["id"])["items"], (code_x, resp_x))
-    # R2 P3: the token header cannot be one Javis stores with the event.
+    # R2 P3: the token header cannot be one Hana stores with the event.
     _, _, err_h = f.create("/b1", name="Hdr", target="task", text="x", token_header="X-Request-Id")
     check("R2 P3: a token header named like a stored header (X-Request-Id) is refused", "store" in (err_h or ""), err_h)
     await cl.aclose()
@@ -663,7 +663,7 @@ async def whole_chain():
           waiting == "unknown" and closed == "cancelled", (waiting, closed))
     check("R6 P2-8: an ingest for a hook deleted after its token check stores nothing (401)",
           ci == 401 and n1 == n0, (ci, ri, n0, n1))
-    # R6 P2-9: a fault in Javis while one delivery runs leaves it unknown; the others finish.
+    # R6 P2-9: a fault in Hana while one delivery runs leaves it unknown; the others finish.
     hg, tg, _ = f.create("/b1", name="Lỗi trong", target="", text="", level="full",
                          actions=[{"id": "a", "kind": "http", "url": "https://boom.example/in"},
                                   {"id": "b", "kind": "http", "url": "https://fine.example/in"}])
@@ -823,7 +823,7 @@ async def fix_review():
     left = s2._db.execute("SELECT COUNT(*) FROM events WHERE id=?", (rq["event_id"],)).fetchone()[0]
     check("R7 P2-3: a queued event of a deleted hook is cancelled, and retention removes it (no customer data kept "
           "forever)", stq == "cancelled" and left == 0, (stq, left))
-    # R7 P2-4: a fault in Javis BEFORE the send is retried (nothing went out), not left as "may have acted".
+    # R7 P2-4: a fault in Hana BEFORE the send is retried (nothing went out), not left as "may have acted".
     hp, tp, _ = f.create("/b1", name="Lỗi trước", target="", text="", level="full",
                          actions=[{"id": "crm", "kind": "http", "url": "https://pre7.example/in"}])
     real_b = st.breaker_open_until

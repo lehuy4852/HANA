@@ -56,7 +56,7 @@ def test_guard_catches_a_dropped_owner_line():
     rewritten = "Bạn là nhân viên.\n\n## Bổ sung (tự học)\n- mới"
     assert agent_rules.missing_owner_lines(old, rewritten, managed) == [
         "## Điều cấm", f"- {ZALO_RULE}"]
-    # Javis-managed lines may change freely; owner lines may move.
+    # Hana-managed lines may change freely; owner lines may move.
     moved = f"## Điều cấm\n- {ZALO_RULE}\n\nBạn là nhân viên.\n\n## Bổ sung (tự học)\n- mới"
     assert agent_rules.missing_owner_lines(old, moved, managed) == []
 

@@ -1,5 +1,5 @@
 """
-Conversation-session persistence cho Javis OS.
+Conversation-session persistence cho Hana.
 
 Lưu hội thoại web-chat (lượt user/assistant của MỌI engine: cli / codex /
 openrouter / openai / anthropic-api) vào 1 file SQLite để dashboard có thể
@@ -44,15 +44,15 @@ _STATE_DIR = Path(os.getenv("JAVIS_STATE_DIR", str(Path(__file__).parent)))
 _DEFAULT_DB = _STATE_DIR / "conversations.db"
 DB_PATH = Path(os.getenv("JAVIS_SESSIONS_DB", str(_DEFAULT_DB)))
 
-# Kênh của phiên "cộng sự": chat với MỘT trợ lý hoặc MỘT quy trình (trang Cộng sự, 0.59), và
+# Kênh của phiên "trợ lý": chat với MỘT trợ lý hoặc MỘT quy trình (trang Trợ lý, 0.59), và
 # từ 0.63.0 thêm phiên của trang Coding (`coding:<id repo>`).
 # Thanh lịch sử của trang Trò chuyện không liệt kê các kênh này: chúng thuộc về cột phải của
-# trang Cộng sự hoặc cột trái của trang Coding, lẫn vào đây thì người dùng thấy hai bản ghi
+# trang Trợ lý hoặc cột trái của trang Coding, lẫn vào đây thì người dùng thấy hai bản ghi
 # cho một việc - và tệ hơn, gõ tiếp ở trang Trò chuyện là tin bay vào một phiên đang chạy với
 # cwd của một repo chứ không phải của brain.
 KENH_CONG_SU = ("agent:", "workflow:", "coding:")
 # Hội thoại của bot chuyên trách với khách (kênh `bot:<tên>`). Từ 0.65.0 chúng KHÔNG hiện ở lịch sử
-# trang Trò chuyện nữa: chủ muốn xem chúng trong lịch sử của Agent nối với chatbot (trang Cộng sự).
+# trang Trò chuyện nữa: chủ muốn xem chúng trong lịch sử của Agent nối với chatbot (trang Trợ lý).
 KENH_BOT = ("bot:",)
 # Nhóm chat team: phiên chung của nhóm (`team:<id>`) và mạch engine riêng của từng thành viên (`teammate:<id>:<mã>`).
 # Chúng thuộc trang Nhóm, không hiện ở lịch sử trang Trò chuyện.
@@ -146,7 +146,7 @@ CREATE TABLE IF NOT EXISTS project_order (
 );
 """
 
-# 2026-11-13: what Javis learnt about ONE project while working in it, and a one-line description of each attached
+# 2026-11-13: what Hana learnt about ONE project while working in it, and a one-line description of each attached
 # file and link ("which document holds what"). The owner asked for a project that fills in its own context instead of
 # a box they have to write by hand. Tables of their own for the same reason as pin_order above: the columns of
 # `projects`, `project_files` and `project_links` are exact lists the qualified native trial context reads.
@@ -237,7 +237,7 @@ def loc_brain(brain, cot: str = "s.brain"):
     gửi tên gọi tắt "brain" cho brain mặc định, còn Telegram (`/brain`) và loop lưu ĐƯỜNG DẪN
     TUYỆT ĐỐI của đúng brain đó. So bằng một chuỗi duy nhất thì hai bên không bao giờ gặp
     nhau - hội thoại Telegram vẫn lưu đủ nhưng biến mất khỏi thanh bên lẫn ô tìm kiếm, và
-    người dùng thấy đúng như "Javis không lưu phiên chat từ Telegram" (báo 23/08).
+    người dùng thấy đúng như "Hana không lưu phiên chat từ Telegram" (báo 23/08).
     Bên gọi dựng danh sách bí danh (main.py::_brain_keys); ở đây chỉ lo phần SQL.
     """
     if not brain:
@@ -353,7 +353,7 @@ CREATE TABLE IF NOT EXISTS project_links (
 -- Tài liệu và link người dùng TỰ GẮN vào một CUỘC TRÒ CHUYỆN.
 --
 -- Khác hẳn danh sách "file & link trong cuộc này" đang có: danh sách đó SUY RA từ tin nhắn
--- (xem `main.sessions_assets`) nên nó chỉ thấy thứ Javis có nhắc tên, và không ai thêm bớt
+-- (xem `main.sessions_assets`) nên nó chỉ thấy thứ Hana có nhắc tên, và không ai thêm bớt
 -- được. Hai bảng dưới là phần NGƯỜI DÙNG chủ động gắn vào - đúng cái quyền họ đã có ở khung
 -- Project. Hai nguồn được trộn lúc đọc chứ không ghi đè nhau: máy đoán vẫn đoán, người vẫn
 -- thêm được thứ máy không đoán ra (file ghi lặng lẽ giữa lượt, link chưa dán vào chat).
@@ -423,18 +423,18 @@ _KHOI_DINH_KEM = re.compile(r"^\s*\[File đính kèm[^\]]*\]\s*")
 # Khối "file đang ghim trong trình sửa" (app.js chèn khi user mở một file .md rồi chat). Cùng
 # LOẠI với khối đính kèm ở trên, nhưng là một CỬA KHÁC: nó ra đời sau bản vá 2026-07-31 nên
 # lọt qua, và hậu quả giống hệt - mọi hội thoại mở lúc đang ghim file đều mang đúng một cái
-# tên "[FILE ĐANG MỞ trong trình sửa của Javis: /home/…". Ghim còn được gửi lại MỖI LƯỢT nên
+# tên "[FILE ĐANG MỞ trong trình sửa của Hana: /home/…". Ghim còn được gửi lại MỖI LƯỢT nên
 # nó phổ biến hơn khối đính kèm nhiều.
 _KHOI_GHIM = re.compile(r"^\s*\[FILE ĐANG MỞ[^\]]*\]\s*")
 # Khối ngữ cảnh giao diện (Voice V1, dashboard/ui-context.js): trang đang mở, đoạn đang bôi
-# đen, câu Javis bị ngắt lời. Cùng loại với hai khối trên và cũng đi TRƯỚC câu của user.
+# đen, câu Hana bị ngắt lời. Cùng loại với hai khối trên và cũng đi TRƯỚC câu của user.
 _KHOI_NGU_CANH_UI = re.compile(r"^\s*\[NGỮ CẢNH GIAO DIỆN:[^\]]*\]\s*")
 # Khối chỉ dẫn của lệnh `/plan` và `/goal` (lenh_he_thong.py): cùng loại, cũng đi TRƯỚC câu của user.
 # Hội thoại mở đầu bằng `/plan dọn kho` phải mang tên "dọn kho", không phải "[CHẾ ĐỘ KẾ HOẠCH: chỉ
 # đọc và đề xuất. Lượt này CHƯA được làm gì...". Neo đúng hai cụm này, đừng bóc mọi khối [..].
 _KHOI_LENH_HE_THONG = re.compile(r"^\s*\[(?:CHẾ ĐỘ KẾ HOẠCH|MỤC TIÊU):[^\]]*\]\s*")
-# Khối nguồn của tin do AI bên ngoài gửi qua Javis Gate (chat_bridge.py, 0.440.0): cùng loại.
-_KHOI_GATE = re.compile(r"^\s*\[GỬI QUA JAVIS GATE:[^\]]*\]\s*")
+# Khối nguồn của tin do AI bên ngoài gửi qua Hana Gate (chat_bridge.py, 0.440.0): cùng loại.
+_KHOI_GATE = re.compile(r"^\s*\[GỬI QUA HANA GATE:[^\]]*\]\s*")
 # Câu dashboard tự điền khi user đính kèm file mà KHÔNG gõ gì - không mang thông tin gì.
 _CAU_TU_DIEN = "Hãy đọc (các) file trên và phản hồi / tóm tắt nội dung chính."
 # File đính kèm được app.js liệt kê mỗi dòng một cái, dạng "- <đường dẫn>". Neo vào ĐÚNG dạng
@@ -520,12 +520,12 @@ def title_from_message(msg: str, gioi_han: int = TITLE_MAX) -> str:
 # không âm thầm nuốt ngân sách token của mọi câu hỏi trong đó.
 PROJECT_INSTRUCTIONS_MAX = 4000
 
-# What Javis learnt about a project (2026-11-13). A note is ONE short line, never a document: the block built from
+# What Hana learnt about a project (2026-11-13). A note is ONE short line, never a document: the block built from
 # these rows rides on every chat turn of the project, so the caps below are the price list of that block.
 PROJECT_NOTE_KINDS = ("fact", "decision", "term")
 PROJECT_NOTE_SOURCES = ("javis", "owner")
 PROJECT_NOTE_MAX = 300          # characters of one note
-PROJECT_NOTES_CAP = 60          # notes kept per project; past it the oldest note Javis wrote itself makes room
+PROJECT_NOTES_CAP = 60          # notes kept per project; past it the oldest note Hana wrote itself makes room
 PROJECT_ASSET_NOTE_MAX = 200    # characters of the description of one file or link
 
 
@@ -633,7 +633,7 @@ class SessionStore:
                               ("compact_count", "INTEGER NOT NULL DEFAULT 0"),
                               ("channel", "TEXT NOT NULL DEFAULT 'web'"),
                               # Token VÀO của lượt gần nhất. Engine gói thuê bao (Claude Code,
-                              # Codex) tự quản mạch hội thoại của chúng, nên Javis không nhìn
+                              # Codex) tự quản mạch hội thoại của chúng, nên Hana không nhìn
                               # thấy thread phình tới đâu - trừ chính con số này. Nó là dấu
                               # hiệu DUY NHẤT để biết khi nào phải bắt đầu mạch mới.
                               ("last_input_tokens", "INTEGER NOT NULL DEFAULT 0"),
@@ -641,7 +641,7 @@ class SessionStore:
                               # TỤC: token vào của engine thuê bao phần lớn đến từ vòng lặp
                               # agentic bên trong nó, không phải từ độ dài mạch. Nếu một lượt
                               # nặng sinh ra bởi vòng lặp chứ không bởi mạch dài, xoay xong
-                              # lượt sau vẫn nặng, và không có mốc này thì Javis xoay mãi -
+                              # lượt sau vẫn nặng, và không có mốc này thì Hana xoay mãi -
                               # phá mạch hội thoại mỗi lượt mà chẳng tiết kiệm được gì.
                               ("thread_rotated_msg", "INTEGER NOT NULL DEFAULT 0"),
                               # Ghim hội thoại lên đầu danh sách. Cuộc dùng đi dùng lại không
@@ -858,7 +858,7 @@ class SessionStore:
                 (session_id, role, stored, now, tc_json, client_msg_id or None),
             )
             # 2026-11-09: a new message from a person brings an archived chat back to the list (like a mail reply).
-            # Javis's own replies and background reports do not: a report into an archived chat stays out of sight.
+            # Hana's own replies and background reports do not: a report into an archived chat stays out of sight.
             conn.execute(
                 "UPDATE sessions SET msg_count = msg_count + 1, updated_at = ?, "
                 "archived = CASE WHEN ? THEN 0 ELSE archived END WHERE id = ?",
@@ -1110,7 +1110,7 @@ class SessionStore:
 
         Dùng cho lượt nói: tin người dùng được lưu NGAY khi tới (chữ thô của máy nghe), rồi bộ
         não giọng diễn giải lại câu đó (JAVIS_NGHE). Bản lưu phải là câu đã diễn giải, vì đó
-        là câu Javis thực sự trả lời, là câu người dùng thấy trong khung chat sau F5, và là câu
+        là câu Hana thực sự trả lời, là câu người dùng thấy trong khung chat sau F5, và là câu
         đi vào vòng tự học. Trigger messages_fts_upd cập nhật chỉ mục tìm kiếm theo."""
         def _do(conn):
             row = conn.execute(
@@ -1517,13 +1517,13 @@ class SessionStore:
         `loc_brain`).
 
         `channel`: None (mặc định) = danh sách cho thanh lịch sử trang Trò chuyện, loại các
-        kênh cộng sự (`KENH_CONG_SU`) vì chúng đã có chỗ riêng ở trang Cộng sự; "*" = MỌI
-        kênh, không lọc gì cả (chỗ nào coi hội thoại cộng sự cũng là hội thoại của chủ thì
+        kênh trợ lý (`KENH_CONG_SU`) vì chúng đã có chỗ riêng ở trang Trợ lý; "*" = MỌI
+        kênh, không lọc gì cả (chỗ nào coi hội thoại trợ lý cũng là hội thoại của chủ thì
         dùng giá trị này, ví dụ vòng tự học); còn lại = CHỈ đúng kênh đó.
 
         `also_channels` (0.65.0): kênh phụ được gộp vào khi đã chọn `channel`. Lịch sử của một Agent gồm cả
-        hội thoại của các bot chuyên trách dùng Agent đó (`bot:<tên>`), nên trang Cộng sự truyền chúng vào đây.
-        Mặc định (không chọn kênh) loại cả kênh cộng sự lẫn kênh bot khỏi lịch sử trang Trò chuyện.
+        hội thoại của các bot chuyên trách dùng Agent đó (`bot:<tên>`), nên trang Trợ lý truyền chúng vào đây.
+        Mặc định (không chọn kênh) loại cả kênh trợ lý lẫn kênh bot khỏi lịch sử trang Trò chuyện.
 
         `archived_only` (2026-11-09): only the archived chats (the "Archived" view of the history column).
 
@@ -1666,7 +1666,7 @@ class SessionStore:
 
     def moc_cap_nhat_theo_kenh(self, brain: Any, tien_to: str) -> Dict[str, float]:
         """{kênh: updated_at mới nhất} cho các kênh bắt đầu bằng `tien_to` (vd "agent:").
-        Trang Cộng sự dùng để xếp trợ lý vừa chat gần nhất lên đầu và (0.142.0) hiện GIỜ NHẮN GẦN NHẤT trên thẻ. Chỉ
+        Trang Trợ lý dùng để xếp trợ lý vừa chat gần nhất lên đầu và (0.142.0) hiện GIỜ NHẮN GẦN NHẤT trên thẻ. Chỉ
         tính phiên đã có tin: bấm vào một trợ lý là trang tạo sẵn một phiên trống, phiên đó không phải "vừa nhắn"."""
         cond, bparams = loc_brain(brain)
         sql = "SELECT channel, MAX(updated_at) AS m FROM sessions s WHERE s.channel LIKE ? AND s.msg_count > 0"
@@ -1856,7 +1856,7 @@ class SessionStore:
         p["links"] = [dict(r) for r in self._read(
             "SELECT id, url, label, pinned, added_at FROM project_links "
             "WHERE project_id = ? ORDER BY pinned DESC, added_at DESC, rowid DESC", (project_id,))]
-        # 2026-11-13: what Javis learnt about the project, and the one-line description of each file and link.
+        # 2026-11-13: what Hana learnt about the project, and the one-line description of each file and link.
         described = self.project_asset_notes(project_id)
         for kind, rows, key in (("file", p["files"], "path"), ("link", p["links"], "url")):
             for row in rows:
@@ -1880,7 +1880,7 @@ class SessionStore:
             params.append(_sach_icon(icon))
         if instructions is not None:
             # Cắt NGAY LÚC LƯU, không chỉ lúc dựng prompt. Trần ở tầng prompt một mình thì kho
-            # vẫn phình theo mỗi lần gõ, và người dùng thấy chữ mình lưu được nhưng Javis lặng
+            # vẫn phình theo mỗi lần gõ, và người dùng thấy chữ mình lưu được nhưng Hana lặng
             # lẽ chỉ đọc một phần - kiểu hỏng không ai truy ra.
             sets.append("instructions = ?")
             params.append((instructions or "").strip()[:PROJECT_INSTRUCTIONS_MAX])
@@ -1995,11 +1995,11 @@ class SessionStore:
             "UPDATE project_links SET pinned = ? WHERE id = ? AND project_id = ?",
             (1 if pinned else 0, link_id, project_id))).rowcount)
 
-    # ── what Javis learnt about a project (2026-11-13) ──
+    # ── what Hana learnt about a project (2026-11-13) ──
     #
     # Two kinds of row. A NOTE is one durable line about the project (a fact, a settled decision, a term). An ASSET
     # NOTE says in one line what an attached file or link holds, so the model picks the right document without
-    # opening each one. Both are written by Javis while it works (tool `javis_project`) or by the owner in the
+    # opening each one. Both are written by Hana while it works (tool `javis_project`) or by the owner in the
     # project drawer; the owner's rows are never dropped to make room.
 
     def list_project_notes(self, project_id: str) -> List[Dict[str, Any]]:
@@ -2479,7 +2479,7 @@ class SessionStore:
 
     def name_group_session(self, session_id: str, group_name: str) -> bool:
         """Phiên của bot trong NHÓM mang tên NHÓM (chủ dự án 2026-09-30): cả nhóm dùng chung một mạch, nên tên theo
-        tin đầu ("[Minh Quý] @Javis Vũ hầy") chỉ nói người nhắn đầu tiên và các phiên trong lịch sử Agent nhìn giống
+        tin đầu ("[Minh Quý] @Hana Vũ hầy") chỉ nói người nhắn đầu tiên và các phiên trong lịch sử Agent nhìn giống
         hệt nhau. Chỉ đặt khi phiên chưa có tên (không ghi đè tên chủ tự đặt) và tên nhóm đã biết: nhóm mới có lúc chưa
         có tiêu đề, lượt sau gọi lại là đặt kịp. Trả True nếu vừa đặt."""
         name = " ".join(str(group_name or "").split())[:80]
@@ -2511,7 +2511,7 @@ class SessionStore:
         `brain` nhận cả danh sách bí danh, cùng luật với `list_sessions`.
 
         `channel`: bỏ trống = tìm trong MỌI kênh (giữ nguyên hành vi cũ của thanh tìm ở trang
-        Trò chuyện); có giá trị = chỉ đúng kênh đó, cho ô tìm ở cột lịch sử của một cộng sự -
+        Trò chuyện); có giá trị = chỉ đúng kênh đó, cho ô tìm ở cột lịch sử của một trợ lý -
         ở đó mà trả về hội thoại của cả brain thì bấm vào là nhảy ra khỏi trợ lý đang mở.
 
         Mỗi kết quả mang `pinned` và hội thoại đã ghim đứng trước (0.223.0): kết quả tìm có nút ghim như danh sách."""

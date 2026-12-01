@@ -1,8 +1,8 @@
 """Kho lịch sử chạy quy trình - SQLite trong JAVIS_STATE_DIR.
 
 Vì sao có: tới 0.58.5, bấm Chạy ở trang Quy trình thì kết quả chỉ stream vào một ngăn kéo tạm,
-đóng là mất, và Javis không có chỗ nào để tra "quy trình chạy gần nhất ra sao". Kho này ghi
-MỌI lần chạy, bất kể khởi phát từ trang Cộng sự, Kanban, nhắc hẹn hay loop, vì nó được bọc
+đóng là mất, và Hana không có chỗ nào để tra "quy trình chạy gần nhất ra sao". Kho này ghi
+MỌI lần chạy, bất kể khởi phát từ trang Trợ lý, Kanban, nhắc hẹn hay loop, vì nó được bọc
 ngay trong `execute_workflow` (main.py) chứ không ở từng chỗ gọi.
 
 Vì sao SQLite riêng chứ không chung kanban.sqlite3: task_store là hàng đợi có luật chuyển

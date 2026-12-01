@@ -87,7 +87,7 @@ check(f"trình quét ngây thơ KHÔNG sinh tên biến sai nào (sai: {_ten_xau
 check("và nó vẫn đọc ra đủ các biến thật", len(_ten) == len([d for d in _dong if d.strip()]))
 
 # Bản CŨ phải làm phép thử này đỏ, nếu không thì phép thử không chứng minh được gì.
-_ban_cu = "# ==========================\n# JAVIS_HOST=127.0.0.1\nWORKSPACE_NAME=Javis OS\n"
+_ban_cu = "# ==========================\n# JAVIS_HOST=127.0.0.1\nWORKSPACE_NAME=Hana\n"
 check("CANARY: mô phỏng bắt được đúng kiểu hỏng của bản cũ",
       [t for t in _quet_ngay_tho(_ban_cu) if not _TEN_HOP_LE.match(t)] == ["# ", "# JAVIS_HOST"])
 

@@ -102,7 +102,7 @@ ts2 = team_store.TeamStore(path)
 check("mở lại lần hai: không lỗi, dữ liệu mới còn", ts2.get("tm_old")["pinned_at"] is not None)
 
 # Review tích hợp 0.140.0: snapshot và bản giữ lại của MỌI kho bị nâng (chứa toàn bộ chat, việc) không được lên git khi
-# Javis chạy với thư mục state mặc định server/ (bản fork phải sạch).
+# Hana chạy với thư mục state mặc định server/ (bản fork phải sạch).
 import subprocess  # noqa: E402
 names = [f"server/{base}{tag}" for base in ("conversations.db", "kanban.sqlite3", "team.sqlite3")
          for tag in (".pre-0.140.0", ".post-0.140.0-20261014-120000")]
@@ -113,14 +113,22 @@ check("snapshot .pre-0.140.0 và bản giữ lại .post-0.140.0-* của ba kho 
 # việc", "nhóm code"...). Kết quả của những câu đó phải giữ như 0.139.0; chỉ câu gọi đúng trang Nhóm mới ra trang Nhóm.
 import ui_targets  # noqa: E402
 # 0.422.0: Kanban became the Tasks page, so "việc" now lands on "tasks" (same place, new id).
-same_as_0137 = {"nhóm việc": "tasks", "nhóm code": "terminal", "mở nhóm trợ lý": "workspace", "nhóm hệ thống": "",
-                "nhóm kết nối": "mcp", "nhóm bộ não": "models", "mở cộng sự": "workspace", "trang việc": "tasks"}
+# Hana (01/12/2026): the Teams page is now labelled "Nhóm trợ lý", so that exact phrase left this list and is checked
+# with the Teams phrases below; "mở trợ lý" (no "nhóm") still opens the assistants page.
+same_as_0137 = {"nhóm việc": "tasks", "nhóm code": "terminal", "nhóm hệ thống": "",
+                "nhóm kết nối": "mcp", "nhóm bộ não": "models", "mở trợ lý": "workspace", "trang việc": "tasks"}
 got = {s: ui_targets.resolve_page(s) for s in same_as_0137}
 check("giọng nói: câu nói về nhóm thanh bên giữ đúng trang như 0.139.0", got == same_as_0137,
       {s: (got[s], same_as_0137[s]) for s in got if got[s] != same_as_0137[s]})
-to_teams = ["nhóm", "mở trang nhóm", "trang nhóm", "nhóm chat", "mở nhóm chat", "team", "teams", "mở trang teams"]
+to_teams = ["nhóm", "mở trang nhóm", "trang nhóm", "nhóm chat", "mở nhóm chat", "team", "teams", "mở trang teams",
+            "nhóm trợ lý", "mở nhóm trợ lý", "mở trang nhóm trợ lý"]
 got = {s: ui_targets.resolve_page(s) for s in to_teams}
 check("giọng nói: gọi đúng trang Nhóm thì ra trang Nhóm", all(v == "teams" for v in got.values()), got)
+# Hana: the default page is labelled "Trang chủ". "trang " is stripped as a filler word, so the bare phrase used to
+# resolve to nothing (the alias "trang chu" only matched inside a longer sentence).
+to_start = ["trang chủ", "mở trang chủ", "về trang chủ", "vào trang chủ"]
+got = {s: ui_targets.resolve_page(s) for s in to_start}
+check("giọng nói: gọi Trang chủ thì ra trang start", all(v == "start" for v in got.values()), got)
 
 print(f"\n{'FAIL' if fails else 'PASS'} - test_team_release: {len(fails)} lỗi")
 raise SystemExit(1 if fails else 0)

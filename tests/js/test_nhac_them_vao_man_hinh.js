@@ -1,4 +1,4 @@
-/* Nhắc thêm Javis vào Màn hình chính trên điện thoại - MỖI NGÀY MỘT LẦN.
+/* Nhắc thêm Hana vào Màn hình chính trên điện thoại - MỖI NGÀY MỘT LẦN.
 
        node tests/js/test_nhac_them_vao_man_hinh.js
 
@@ -6,7 +6,7 @@
    lại popup đó 1 lần".
 
    Vì sao chuyện này đáng làm chứ không phải quảng cáo cài app: iOS CHỈ cho nhận thông báo
-   đẩy khi trang đã được "Thêm vào MH chính" (iOS 16.4+). Ai dùng Javis bằng Safari thường
+   đẩy khi trang đã được "Thêm vào MH chính" (iOS 16.4+). Ai dùng Hana bằng Safari thường
    sẽ không bao giờ nhận được kết quả việc nền, mà cũng không có gì nói cho họ biết vì sao.
    Nút "Mở như app" trên thanh trạng thái lại chỉ hiện ở trình duyệt có beforeinstallprompt
    (Chrome/Edge) - tức là đúng iOS, nơi cần nhất, là nơi không có nút nào.
@@ -24,7 +24,7 @@
 
    Năm ca đã dựng thật bằng Chromium giả lập iPhone/Android lúc làm (lần đầu hiện sau đúng
    12 giây, nhắc 2h trước thì im, 25h trước thì hiện lại, đã tắt thì không bao giờ, và bấm
-   "Cài Javis" gọi đúng prompt() rồi thôi nhắc hẳn).
+   "Cài Hana" gọi đúng prompt() rồi thôi nhắc hẳn).
 */
 const fs = require("fs");
 const path = require("path");

@@ -3,8 +3,8 @@
     python tests/run.py ollama_local_thinking      (NO network, NO Ollama: httpx MockTransport)
 
 Reported 2026-10-11 by the Mac mini user (qwen3 on Ollama, with a patch tested on the machine):
-  1. qwen3 thinks BY DEFAULT. Javis sent no thinking switch to Ollama (Local), with or without tools, so a CSV row count spent
-     the whole turn thinking (69 s) and Javis said "Ollama (Local) returned nothing"; a rerun was still thinking after 5 min.
+  1. qwen3 thinks BY DEFAULT. Hana sent no thinking switch to Ollama (Local), with or without tools, so a CSV row count spent
+     the whole turn thinking (69 s) and Hana said "Ollama (Local) returned nothing"; a rerun was still thinking after 5 min.
   2. The Effort button is shared by every model: "Medium" for Claude made the local model ramble, "Off" for the local model
      took thinking away from Claude.
   3. A turn that only thought said "returned nothing", which points at a broken connection instead of the real cause.

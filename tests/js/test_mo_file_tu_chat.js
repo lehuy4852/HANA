@@ -2,7 +2,7 @@
 
        node tests/js/test_mo_file_tu_chat.js
 
-   Chủ repo báo 2026-08-13: Javis xuất ra file .html rồi gửi link trong chat, muốn bấm vào là
+   Chủ repo báo 2026-08-13: Hana xuất ra file .html rồi gửi link trong chat, muốn bấm vào là
    sửa được ngay, "nhưng thi thoảng nó vẫn bị gửi về folder của quản lý file".
 
    NGUYÊN NHÂN, và đây là thứ test này canh: cùng MỘT thẻ <a> có HAI đường đi tới đích.
@@ -20,7 +20,7 @@
      notes/ghi-chu.md      -> class jv-floc     title "Mở ra sửa"              -> JavisOpenVaultPath
      anh/hinh.png          -> class jv-fdownload title "Tải file về"           -> (tải, không mở)
      exports/              -> class jv-floc     title "Mở vị trí trong Tệp tin" -> JavisOpenFiles
-     Javis/loops           -> class jv-floc     title "Mở vị trí trong Tệp tin" -> JavisOpenFiles
+     Hana/loops           -> class jv-floc     title "Mở vị trí trong Tệp tin" -> JavisOpenFiles
    CI chỉ có node nên file này khoá phần hợp đồng đọc được từ mã nguồn. */
 const fs = require("fs");
 const path = require("path");
@@ -80,7 +80,7 @@ check("html + htm đều tính là sửa được", /html\?/.test(CR) || /\bhtml
 check("vẫn giữ nhánh tải file cho ảnh/video/pdf/nén", /DOWNLOAD_EXT_RE\s*=/.test(CR));
 check("CANARY: .html KHÔNG bị xếp vào nhóm tải về", !/DOWNLOAD_EXT_RE = [^\n]*\bhtml\b/.test(CR));
 // 0.59.2: ảnh đi tới openVaultPath (wikilink [[hinh.png]], deep-link #open=) trước đây rơi
-// xuống openFilesAt, tức là ĐỔI TRANG sang Tệp tin. Ở trang Cộng sự cú bấm đó ném người dùng
+// xuống openFilesAt, tức là ĐỔI TRANG sang Tệp tin. Ở trang Trợ lý cú bấm đó ném người dùng
 // ra khỏi cuộc trò chuyện đang mở với trợ lý, chỉ để xem một tấm ảnh. Nay mở lightbox tại chỗ.
 check("ảnh mở lightbox tại chỗ chứ không đổi trang",
       /VT_IMG_EXTS\.includes\(duoi\) && window\.JavisLightbox/.test(than)

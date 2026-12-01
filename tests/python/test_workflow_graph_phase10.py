@@ -690,7 +690,7 @@ def test_kanban_marks_a_paused_workflow_as_needing_a_person(tmp_path):
     from tasks import TasksDeps, TasksFeature
 
     async def paused_workflow(brain_root, slug, intent, tools, source="other", mode=None):
-        # `source` thêm ở Task 2 (Cộng sự): tasks.py giờ gọi kèm source="kanban" để ghi
+        # `source` thêm ở Task 2 (Trợ lý): tasks.py giờ gọi kèm source="kanban" để ghi
         # đúng nguồn vào lịch sử; hàm giả này phải nhận kwarg đó dù không dùng tới.
         yield {"type": "start", "workflow": "demo", "steps": 2}
         yield {"type": "step_done", "i": 0, "output": "đã soạn xong"}

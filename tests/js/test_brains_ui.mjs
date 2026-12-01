@@ -13,13 +13,13 @@ const fails = [];
 const check = (name, cond) => { console.log((cond ? "ok   " : "FAIL ") + name); if (!cond) fails.push(name); };
 
 const REAL = [
-  { name: "Brain Default", path: "D:\\Project\\Javis-OS\\brains\\Brain Default", notes: 90, is_default: true },
-  { name: "My Bullet Journal", path: "D:\\Project\\Javis-OS\\brains\\My Bullet Journal", notes: 576 },
-  { name: "Ngọc Thu Phạm", path: "D:\\Project\\Javis-OS\\brains\\Ngọc Thu Phạm", notes: 111 },
+  { name: "Brain Default", path: "D:\\Project\\Hana-OS\\brains\\Brain Default", notes: 90, is_default: true },
+  { name: "My Bullet Journal", path: "D:\\Project\\Hana-OS\\brains\\My Bullet Journal", notes: 576 },
+  { name: "Ngọc Thu Phạm", path: "D:\\Project\\Hana-OS\\brains\\Ngọc Thu Phạm", notes: 111 },
 ];
 // Server: path nào còn là thư mục.
 const EXISTS = {
-  "D:\\Project\\Javis-OS\\brain": { exists: false, is_dir: false },          // 📁 brain: đã xoá
+  "D:\\Project\\Hana-OS\\brain": { exists: false, is_dir: false },          // 📁 brain: đã xoá
   "D:\\My Bullet Journal": { exists: true, is_dir: true },                    // 📁 ngoài hợp lệ
 };
 
@@ -72,16 +72,16 @@ class Select {
 const sel = new Select();
 // Trạng thái khởi đầu: default + 2 option 📁 (như app.js đã render từ localStorage).
 const def = new Opt("brain", "🧠 Brain Default"); sel.appendChild(def);
-const c1 = new Opt("path:D:\\Project\\Javis-OS\\brain", "📁 brain"); c1.dataset.custom = "1"; sel.appendChild(c1);
+const c1 = new Opt("path:D:\\Project\\Hana-OS\\brain", "📁 brain"); c1.dataset.custom = "1"; sel.appendChild(c1);
 const c2 = new Opt("path:D:\\My Bullet Journal", "📁 My Bullet Journal"); c2.dataset.custom = "1"; sel.appendChild(c2);
-const c3 = new Opt("path:D:\\Project\\Javis-OS\\brains\\My Bullet Journal", "📁 My Bullet Journal"); c3.dataset.custom = "1"; sel.appendChild(c3); // TRÙNG não thật
+const c3 = new Opt("path:D:\\Project\\Hana-OS\\brains\\My Bullet Journal", "📁 My Bullet Journal"); c3.dataset.custom = "1"; sel.appendChild(c3); // TRÙNG não thật
 
 // localStorage khởi đầu (3 entry, có 1 trùng não thật)
 const store = {
   "javis.brains": JSON.stringify([
-    { name: "brain", path: "D:\\Project\\Javis-OS\\brain" },
+    { name: "brain", path: "D:\\Project\\Hana-OS\\brain" },
     { name: "My Bullet Journal", path: "D:\\My Bullet Journal" },
-    { name: "My Bullet Journal", path: "D:\\Project\\Javis-OS\\brains\\My Bullet Journal" },
+    { name: "My Bullet Journal", path: "D:\\Project\\Hana-OS\\brains\\My Bullet Journal" },
   ]),
   "javis.graphSource": "brain",
 };
@@ -117,8 +117,8 @@ const customVals = sel.querySelectorAll("option[data-custom]").map((o) => o.valu
 const brainNames = sel.querySelectorAll("option[data-brain]").map((o) => o.dataset.brainName);
 const stored = JSON.parse(store["javis.brains"]);
 
-check("📁 'brain' (đã xoá) bị gỡ khỏi menu", !customVals.includes("path:D:\\Project\\Javis-OS\\brain"));
-check("📁 trùng não thật bị gỡ khỏi menu", !customVals.includes("path:D:\\Project\\Javis-OS\\brains\\My Bullet Journal"));
+check("📁 'brain' (đã xoá) bị gỡ khỏi menu", !customVals.includes("path:D:\\Project\\Hana-OS\\brain"));
+check("📁 trùng não thật bị gỡ khỏi menu", !customVals.includes("path:D:\\Project\\Hana-OS\\brains\\My Bullet Journal"));
 check("📁 folder ngoài hợp lệ được GIỮ", customVals.includes("path:D:\\My Bullet Journal"));
 check("chỉ còn ĐÚNG 1 option 📁", customVals.length === 1);
 check("localStorage còn ĐÚNG 1 entry", stored.length === 1 && stored[0].path === "D:\\My Bullet Journal");

@@ -2,10 +2,10 @@
 
        node tests/js/test_ngat_loi_nha_tieng.js
 
-   Chủ dự án báo 15/09: đang nghe Javis đọc một đoạn dài mà nói chen vào thì nó KHÔNG dừng;
+   Chủ dự án báo 15/09: đang nghe Hana đọc một đoạn dài mà nói chen vào thì nó KHÔNG dừng;
    còn nếu chỉnh cho nhạy hơn thì nó bắt chính tiếng loa ngoài của mình rồi tự câm giữa câu.
 
-   Hai triệu chứng, một gốc: lúc đang đọc, Javis giết hẳn nhận dạng giọng (Web Speech chép
+   Hai triệu chứng, một gốc: lúc đang đọc, Hana giết hẳn nhận dạng giọng (Web Speech chép
    chính giọng TTS thành tin của người dùng) nên chỉ còn ĐỘ TO của mic làm bằng chứng, mà độ
    to thì giống hệt nhau giữa giọng người và tiếng vọng. Ngưỡng thấp thì nghi oan, ngưỡng cao
    thì điếc. Đường cũ chữa bằng cách tạm dừng rồi đòi nhận dạng trả chữ trong 2 giây, nhưng
@@ -198,11 +198,11 @@ function dungPhong(mucVong) {
   return v;
 }
 
-// Ca 1: loa ngoài vọng liên tục, KHÔNG có ai nói. Javis phải đọc hết, không tự ngắt lời mình.
+// Ca 1: loa ngoài vọng liên tục, KHÔNG có ai nói. Hana phải đọc hết, không tự ngắt lời mình.
 const p1 = dungPhong(0.078);
 p1._startBargeMonitor();
 dh.chay(3000);
-check("vọng loa suốt 3 giây: Javis KHÔNG tự ngắt lời mình", p1.dungLuc === 0);
+check("vọng loa suốt 3 giây: Hana KHÔNG tự ngắt lời mình", p1.dungLuc === 0);
 check("vọng loa: nền tự học lên đủ cao để thôi nghi ngờ", p1._echoFloor > 0.03, p1._echoFloor);
 check("vọng loa: chỉ nhá tiếng vài lần rồi yên", p1.soLanNha <= 3, p1.soLanNha);
 check("vọng loa: âm lượng đã trả về đầy", p1.currentAudio.volume === 1);
@@ -219,7 +219,7 @@ p2.giongNguoi = 0.15;
 dh.chay(400);
 p2.giongNguoi = 0;
 dh.chay(900);
-check("nói 'thôi' 400 ms: Javis DỪNG đọc", p2.dungLuc > 0);
+check("nói 'thôi' 400 ms: Hana DỪNG đọc", p2.dungLuc > 0);
 check("dừng trong vòng 700 ms kể từ lúc bắt đầu nói",
   p2.dungLuc > 0 && p2.dungLuc - batDauNoi <= 700, p2.dungLuc - batDauNoi);
 check("dừng rồi thì âm lượng trả về đầy (khúc sau không bị câm)", p2.currentAudio.volume === 1);
@@ -237,7 +237,7 @@ check("vẫn rình được nhờ cờ rảnh tay", p2b._bargeTimer !== null && 
 p2b._stopBargeMonitor();
 p2b.handsFree = false;
 p2b._startBargeMonitor();
-check("tắt rảnh tay thì KHÔNG rình (quay về gõ chữ là Javis đọc trong im lặng)",
+check("tắt rảnh tay thì KHÔNG rình (quay về gõ chữ là Hana đọc trong im lặng)",
   !p2b._bargeTimer);
 p2b._stopBargeMonitor(); p2b._huyNha();
 check("_pumpQueue giữ luồng mic sống khi đang rảnh tay", /this\._giuTaiKhiDoc\(\);/.test(voiceSrc));

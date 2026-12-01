@@ -1,6 +1,6 @@
 /* tag-picker.js - the tag pieces shared by the Partners page and the Teams page (0.195.0).
 
-   Owner, 17/10/2026: "tag em làm dropdown giống bên cộng sự đi em, cái gì mà có rồi thì tái sử dụng chứ đừng tự code ra
+   Owner, 17/10/2026: "tag em làm dropdown giống bên trợ lý đi em, cái gì mà có rồi thì tái sử dụng chứ đừng tự code ra
    thêm chức năng mới trong cùng 1 phần mềm". These are the Partners page pieces moved here unchanged, so both pages draw
    and behave the same:
    - barHtml: the filter button on top of a list ("All partners" / a tag, with a chevron) plus the clear button; the

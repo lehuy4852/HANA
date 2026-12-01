@@ -1,4 +1,4 @@
-"""Forget the Javis login password on this machine, so the owner can set a new one from scratch.
+"""Forget the Hana login password on this machine, so the owner can set a new one from scratch.
 
 For an owner who forgot the current password: the dashboard asks for the current one before it changes anything, so
 the way back starts on the machine itself. reset-auth.bat (Windows) and reset-auth.command (macOS) run this file; the
@@ -6,20 +6,20 @@ Account page reveals the right one in Explorer / Finder.
 
 What it clears:
   - the whole `auth` block of settings.json: username, password and 2FA. The old password is simply gone; the owner
-    opens Javis and sets a new one on the Account page (or in the account form Javis shows when login is required);
-  - JAVIS_ADMIN_PASSWORD / JAVIS_ADMIN_USER in the install's .env. install.sh writes them on macOS and Linux, and Javis
+    opens Hana and sets a new one on the Account page (or in the account form Hana shows when login is required);
+  - JAVIS_ADMIN_PASSWORD / JAVIS_ADMIN_USER in the install's .env. install.sh writes them on macOS and Linux, and Hana
     re-applies them at boot when the account has no marker of them, so leaving them would bring the old password back
     on the next start.
 
-What it keeps: `setup_done` and everything else (models, channels, keys), so Javis does NOT reopen the first-run
+What it keeps: `setup_done` and everything else (models, channels, keys), so Hana does NOT reopen the first-run
 wizard, which would also ask for the AI brain again.
 
-What it adds: `.setup_reopen` next to settings.json. Once an owner account has existed, Javis refuses a new account
+What it adds: `.setup_reopen` next to settings.json. Once an owner account has existed, Hana refuses a new account
 from any device but the machine itself (owner incident 2026-11-22: a lost password let a stranger create one through
 Cloudflare). Running this tool is the owner's proof, so for 24 hours the account form opens from any device again,
 and the first account created closes it.
 
-It writes the file directly and leaves .auth_stamp.json alone on purpose: a running Javis sees the account block
+It writes the file directly and leaves .auth_stamp.json alone on purpose: a running Hana sees the account block
 change outside the app and ends every signed-in session (config.auth_guard_check). Nothing needs a restart.
 
     python tools/reset_auth.py                  # settings.json in server/, or $JAVIS_STATE_DIR
@@ -84,19 +84,19 @@ def say(vi: str, en: str) -> None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Forget the Javis login password on this machine.")
+    ap = argparse.ArgumentParser(description="Forget the Hana login password on this machine.")
     ap.add_argument("--state-dir", default="", help="folder that holds settings.json")
     ap.add_argument("--env-file", default=str(ROOT / ".env"), help="the install's .env")
     args = ap.parse_args(argv)
     path = settings_path(args.state_dir)
     print("")
     print("  ==========================================")
-    print("  JAVIS OS - xoá mật khẩu / reset password")
+    print("  HANA - xoá mật khẩu / reset password")
     print("  ==========================================")
     print("")
     if not path.is_file():
-        say(f"Không thấy {path}. Javis đã chạy lần nào trên máy này chưa?",
-            f"{path} not found. Has Javis run on this computer yet?")
+        say(f"Không thấy {path}. Hana đã chạy lần nào trên máy này chưa?",
+            f"{path} not found. Has Hana run on this computer yet?")
         return 1
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -122,8 +122,8 @@ def main(argv=None) -> int:
                 f"Could not remove the old password from {env} ({e}). Delete the JAVIS_ADMIN_PASSWORD line by hand.")
     say("Xong, mật khẩu cũ đã bị xoá. Mọi thiết bị đang đăng nhập bị đăng xuất.",
         "Done, the old password is gone. Every signed-in device is signed out.")
-    say("Mở lại Javis rồi đặt mật khẩu mới trong vòng 24 giờ.",
-        "Open Javis again and set a new password within 24 hours.")
+    say("Mở lại Hana rồi đặt mật khẩu mới trong vòng 24 giờ.",
+        "Open Hana again and set a new password within 24 hours.")
     return 0
 
 

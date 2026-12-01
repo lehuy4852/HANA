@@ -91,7 +91,7 @@ async def run():
     check("a second answer in the same chat within 10 minutes stays quiet", got == [], got)
     got = await turn("t3", FOLLOWUP + " ffmpeg", "The audio is added.", 5)
     check("every answer: a background job's follow-up pushes", len(got) == 1, got)
-    check("the push is titled with the chat, not 'Javis'", got and got[0][0][0] == "Video render", got)
+    check("the push is titled with the chat, not 'Hana'", got and got[0][0][0] == "Video render", got)
     got = await turn("t3", FOLLOWUP + " ffmpeg", "The audio is added.", 5)
     check("the same turn does not push twice", got == [], got)
     notify_policy.set_mode("answer", "off")

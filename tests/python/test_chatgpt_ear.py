@@ -4,7 +4,7 @@
 
 Owner, 2026-11-08: "if the subscription has a Whisper, use it", then "no setting, it sorts itself by the main model in
 use: on ChatGPT use that plan's Whisper, the same for Claude, Antigravity and Grok". Of the four plans only ChatGPT gives
-Javis an ear (the dictation endpoint of the ChatGPT and Codex Desktop apps, on the login Javis already holds). Locks:
+Hana an ear (the dictation endpoint of the ChatGPT and Codex Desktop apps, on the login Hana already holds). Locks:
   - the ChatGPT ear is available as soon as ChatGPT is connected on the Models page, no key;
   - auto puts the main brain's own vendor first (ChatGPT plan, Groq, OpenAI), then Groq, ChatGPT, OpenAI;
   - Claude, Antigravity and Grok brains get the best ear the machine has;
@@ -271,7 +271,7 @@ try:
               CALLS[:1] == ["chatgpt"], CALLS)
         CALLS.clear()
         run(main._stt_nghe(b"OggS", "voice.oga"))
-        check("the same voice message to Javis itself -> Groq, the main model's vendor", CALLS[:1] == ["groq"], CALLS)
+        check("the same voice message to Hana itself -> Groq, the main model's vendor", CALLS[:1] == ["groq"], CALLS)
 
         SESSIONS["s-agent"] = {"channel": "agent:seller", "brain": "brain"}
         SESSIONS["s-pinned"] = {"channel": "web", "pinned_provider": "groq", "pinned_model": "llama"}

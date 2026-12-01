@@ -1,4 +1,4 @@
-"""Personal Zalo: Javis reads an account when javis-zalo says a message arrived, not on a timer (2026-11-10).
+"""Personal Zalo: Hana reads an account when javis-zalo says a message arrived, not on a timer (2026-11-10).
 
     python tests/run.py zalo_live_push      (no network, fake MCP)
 

@@ -49,7 +49,7 @@ def _pool():
     for shop, label in (("pos-lcx", "Làng Chài Xưa"), ("pos-ngocthu", "Ngọc Thu"), ("pos-ab", "AB Store")):
         for name, desc in POS_TOOLS:
             pool.append(tool(shop, name, desc, label))
-    for acc, label in (("zalo-vu", "Javis Vũ"), ("zalo-quy", "Minh Quý")):
+    for acc, label in (("zalo-vu", "Hana Vũ"), ("zalo-quy", "Minh Quý")):
         pool += [
             tool(acc, "zalo_send_typing", "Show the typing indicator in a Zalo thread.", label),
             tool(acc, "zalo_send_message", "Send a text message to a Zalo user or group thread.", label),
@@ -63,8 +63,8 @@ def _pool():
         tool("google-sheets", "sheets_get_values", "Read cell values from a Google Sheets spreadsheet.",
              "Google Sheets"),
         tool("google-sheets", "sheets_append", "Append rows to a Google Sheets spreadsheet.", "Google Sheets"),
-        tool("javis", "javis_use_skill", _SKILL_DESC, "Javis"),
-        tool("javis", "javis_search_tools", "Search tools.", "Javis"),
+        tool("javis", "javis_use_skill", _SKILL_DESC, "Hana"),
+        tool("javis", "javis_search_tools", "Search tools.", "Hana"),
     ]
     return pool
 

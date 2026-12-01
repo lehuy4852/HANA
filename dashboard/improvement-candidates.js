@@ -161,7 +161,7 @@
     box.append(pause);
     s.applied.append(box);
   }
-  // M4: a description candidate is measured against intent cases with Javis's own router, then
+  // M4: a description candidate is measured against intent cases with Hana's own router, then
   // applied to the brain's main chat (API engines). Each case line: kind | expected skill | question.
   async function routing(s, version) {
     const data = await request(s, "/improvement-routing?target_id=" + encodeURIComponent(s.context.target_id));
@@ -587,7 +587,7 @@
     s.status.tabIndex = -1; s.status.focus();
     return s;
   }
-  // Self-learning run for this skill: examples next to the skill, Javis proposes, tests and picks; the owner applies.
+  // Self-learning run for this skill: examples next to the skill, Hana proposes, tests and picks; the owner applies.
   // Independent of the context section below, whose reloads bump s.version: it only checks that the panel lives.
   async function selfLearning(s) {
     let data;
@@ -653,7 +653,7 @@
       box.append(apply);
     } else if (run.applied_at) box.append(node("p", tr("loop_applied"), "loop-applied"));
   }
-  // Automatic learning from chat (0.341.0): what Javis changed on its own, brain-wide, with undo. Nothing to start.
+  // Automatic learning from chat (0.341.0): what Hana changed on its own, brain-wide, with undo. Nothing to start.
   async function autoLearned(s) {
     let data;
     try { data = await request(s, "/auto-learning"); }

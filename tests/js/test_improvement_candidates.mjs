@@ -299,7 +299,7 @@ for (const lang of ["vi", "en"]) {
   f.ctx.window.JavisImprovementCandidates.close();
 }
 {
-  // Automatic learning: the brain-wide list shows what Javis changed on its own, and undo reverts it.
+  // Automatic learning: the brain-wide list shows what Hana changed on its own, and undo reverts it.
   const f = await fixture();
   assert.ok(f.find("auto-stats").textContent.includes("2"));
   assert.ok(f.find("auto-run-alr_" + "1".repeat(16)).children[0].textContent.includes("bao-gia"));

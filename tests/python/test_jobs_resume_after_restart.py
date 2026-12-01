@@ -2,7 +2,7 @@
 
     python tests/python/test_jobs_resume_after_restart.py
 
-Owner: "Những việc nào đang dang dở kể cả ở cộng sự, ở chat hay team và workflow, khởi động lại server sau khi update
+Owner: "Những việc nào đang dang dở kể cả ở trợ lý, ở chat hay team và workflow, khởi động lại server sau khi update
 cũng phải khởi động lại tất cả các tiến trình".
 
 - A Kanban job (also an assistant's assigned job) that was running goes back to the queue at once when the process

@@ -1,13 +1,13 @@
 """Jobs a chatbot made belong to that bot (0.429.0).
 
-Owner, 31/10/2026: the Tasks page listed every job under Javis Core, while most were made by the owner's Zalo assistant
+Owner, 31/10/2026: the Tasks page listed every job under Hana Core, while most were made by the owner's Zalo assistant
 bot. Expected:
   - a dedicated bot's turn carries `bot_id` in turn_context (a string, so a hook cannot edit it for the next reader);
   - javis_schedule stamps the bot on a reminder (bot_id in POST /reminders) and on a loop (bot_id: in frontmatter),
     javis_task stamps a Kanban job created_by "bot:<id>"; the owner's own turns stamp nothing;
   - reminders keep and show bot_id; loops keep it across a save; repeat hints still see bot jobs;
   - older jobs are guessed from the bot's turn log: created during exactly one bot turn (same chat when the job names
-    one), a loop by the chat it reports to on the day it was saved; two bots at once or no turn = Javis Core; a guess
+    one), a loop by the chat it reports to on the day it was saved; two bots at once or no turn = Hana Core; a guess
     is kept once made; another brain's bots are ignored;
   - the stats count a bot's jobs for the bot's assistant, or for the bot when that assistant is not in the brain.
 
@@ -52,7 +52,7 @@ def load_plugin(name):
 
 TZ = timezone(timedelta(hours=7))
 now = time.time()
-BOT = {"id": "bot_vu", "name": "Javis Vũ", "icon": "headset", "agent": "vu"}
+BOT = {"id": "bot_vu", "name": "Hana Vũ", "icon": "headset", "agent": "vu"}
 
 # ---- turn context ----
 t = turn_context.from_meta("zalo_personal", {"chat_id": "c1", "user_id": "u1"}, la_chu=False)
@@ -79,7 +79,7 @@ asyncio.run(sched._do_create(str(vault), {"name": "Báo cáo", "prompt": "Gửi 
 check("a reminder made in a bot turn carries bot_id", sent.get("bot_id") == "bot_vu", sent)
 asyncio.run(sched._do_create(str(vault), {"name": "Soi đơn", "prompt": "Soi đơn mới", "schedule": "2 tiếng",
                                           "chat_id": "zalo:c1"}))
-lp_text = (vault / "Javis" / "loops" / "soi-don.md").read_text(encoding="utf-8")
+lp_text = (vault / "Hana" / "loops" / "soi-don.md").read_text(encoding="utf-8")
 check("a loop made in a bot turn carries bot_id in its frontmatter", "bot_id: \"bot_vu\"" in lp_text, lp_text)
 
 # ---- javis_task ----
@@ -126,13 +126,13 @@ check("a malformed bot id is dropped", "bot_id" not in bad)
 # ---- loops keep bot_id across a save ----
 obj = self_improve.LoopFeature.__new__(self_improve.LoopFeature)
 obj.deps = SimpleNamespace(atomic_write_text=lambda p, s: Path(p).write_text(s, encoding="utf-8"))
-obj._loops_dir = lambda brain: vault / "Javis" / "loops"
-obj._loop_path = lambda brain, slug: vault / "Javis" / "loops" / f"{slug}.md"
+obj._loops_dir = lambda brain: vault / "Hana" / "loops"
+obj._loop_path = lambda brain, slug: vault / "Hana" / "loops" / f"{slug}.md"
 lp = obj._norm_loop({"name": "Soi đơn", "bot_id": "bot_vu", "goal": "custom"}, "Soi đơn mới", "soi-don")
 check("a loop file is read with its bot", lp["bot_id"] == "bot_vu")
 lp["enabled"] = True
 obj.save_loop("b", lp)
-parsed = "bot_id: bot_vu" in (vault / "Javis" / "loops" / "soi-don.md").read_text(encoding="utf-8")
+parsed = "bot_id: bot_vu" in (vault / "Hana" / "loops" / "soi-don.md").read_text(encoding="utf-8")
 check("a loop keeps its bot when it is saved again (toggle, edit)", parsed is True)
 store_hint = TaskStore(Path(tempfile.mkdtemp()) / "k.sqlite3")
 hint_root = str(Path(tempfile.mkdtemp()).resolve())
@@ -145,7 +145,7 @@ brain = Path(tempfile.mkdtemp(prefix="javis-botjobs-brain-"))
 root = str(brain.resolve())
 other = Path(tempfile.mkdtemp(prefix="javis-botjobs-other-"))
 roots = {"main": root, "other": str(other.resolve())}
-bots = [{"id": "bot_vu", "name": "Javis Vũ", "icon": "headset", "brain": "main", "agent": {"brain": "main", "slug": "vu"}},
+bots = [{"id": "bot_vu", "name": "Hana Vũ", "icon": "headset", "brain": "main", "agent": {"brain": "main", "slug": "vu"}},
         {"id": "bot_shop", "name": "Shop", "brain": "main", "agent": {"brain": "main", "slug": "ghost"}},
         {"id": "bot_far", "name": "Far", "brain": "other", "agent": {}}]
 logs = {
@@ -154,8 +154,8 @@ logs = {
     "bot_shop": [{"ts": now - 1000, "chat_id": "s7", "dap": "ok"}, {"ts": now - 20000, "chat_id": "s7", "dap": "ok"}],
     "bot_far": [{"ts": now - 7000, "chat_id": "f1", "dap": "ok"}],
 }
-(brain / "Javis").mkdir(parents=True)
-(brain / "Javis" / "reminders.json").write_text(json.dumps({"reminders": [
+(brain / "Hana").mkdir(parents=True)
+(brain / "Hana" / "reminders.json").write_text(json.dumps({"reminders": [
     {"id": "r_new", "bot_id": "bot_vu", "created_by": "javis_schedule", "created_at": now - 99999},       # stamped
     {"id": "r_old", "created_by": "javis_schedule", "chat_id": "", "created_at": now - 3100},               # vu's turn
     {"id": "r_both", "created_by": "javis_schedule", "chat_id": "", "created_at": now - 1100},              # two bots
@@ -181,7 +181,7 @@ J = m["jobs"]
 check("only this brain's bots", {b["id"] for b in m["bots"]} == {"bot_vu", "bot_shop"}, m["bots"])
 check("a stamped reminder keeps its bot", J.get("r:r_new") == "bot_vu")
 check("an old reminder made during one bot turn goes to that bot", J.get("r:r_old") == "bot_vu", J)
-check("two bots answering at that moment: no guess (Javis Core)", "r:r_both" not in J)
+check("two bots answering at that moment: no guess (Hana Core)", "r:r_both" not in J)
 check("a reminder naming a chat goes to the bot of that chat", J.get("r:r_chat") == "bot_shop", J)
 check("a reminder the owner made on the dashboard is never guessed", "r:r_dash" not in J)
 check("another brain's bot is never matched", "r:r_far" not in J)
@@ -205,7 +205,7 @@ today = datetime.now(TZ).date().isoformat()
 ag = {a["key"]: a for a in feat.compute("main", today, today)["ai"]["agents"]}
 check("stats: the bot's job counts for its assistant", ag.get("vu", {}).get("n") == 1 and ag["vu"]["name"] == "Trợ lý Vũ", ag)
 check("stats: a bot whose assistant is not here counts as the bot", ag.get("bot:bot_shop", {}).get("name") == "Shop", ag)
-check("stats: the owner's reminder stays with Javis Core", ag.get("core", {}).get("n") == 1, ag)
+check("stats: the owner's reminder stays with Hana Core", ag.get("core", {}).get("n") == 1, ag)
 
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 raise SystemExit(1 if fails else 0)

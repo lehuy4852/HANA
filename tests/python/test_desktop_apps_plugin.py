@@ -1,4 +1,4 @@
-"""Plugin desktop-apps: mở / đóng / liệt kê app trên máy chạy Javis.
+"""Plugin desktop-apps: mở / đóng / liệt kê app trên máy chạy Hana.
 
     python tests/run.py desktop_apps
 
@@ -194,7 +194,7 @@ check("đóng: khớp theo tiêu đề cửa sổ tiếng Việt", img == "subli
 img, why = m.resolve_close("explorer", RUNNING)
 check("đóng: explorer là hệ thống -> chặn", img == "" and "hệ thống" in why)
 img, why = m.resolve_close("python", RUNNING)
-check("đóng: python (chính Javis) -> chặn", img == "")
+check("đóng: python (chính Hana) -> chặn", img == "")
 img, why = m.resolve_close("photoshop", RUNNING)
 check("đóng: không chạy -> lý do nêu javis_app_list", img == "" and "javis_app_list" in why)
 

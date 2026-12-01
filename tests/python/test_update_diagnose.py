@@ -16,9 +16,32 @@ def check(name, condition):
         fails.append(name)
 
 
+# Hana fork: nguồn phát hành mặc định để trống (HANA_UPDATE_GIT). Chưa đặt thì nút cập nhật không kéo mã từ đâu cả.
+os.environ.pop("HANA_UPDATE_GIT", None)
+check("chưa đặt HANA_UPDATE_GIT: không có nguồn phát hành", updater.release_source() == ("", "main"))
+_lenh, _run_goc = [], updater.run
+
+
+def _run_gia(cmd):
+    _lenh.append(list(cmd))
+    import subprocess
+    return subprocess.CompletedProcess(cmd, 0, "abc123\n" if cmd[:2] == ["git", "rev-parse"] else "main\n", "")
+
+
+updater.run = _run_gia
+try:
+    _kq, _an_toan = updater.merge_release()
+finally:
+    updater.run = _run_goc
+check("chưa đặt nguồn: dừng với lỗi rõ ràng, cây mã giữ nguyên", _kq.returncode != 0 and _an_toan is True
+      and "nguồn phát hành" in (_kq.stderr or ""))
+check("chưa đặt nguồn: không chạy git fetch hay merge",
+      not any(c[1] in ("fetch", "merge", "pull") for c in _lenh if len(c) > 1))
+
+os.environ["HANA_UPDATE_GIT"] = "https://git.vi-du.test/hana.git"
 message = updater.chan_doan_pull("Already up to date.")
 check("đã mới nhất: nêu đúng nguồn phát hành chính thức",
-      "github.com/blogminhquy/javis-os.git/main" in message)
+      "git.vi-du.test/hana.git/main" in message)
 check("đã mới nhất: hướng dẫn Docker nếu cần", "Docker" in message)
 check("không khuyên bỏ nhánh riêng", "checkout main" not in message and "reset --hard" not in message)
 
@@ -52,7 +75,7 @@ check("lỗi lạ không bịa nguyên nhân",
 os.environ["JAVIS_UPDATE_REMOTE"] = "some-fork"
 os.environ["JAVIS_UPDATE_BRANCH"] = "stable"
 check("nút cập nhật luôn dùng cùng nguồn với /version",
-      updater.release_source() == ("https://github.com/blogminhquy/javis-os.git", "main"))
+      updater.release_source() == ("https://git.vi-du.test/hana.git", "main"))
 os.environ.pop("JAVIS_UPDATE_REMOTE", None)
 os.environ.pop("JAVIS_UPDATE_BRANCH", None)
 

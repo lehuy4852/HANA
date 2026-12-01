@@ -43,7 +43,7 @@ feat = my_tasks.MyTasks(my_tasks.MyTasksDeps(brain_root=lambda b: str(roots.get(
                                              atomic_write_text=atomic_write))
 
 # ---- an old store: one project, no tags ----
-store = roots["brain"] / "Javis" / "my-tasks.json"
+store = roots["brain"] / "Hana" / "my-tasks.json"
 store.parent.mkdir(parents=True, exist_ok=True)
 store.write_text(json.dumps({"tasks": [{"id": "m_old", "title": "Old", "project": "p_a", "status": "open"},
                                        {"id": "m_none", "title": "No project", "status": "open"}],

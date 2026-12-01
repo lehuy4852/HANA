@@ -86,7 +86,7 @@ check("ngữ cảnh: chat riêng gần đây, tin chủ động được đánh 
       and "Bạn (tin chủ động): Anh ơi, quầy BIB" in block, block[-900:])
 check("ngữ cảnh: phản hồi của chủ trên tin chủ động", "[chủ phản hồi: love]" in block, block[-900:])
 check("ngữ cảnh: mốc đang chờ kèm mã để huỷ", "Kiểm bãi gửi xe" in block and "#1" in block, block[-300:])
-check("ngữ cảnh: không có ký tự gạch ngang dài do Javis thêm", "\u2014" not in block.replace(
+check("ngữ cảnh: không có ký tự gạch ngang dài do Hana thêm", "\u2014" not in block.replace(
     (mem / "MEMORY.md").read_text(encoding="utf-8"), ""))
 
 # ═════ gửi: nhắc nhở và gợi ý vào đúng nhóm ═════

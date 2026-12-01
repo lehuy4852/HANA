@@ -10,7 +10,7 @@ state directory as the brain gave it `.sessions.json` to read and `plugins/` to 
 Pinned here:
   1. `/hub/mcp` refuses a caller that is not on this machine before it looks at the bearer.
   2. The X-Javis-Vault header cannot name the state directory, a code folder inside it, or a folder above it.
-  3. `javis_read_file` hides the bearer in what it returns and refuses Javis's secret files.
+  3. `javis_read_file` hides the bearer in what it returns and refuses Hana's secret files.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import asyncio

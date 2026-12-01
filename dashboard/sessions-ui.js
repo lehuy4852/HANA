@@ -1,5 +1,5 @@
 // ============================================================
-// Javis - Sidebar "Lịch sử hội thoại" TRONG chat workspace (cột trái khi phóng to chat).
+// Hana - Sidebar "Lịch sử hội thoại" TRONG chat workspace (cột trái khi phóng to chat).
 // chat-zoom.js tạo khung <aside id="chatSide"> và gọi window.JavisChatSide.mount/refresh;
 // module này render nội dung: + Hội thoại mới, tìm kiếm, danh sách nhóm theo thời gian,
 // đổi tên/xoá, highlight phiên đang mở. Mở phiên qua window.JavisSessions (app.js).
@@ -23,7 +23,7 @@
   function brain() { try { return (window.JavisSessions && window.JavisSessions.brain()) || "brain"; } catch (e) { return "brain"; } }
   function currentId() { try { return (window.JavisSessions && window.JavisSessions.current()) || null; } catch (e) { return null; } }
 
-  // 0.491.0: unread chats. The server marks a chat unread when Javis answered after the owner last looked at it; the
+  // 0.491.0: unread chats. The server marks a chat unread when Hana answered after the owner last looked at it; the
   // chat open on a visible screen counts as read, so its row never shows the dot and the server is told.
   function chatOnScreen() {
     if (document.visibilityState && document.visibilityState !== "visible") return false;
@@ -104,18 +104,18 @@
   }
 
   var side = null, listEl = null, searchEl = null, searchTimer = null, refreshTimer = null;
-  // CHẾ ĐỘ LỌC THEO KÊNH (trang Cộng sự, 0.59.4). Cột lịch sử ở đó phải là ĐÚNG cột này -
+  // CHẾ ĐỘ LỌC THEO KÊNH (trang Trợ lý, 0.59.4). Cột lịch sử ở đó phải là ĐÚNG cột này -
   // cùng ô tìm, cùng nhóm theo ngày, cùng ghim/đổi tên/xoá, cùng nút "Xem thêm" - chỉ khác
   // là nó chỉ thấy hội thoại của một trợ lý (kênh "agent:<slug>") hay một quy trình.
   // Dựng bản thứ hai cho cột đó là chép lại gần 200 dòng rồi để hai bản trôi lệch nhau.
   //
   // Module này giữ trạng thái ở mức file (side/listEl/...), tức MỘT chỗ gắn tại một thời
-  // điểm. Không sao: trang Trò chuyện và trang Cộng sự không bao giờ hiện cùng lúc, và mỗi
+  // điểm. Không sao: trang Trò chuyện và trang Trợ lý không bao giờ hiện cùng lúc, và mỗi
   // trang đều gọi mount() lúc dựng, nên chỗ gắn luôn là trang đang xem.
   var kenhLoc = "";        // "" = cột lịch sử thường; "agent:x"/"workflow:y" = lọc đúng kênh
-  var hamTaoMoi = null;    // nút "Hội thoại mới" ở chế độ lọc: trang Cộng sự tự lo (đúng kênh)
-  // Hàm TRANG TRÍ một hàng hội thoại, do nơi gắn cột cấp (trang Cộng sự). Trả
-  // {dau, meta}: `dau` là HTML đứng trước tiêu đề (trang Cộng sự bày avatar những trợ lý đã
+  var hamTaoMoi = null;    // nút "Hội thoại mới" ở chế độ lọc: trang Trợ lý tự lo (đúng kênh)
+  // Hàm TRANG TRÍ một hàng hội thoại, do nơi gắn cột cấp (trang Trợ lý). Trả
+  // {dau, meta}: `dau` là HTML đứng trước tiêu đề (trang Trợ lý bày avatar những trợ lý đã
   // phối hợp trong lần chạy đó), `meta` là một nhãn nhỏ trong hàng meta (xong / lỗi / chờ
   // duyệt). Cột này KHÔNG tự đi hỏi dữ liệu ấy: nó không biết gì về quy trình, và nhét một
   // request của trang khác vào đây là buộc hai thứ vào nhau mà chẳng bên nào cần.
@@ -431,7 +431,7 @@
   //
   // Chip nói về project CỦA LƯỢT CHAT, không phải bộ lọc cột trái. Hai thứ đó khác nhau và
   // server bơm hướng dẫn theo cái thứ nhất (`sessions.project_id`): mở lại một cuộc cũ thuộc
-  // project A trong khi cột trái đang lọc project B thì Javis vẫn nhận hướng dẫn của A. Chip
+  // project A trong khi cột trái đang lọc project B thì Hana vẫn nhận hướng dẫn của A. Chip
   // mà đọc bộ lọc là nó nói dối đúng vào lúc người dùng cần tin nó nhất.
 
   var PROJ_INSTR_MAX = 4000;       // gương của PROJECT_INSTRUCTIONS_MAX (server/sessions.py)
@@ -520,8 +520,8 @@
     // Nút xem file/link của CUỘC TRÒ CHUYỆN. Luôn có mặt khi cuộc đã được lưu, không phụ
     // thuộc project: chat dài đẻ ra tài liệu là chuyện xảy ra ở mọi cuộc, kể cả cuộc chưa
     // xếp vào nhóm nào.
-    // Icon GHIM GIẤY, cùng icon với nút "File & link" của trang Cộng sự (workspace.js #wsFiles).
-    // Ba màn (Đồ thị, Trò chuyện, Cộng sự) mở ra CÙNG MỘT ngăn kéo, nên mang ba icon khác nhau
+    // Icon GHIM GIẤY, cùng icon với nút "File & link" của trang Trợ lý (workspace.js #wsFiles).
+    // Ba màn (Đồ thị, Trò chuyện, Trợ lý) mở ra CÙNG MỘT ngăn kéo, nên mang ba icon khác nhau
     // thì người dùng phải học lại nút ấy ở mỗi trang (chủ dự án yêu cầu 16/09).
     // Nút CHIA SẺ HỘI THOẠI (0.171.0) đứng ngay cạnh: cùng điều kiện (cuộc đã được lưu), cùng cỡ.
     var html = currentId()
@@ -753,7 +753,7 @@
   // Dùng lại đúng vỏ ngăn kéo của project (đầu khung, tab, thân) chứ không dựng khung thứ
   // hai: hai danh sách này trông giống nhau, hành xử giống nhau, chỉ khác nguồn dữ liệu.
   //
-  // Danh sách của cuộc trộn HAI nguồn: phần Javis tự dò ra từ tin nhắn (`manual: false`,
+  // Danh sách của cuộc trộn HAI nguồn: phần Hana tự dò ra từ tin nhắn (`manual: false`,
   // không gỡ/ghim được vì nó không phải một bản ghi) và phần người dùng TỰ GẮN (`manual:
   // true`, có id nên đủ nút như bên project). Server lo phần trộn; ở đây chỉ chia nhóm.
   var cuocTS = null;      // {files, links, dangTai, loi} của cuộc đang xem
@@ -810,12 +810,12 @@
                     n: (p.files || []).length + (p.links || []).length + (pdCoRepo() ? (p.repos || []).length : 0) };
     // Hướng dẫn chỉ có ở project. Trợ lý đã có system prompt riêng trong trình sửa của nó,
     // bày thêm một ô hướng dẫn ở đây là hai chỗ nói cùng một việc.
-    // 2026-11-16 (owner): an assistant also has a Learned tab, what it learnt while working. Opened from the Cộng sự
+    // 2026-11-16 (owner): an assistant also has a Learned tab, what it learnt while working. Opened from the Trợ lý
     // page it stays there on both scopes: the lessons belong to the assistant, whichever documents scope is showing.
     if (laHocTroLy()) return [tabDocs, { k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: soBaiHoc() }];
     if (pdLaCuoc() || pdLaAgent()) return [tabDocs];
-    // 2026-11-13: what Javis learnt about the project while working in it. Right after the instructions: both are
-    // context that rides on every turn, one written by the owner and one mostly by Javis.
+    // 2026-11-13: what Hana learnt about the project while working in it. Right after the instructions: both are
+    // context that rides on every turn, one written by the owner and one mostly by Hana.
     var tabLearned = { k: "learned", ico: "brain", nhan: pdT("proj.tab_learned"), n: (p.notes || []).length };
     return [{ k: "instr", ico: "scroll-text", nhan: pdT("proj.tab_instr"), n: 0 }, tabLearned, tabDocs];
   }
@@ -870,7 +870,7 @@
     return '<div class="pd-note">' + ic("info") + "<span>" + esc(pdT("cts.note")) + "</span></div>";
   }
 
-  // ── Chế độ TRỢ LÝ: file & link gắn vào một cộng sự ──────────────────────────
+  // ── Chế độ TRỢ LÝ: file & link gắn vào một trợ lý ──────────────────────────
   // Cùng vỏ ngăn kéo, cùng luật ghim, chỉ khác chỗ chứa: tài liệu của trợ lý nằm trong
   // frontmatter của chính file trợ lý (server/agent_assets.py), nên nó đi theo trợ lý khi
   // xuất ra hay copy brain. Phạm vi cũng khác project và cuộc: mọi lần trợ lý này làm việc
@@ -913,7 +913,7 @@
    *  đã nằm ngay trên đầu khung - nhưng cuộc và trợ lý thì cần, vì cả hai trông giống hệt
    *  nhau và gắn nhầm chỗ là tài liệu biến mất khỏi nơi người dùng tưởng nó có. */
   function ghiChuCuoi() {
-    // Mở từ trang Cộng sự thì công tắc phạm vi trên đầu đã nói rõ thuộc về đâu; nhắc lại ở
+    // Mở từ trang Trợ lý thì công tắc phạm vi trên đầu đã nói rõ thuộc về đâu; nhắc lại ở
     // cuối là hai câu nói cùng một việc.
     if (pdCongSu) return "";
     return pdLaCuoc() ? ghiChuCuoc() : pdLaAgent() ? ghiChuAgent() : "";
@@ -923,20 +923,20 @@
     return '<div class="pd-note">' + ic("info") + "<span>" + esc(pdT("ags.note")) + "</span></div>";
   }
 
-  // ── Trang Cộng sự: MỘT ngăn kéo tài liệu, công tắc phạm vi ở đầu ─────────────────
-  // Trước 0.64.19 trang Cộng sự có HAI lối vào trông giống hệt nhau: nút "File & link" trên
+  // ── Trang Trợ lý: MỘT ngăn kéo tài liệu, công tắc phạm vi ở đầu ─────────────────
+  // Trước 0.64.19 trang Trợ lý có HAI lối vào trông giống hệt nhau: nút "File & link" trên
   // thanh đầu (tài liệu của CUỘC đang mở) và nút "Tài liệu" trong Cài đặt (tài liệu của TRỢ
   // LÝ). Cùng một khung, cùng hai tab File/Link, chỉ khác một câu ghi chú nhỏ ở cuối - chủ
   // repo báo 23/09 là dùng nhầm lẫn, gắn một chỗ rồi đi tìm ở chỗ kia. Nay cả hai nút mở
   // cùng một ngăn, trên đầu là công tắc hai phạm vi kèm số lượng, bấm là chuyển.
-  var pdCongSu = null;     // {slug, name} khi ngăn kéo mở từ trang Cộng sự; null = không bày công tắc
+  var pdCongSu = null;     // {slug, name} khi ngăn kéo mở từ trang Trợ lý; null = không bày công tắc
   var KHOA_PHAM_VI = "javis_pd_pham_vi";
 
   function phamViDaNho() {
     try { return localStorage.getItem(KHOA_PHAM_VI) === "cuoc" ? "cuoc" : "agent"; } catch (e) { return "agent"; }
   }
 
-  /** Mở tài liệu cho một trợ lý ở trang Cộng sự. `phamVi`: "agent" | "cuoc" | bỏ trống =
+  /** Mở tài liệu cho một trợ lý ở trang Trợ lý. `phamVi`: "agent" | "cuoc" | bỏ trống =
    *  phạm vi lần trước người dùng chọn (mặc định: của trợ lý, vì đó là chỗ tài liệu SỐNG LÂU,
    *  còn tài liệu của một cuộc mất tăm khi mở cuộc mới). */
   async function openTaiLieuCongSu(slug, ten, phamVi) {
@@ -999,7 +999,7 @@
     if (!id) return;
     pdDung();
     pdCheDo = "project";
-    pdCongSu = null;      // project không có công tắc phạm vi của trang Cộng sự
+    pdCongSu = null;      // project không có công tắc phạm vi của trang Trợ lý
     resetListViews();       // a new drawer starts on page one, with no search left over
     pdFormFile = false; pdFileMode = "search";
     pdEl.classList.add("on");
@@ -1048,7 +1048,7 @@
     pdEl.querySelector(".pd-panel").setAttribute("data-localdrop", "1");
     pdEl.querySelector(".pd-ico").innerHTML =
       laCuoc ? ic("files") : pdLaAgent() ? ic("bot") : projIcon(projById(p.id) || p);
-    // Mở từ trang Cộng sự thì đầu khung luôn là TÊN TRỢ LÝ; còn "của trợ lý hay của cuộc này"
+    // Mở từ trang Trợ lý thì đầu khung luôn là TÊN TRỢ LÝ; còn "của trợ lý hay của cuộc này"
     // nói bằng công tắc ngay bên dưới, không bằng tiêu đề đổi qua đổi lại.
     if (pdCongSu) pdEl.querySelector(".pd-ico").innerHTML = ic("bot");
     pdEl.querySelector(".pd-name").textContent = pdCongSu ? pdCongSu.name
@@ -1083,7 +1083,7 @@
     var b = pdEl.querySelector(".pd-pin");
     var sid = currentId();
     var s = null;
-    // Chế độ trợ lý nói về một cộng sự, không về cuộc đang mở - ghim hội thoại ở đây là một
+    // Chế độ trợ lý nói về một trợ lý, không về cuộc đang mở - ghim hội thoại ở đây là một
     // nút làm chuyện của màn hình khác.
     if (pdLaAgent()) { b.style.display = "none"; return; }
     if (sid && cached && cached.items) {
@@ -1251,8 +1251,8 @@
   function errText(prefix, r) { return pdT(prefix) + ((r && r.error) ? ": " + r.error : ""); }
 
   // ── Tab "Đã học" (2026-11-13) ────────────────────────────────────────────────
-  // What Javis learnt about the project while working in it: short notes (a fact, a settled decision, a term).
-  // Javis writes most of them itself (tool javis_project); here the owner reads, edits, removes and adds. A note the
+  // What Hana learnt about the project while working in it: short notes (a fact, a settled decision, a term).
+  // Hana writes most of them itself (tool javis_project); here the owner reads, edits, removes and adds. A note the
   // owner writes or edits becomes theirs: listed first and never dropped to make room.
   // 2026-11-19: 20 notes a page with a search box and a filter by kind; the text shows up to four lines and a tap opens
   // it whole in the edit box; adding and editing use that same box instead of an inline form and prompt().
@@ -1444,7 +1444,7 @@
   }
 
   // ── Tab "Đã học" of an ASSISTANT (2026-11-16) ─────────────────────────────────
-  // Owner, 16/11/2026: bring the project's self-learning into the Cộng sự page. An assistant already learns lessons on
+  // Owner, 16/11/2026: bring the project's self-learning into the Trợ lý page. An assistant already learns lessons on
   // its own (JAVIS_LESSON); this tab shows the ones it uses and lets the owner edit, remove and add, like the project
   // tab above. The server reads the same store the prompt reads (server/agent_learned.py), so the list is what the
   // assistant really uses. No scopes to pick and no promote button: that is what the owner removed in 0.190.0.
@@ -1455,7 +1455,7 @@
   var HOC_WHERE_KEY = { all: "ags.where_all", dm: "ags.where_dm", team: "ags.where_team" };
   var HOC_SRC_KEY = { owner: "ags.src_owner", learnt: "ags.src_learnt", legacy: "ags.src_legacy" };
 
-  /** The drawer is about an assistant: its own drawer, or a chat of it opened from the Cộng sự page. */
+  /** The drawer is about an assistant: its own drawer, or a chat of it opened from the Trợ lý page. */
   function laHocTroLy() { return pdLaAgent() || (pdLaCuoc() && !!pdCongSu); }
   function slugHoc() { return pdLaAgent() ? ((agentTS || {}).slug || "") : pdCongSu ? pdCongSu.slug : ""; }
   function hocHienTai() { return agentHoc && agentHoc.slug === slugHoc() ? agentHoc : null; }
@@ -1585,7 +1585,7 @@
     await napLaiHoc();
   }
 
-  /** One line saying what an attached file or link holds. Javis writes it when it attaches or reads the document;
+  /** One line saying what an attached file or link holds. Hana writes it when it attaches or reads the document;
    *  the owner can write or fix it here, in the same edit box as a note. Empty removes it. A project and an assistant
    *  keep one; a plain chat does not. */
   async function editAssetDescription(m, isFile) {
@@ -1631,7 +1631,7 @@
   }
 
   function hangMuc(o) {
-    // Hàng TỰ DÒ (chỉ có ở chế độ cuộc): Javis suy ra từ tin nhắn chứ không phải một bản ghi,
+    // Hàng TỰ DÒ (chỉ có ở chế độ cuộc): Hana suy ra từ tin nhắn chứ không phải một bản ghi,
     // nên không có id để gỡ hay ghim. Vẫn mở ra đọc được - đó mới là việc chính của nó.
     if (o.tuDong) {
       return '<div class="pd-row' + (o.mat ? " mat" : "") + '" data-path="' + esc(o.duong || "") + '">' +
@@ -1716,14 +1716,14 @@
 
   /** Files, folders and links in ONE list (owner 13/11/2026: "gom File & Link vào 1 chỗ để tiết kiệm diện tích ... chỉ
    *  cần có biểu tượng riêng để phân biệt file, link, folder"). Pinned rows first, then the rest, files before links
-   *  inside each group; in a chat, what Javis spotted in the messages comes last. */
+   *  inside each group; in a chat, what Hana spotted in the messages comes last. */
   function dsFileHtml(p) {
     var fs = p.files || [], ls = p.links || [];
     var laCuoc = pdLaCuoc();
     // A one-line description (what the document holds) reaches the prompt of a project and of an assistant, so only
     // there can it be written. A plain chat keeps none.
     var descOk = pdCheDo === "project" || pdCheDo === "agent";
-    // Chế độ cuộc: thứ người dùng GẮN TAY (có id) đứng trên, thứ Javis tự dò ra đứng dưới.
+    // Chế độ cuộc: thứ người dùng GẮN TAY (có id) đứng trên, thứ Hana tự dò ra đứng dưới.
     var tay = function (x) { return !laCuoc || x.manual; };
     var veFile = function (f) {
       // Ở chế độ cuộc, file đã dời/đổi tên vẫn ở lại danh sách - chỉ mờ đi và nói rõ. Im lặng
@@ -1733,7 +1733,7 @@
       return hangMuc({ id: f.id, kind: "file", ten: f.label || f.name || f.path,
                        sub: con ? (laCuoc ? (f.brain_path || f.path) : f.path) : pdT("cts.file_gone"),
                        // Chép đường dẫn TRONG BRAIN (brain_path), không phải đường dẫn tuyệt
-                       // đối trên máy chủ: đó mới là chuỗi mọi nơi khác của Javis nhận vào.
+                       // đối trên máy chủ: đó mới là chuỗi mọi nơi khác của Hana nhận vào.
                        sao: f.brain_path || f.path,
                        // A folder: its own icon, a pin that loads its file list, and NO "delete from the brain"
                        // button: one tap here must never remove a whole folder from disk.
@@ -2067,7 +2067,7 @@
     var box = pdEl && pdEl.querySelector(".pd-results");
     if (!box || !p) return;
     var theoDuong = {};
-    // Chỉ file GẮN TAY mới đối chiếu được: file Javis tự dò ra không có id nên không gỡ được,
+    // Chỉ file GẮN TAY mới đối chiếu được: file Hana tự dò ra không có id nên không gỡ được,
     // và người dùng vẫn có quyền gắn tay chính nó để ghim hoặc giữ lại.
     (p.files || []).forEach(function (f) { if (f.id) theoDuong[f.path] = f; });
     box.querySelectorAll(".pd-res").forEach(function (r) {
@@ -2407,7 +2407,7 @@
                         (arch ? "&archived=1" : "") + "&unread_first=1");
     var data = await r.json();
     archCount = Number(data.archived_count) || 0;
-    // `kenh` nằm trong khoá cache: thiếu nó thì lần mở trang Cộng sự kế tiếp vẽ tạm bằng danh
+    // `kenh` nằm trong khoá cache: thiếu nó thì lần mở trang Trợ lý kế tiếp vẽ tạm bằng danh
     // sách hội thoại thường của trang Trò chuyện, rồi mới thay - một nhịp nháy nội dung sai.
     cached = { brain: b, project: p, kenh: kenhLoc, arch: arch, items: data.sessions || [] };
     return cached;
@@ -2415,12 +2415,12 @@
 
   /** Gắn cột lịch sử vào một khung.
    *
-   * `opts.kenh`      - chỉ hiện hội thoại của kênh này (trang Cộng sự: "agent:<slug>").
+   * `opts.kenh`      - chỉ hiện hội thoại của kênh này (trang Trợ lý: "agent:<slug>").
    * `opts.chiHoiThoai` - bỏ hàng tab Hội thoại|Thư mục và thanh project. Cột phải trang Cộng
    *                    sự đã có tab riêng bao ngoài rồi, lồng thêm một tầng tab nữa là rối;
    *                    còn project là cách gom hội thoại của NGƯỜI DÙNG, không áp cho hội
    *                    thoại của một trợ lý.
-   * `opts.onNew`     - thay hành vi nút "Hội thoại mới" (kênh cộng sự phải mở đúng kênh).
+   * `opts.onNew`     - thay hành vi nút "Hội thoại mới" (kênh trợ lý phải mở đúng kênh).
    * `opts.trangTri`  - hàm (s) -> {dau, meta}: HTML chèn thêm vào một hàng (xem hamTrangTri).
    */
   function mount(container, opts) {
@@ -2439,7 +2439,7 @@
       side.innerHTML =
         '<div class="cside-pane on" data-pane="chat">' +
           '<button class="cside-new" type="button" data-i18n="sess.new_chat">' + esc(window.t("sess.new_chat")) + '</button>' +
-          // Câu mời khác của trang Trò chuyện: ở đây ô tìm CHỈ soi hội thoại của cộng sự đang
+          // Câu mời khác của trang Trò chuyện: ở đây ô tìm CHỈ soi hội thoại của trợ lý đang
           // mở, hứa "mọi hội thoại" là hứa sai.
           '<input class="cside-search" data-i18n-ph="sess.search_ph_kenh" placeholder="' + esc(window.t("sess.search_ph_kenh")) + '">' +
           '<div class="cside-list"></div>' +
@@ -2679,7 +2679,7 @@
       // chiếm chỗ của giờ và số tin trong một cột hẹp ("agent:ng" trên từng dòng).
       // Lịch sử của một Agent gồm cả hội thoại của bot chuyên trách với khách (kênh `bot:<tên>`, 0.65.0):
       // ở đó nhãn kênh KHÔNG thừa, vì nó phân biệt cuộc khách nhắn với cuộc chủ tự chat với Agent.
-      // 2026-11-08: the owner's admin-channel chats join the histories too (Javis Core's: `zalo`, `telegram`...; an
+      // 2026-11-08: the owner's admin-channel chats join the histories too (Hana Core's: `zalo`, `telegram`...; an
       // agent's: `zalo@<slug>`), labelled by the app they came from. The `@<slug>` part never shows.
       var rawCh = (s.channel || "").toString();
       var laBot = rawCh.indexOf("bot:") === 0;
@@ -2690,16 +2690,16 @@
       // KHÔNG có icon riêng cho từng hội thoại. Hàng nào cũng là một cuộc trò chuyện nên icon
       // ở đây không phân loại được gì, chỉ thêm một nút phải bấm và một hàng nút chật thêm.
       // Icon để PHÂN LOẠI thì nằm ở Project - xem openProjMenu.
-      // Trang trí do nơi gắn cột cấp (trang Cộng sự: avatar các trợ lý + trạng thái lần chạy).
+      // Trang trí do nơi gắn cột cấp (trang Trợ lý: avatar các trợ lý + trạng thái lần chạy).
       // Bọc try: một hàm của bên ngoài ném lỗi thì chỉ mất phần trang trí, không được phép
       // làm cụt cả danh sách hội thoại.
       var tt = {};
       if (hamTrangTri) { try { tt = hamTrangTri(s) || {}; } catch (e) { tt = {}; } }
       // Lớp `ghim` cho hàng ĐÃ GHIM: nhóm "Đã ghim" trên đầu nói được thứ tự, nhưng cuộn
       // xuống giữa danh sách thì không còn thấy cái nhãn ấy nữa. Vạch màu bên trái và dấu ghim
-      // luôn hiện đi theo từng hàng, đúng khuôn danh sách trợ lý / quy trình của trang Cộng sự
+      // luôn hiện đi theo từng hàng, đúng khuôn danh sách trợ lý / quy trình của trang Trợ lý
       // (chủ dự án chốt 16/09 sau khi dùng bản 0.59.20).
-      // Red dot for a chat Javis answered after the owner last looked. The chat open on screen is being read right now.
+      // Red dot for a chat Hana answered after the owner last looked. The chat open on screen is being read right now.
       // Project tag: only in the owner's own list (an agent's history has no projects) and only when the list is not
       // already filtered to that very project, where every row would repeat the same name.
       var pid = (!kenhLoc && s.project_id && s.project_id !== curProject()) ? String(s.project_id) : "";
@@ -3205,13 +3205,13 @@
   window.JavisChatSide = { mount: mount, refresh: refresh, tab: chonTab, unreadSkipQuery: unreadSkipQuery,
                            chip: renderProjChip, moKhung: openProjDrawer,
                            moKhungCuoc: openCuocDrawer,
-                           // Trang Cộng sự mở đúng ngăn kéo này cho MỘT trợ lý (nút "File &
+                           // Trang Trợ lý mở đúng ngăn kéo này cho MỘT trợ lý (nút "File &
                            // link" trong Cài đặt trợ lý).
                            moKhungAgent: openAgentDrawer,
-                           // Trang Cộng sự (0.64.19): một ngăn kéo, công tắc "của trợ lý / chỉ
+                           // Trang Trợ lý (0.64.19): một ngăn kéo, công tắc "của trợ lý / chỉ
                            // cuộc này" ở đầu. Cả nút trên thanh đầu lẫn nút trong Cài đặt đi đây.
                            moTaiLieu: openTaiLieuCongSu,
-                           // Bảng nổi (menu project) cho trang khác mượn - trang Cộng sự dùng
+                           // Bảng nổi (menu project) cho trang khác mượn - trang Trợ lý dùng
                            // đúng khuôn này cho bộ chọn nhóm, để hai chỗ nhìn và bấm y nhau.
                            menu: openMenu, dongMenu: closeMenu };
   // Cầu nối cho app.js: hội thoại VỪA được mint id trong lúc đang mở một project thì tự rơi
@@ -3247,7 +3247,7 @@
     refreshProjects();
   });
   // Chip phải tự sống KHÔNG phụ thuộc cột trái: refresh() thoát sớm khi chưa mount sidebar,
-  // mà chip còn đứng ở màn Javis nơi cột đó chưa bao giờ mount. Đổi phiên là đổi project có
+  // mà chip còn đứng ở màn Hana nơi cột đó chưa bao giờ mount. Đổi phiên là đổi project có
   // hiệu lực, nên bỏ cache rồi vẽ lại.
   window.addEventListener("javis:sessions-changed", function () {
     quenPhienProj();

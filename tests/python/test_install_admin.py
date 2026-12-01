@@ -2,7 +2,7 @@
 
     python tests/run.py install_admin      (KHÔNG mạng; cần bash + python3)
 
-Bối cảnh: chạy Javis ra công khai mà chưa có admin thì ai mở link trước sẽ tạo được admin. Trước
+Bối cảnh: chạy Hana ra công khai mà chưa có admin thì ai mở link trước sẽ tạo được admin. Trước
 0.64.47 khoảng trống đó được che bằng MÃ THIẾT LẬP in trong log server; từ 0.64.47 chủ dự án bỏ
 mã (lần đầu chỉ cần tên + mật khẩu, bảo vệ tiếp theo là 2FA). Nên đường tạo admin SẴN từ `.env`
 lúc boot càng là đường CHÍNH: người đang chạy `install.sh` vốn đã ngồi trên máy chủ, hỏi họ một

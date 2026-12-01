@@ -1,4 +1,4 @@
-/* chat-viec.js - the viec nen (viec ngam) trong khung chat Javis (0.64.48).
+/* chat-viec.js - the viec nen (viec ngam) trong khung chat Hana (0.64.48).
 
    Van de (chu repo bao 2026-09-24: "man hinh hien thi cua tao viec ngam trong luc chat trong
    rat chan va tho ket"): ket qua viec nen quay ve khung chat chi la mot bong bong chu tron,
@@ -38,7 +38,7 @@
   var TRANG_THAI = {
     done: { ic: "circle-check", nhan: "viec.st_done" },
     review: { ic: "clipboard-check", nhan: "viec.st_review" },
-    // 0.411.0: an hourglass, not a warning sign: a paused job is Javis's to handle, not the owner's to fix.
+    // 0.411.0: an hourglass, not a warning sign: a paused job is Hana's to handle, not the owner's to fix.
     blocked: { ic: "hourglass", nhan: "viec.st_blocked" },
     hoi: { ic: "circle-help", nhan: "viec.st_hoi" },
     // 2026-11-08: the acceptance check failed a finished job; the owner picks a button on the Tasks page.

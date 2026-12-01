@@ -1,14 +1,14 @@
-"""Javis works in ANY language, not only Vietnamese and English.
+"""Hana works in ANY language, not only Vietnamese and English.
 
     python tests/run.py any_reply_language      (no network)
 
-Owner, 2026-11-15: "switch to any language and Javis must work and talk in that language, like Claude
+Owner, 2026-11-15: "switch to any language and Hana must work and talk in that language, like Claude
 or ChatGPT", "let the model handle the language", and "the language setting only sets the interface".
 So the model follows whoever writes; nothing in Settings or on a bot names a reply language. Fixed:
 
 1. Kanban tasks, reminders, loops and learning built their prompt with no language, which NAMED
    Vietnamese, so every background report of an English or Japanese owner came in Vietnamese;
-2. the "Javis replies in" picker (Settings) and the bot language picker are gone; a pin saved before
+2. the "Hana replies in" picker (Settings) and the bot language picker are gone; a pin saved before
    moves into the person's profile, where the model reads it, and the key goes back to "auto";
 3. where a language still has to be named (a voice call, "answer in Japanese" in the message), any of
    35 languages is named properly instead of falling back to Vietnamese (`lang_registry.get`);

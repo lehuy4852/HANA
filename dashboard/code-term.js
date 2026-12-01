@@ -1,5 +1,5 @@
 // ============================================================
-// JAVIS OS - Nhóm Code trên rail
+// HANA - Nhóm Code trên rail
 //
 // console.js gọi window.JavisCode.render(el, id) khi vào một trang thuộc nhóm Code, và
 // window.JavisCode.roi() khi rời.
@@ -113,7 +113,7 @@
     });
   }
 
-  // Bảng màu theo tông của Javis. xterm vẽ bằng canvas nên KHÔNG đọc được biến CSS - phải
+  // Bảng màu theo tông của Hana. xterm vẽ bằng canvas nên KHÔNG đọc được biến CSS - phải
   // truyền màu vào tay, và đổi lại mỗi khi người dùng lật tông.
   function bangMau() {
     var sang = !!(window.javisTheme && window.javisTheme.isLight());
@@ -145,7 +145,7 @@
       .then(function (r) {
         // Lỗi HTTP vẫn kèm JSON hợp lệ ({"detail":"Not Found"}) nên r.json() không ném gì;
         // st.bat khi đó là undefined và màn hình báo nhầm rằng admin đã đặt JAVIS_TERMINAL=0.
-        // Hay gặp nhất khi server còn chạy code cũ chưa có route này -> phải restart Javis.
+        // Hay gặp nhất khi server còn chạy code cũ chưa có route này -> phải restart Hana.
         if (!r.ok) throw new Error(window.t("term.http_err", { status: r.status }));
         return r.json();
       })

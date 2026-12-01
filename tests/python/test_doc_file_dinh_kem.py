@@ -3,7 +3,7 @@
     python tests/run.py doc_file_dinh_kem        (KHÔNG mạng)
 
 Người dùng báo 23/08: dán một đoạn văn dài vào khung chat (dashboard tự cắt thành
-`van-ban-dan-HHMMSS.txt` rồi tải lên) thì Javis bảo phải tự chép file vào thư mục Brain mới
+`van-ban-dan-HHMMSS.txt` rồi tải lên) thì Hana bảo phải tự chép file vào thư mục Brain mới
 đọc được.
 
 Đúng là hỏng, và hỏng ở chỗ nối: dashboard chèn vào câu hỏi khối "[File đính kèm để ĐỌC

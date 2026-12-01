@@ -45,7 +45,7 @@ let stopTag = null;        // tag phiên chat server phát qua message hello →
 
 function updateStopBtn() {
   const active = isProcessing || voice.isSpeaking();
-  // 0.206.0: while Javis works, typed text can still go out (as an add-on to the running turn).
+  // 0.206.0: while Hana works, typed text can still go out (as an add-on to the running turn).
   // 2026-11-19 (owner: "khi gõ trong lúc 1 lệnh đang chạy thì anh muốn nút ngắt lệnh chuyển thành nút gửi thêm việc
   // đang làm để không tốn thêm diện tích"): Stop and the add-on send share ONE spot. Text or an attachment in the box
   // turns Stop into send; emptying the box brings Stop back.
@@ -115,8 +115,8 @@ function stopCurrent() {
   syncActiveUI();
 }
 function handsFreeActive() { return typeof handsFree !== "undefined" && handsFree; }
-// 0.188.0 (Javis Core spec 9): one line in the chat saying the open chat belongs to another brain, with a button to
-// switch the dashboard to it. Javis already answers on that chat's brain (server side); this makes it visible.
+// 0.188.0 (Hana Core spec 9): one line in the chat saying the open chat belongs to another brain, with a button to
+// switch the dashboard to it. Hana already answers on that chat's brain (server side); this makes it visible.
 function veNhanBrain(ten, uiVal) {
   try {
     const area = document.getElementById("chatArea");
@@ -181,7 +181,7 @@ const orbState = document.getElementById("orbState");
 // nên mọi truy cập phải guard để trang không chết trắng nếu thiếu.
 fetch("/config").then(r => r.json()).then(cfg => {
   const wn = document.getElementById("workspaceName");
-  if (wn) wn.textContent = cfg.workspace_name || "Javis OS";
+  if (wn) wn.textContent = cfg.workspace_name || "Hana";
 }).catch(() => {});
 
 // ============================================
@@ -230,7 +230,7 @@ const voice = new JavisVoice({
     nhapGiong(text);
     if (text) petReact("nghe");   // mỗi lần bắt thêm chữ, linh vật gật nhẹ một cái
     // Đang tạm dừng vì nghi chen ngang mà có chữ -> chen ngang THẬT: đạo diễn trả stop_tts.
-    // Đọc phần Javis đã đọc ra tiếng TRƯỚC khi dừng, để tin kế tiếp mang ngắt_lời=.
+    // Đọc phần Hana đã đọc ra tiếng TRƯỚC khi dừng, để tin kế tiếp mang ngắt_lời=.
     if (turn.interrupted && text) turn.setInterruptedAt(voice.lastSpokenPrefix());
     runActions(turn.interim(text));
   },
@@ -339,7 +339,7 @@ function adaptiveReceipt(data) {
 }
 let _bargeTimer = null;   // 2 giây sau khi tạm dừng mà không có chữ -> chen ngang giả
 let _waitTimer = null;    // "khoan" rồi im lâu -> thôi chờ
-let _ngatLoiTai = "";     // câu Javis bị ngắt lúc đọc, đi vào tin kế tiếp rồi xoá
+let _ngatLoiTai = "";     // câu Hana bị ngắt lúc đọc, đi vào tin kế tiếp rồi xoá
 
 // ---- Voice V3: cắt cụm cho loa + câu tiến độ (docs/dev/2026-10-voice-call-spec.md phụ lục A2) ----
 // Chữ stream của MỌI làn đi qua voice-chunker.js rồi mới ra loa: đọc theo cụm tự nhiên (hết
@@ -486,7 +486,7 @@ function runActions(acts) {
         if (a.interrupted) { clearTimeout(_bargeTimer); _bargeTimer = null; ketThucTheoLoi(true); }   // V3: đóng băng chỗ đã nói
         voice.stopSpeaking();
         // 0.65.28: lượt vẫn chạy tiếp tới hết (không dừng), nhưng phần còn lại không đọc nữa, chỉ
-        // hiện chữ. Không thì Javis nói đè lên câu người dùng vừa chen vào.
+        // hiện chữ. Không thì Hana nói đè lên câu người dùng vừa chen vào.
         const _tLuot = savedSessionId ? turns[savedSessionId] : null;
         if (_tLuot && _tLuot.running) { _tLuot.imLoa = true; cum.reset(); }
         break;
@@ -531,7 +531,7 @@ function datCheDoGiong(mode) {
 }
 
 // ============================================
-// Gọi điện (0.65.18, docs/dev/2026-10-voice-call-spec.md mục 4): bấm mic là GỌI Javis. Thanh gọi
+// Gọi điện (0.65.18, docs/dev/2026-10-voice-call-spec.md mục 4): bấm mic là GỌI Hana. Thanh gọi
 // (call-bar.js) trên khung chat cho biết cuộc gọi đang ở đâu, có nút tắt mic và cúp máy. Trạng
 // thái lấy từ đúng nguồn thật của orb (đạo diễn lượt nói, rào chú ý, phiên Live).
 // ============================================
@@ -581,7 +581,7 @@ function capNhatThanhGoi() {
   }
   callBar.setState(st, info);
 }
-// Tắt mic giữa cuộc gọi: Javis vẫn nói được, chỉ không nghe. Live tắt track; đường Cơ bản dừng
+// Tắt mic giữa cuộc gọi: Hana vẫn nói được, chỉ không nghe. Live tắt track; đường Cơ bản dừng
 // nghe và vòng giữ mic (bên dưới) không mở lại cho tới khi bật lại.
 function datTatMic(muted) {
   _callMuted = !!muted;
@@ -671,7 +671,7 @@ let _liveUserBubble = null, _liveJavisText = "", _liveJavisBubble = null, _liveC
 let _liveStartSeq = 0;
 let _liveWaitingWake = false, _liveBusyUntil = 0;
 // Nối lại NHANH (0.65.24, chủ dự án duyệt 02/10). Đo trên server thử: từ lúc người dùng ngừng nói tới
-// lúc nghe Javis mất ~5 giây, trong đó ~2,6 giây là mở mic, nối máy chủ, OpenAI dựng phiên và nối
+// lúc nghe Hana mất ~5 giây, trong đó ~2,6 giây là mở mic, nối máy chủ, OpenAI dựng phiên và nối
 // đường âm thanh. Nên nghe được mấy chữ đầu là bắt tay NGAY (noiSom), song song với lúc người dùng
 // còn đang nói; câu chốt xong chỉ còn gắn mic và gửi câu (noiTiepPhienSom). Bắt tay lúc đó CHƯA giữ
 // mic (deferMic) vì bộ nghe của trình duyệt còn đang nghe nốt câu và điện thoại chỉ cho một bên giữ mic.
@@ -679,12 +679,12 @@ let _liveSom = null;
 const NOI_SOM_HUY_MS = 12000;   // nối sớm mà mãi không có câu chốt (tiếng động) thì đóng, đỡ tốn hạn mức
 // Cuộc gọi này đã nối Live ít nhất một lần (0.65.25). Từ đó trở đi, nối lại hỏng KHÔNG chuyển sang đường
 // Cơ bản: chủ dự án muốn ChatGPT Live lo trọn cuộc gọi, còn đường Cơ bản đọc bằng giọng Edge khác hẳn
-// nên nghe như Javis "tự đổi giọng nữ sang giọng nam" giữa chừng (chủ báo 02/10).
+// nên nghe như Hana "tự đổi giọng nữ sang giọng nam" giữa chừng (chủ báo 02/10).
 let _cuocGoiDaNoi = false;
 let _liveToolCount = 0;
 // Only one capture is alive: Live is closed before this free browser listener starts.
 // Lúc Live đã ngắt vì im lâu, CÂU NÓI THẬT đầu tiên là nối lại (0.65.22, attention.wakes): không
-// bắt buộc gọi "Javis" nữa, vì trình duyệt hay chép tên thành "David" và cuộc gọi không nối lại được.
+// bắt buộc gọi "Hana" nữa, vì trình duyệt hay chép tên thành "David" và cuộc gọi không nối lại được.
 // Câu đó đi làm lời đầu của phiên mới (batLive) nên không mất chữ.
 const liveWake = new JavisVoice({
   lang: "vi-VN",
@@ -1001,7 +1001,7 @@ window.JavisOrb = {
   setVoiceJobs: (n) => datSoViecGiong(n),
 };
 
-// ---- Voice V3: Javis TỰ HỎI THĂM khi việc nền chạy lâu ----
+// ---- Voice V3: Hana TỰ HỎI THĂM khi việc nền chạy lâu ----
 // Chủ dự án 15/09: giao việc xong thì im lặng hàng phút, "anh không rõ nó có chạy nền thật hay
 // không"; anh ấy muốn nó nói kiểu "để em xem nhé", "chờ em tý", "em vẫn chưa xong". Người thật
 // nhận việc lâu thì thỉnh thoảng ngẩng lên nói một câu, chứ không ngồi câm.
@@ -1077,7 +1077,7 @@ function connect() {
 // ---- Socket chết mà không đóng (0.85.11) ----
 // Máy ngủ, đổi Wi-Fi, router rớt kết nối: trình duyệt vẫn giữ socket ở trạng thái OPEN và không
 // bao giờ gọi onclose. Lượt chat vẫn chạy xong trên server, nhưng câu trả lời không tới được, nên
-// chữ "Javis đang suy nghĩ..." đếm mãi, người dùng phải gửi lại câu lệnh (khách báo 08/10).
+// chữ "Hana đang suy nghĩ..." đếm mãi, người dùng phải gửi lại câu lệnh (khách báo 08/10).
 // Im quá WS_IM_MS thì hỏi server một tiếng; không ai đáp trong WS_PONG_MS là socket chết thật:
 // bỏ nó, nối socket mới. Lời chào "hello" của socket mới đồng bộ lại lượt đang chạy và câu trả lời
 // đã xong trong lúc đứt.
@@ -1362,7 +1362,7 @@ function handleMessage(data) {
     return;
   }
   if (data.type === "external_message") {
-    // 0.440.0: an outside AI posted into this chat through Javis Gate (server/chat_bridge.py). The server stored the
+    // 0.440.0: an outside AI posted into this chat through Hana Gate (server/chat_bridge.py). The server stored the
     // message already; the tab looking at the chat draws the bubble now, then the answer streams in like any turn.
     if (isActive) {
       appendUserMessage(data.content || "", [], Date.now());
@@ -1376,7 +1376,7 @@ function handleMessage(data) {
     // Tin do việc chạy NỀN đẩy vào (việc Kanban / loop / nhắc hẹn xong), không thuộc lượt
     // hỏi-đáp nào. KHÔNG đụng turns[sid]: lượt đang chạy (nếu có) vẫn stream bình thường,
     // tin này chỉ chèn thêm một bong bóng. Server đã lưu vào kho phiên nên F5 vẫn còn.
-    // 0.204.0: a "call me" reminder rings whichever chat is open. Its message usually lands in the brain's Javis Core
+    // 0.204.0: a "call me" reminder rings whichever chat is open. Its message usually lands in the brain's Hana Core
     // chat (a reminder made without a chat id), so ringing only when that chat was the open one meant no call at all.
     const daGoi = goiDenTheoLich(data.content || "");
     if (isActive) {
@@ -1393,7 +1393,7 @@ function handleMessage(data) {
           reaction: null, entry: null });
       }
       scrollBottom();
-      // Đọc tin nền chỉ khi người dùng KHÔNG đang nói hay đang nghe Javis nói dở (Voice V1):
+      // Đọc tin nền chỉ khi người dùng KHÔNG đang nói hay đang nghe Hana nói dở (Voice V1):
       // chen một bản tin vào giữa câu người dùng là cắt ngang họ. Hoãn tới lúc rảnh.
       // Khối thẻ mục tiêu (Resonance M4, chat-resonance.js) đã vẽ ở bong bóng trên: bóc khỏi bản dùng để ĐỌC.
       if (window.JavisResonance) data.content = window.JavisResonance.tach(data.content || "").clean;
@@ -1415,7 +1415,7 @@ function handleMessage(data) {
     return;
   }
   if (data.type === "steer_ack" || data.type === "steer_read" || data.type === "steer_turn") {
-    // 0.206.0: a message sent while Javis works was received, read by the running turn, or is now its own turn.
+    // 0.206.0: a message sent while Hana works was received, read by the running turn, or is now its own turn.
     try { trangThaiBoSung(data); } catch (e) {}
     // 0.455.0: the running turn took the message in, so its answer now covers it: move that answer below it.
     if (data.type === "steer_read" && isActive && t) { try { moveTurnBelow(t); } catch (e) {} }
@@ -1439,7 +1439,7 @@ function handleMessage(data) {
     return;
   }
   if (data.type === "resonance_agents") {
-    // T0 nhóm chat team: trợ lý vừa được bật, tắt Cộng hưởng (tab này hay tab khác). Trang Cộng sự, bảng bên phải và trang Cài đặt tự tải lại trạng thái thật.
+    // T0 nhóm chat team: trợ lý vừa được bật, tắt Cộng hưởng (tab này hay tab khác). Trang Trợ lý, bảng bên phải và trang Cài đặt tự tải lại trạng thái thật.
     try { window.dispatchEvent(new CustomEvent("javis:resonance-agents-changed")); } catch (e) {}
     return;
   }
@@ -1558,7 +1558,7 @@ function handleMessage(data) {
       // Có câu trả lời thật thì linh vật vui một nhịp. Đang đọc thành tiếng thì nó tự đợi đọc
       // xong mới nhảy (pet.js giữ cờ choXong), nên gọi ngay ở đây là đủ.
       if (finalText.trim()) petReact("xong");
-      // Javis vừa làm một việc nhiều bước cho người dùng: một khoảnh khắc vui để mời tặng sao GitHub
+      // Hana vừa làm một việc nhiều bước cho người dùng: một khoảnh khắc vui để mời tặng sao GitHub
       // (star-nudge.js tự đợi người dùng rảnh tay, server quyết định có mời không).
       try { if (finalText.trim() && t && ((t.buoc && t.buoc.so) || 0) >= 3 && window.JavisStar) window.JavisStar.moment("work"); } catch (e) {}
       // Mỗi lượt xong, Claude Code / Codex vừa báo hạn mức gói mới: vòng tròn cạnh chip Effort đọc lại (plan-limit.js).
@@ -1615,7 +1615,7 @@ function handleMessage(data) {
       showActivity(escapeHtml(data.content || ""));
     }
   } else if (data.type === "wf_event") {
-    // Tiến độ từng bước của một lần chạy quy trình (trang Cộng sự vẽ ở cột phải). Khung chat
+    // Tiến độ từng bước của một lần chạy quy trình (trang Trợ lý vẽ ở cột phải). Khung chat
     // không vẽ gì: chip trạng thái đã đi bằng khung status riêng.
     try { if (window.JavisWorkspace) window.JavisWorkspace.onWfEvent(data); } catch (e) {}
   } else if (data.type === "user_text") {
@@ -1623,9 +1623,9 @@ function handleMessage(data) {
     // Lượt nói: server đã DIỄN GIẢI câu máy nghe (lớp sửa theo ngữ cảnh, hoặc bộ não giọng
     // viết lại dòng JAVIS_NGHE). Bong bóng người dùng đang hiện chữ thô của máy nghe, nên thay
     // bằng câu đã diễn giải và ghi chữ thô nhỏ bên dưới để đối chiếu. Chủ dự án 16/09: nói
-    // "Javis" mà bong bóng vẫn "David" thì không biết Javis đã hiểu đúng chưa.
+    // "Hana" mà bong bóng vẫn "David" thì không biết Hana đã hiểu đúng chưa.
     // CỬA TẠP ÂM: bộ não giọng xét ra cả lượt chỉ là tiếng TV hay người khác trong phòng,
-    // không có câu nào nói với Javis. Gỡ HẲN bong bóng (chủ dự án chốt 17/09: ẩn luôn để mắt
+    // không có câu nào nói với Hana. Gỡ HẲN bong bóng (chủ dự án chốt 17/09: ẩn luôn để mắt
     // chỉ còn nội dung đang bàn), server đã xoá tin khỏi kho phiên nên F5 cũng không thấy lại.
     // Chỉ để lại một dòng ghi chú tự tắt: im hoàn toàn thì lúc cửa xét NHẦM, người dùng nói mà
     // không có gì xảy ra, trông y hệt mic hỏng và không có đầu mối nào để đi tắt bớt lọc.
@@ -1644,13 +1644,13 @@ function handleMessage(data) {
       if (t && t.id && t.id !== _idDung) return;
     }
     try { if (window.JavisResume) window.JavisResume.turnDone(sid); } catch (e) {}
-    // Trang Cộng sự phải biết lượt đã đóng: tiến độ quy trình còn kẹt ở "đang chạy" thì icon
+    // Trang Trợ lý phải biết lượt đã đóng: tiến độ quy trình còn kẹt ở "đang chạy" thì icon
     // quay mãi ở cột trái, kể cả khi lượt chết theo đường không kịp phát sự kiện nào.
     try { if (window.JavisWorkspace) window.JavisWorkspace.onTurnDone(sid); } catch (e) {}
     if (t) t.running = false;
     setSessionRunning(sid, false);
     // Chip "Đang soạn câu trả lời..." phải TẮT ở đây chứ không chỉ ở nhánh `response`: lượt
-    // của phiên quy trình (trang Cộng sự) kết thúc bằng `stream` + `turn_done`, không có
+    // của phiên quy trình (trang Trợ lý) kết thúc bằng `stream` + `turn_done`, không có
     // `response` nào, nên trước đây chip đứng lại đếm giờ mãi dù kết quả đã in xong. Gọi thêm
     // một lần ở đây vô hại với lượt thường - hideActivity() là thao tác không cộng dồn.
     if (isActive) { hideActivity(); veKhoiBuoc(t, false); syncActiveUI(); runActions(turn.turnDone()); cum.reset(); }
@@ -1724,7 +1724,7 @@ function guiTinCho() {
   const opts=_tinChoOpts; _tinChoOpts=null;
   if (t) sendMessage(t,opts);       // stopCurrent() đã hạ cờ running nên lần này không quay lại đây
 }
-// ---- Câu nói lúc Javis đang trả lời, trong cuộc gọi (0.65.28) ----
+// ---- Câu nói lúc Hana đang trả lời, trong cuộc gọi (0.65.28) ----
 // Không dừng lượt đang chạy: câu xếp hàng (nói nhiều câu thì ghép lại), hiện thành bong bóng nháp,
 // và chỉ gửi khi lượt cũ đã xong VÀ loa đã đọc xong, vì hàm gửi tin cắt tiếng đang đọc.
 // Gọi từ turn_done và từ lúc loa đọc xong; điều kiện nào chưa đủ thì lần gọi sau gửi.
@@ -1914,7 +1914,7 @@ function _drawUnacked(id, ds) {
   });
 }
 
-// Phiên cộng sự (agent:/workflow:) -> phiên Trò chuyện đã GỌI nó bằng lệnh "/". Sống trong
+// Phiên trợ lý (agent:/workflow:) -> phiên Trò chuyện đã GỌI nó bằng lệnh "/". Sống trong
 // bộ nhớ trang: tải lại trang là quên, và như vậy là đúng - lúc đó người dùng không còn đang
 // theo dõi cuộc gọi ấy nữa.
 const _gocCongSu = {};
@@ -1923,7 +1923,7 @@ let _choNapLenh = null;
 // The partners page's code (workspace.js, a lazy file) is on its way for a "/agent" or "/workflow" command.
 let _partnerCodeLoad = null;
 
-// `opts.wfRun`: tin này đến từ nút CHẠY của trang Cộng sự. Server dùng cờ đó để không
+// `opts.wfRun`: tin này đến từ nút CHẠY của trang Trợ lý. Server dùng cờ đó để không
 // đoán lại ý người dùng (xem workflow_chat.quyet_dinh_luot): bấm đúng nút Chạy thì chạy,
 // dù câu trong ô nhập có nghe như đang nói về chính quy trình.
 function sendMessage(text, opts) {
@@ -1959,7 +1959,7 @@ function sendMessage(text, opts) {
     // A second Enter while it loads opens nothing twice.
     if (!window.JavisWorkspace && (!window.JavisNapCham || _partnerCodeLoad)) return;
     // Khung chat NGƯỜI DÙNG đang đứng lúc gõ lệnh. Gõ "/quy-trinh" là trang nhảy hẳn sang
-    // Cộng sự, việc chạy ở đó, và khung Trò chuyện vừa rời đi không bao giờ biết kết quả ra
+    // Trợ lý, việc chạy ở đó, và khung Trò chuyện vừa rời đi không bao giờ biết kết quả ra
     // sao - đúng chỗ chủ dự án thấy vô lý. Nhớ lại nguồn rồi gửi kèm mỗi tin, để server đẩy
     // kết quả NGƯỢC về đây kèm link mở lại cuộc hội thoại đã làm việc đó.
     const goc = savedSessionId;
@@ -1985,7 +1985,7 @@ function sendMessage(text, opts) {
   if (!ws || ws.readyState !== WebSocket.OPEN) { if(opts && opts.adaptive){chatInput.value=msg;ghiChuThoang(window.t("app.ws_mat_ket_noi"));return;} giuTinKhiDutMang(msg); return; }
   // File còn ĐANG TẢI LÊN thì đợi nó xong rồi gửi, KHÔNG gửi thiếu. Trước đây dòng lọc
   // `a.path` bên dưới lặng lẽ bỏ file chưa tải xong: dán ảnh hay một đoạn văn dài rồi gõ câu
-  // hỏi và Enter ngay là tin bay đi tay không, bong bóng không có ảnh, Javis cũng không nhận
+  // hỏi và Enter ngay là tin bay đi tay không, bong bóng không có ảnh, Hana cũng không nhận
   // được file - đúng lỗi chủ repo báo 2026-09-10. Chip trên thanh đính kèm vẫn hiện "đang
   // tải..." nên người dùng thấy vì sao tin chưa đi.
   const dangTai = pendingAttachments.filter(a => a.uploading);
@@ -2046,7 +2046,7 @@ function sendMessage(text, opts) {
   }
   const sid = savedSessionId;
   // Phiên đang trả lời thì không gửi chồng lượt. NHƯNG tin từ MIC (hay gõ trong lúc rảnh tay)
-  // là người dùng CHEN NGANG: họ vừa cắt lời Javis rồi nói câu mới, nên câu mới phải thắng -
+  // là người dùng CHEN NGANG: họ vừa cắt lời Hana rồi nói câu mới, nên câu mới phải thắng -
   // dừng lượt cũ rồi gửi. Nuốt lặng như trước là kẹt cứng: đạo diễn đã bật `processing` trong
   // endpoint() TRƯỚC khi gọi vào đây, mà lượt bị nuốt thì không bao giờ có turn_done để hạ nó,
   // nên orb đứng mãi ở "đang suy nghĩ" và người dùng không thấy tin mình vừa nói ở đâu cả.
@@ -2081,7 +2081,7 @@ function sendMessage(text, opts) {
   voice.resetSpokenWords();    // lượt mới đếm từ đã đọc lại từ 0
   nhapGiong("");               // bong bóng nháp (chữ đang nghe) nhường chỗ cho tin thật
   // Voice V3: đang ở phiên Live mà GÕ chữ thì đẩy thẳng vào phiên Live (cùng một cuộc nói
-  // chuyện, Javis đáp bằng giọng), không mở lượt chat riêng. Có file đính kèm thì đi đường thường.
+  // chuyện, Hana đáp bằng giọng), không mở lượt chat riêng. Có file đính kèm thì đi đường thường.
   if (voiceMode === "live" && !atts.length && window.JavisVoiceLive && window.JavisVoiceLive.isOn()) {
     chatInput.value = ""; chatInput.style.height = "auto";
     appendUserMessage(msg, []);
@@ -2122,7 +2122,7 @@ function sendMessage(text, opts) {
   recordTurn("user", msg, atts.map(a => ({ name: a.name, kind: a.kind, url: a.url || "" })));
   if (_goalRound) { convo[convo.length - 1].goalRound = _goalRound; persistSession(); }
 
-  // Soạn message gửi Javis (kèm đường dẫn file trong Sources)
+  // Soạn message gửi Hana (kèm đường dẫn file trong Sources)
   const _isSkill = _slash.type === "skill";
   // Tin của /plan, /goal: khối chỉ dẫn đứng ngay TRƯỚC câu người dùng, và ở SAU mọi khối ngữ cảnh
   // khác (file đính kèm, file ghim, ngữ cảnh giao diện). chuNguoiGo gỡ được từng khối theo thứ
@@ -2143,7 +2143,7 @@ function sendMessage(text, opts) {
   // File đang ghim đi TRƯỚC mọi thứ: nó là ngữ cảnh nền của cả lượt, không phải dữ liệu
   // đính kèm một lần. Gửi lại mỗi lượt vì engine API dựng lại payload từ SQLite mỗi lần,
   // không giữ trạng thái "đang mở file nào" giữa các lượt.
-  // Ngữ cảnh giao diện (Voice V1, spec mục 5): trang đang mở, đoạn đang bôi đen, câu Javis bị
+  // Ngữ cảnh giao diện (Voice V1, spec mục 5): trang đang mở, đoạn đang bôi đen, câu Hana bị
   // ngắt lời. Đứng SAU khối file ghim và TRƯỚC câu hỏi; rỗng thì không chèn gì.
   // `voice`: đang nói chuyện bằng giọng (tin từ mic, HAY gõ chữ khi mic rảnh tay đang bật):
   // câu trả lời sẽ đọc ra loa nên model phải trả lời ngắn như người đang nói (V3).
@@ -2162,7 +2162,7 @@ function sendMessage(text, opts) {
   // khi cài đặt bật. V3: đang rảnh tay mà GÕ chữ thì cũng đi làn nhanh, vì đó vẫn là cuộc nói
   // chuyện bằng giọng (vừa nói vừa gõ bổ sung, một luồng). Mic tắt thì đi bộ não chính như cũ.
   // `origin_chat` chỉ đi kèm ĐÚNG MỘT tin: tin sinh ra từ cú gõ "/" ở khung Trò chuyện. Sau
-  // đó người dùng đã đứng ở trang Cộng sự và biết kết quả nằm đâu, nên chép mọi lượt tiếp
+  // đó người dùng đã đứng ở trang Trợ lý và biết kết quả nằm đâu, nên chép mọi lượt tiếp
   // theo về khung cũ là làm ngập nó bằng một cuộc trò chuyện của người khác.
   const _goc = _gocCongSu[sid] || "";
   delete _gocCongSu[sid];
@@ -2223,7 +2223,7 @@ function boiNguCanh(outMsg, voice) {
   } catch (e) {}
   _ngatLoiTai = "";
   if (pinnedNote) {
-    outMsg = `[FILE ĐANG MỞ trong trình sửa của Javis: ${pinnedNote.abs}\n`
+    outMsg = `[FILE ĐANG MỞ trong trình sửa của Hana: ${pinnedNote.abs}\n`
       + `Đây là file người dùng ĐANG LÀM VIỆC TRÊN ĐÓ - coi như đầu vào của cuộc trò chuyện này. `
       + `Đọc nó trước khi trả lời. Khi được yêu cầu sửa/viết thêm/dọn lại mà không nói rõ file nào `
       + `thì ghi thẳng vào chính file này.]\n\n${outMsg}`;
@@ -2319,7 +2319,7 @@ function goTinNguoiDungCuoi(raw) {
   return true;
 }
 // Dòng ghi chú THOÁNG QUA giữa khung chat: hiện rồi tự tắt, không vào convo, không lưu
-// localStorage, không đọc ra loa, không đi vào ngữ cảnh lượt sau. Dùng cho chuyện Javis vừa
+// localStorage, không đọc ra loa, không đi vào ngữ cảnh lượt sau. Dùng cho chuyện Hana vừa
 // quyết mà không đáng để lại một lượt trong hội thoại.
 const GHI_CHU_MS = 6000;
 function ghiChuThoang(text) {
@@ -2463,7 +2463,7 @@ function veTinDaLuu(m, brainCua, sidCua) {
     const _vongCu = window.JavisLenh && window.JavisLenh.docVong ? window.JavisLenh.docVong(m.content || "") : null;
     if (_vongCu) { appendGoalRound(_vongCu, false); return { role: "user", text: _sach, atts: [], ts, goalRound: _vongCu }; }
     const _atts = docDinhKem(m.content || "");
-    // 0.440.0: the Javis Gate sender ("from ChatGPT") is read from the stored text, which still has its block.
+    // 0.440.0: the Hana Gate sender ("from ChatGPT") is read from the stored text, which still has its block.
     const el = appendUserMessage(_sach, _atts, ts, nguonGate(m.content || ""));
     if(m.voice_metadata && m.voice_metadata.response_policy==='ack_only' && !m.voice_metadata.answer_requested) renderVoiceReceipt(el,{...m.voice_metadata,session_id:savedSessionId});
     return { role: "user", text: _sach, atts: _atts, ts, voice_metadata:m.voice_metadata };
@@ -2681,7 +2681,7 @@ function prefetchMany(ids) {
   };
   next();
 }
-// Rời một cuộc mà nó đã có thêm tin (mình gửi, Javis trả lời): bản trong bộ nhớ đã cũ.
+// Rời một cuộc mà nó đã có thêm tin (mình gửi, Hana trả lời): bản trong bộ nhớ đã cũ.
 // 2026-11-08: ask for the new copy right away instead of dropping the old one. Dropping it is why going back to the
 // chat being taught always waited for the server; now the copy is usually fresh again before the owner returns.
 function _quenPhienNeuDoi() {
@@ -2898,7 +2898,7 @@ function notifySessions(reason) {
 function actsHtml(role, ts, canResend) {
   return window.JavisActs ? window.JavisActs.actsHtml(role, ts, canResend) : "";
 }
-// Tin chỉ có ảnh (không kèm lời nhắn) thì chẳng có chữ nào để gửi lại. Ở tin của Javis
+// Tin chỉ có ảnh (không kèm lời nhắn) thì chẳng có chữ nào để gửi lại. Ở tin của Hana
 // thì cái quyết định là CÂU HỎI ngay trên nó, nên soi tin người dùng cuối cùng đã nằm
 // trong khung (chatAppend chèn theo đúng thứ tự nên lúc này nó đã có mặt).
 function lastUserText() {
@@ -2913,11 +2913,11 @@ function lastUserText() {
 // "[SKILL: " là khối do chat-slash.js dựng khi người dùng gõ lệnh "/". Gỡ nó ra thì bong bóng
 // hiện ĐÚNG câu họ đã gõ, thay vì câu máy dựng quanh câu đó - khách báo đúng chuyện này 16/09.
 // Giữ MỘT DÒNG: test_dinh_kem_khong_roi.js bóc đúng dòng này ra để chạy docDinhKem bằng node.
-const _KHOI_NGU_CANH = ["[FILE ĐANG MỞ trong trình sửa của Javis:", "[File đính kèm", "[NGỮ CẢNH GIAO DIỆN:", "[SKILL: ", "[CHẾ ĐỘ KẾ HOẠCH:", "[MỤC TIÊU:", "[GỬI QUA JAVIS GATE:"];
-// 0.440.0: a message an outside AI (ChatGPT, Claude...) posted through Javis Gate starts with
-// "[GỬI QUA JAVIS GATE: <name>. ...]" (server/chat_bridge.py). The block is stripped like the others;
+const _KHOI_NGU_CANH = ["[FILE ĐANG MỞ trong trình sửa của Hana:", "[File đính kèm", "[NGỮ CẢNH GIAO DIỆN:", "[SKILL: ", "[CHẾ ĐỘ KẾ HOẠCH:", "[MỤC TIÊU:", "[GỬI QUA HANA GATE:"];
+// 0.440.0: a message an outside AI (ChatGPT, Claude...) posted through Hana Gate starts with
+// "[GỬI QUA HANA GATE: <name>. ...]" (server/chat_bridge.py). The block is stripped like the others;
 // this reads the name back so the bubble can say who sent it.
-const _KHOI_GATE = _KHOI_NGU_CANH[_KHOI_NGU_CANH.length - 1];   // the Javis Gate block, last in the list
+const _KHOI_GATE = _KHOI_NGU_CANH[_KHOI_NGU_CANH.length - 1];   // the Hana Gate block, last in the list
 function nguonGate(text) {
   const t = String(text == null ? "" : text).replace(/^\s+/, "");
   if (!t.startsWith(_KHOI_GATE + " ")) return "";
@@ -3055,7 +3055,7 @@ function appendUserMessage(text, attachments, ts, via) {
   vaAnhHong(div);
   chatAppend(div); scrollBottom(true);
 }
-// 0.206.0: send more while Javis is working. The message is stored and shown at once; its small status line follows
+// 0.206.0: send more while Hana is working. The message is stored and shown at once; its small status line follows
 // what the server reports: read by the running turn, or waiting to run right after it.
 let _boSungSeq = 0;
 const _boSungEl = {};   // client_id or "s<steer_id>" -> the status line of that message
@@ -3096,7 +3096,7 @@ function trangThaiBoSung(data) {
     (data.ids || []).forEach(id => ghi(_boSungEl["s" + id], data.type === "steer_read" ? "app.steer_read" : "app.steer_turn"));
   }
 }
-// 0.455.0: a message sent while Javis works was read by the running turn (steer_read). The step block and answer
+// 0.455.0: a message sent while Hana works was read by the running turn (steer_read). The step block and answer
 // bubble of that turn were drawn before the message, so the answer to it showed ABOVE it and the owner thought it had
 // not been done (04/11/2026). The server stores that answer after the message, so move both below it, the same order
 // a reload shows. The activity chip stays last. chatAppend on a node already in the chat moves it, nothing is redrawn.
@@ -3128,8 +3128,8 @@ function ringReminder(el, raw) {
   if (!a) return;
   try { const p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* autoplay blocked */ }
 }
-// 0.203.0 (incoming-call.js): "Javis calls you at a set time". Answer = press the mic, and the call's first line asks
-// Javis to read the reminder aloud. Already in a call: nothing rings, the message is in the chat.
+// 0.203.0 (incoming-call.js): "Hana calls you at a set time". Answer = press the mic, and the call's first line asks
+// Hana to read the reminder aloud. Already in a call: nothing rings, the message is in the chat.
 let _goiDenMoDau = "";
 function layMoDauGoiDen() { const s = _goiDenMoDau; _goiDenMoDau = ""; return s; }
 function goiDenTheoLich(raw) {
@@ -3455,13 +3455,13 @@ function flashCopied(btn, label) {
   setTimeout(() => { btn.textContent = label || old; }, 1200);
 }
 // Bấm một nút trong hàng .msg-acts. Tua lại lấy chữ GỐC của tin người dùng (dataset.text)
-// chứ không đọc lại DOM, vì tin dài đang thu gọn và tin Javis đã thành HTML.
+// chứ không đọc lại DOM, vì tin dài đang thu gọn và tin Hana đã thành HTML.
 function runMsgAct(btn) {
   const msgEl = btn.closest(".msg");
   if (!msgEl) return;
   const act = btn.dataset.act;
   if (act === "quote") {
-    // Bôi đen một đoạn TRONG tin này thì trích đúng đoạn đó; không thì trích cả tin. Tin Javis lấy
+    // Bôi đen một đoạn TRONG tin này thì trích đúng đoạn đó; không thì trích cả tin. Tin Hana lấy
     // markdown gốc (dataset.md), không lấy chữ đã vẽ, để đoạn trích còn nguyên đậm, danh sách, link.
     const chon = window.JavisActs.selectedIn(msgEl);
     const b = msgEl.querySelector(".bubble");
@@ -3478,8 +3478,8 @@ function runMsgAct(btn) {
   }
   if (act === "copy") {
     const b = msgEl.querySelector(".bubble");
-    // Tin Javis giữ markdown gốc trong dataset.md: copy bản đó để bài viết dán sang
-    // CMS/website còn nguyên heading, đậm, link, bảng. Metadata ẩn chỉ có ở tin Javis;
+    // Tin Hana giữ markdown gốc trong dataset.md: copy bản đó để bài viết dán sang
+    // CMS/website còn nguyên heading, đậm, link, bảng. Metadata ẩn chỉ có ở tin Hana;
     // chữ người dùng phải giữ nguyên, kể cả khi họ thật sự gõ cú pháp HTML comment.
     if (b) {
       const value = msgEl.classList.contains("msg-javis")
@@ -3493,7 +3493,7 @@ function runMsgAct(btn) {
   if (act === "speak") { docThanhTieng(msgEl, btn); return; }
   // Chi tin NGUOI DUNG mang nut tua lai, nen chu goc luon nam ngay tren chinh no.
   // Truoc day con mot nhanh nguoc len tim tin nguoi dung gan nhat - do la duong cua nut "tra
-  // loi lai cau hoi phia tren" o tin Javis, da bo o 0.52.13.
+  // loi lai cau hoi phia tren" o tin Hana, da bo o 0.52.13.
   const text = msgEl.dataset.text || "";
   if (!text) return;
   if (act === "rewind") tuaLai(msgEl, text);
@@ -3570,7 +3570,7 @@ function datVaoONhap(text) {
 // 0.349.0: Rewind (owner, 27/10/2026). Delete this question and everything after it on the server (the engines'
 // threads too), redraw the chat from what is left, and put the question back in the composer: the conversation goes
 // on from there. It replaces "Send again" and "Edit": sending the restored question unchanged is the old resend.
-// Deleting cannot be undone, so it asks first, and it waits while Javis is answering (Stop first).
+// Deleting cannot be undone, so it asks first, and it waits while Hana is answering (Stop first).
 async function tuaLai(msgEl, text) {
   if (isProcessing) { alert(window.t("cact.rewind_busy")); return; }
   const sid = savedSessionId;
@@ -3737,7 +3737,7 @@ function ensureGraph() {
 // Safety net: console.js never reported the first page (a script error there) and the home screen is in view.
 function ensureGraphIfHome() { if (!_graphBuilding && _oManChinh()) ensureGraph(); }
 
-// Click node trong graph → Javis mở & thao tác note đó trong vault
+// Click node trong graph → Hana mở & thao tác note đó trong vault
 window.onGraphNodeClick = (node) => {
   if (!node || !node.path) return;
   const brainRel = (node.path || "").split("/").slice(1).join("/") || node.path;   // bỏ đoạn gốc → path tương đối brain
@@ -3839,12 +3839,12 @@ async function reloadGraph() {
   } catch (e) { _graphStatsCuoi = null; graphStats.textContent = window.t("models.err") + " " + e.message; }
 }
 // ---- Việc CHỈ THẤY ĐƯỢC ở màn chính: hoãn khi đang đứng ở trang quản lý ----
-// Đổi brain là đổi cả cockpit: đồ thị, số ký ức, số cộng sự, cờ cấu trúc vault. Nhưng bốn thứ
-// đó chỉ NHÌN THẤY ĐƯỢC ở màn chính. Chạy chúng trong lúc người dùng đang ở trang Cộng sự là
+// Đổi brain là đổi cả cockpit: đồ thị, số ký ức, số trợ lý, cờ cấu trúc vault. Nhưng bốn thứ
+// đó chỉ NHÌN THẤY ĐƯỢC ở màn chính. Chạy chúng trong lúc người dùng đang ở trang Trợ lý là
 // thiệt đôi đường: một lượt /graph nặng cộng /agents /skills /workflows lặp lại tranh chỗ với
 // chính trang đang mở (trình duyệt chỉ mở được 6 kết nối một lúc), rồi thư viện đồ thị quay
 // warmupTicks ĐỒNG BỘ trên toàn bộ node - màn hình đứng hình vài giây, trắng trơn. Chủ dự án
-// báo 22/09: đổi bộ não ở trang Cộng sự thì "bị đen màn hình luôn, nó bị trắng tinh".
+// báo 22/09: đổi bộ não ở trang Trợ lý thì "bị đen màn hình luôn, nó bị trắng tinh".
 // Hoãn lại; quay về màn chính mới chạy, và chỉ chạy một lần cho lần đổi gần nhất.
 let _cockpitCho = false;
 function _oManChinh() {
@@ -3874,7 +3874,7 @@ window.JavisCockpit = { veManChinh() { ensureGraph(); if (_cockpitCho) capNhatMa
                         // The page the app opened on (console.js boot). Only the home screen shows the graph.
                         firstPage(id) { if (id === "home") ensureGraph(); } };
 
-// Trang đang mở có MƯỢN khung chat và tự mở phiên của nó không (Cộng sự: phiên agent:<slug>
+// Trang đang mở có MƯỢN khung chat và tự mở phiên của nó không (Trợ lý: phiên agent:<slug>
 // hay workflow:<slug>; Coding: phiên của repo). Phiên đó KHÔNG phải cuộc chính của brain.
 function _trangGiuKhungChat() {
   try { return !!(window.JavisNav && window.JavisNav.giuKhungChat && window.JavisNav.giuKhungChat()); }
@@ -3890,7 +3890,7 @@ graphSource.addEventListener("change", () => {
   localStorage.setItem("javis.graphSource", graphSource.value);
   const nb = currentBrainPath();
   if (nb !== _lastBrain) {
-    // Trang Cộng sự (và Coding) tự dựng lại theo brain mới rồi tự mở phiên của nó. Nhớ phiên
+    // Trang Trợ lý (và Coding) tự dựng lại theo brain mới rồi tự mở phiên của nó. Nhớ phiên
     // của nó vào _viewByBrain là lần sau quay lại brain này, trang Trò chuyện mở thẳng vào
     // hội thoại của một trợ lý; còn khôi phục cuộc chính vào đây là ĐÈ lên đúng phiên trang
     // kia vừa mở - chủ dự án 22/09: "màn ở giữa khung chat hiển thị dữ liệu của hội thoại cũ".
@@ -4184,7 +4184,7 @@ document.getElementById("fmUse").addEventListener("click", () => {
   folderModal.classList.remove("open");
   // BÁO ĐỔI BRAIN như mọi đường khác, thay vì chỉ vẽ lại đồ thị. Gán thẳng `.value` không sinh
   // sự kiện `change`, nên bản cũ đổi não mà khung chat vẫn giữ hội thoại của não trước, trang
-  // Cộng sự vẫn liệt kê trợ lý của não trước và cây thư mục vẫn là cây cũ - mọi thứ ăn theo
+  // Trợ lý vẫn liệt kê trợ lý của não trước và cây thư mục vẫn là cây cũ - mọi thứ ăn theo
   // brain đều nghe ô này.
   graphSource.dispatchEvent(new Event("change"));
 });
@@ -4205,7 +4205,7 @@ function pumpAudioLevel() {
   if (javisGraph && (_lvl > 0 || (javisGraph.level || 0) > 0.001)) { javisGraph.setLevel(_lvl); live = true; }
   if (_theoLoi) live = true;
   if (_theoLoi && (_stopBtnTick % 3) === 0) nhipTheoLoi();   // V3: chữ theo lời ~20 lần/giây
-  // Cập nhật hiển thị nút stop ~6 lần/giây (theo dõi cả lúc Javis đang đọc)
+  // Cập nhật hiển thị nút stop ~6 lần/giây (theo dõi cả lúc Hana đang đọc)
   if (!live || (_stopBtnTick % 10) === 0) {
     updateStopBtn();
     // (Voice V1) orb do đạo diễn vẽ từ sự kiện thật: voice.js báo onSpeakEnd khi hết hàng đợi.
@@ -4312,7 +4312,7 @@ function initStarfield() {
   // While parked the timer only looks again; it asks for a frame once there is something to draw.
   const wake = () => { if (isParked()) setTimeout(wake, STAR_PARKED_MS); else requestAnimationFrame(draw); };
   function draw(now) {
-    // 0.415.0: một trang quản lý (Cộng sự, Cài đặt...) đang che màn chính thì nền sao không ai nhìn thấy; vẽ tiếp chỉ đốt
+    // 0.415.0: một trang quản lý (Trợ lý, Cài đặt...) đang che màn chính thì nền sao không ai nhìn thấy; vẽ tiếp chỉ đốt
     // CPU, và đo kích thước ở dưới còn ép trình duyệt tính lại bố cục mỗi lần. Khung cuối vẫn nằm trên canvas khi quay về.
     const parked = isParked();
     // Nền 2D từng tự dựng gradient + grid ở 60 FPS dù não đứng yên. 15 FPS lúc nghỉ vẫn
@@ -4741,7 +4741,7 @@ async function uploadFile(file, att) {
 }
 function _mb(b) { return (b / 1048576).toFixed(1).replace(/\.0$/, ""); }
 async function _taiLen(file, att) {
-  // Chỉ STAGE để Javis đọc - KHÔNG tự convert/lưu. Lưu Sources chỉ khi user yêu cầu.
+  // Chỉ STAGE để Hana đọc - KHÔNG tự convert/lưu. Lưu Sources chỉ khi user yêu cầu.
   let ve = 0;
   const onTien = (daGui, tong) => {
     if (daGui < 0) att.statusText = window.t("app.att_saving");
@@ -4927,7 +4927,7 @@ function sendTypingHint() {
 // Enter sends on a computer; an IME composition and a touch screen (Enter = new line) never send. The rules live in
 // chat-acts.js (JavisActs.enterSends) so the Team chat follows the same ones.
 const chatInputComposing = window.JavisActs.trackComposition(chatInput);
-// 2026-11-07: the likely next message shows grey in the empty box once Javis answers; Tab (or the ">" after it)
+// 2026-11-07: the likely next message shows grey in the empty box once Hana answers; Tab (or the ">" after it)
 // fills it in. 2026-11-13: it stays while the owner types along it, Right Arrow takes one word, and a draft
 // that goes another way is finished after a short pause. Shared with the Team chat (chat-suggest.js).
 const chatSuggest = window.JavisSuggest ? window.JavisSuggest.attach({
@@ -4998,7 +4998,7 @@ function alertMic(err) {
   if (err === "not-allowed") {
     // Trang không chạy ở ngữ cảnh bảo mật thì trình duyệt chặn thẳng, và KHÔNG hề hỏi quyền.
     // Bảo họ "cấp quyền" lúc này là chỉ họ đi tìm một cái nút không tồn tại. Hay gặp khi mở
-    // Javis qua địa chỉ LAN hoặc tên miền chưa có HTTPS.
+    // Hana qua địa chỉ LAN hoặc tên miền chưa có HTTPS.
     if (!window.isSecureContext) {
       alert(window.t("app.mic_insecure") + "\n" + "\n"
         + window.t("app.mic_insecure_fix"));
@@ -5038,7 +5038,7 @@ voiceBtn.addEventListener("click", () => {
   }
   voice.handsFree = handsFree && voiceMode !== "live";   // bật ngay, không đợi vòng 500 ms
   // Loa đi theo mic (chủ repo yêu cầu 02/09): bật nghe là muốn NÓI CHUYỆN bằng giọng, nên
-  // Javis phải đáp bằng giọng; tắt nghe là quay về gõ chữ, Javis im. Điện thoại từng không
+  // Hana phải đáp bằng giọng; tắt nghe là quay về gõ chữ, Hana im. Điện thoại từng không
   // có chỗ nào bật loa cả, nên gộp vào mic là một nút lo cả hai chiều.
   try { if (window.JavisTts) window.JavisTts.set(handsFree); } catch (e) {}
   // Voice V2 bậc Live: nút mic mở phiên nghe nói thẳng thay cho Web Speech + TTS.
@@ -5061,7 +5061,7 @@ voiceBtn.addEventListener("click", () => {
 
 // ---- Micro: máy tự lo, không còn ô cài đặt (0.65.19, docs/dev/2026-10-voice-call-spec.md mục 5) ----
 // Im lặng bao lâu thì gửi: mặc định 1,2 giây; máy nào đã chọn mức khác ở bản cũ thì giữ mức đó
-// (giá trị cũ vẫn dùng tiếp). Ngắt lời Javis bằng giọng: LUÔN bật, vì gọi điện mà không chen
+// (giá trị cũ vẫn dùng tiếp). Ngắt lời Hana bằng giọng: LUÔN bật, vì gọi điện mà không chen
 // ngang được là cuộc gọi một chiều; khoá cũ javis.bargeIn = "0" không còn ô nào để bật lại nên
 // không đọc nữa.
 (function () {
@@ -5081,7 +5081,7 @@ setInterval(() => {
   // `micHong()` là chốt thứ hai (chốt thứ nhất là tatRanhTay() trong onError). Giữ cả hai vì
   // vòng này chạy hai lần mỗi giây: sót một nhịp là một hộp thoại nữa đập vào mặt người dùng.
   //
-  // KHÔNG còn đòi `!isProcessing`: trong lúc Javis đang nghĩ, người ta vẫn phải nói chen vào
+  // KHÔNG còn đòi `!isProcessing`: trong lúc Hana đang nghĩ, người ta vẫn phải nói chen vào
   // hay nói thêm ngữ cảnh được, y như nói chuyện với người thật. Chốt cũ đóng mic suốt thời
   // gian xử lý (có khi vài chục giây) nên nói vào chỗ trống, không ai nghe (chủ dự án báo
   // 15/09). Tin nói lúc ấy đi qua sendMessage: nó dừng lượt cũ rồi gửi lại câu mới, và tin
@@ -5104,7 +5104,7 @@ document.getElementById("voiceFocusResume").addEventListener("click", () => {
 document.addEventListener("keydown", (e) => {
   if (e.code === "Escape") {
     // Esc chỉ thoát chế độ rảnh tay + tắt mic + đóng popup node nếu đang mở. KHÔNG còn dừng câu
-    // trả lời hay ngắt Javis đang nói (đã bỏ theo yêu cầu - đã có nút bật/tắt tiếng và nút Dừng).
+    // trả lời hay ngắt Hana đang nói (đã bỏ theo yêu cầu - đã có nút bật/tắt tiếng và nút Dừng).
     tatRanhTay();
     try { if (window.JavisTts) window.JavisTts.set(false); } catch (e2) {}   // Esc = thoát nói chuyện bằng giọng
     if (typeof closeNodePopup === "function") closeNodePopup();
@@ -5193,7 +5193,7 @@ const ENGINE_LABEL = {
   // Hai engine CLI gói thuê bao. Nhãn phải TÁCH khỏi nhà cung cấp API cùng tên: khác đường
   // và khác hoá đơn (gói đã trả, so với API key trả theo lượt gọi).
   "grok-cli": "Grok Build", "antigravity-cli": "Antigravity",
-  // A gateway the owner points Javis at: the label says which wire format, not who serves it.
+  // A gateway the owner points Hana at: the label says which wire format, not who serves it.
   "openai-compat": "OpenAI Compatible", "anthropic-compat": "Anthropic Compatible",
 };
 // Một dòng nhỏ dưới câu trả lời: lượt này chạy BẰNG GÌ, ở chế độ nào, và tốn bao nhiêu
@@ -5268,7 +5268,7 @@ async function refreshTgStatus() {
 
 
 // ============================================
-// Mức dùng (token Javis tự đo, đa nhà cung cấp) - panel sidebar
+// Mức dùng (token Hana tự đo, đa nhà cung cấp) - panel sidebar
 // ============================================
 const _PROV_LABEL = { cli: "Claude Code", codex: "ChatGPT", openrouter: "OpenRouter", openai: "OpenAI", "anthropic-api": "Anthropic", gemini: "Gemini", groq: "Groq", deepseek: "DeepSeek" };
 function _fmtTok(n) {
@@ -5622,7 +5622,7 @@ if (document.getElementById("settingsBtn")) {
 
   document.getElementById("saveGeneral").addEventListener("click", (e) => {
     _saveSetting("general", { workspace_name: document.getElementById("setWsName").value.trim() }, e.target)
-      .then(() => { const wn = document.getElementById("workspaceName"); if (wn) wn.textContent = document.getElementById("setWsName").value.trim() || "Javis OS"; });
+      .then(() => { const wn = document.getElementById("workspaceName"); if (wn) wn.textContent = document.getElementById("setWsName").value.trim() || "Hana"; });
   });
   document.getElementById("saveModel").addEventListener("click", (e) => {
     const sel = document.getElementById("setOrModelSel");
@@ -5847,7 +5847,7 @@ if (document.getElementById("wzFinish")) {
   sel.addEventListener("change", showNow);
   // 2026-11-12: the list is built when the wizard opens, not on every start of the app. Building it asks the browser
   // for the clock of some 420 timezones (measured: about 100 ms on a desktop, several times that on a phone), and it
-  // ran at each start and again when the dictionary arrived, for a wizard an installed Javis never shows again.
+  // ran at each start and again when the dictionary arrived, for a wizard an installed Hana never shows again.
   const wz = document.getElementById("setupWizard");
   const shown = () => !!(wz && wz.classList.contains("open"));
   let filled = false;

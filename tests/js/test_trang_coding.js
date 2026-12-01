@@ -270,7 +270,7 @@ check("bộ nghe đóng menu được GỠ chứ không đọng lại",
 // ---- 7b. Mở file: bấm trong cây thư mục hay bấm chip "file đang mở" ----
 // Lỗi 0.63.4 chủ dự án báo: bấm một file thì LẶNG LẼ không có gì mở ra. Nguyên nhân là
 // _borrowNoteEditor của console.js dò khung bằng một DANH SÁCH ID VIẾT CỨNG, mà tên khung của
-// trang Coding không có trong đó. Đúng lỗi trang Cộng sự đã dính ở 0.59.2, nên lần này canh
+// trang Coding không có trong đó. Đúng lỗi trang Trợ lý đã dính ở 0.59.2, nên lần này canh
 // cả LUẬT (khung tự khai bằng thuộc tính) chứ không chỉ canh thêm một cái tên.
 check("khung trình sửa của trang Coding tự khai data-ne-host", /id="cdEdit" data-ne-host/.test(CD));
 check("console.js dò khung bằng thuộc tính, KHÔNG dò bằng danh sách id viết cứng",

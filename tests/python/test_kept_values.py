@@ -144,7 +144,7 @@ def test_drop_makes_the_next_call_read_and_discards_a_read_that_started_before(m
     v.get()
     disk.gate = gates()
     on_loop(aged(v).get)                   # a helper read is now stuck on the old files
-    v.drop()                               # the files change through Javis
+    v.drop()                               # the files change through Hana
     disk.gate.set()
     assert until(lambda: not v._busy)      # the stuck read comes back: it must not be kept
     assert v.age() is None
@@ -279,7 +279,7 @@ def test_settings_do_not_hold_the_loop_and_a_save_shows_at_once(tmp_path, monkey
     config.write_settings(cfg)
     assert on_loop(config.read_settings)[0]["workspace_name"] == "one"
     cfg["workspace_name"] = "two"
-    config.write_settings(cfg)             # a change made through Javis: no waiting for RECHECK_S
+    config.write_settings(cfg)             # a change made through Hana: no waiting for RECHECK_S
     assert on_loop(config.read_settings)[0]["workspace_name"] == "two"
     stalled(config, "_settings_sig_now")
     assert not_held(config.read_settings, config._SETTINGS_SIG)["workspace_name"] == "two"
@@ -363,7 +363,7 @@ def test_main_wiring():
     assert "_DEFAULT_BRAIN_DIR = kept.Value(" in src and "return _DEFAULT_BRAIN_DIR.get()" in src
     assert "return brain if _BRAIN_IS_DIR.get(brain) else str(_default_brain_dir())" in src
     assert "return kept.resolved(root)" in src
-    # a brain created, deleted or made the default through Javis is seen at once
+    # a brain created, deleted or made the default through Hana is seen at once
     assert src.count("_brain_paths_changed()") >= 4
     # the public share routes run on a worker thread: plain `def`, never `async def`
     for name in ("share_xem", "share_raw", "share_asset", "share_sibling", "share_xem_html", "connect_catalog"):

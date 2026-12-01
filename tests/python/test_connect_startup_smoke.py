@@ -1,4 +1,4 @@
-"""After a restart or an update, Javis pings every connection once and tells the owner what is broken.
+"""After a restart or an update, Hana pings every connection once and tells the owner what is broken.
 
     python tests/run.py connect_startup_smoke      (no network; spawns small Python servers)
 

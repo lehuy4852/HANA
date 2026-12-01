@@ -1,4 +1,4 @@
-"""The Playwright connection must run on the browser Javis downloaded, whatever its revision.
+"""The Playwright connection must run on the browser Hana downloaded, whatever its revision.
 
     python tests/run.py playwright_executable_path
 
@@ -8,20 +8,20 @@ Real failure, reported 16/11/2026 from a team chat: every Playwright tool call d
     /data/state/browsers/chromium-1254/chrome-linux64/chrome
 
 The connector runs `npx -y @playwright/mcp@latest` (0.0.85 that day, built on playwright-core
-1.66.0-alpha, which wants the FULL build `chromium-1254`). Javis's own download button runs
+1.66.0-alpha, which wants the FULL build `chromium-1254`). Hana's own download button runs
 `npx -y playwright@latest install --only-shell chromium` (1.65.1 that day), which fetches the
 headless shell `chromium_headless_shell-1255` and garbage-collects every build no registered
 Playwright version still references, `chromium-1254` included. Two packages released on their own
 schedule, two different revisions, and the MCP never falls back to a headless shell by itself.
 
-Fix: Javis tells the MCP exactly which file to run (PLAYWRIGHT_MCP_EXECUTABLE_PATH) when it drives
-Chromium and Javis has downloaded one. Proven by hand on that machine: with the variable the same
+Fix: Hana tells the MCP exactly which file to run (PLAYWRIGHT_MCP_EXECUTABLE_PATH) when it drives
+Chromium and Hana has downloaded one. Proven by hand on that machine: with the variable the same
 MCP 0.0.85 navigates and screenshots on `chromium_headless_shell-1255`.
 
 What this file holds:
-  1. A Playwright connection on a machine with only Javis's headless shell gets that file.
+  1. A Playwright connection on a machine with only Hana's headless shell gets that file.
   2. A full build wins over the headless shell when both are there.
-  3. Javis never overrides a browser the user chose: another browser, their own executable path,
+  3. Hana never overrides a browser the user chose: another browser, their own executable path,
      a CDP endpoint, a browser flag in the args, a config file.
   4. A headless shell is not handed over when the user asked to SEE the window (it cannot show one).
   5. No download, no variable; a connection that is not Playwright gets nothing.
@@ -74,7 +74,7 @@ def env_of(args=None, env=None, command="npx"):
         mcp_store.delete_connection(cid)
 
 
-# ---- 1. only the headless shell Javis downloaded ----
+# ---- 1. only the headless shell Hana downloaded ----
 shell, = builds(SHELL)
 e = env_of()
 check("headless shell only: the connection gets the executable path", e.get(KEY) == shell, str(e.get(KEY)))

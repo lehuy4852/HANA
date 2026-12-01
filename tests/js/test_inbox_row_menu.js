@@ -85,12 +85,12 @@ check("no conversation: still a sane menu", acts(null).length === 6);
 
 // 0.447.0: View profile, Block, Delete, by what the platform allows (owner: "xoá, block, view profile").
 const tail = (c) => acts({ ...base, ...c }).slice(4);
-check("Messenger chat: profile, block, delete (in Javis only)",
+check("Messenger chat: profile, block, delete (in Hana only)",
   JSON.stringify(tail({ channel: "messenger", external_chat_id: "123" })) === JSON.stringify(["profile", "block", "delete"]) &&
   F.rowMenuItems({ ...base, channel: "messenger", external_chat_id: "123" }).find((x) => x.act === "delete").sub === "ht.rm_delete_sub_local");
 check("a blocked Messenger chat offers Unblock instead of Block",
   JSON.stringify(tail({ channel: "messenger", external_chat_id: "123", metadata: { blocked: true } })) === JSON.stringify(["profile", "unblock", "delete"]));
-check("Instagram chat: profile, block in Javis only (no API), delete",
+check("Instagram chat: profile, block in Hana only (no API), delete",
   JSON.stringify(tail({ channel: "messenger", external_chat_id: "ig:9" })) === JSON.stringify(["profile", "block", "delete"]) &&
   F.rowMenuItems({ ...base, channel: "messenger", external_chat_id: "ig:9" }).find((x) => x.act === "block").sub === "ht.rm_block_sub_local");
 // 2026-11-20, owner: "chặn thì ở các kênh luôn chứ ko chỉ ở zalo".
@@ -99,7 +99,7 @@ check("Block on every channel; the second line says where it blocks",
   F.rowMenuItems({ ...base, channel: "messenger", external_chat_id: "123" }).find((x) => x.act === "block").sub === "ht.rm_block_sub_fb" &&
   F.rowMenuItems({ ...base, channel: "zalo_personal", external_chat_id: "55" }).find((x) => x.act === "block").sub === "ht.rm_block_sub_zalo" &&
   F.rowMenuItems({ ...base, channel: "telegram", external_chat_id: "7" }).find((x) => x.act === "block").sub === "ht.rm_block_sub_local");
-check("comment threads: block in Javis, delete which deletes the comment online",
+check("comment threads: block in Hana, delete which deletes the comment online",
   ["cmt:1", "igc:1"].every((id) => JSON.stringify(tail({ channel: "messenger", external_chat_id: id })) === JSON.stringify(["block", "delete"]) &&
     F.rowMenuItems({ ...base, channel: "messenger", external_chat_id: id }).find((x) => x.act === "delete").sub === "ht.rm_delete_sub_cmt"));
 check("Zalo personal: profile, block, delete (on Zalo too); a group: block, leave, delete",
@@ -193,14 +193,14 @@ check("a Block / Unblock / Leave reaches the open chat, which redraws its header
   (CV.match(/syncOpen\(id, c\);/g) || []).length === 2 && /function syncOpen\(id, c\)/.test(CV) &&
   /!!\(c\.metadata && c\.metadata\.blocked\), !!\(c\.metadata && c\.metadata\.left\)/.test(CV));
 
-// Owner, 2026-11-21: leaving a group deletes its chat from Javis too; and "ấn vào xoá thì nó không xoá khỏi màn hình".
+// Owner, 2026-11-21: leaving a group deletes its chat from Hana too; and "ấn vào xoá thì nó không xoá khỏi màn hình".
 const DC = CV.slice(CV.indexOf("  function dropConv(id) {"), CV.indexOf("  async function menuToggleTag("));
 check("Delete and Leave both drop the chat: list, open chat, cache, and a list answer already on its way",
   /_gone\[id\] = true;/.test(DC) && /_items = _items\.filter\(function \(it\) \{ return it\.id !== id; \}\);/.test(DC) &&
   /if \(_chon === id\) dongThread\(\);/.test(DC) && /boCache\(id\);/.test(DC) && (DC.match(/dropConv\(id\);/g) || []).length === 2 &&
   /\(d\.items \|\| \[\]\)\.filter\(function \(it\) \{ return !_gone\[it\.id\]; \}\)/.test(CV));
-check("Leave says before it happens that the chat is deleted from Javis; both end with a toast, not a second dialog",
-  /Javis/.test(VI["ht.leave_q"]) && /xoá/.test(VI["ht.leave_q"]) && /delete/.test(EN["ht.leave_q"]) &&
+check("Leave says before it happens that the chat is deleted from Hana; both end with a toast, not a second dialog",
+  /Hana/.test(VI["ht.leave_q"]) && /xoá/.test(VI["ht.leave_q"]) && /delete/.test(EN["ht.leave_q"]) &&
   /toast\(window\.t\("ht\.left", \{ ten: ten \}\)\)/.test(DC) && /toast\(window\.t\("ht\.deleted", \{ ten: ten \}\)\)/.test(DC) &&
   !!VI["ht.deleted"] && !!EN["ht.deleted"] && !/alert\(window\.t\("ht\.left"/.test(CV));
 

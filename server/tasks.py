@@ -1,4 +1,4 @@
-"""Autonomous task queue and dispatcher for Javis OS.
+"""Autonomous task queue and dispatcher for Hana.
 
 This module treats Kanban as an agent runtime, not a manual Trello board:
 
@@ -9,7 +9,7 @@ This module treats Kanban as an agent runtime, not a manual Trello board:
 * New goals pass through a lightweight AI specification stage before execution.
 * Claude, Codex and API/OpenRouter workers share the auxiliary-engine adapter.
 
-The legacy ``Javis/kanban.json`` file is imported once and then maintained as a
+The legacy ``Hana/kanban.json`` file is imported once and then maintained as a
 readable snapshot so older installations and brain backups keep working.
 """
 from __future__ import annotations
@@ -201,11 +201,11 @@ def sandbox_block_reason() -> str:
     return localefmt.chu(
         "Codex (ChatGPT) không ghi được file vì rào sandbox của chính Codex đang chỉ cho đọc, dù việc này chạy ở mức "
         "được ghi. Đây là lỗi môi trường, trả lời câu hỏi không sửa được. Trên Windows, xem mục [windows] sandbox "
-        "trong config.toml của Codex (để trống thì Javis tự đặt \"unelevated\"), hoặc chuyển việc nền sang bộ não "
+        "trong config.toml của Codex (để trống thì Hana tự đặt \"unelevated\"), hoặc chuyển việc nền sang bộ não "
         "khác, rồi chạy lại việc.",
         "Codex (ChatGPT) could not write files because its own sandbox only allowed reading, although this job runs "
         "at a level that may write. This is an environment problem that no answer can fix. On Windows, check "
-        "[windows] sandbox in Codex's config.toml (left empty, Javis sets \"unelevated\"), or move background work "
+        "[windows] sandbox in Codex's config.toml (left empty, Hana sets \"unelevated\"), or move background work "
         "to another brain, then run the job again.")
 # Gom thông báo việc KẸT: chờ ngần này giây kể từ việc kẹt đầu tiên rồi mới bắn MỘT tin cho
 # cả chùm. Điều phối lấy việc ra chạy theo lô nên việc kẹt hay kẹt thành chùm trong cùng một
@@ -276,7 +276,7 @@ class TasksDeps:
     # 0.411.0: (root) -> [{slug, name, role, key}] the brain's assistants, so the specifier can hand a job to the one
     # whose speciality it matches. None or [] = no routing, the job runs as a plain Kanban job.
     agent_roster: Optional[Callable[[str], list]] = None
-    # 0.199.0: (source, ref, brain=, title=, error=, request=) -> report a broken job to Javis Core (incident_desk.py).
+    # 0.199.0: (source, ref, brain=, title=, error=, request=) -> report a broken job to Hana Core (incident_desk.py).
     incident_hook: Optional[Callable] = None
     # Owner, 17/11/2026 ("tôi duyệt rồi mà cứ báo duyệt lại hoài"): (brain, slug, task_id, node, code, tools=, mode=,
     # source=) -> events. Runs a workflow on from the approval step it stopped at. None = the old path: every answer
@@ -321,7 +321,7 @@ class TasksFeature:
         return str(Path(self.deps.brain_root(brain)).resolve())
 
     def _legacy_path(self, root: str) -> Path:
-        return Path(root) / "Javis" / "kanban.json"
+        return Path(root) / "Hana" / "kanban.json"
 
     def _ensure(self, brain: str) -> str:
         root = self._root(brain)
@@ -948,7 +948,7 @@ class TasksFeature:
         if not roster:
             return 'agent: always leave empty ("").'
         dong = ["Assistants in this brain. Pick ONE slug when the job CLEARLY matches that assistant's specialty, "
-                'otherwise leave it empty ("") and Javis does it itself:']
+                'otherwise leave it empty ("") and Hana does it itself:']
         for a in roster:
             vai = str(a.get("role") or "").strip().replace("\n", " ")[:120]
             dong.append(f"- {a['slug']}: {str(a.get('name') or a['slug'])[:60]}" + (f" ({vai})" if vai else ""))
@@ -979,7 +979,7 @@ class TasksFeature:
         roster = self._roster(task)
         roster_block = self._roster_block(roster)
         prompt = f"""
-You are the specifier of the Javis AI queue. Turn the goal below into a job that can run headless.
+You are the specifier of the Hana AI queue. Turn the goal below into a job that can run headless.
 Do not run the job, do not ask the user, do not add goals beyond its scope.
 
 Title: {task.get('title', '')}
@@ -1336,7 +1336,7 @@ plainly that acting on its own is allowed; otherwise auto, so the kernel stops i
         left = ("\nLEFT FOR THE OWNER (not yours: do not attempt, it is not checked; prepare what they need):\n"
                 + "\n".join("- " + x for x in handoff) + "\n") if handoff else ""
         prompt = f"""
-You are an autonomous Javis worker. Complete exactly the job you were given, in the pinned brain.
+You are an autonomous Hana worker. Complete exactly the job you were given, in the pinned brain.
 Check your result yourself before you finish. Do not widen the scope and do not ask in chat: this
 worker is headless.
 
@@ -1659,7 +1659,7 @@ Return ONLY one line of JSON, no markdown:
 
         Gom theo TỪNG người nhận: hai việc của hai kênh khác nhau không được trộn vào một tin.
         """
-        # One bucket per recipient AND source brain (0.186.0): an empty chat id means "this brain's Javis Core", and
+        # One bucket per recipient AND source brain (0.186.0): an empty chat id means "this brain's Hana Core", and
         # two brains' blocked jobs must not merge into one message.
         chat_id = str(task.get("chat_id") or "") + _BUCKET_SEP + str(task.get("brain_root") or "")
         try:
@@ -1688,7 +1688,7 @@ Return ONLY one line of JSON, no markdown:
         """Bắn rổ đã gom, tách làm hai loại tin (0.411.0, chủ repo 30/10/2026).
 
         Trước đây mọi việc kẹt đều thành "⚠ ... bị chặn, cần bạn xem", và người dùng không rành kỹ thuật thì lo mà
-        không biết làm gì: phần lớn việc kẹt là lỗi kỹ thuật họ không sửa được, cũng không cần sửa (Javis Core nhận
+        không biết làm gì: phần lớn việc kẹt là lỗi kỹ thuật họ không sửa được, cũng không cần sửa (Hana Core nhận
         sự cố qua incident_hook, tự thử lại khi an toàn, và tự nhắn khi thật sự cần người). Nên:
           - xin quyền (`capability`): việc CHỈ chủ quyết được. Vẫn kêu, nói rõ đồng ý thì bấm gì, không thì thôi.
           - mọi thứ khác: báo LẶNG vào hòm thư, nói thẳng là không cần làm gì, chi tiết kỹ thuật để cuối.
@@ -1736,9 +1736,9 @@ Return ONLY one line of JSON, no markdown:
             return parts
         if len(items) == 1:
             parts = [localefmt.chu(
-                f"Việc '{items[0]['title']}' tạm dừng vì một trục trặc kỹ thuật. Bạn không cần làm gì: Javis đã ghi lại, "
+                f"Việc '{items[0]['title']}' tạm dừng vì một trục trặc kỹ thuật. Bạn không cần làm gì: Hana đã ghi lại, "
                 "sẽ tự thử lại khi được, và chỉ nhắn bạn nếu thật sự cần bạn.",
-                f"Job '{items[0]['title']}' paused on a technical hitch. You do not need to do anything: Javis logged "
+                f"Job '{items[0]['title']}' paused on a technical hitch. You do not need to do anything: Hana logged "
                 "it, will retry when it can, and only messages you if it really needs you.")]
             cho = items[0].get("waiting") or []
             if cho:
@@ -1752,8 +1752,8 @@ Return ONLY one line of JSON, no markdown:
                 parts.append(localefmt.chu("Chi tiết kỹ thuật: ", "Technical detail: ") + items[0]["reason"][:240])
         else:
             parts = [localefmt.chu(
-                f"{len(items)} việc tạm dừng vì trục trặc kỹ thuật. Bạn không cần làm gì, Javis đang lo:",
-                f"{len(items)} jobs paused on technical hitches. You do not need to do anything, Javis is on it:")]
+                f"{len(items)} việc tạm dừng vì trục trặc kỹ thuật. Bạn không cần làm gì, Hana đang lo:",
+                f"{len(items)} jobs paused on technical hitches. You do not need to do anything, Hana is on it:")]
             parts += [f"- {it['title']}" for it in items[:BAO_GOM_LIET_KE]]
             if len(items) > BAO_GOM_LIET_KE:
                 con = len(items) - BAO_GOM_LIET_KE
@@ -1774,7 +1774,7 @@ Return ONLY one line of JSON, no markdown:
     async def _hoc_tu_viec(self, root: str, task: dict) -> None:
         """Đẩy MỘT việc nền vừa kết thúc sang hàng đợi tự học.
 
-        Trước đây tự học chỉ nghe luồng chat (`_persist_turn`), nên mọi thứ Javis tự làm trong
+        Trước đây tự học chỉ nghe luồng chat (`_persist_turn`), nên mọi thứ Hana tự làm trong
         nền trôi qua không để lại gì - kể cả việc BỊ CHẶN, thứ đáng học nhất vì nó chỉ đúng chỗ
         hệ thống còn thiếu. Ở đây chỉ XẾP HÀNG; mẻ học thật vẫn chạy trong `learn.tick` với đủ
         debounce, rate-limit, fork read-only và vòng verify như luồng chat.
@@ -1810,12 +1810,12 @@ Return ONLY one line of JSON, no markdown:
         if len(treo) > 5:
             dong += localefmt.chu(f"\n- ...và {len(treo) - 5} thao tác nữa", f"\n- ...and {len(treo) - 5} more")
         return localefmt.chu(
-            f"Lần chạy trước có {len(treo)} thao tác ra ngoài mà Javis không chắc đã tới nơi (máy chủ dừng hoặc mất "
-            f"kết nối đúng lúc đang gọi):\n{dong}\nBạn kiểm tra giúp rồi trả lời \"đã gửi\" (Javis bỏ qua, không làm "
-            "lại) hoặc \"chưa gửi\" (Javis làm lại).",
-            f"The previous run made {len(treo)} outside action(s) that Javis cannot confirm went through (the server "
-            f"stopped or the connection dropped mid-call):\n{dong}\nPlease check, then answer \"sent\" (Javis skips "
-            "them) or \"not sent\" (Javis does them again).")
+            f"Lần chạy trước có {len(treo)} thao tác ra ngoài mà Hana không chắc đã tới nơi (máy chủ dừng hoặc mất "
+            f"kết nối đúng lúc đang gọi):\n{dong}\nBạn kiểm tra giúp rồi trả lời \"đã gửi\" (Hana bỏ qua, không làm "
+            "lại) hoặc \"chưa gửi\" (Hana làm lại).",
+            f"The previous run made {len(treo)} outside action(s) that Hana cannot confirm went through (the server "
+            f"stopped or the connection dropped mid-call):\n{dong}\nPlease check, then answer \"sent\" (Hana skips "
+            "them) or \"not sent\" (Hana does them again).")
 
     @staticmethod
     def _cau_hoi_dang_cho(task: dict) -> str:
@@ -2047,13 +2047,13 @@ Return ONLY one line of JSON, no markdown:
         if kind == "limit" and reason:
             return reason  # already written for people: which plan, and when it runs again
         if st == "blocked":
-            return localefmt.chu("Tạm dừng vì một trục trặc kỹ thuật. Bạn không cần làm gì: Javis đã ghi lại, tự thử "
+            return localefmt.chu("Tạm dừng vì một trục trặc kỹ thuật. Bạn không cần làm gì: Hana đã ghi lại, tự thử "
                                  "lại khi được, và chỉ nhắn bạn nếu thật sự cần.",
-                                 "Paused on a technical hitch. You do not need to do anything: Javis logged it, retries "
+                                 "Paused on a technical hitch. You do not need to do anything: Hana logged it, retries "
                                  "when it can, and only messages you if it really needs you.")
         if st in ("ready", "todo", "triage") and kind:
-            return localefmt.chu("Lần trước gặp trục trặc, Javis sẽ tự chạy lại.",
-                                 "The last try hit a hitch; Javis will run it again by itself.")
+            return localefmt.chu("Lần trước gặp trục trặc, Hana sẽ tự chạy lại.",
+                                 "The last try hit a hitch; Hana will run it again by itself.")
         return ""
 
     @classmethod
@@ -2106,8 +2106,8 @@ Return ONLY one line of JSON, no markdown:
             if self._worker_brains.get(tid) == root
         ]
         health = self.store.health(root)
-        # 0.411.0: "Javis is asking you" holds only what the owner alone can move on; every other stopped job sits in
-        # "Javis is handling it", which asks nothing of them.
+        # 0.411.0: "Hana is asking you" holds only what the owner alone can move on; every other stopped job sits in
+        # "Hana is handling it", which asks nothing of them.
         stopped = columns["blocked"] + columns["review"]
         attention = [t for t in stopped if t["waits_for_owner"]]
         handled = [t for t in stopped if not t["waits_for_owner"]]
@@ -2541,7 +2541,7 @@ Return ONLY one line of JSON, no markdown:
 # Vì sao không cho plugin POST /kanban/task như javis-schedule vẫn POST /reminders: đường đó đòi
 # đăng nhập, và cách duy nhất để mở là thêm nó vào `_AUTH_LOCAL_EXACT` (danh sách miễn auth cho
 # localhost). Làm vậy nghĩa là BẤT KỲ tiến trình nào trên cùng máy chủ cũng giao được việc cho
-# Javis mà không cần credential - một lỗ hổng thật, chỉ để tránh ba dòng code này.
+# Hana mà không cần credential - một lỗ hổng thật, chỉ để tránh ba dòng code này.
 _FEATURE: Optional["TasksFeature"] = None
 
 

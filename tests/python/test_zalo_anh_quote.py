@@ -4,7 +4,7 @@
 
 Field report 2026-10-14: in a group someone quoted a product photo and tagged the bot ("@bot xem ảnh này"); the
 bot only got the text and said it could not see the photo. The owner's workaround was to send the photo again and
-tag the bot within 3 minutes. The quote carries the photo's message id (`replyTo.msgId`), and Javis stored that
+tag the bot within 3 minutes. The quote carries the photo's message id (`replyTo.msgId`), and Hana stored that
 photo, link included, when it read it.
 
 Pinned:

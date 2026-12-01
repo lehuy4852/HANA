@@ -1,4 +1,4 @@
-"""PreToolUse hook that keeps every Claude Code turn away from Javis' secret files (owner incident 2026-11-09).
+"""PreToolUse hook that keeps every Claude Code turn away from Hana' secret files (owner incident 2026-11-09).
 
 Lives in its own module on purpose: `claude_sdk_engine.py` is pinned byte for byte to the source the native trial path
 was qualified with (docs/superpowers/evidence/2026-10-25-m5-native-qualification-cli310.json), so, like
@@ -16,7 +16,7 @@ _MARK = "_javis_secret_hook"
 
 
 async def secret_guard_hook(input_data, tool_use_id, context):
-    """PreToolUse: deny a call that reads or writes a secret file of Javis. Fails open on an error inside the guard
+    """PreToolUse: deny a call that reads or writes a secret file of Hana. Fails open on an error inside the guard
     itself: it is a tripwire on top of the other rails, never the only one."""
     try:
         import secret_guard

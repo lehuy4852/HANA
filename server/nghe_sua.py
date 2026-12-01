@@ -1,19 +1,21 @@
 """Sửa chữ NGHE NHẦM theo ngữ cảnh, trước khi câu nói đi vào bộ não.
 
 Vì sao có lớp này (0.59.24): người dùng nói lẫn tiếng Việt và tiếng Anh, và máy nghe (Web
-Speech của trình duyệt lẫn Whisper) chép từ tiếng Anh thành từ gần âm: "Javis" thành "David",
-"Jarvis", "Gia vít", "Ja vịt"; tên công cụ, tên dự án cũng cùng số phận. Câu đến bộ não mang
-từ sai đó, Javis trả lời bám nghĩa đen ("David là ai?") nghe rất buồn cười. Sửa ở tầng máy
+Speech của trình duyệt lẫn Whisper) chép từ tiếng Anh thành từ gần âm: "Hana" thành "Hanna",
+"Ha na", "Hà Na"; tên công cụ, tên dự án cũng cùng số phận. Câu đến bộ não mang
+từ sai đó, Hana trả lời bám nghĩa đen ("Hà Na là ai?") nghe rất buồn cười. Sửa ở tầng máy
 nghe thì không được: Web Speech không nhận từ điển riêng, còn Whisper chỉ nhận một gợi ý.
 
 Cách làm, ba lớp bổ trợ nhau:
   1. `goi_y_whisper` - đưa bộ từ vựng vào tham số `prompt` của Whisper để nó ưu tiên viết
      đúng những tên này (hotwords). Chỉ Groq Whisper có, Web Speech không.
-  2. `sua` - so khớp MỜ THEO ÂM: mỗi từ (hoặc cặp từ, vì "Javis" hay bị tách thành "Gia vít")
-     được rút về một khoá âm (bỏ dấu, gộp những âm máy nghe hay lẫn: j/gi/d/z, v/w, đuôi
+  2. `sua` - so khớp MỜ THEO ÂM: mỗi từ (hoặc cặp từ, vì "OpenRouter" hay bị tách thành "Open
+     Router") được rút về một khoá âm (bỏ dấu, gộp những âm máy nghe hay lẫn: j/gi/d/z, v/w, đuôi
      s/t/d) rồi so với khoá âm của từng từ trong bộ từ vựng. Trùng gần như hoàn toàn thì sửa ở
      mọi vị trí; trùng vừa phải thì CHỈ sửa khi từ đứng ở vị trí GỌI TÊN (đầu câu, trước "ơi",
      sau "hey"...), vì đó là chỗ người ta gọi trợ lý chứ không nói về ai khác.
+     RIÊNG TÊN TRỢ LÝ thì KHÔNG so mờ: chỉ sửa theo danh sách cách viết đã biết (`NAME_VARIANTS`),
+     vì "Hana" gồm hai tiếng rất thường gặp trong tiếng Việt (xem chú thích ở `NAME_VARIANTS`).
   3. Bộ não giọng được dặn (voice_brain.SYSTEM_PROMPT) rằng câu đến từ máy nghe và phải hiểu
      theo ngữ cảnh. Những ca lớp 2 cố ý bỏ qua (xem `_NGOI_THU_BA`) trông cậy vào lớp này.
 
@@ -38,11 +40,11 @@ import unicodedata
 
 # Tên trợ lý luôn có mặt, không cần người dùng khai. Bộ từ vựng người dùng thêm nằm ở
 # settings `voice.hotwords` (chuỗi, ngăn bằng dấu phẩy hoặc xuống dòng).
-BASE_VOCABULARY = ("Javis",)
+BASE_VOCABULARY = ("Hana",)
 # Thuật ngữ AI và sản phẩm hay bị nghe nhầm, đưa vào LỚP SỬA luôn (không chỉ mồi Whisper). Mỗi tên
 # phải tự khác âm với các tên còn lại, nếu không lớp sửa sẽ đổi nhầm: "Groq" và "Grok" đều có,
 # nên nói "Groq" vẫn giữ nguyên, còn "Grox" mới được sửa thành "Grok" (2026-11-06).
-AI_TERMS = ("Javis OS", "Groq", "Grok", "Claude", "ChatGPT", "Gemini", "OpenAI", "OpenRouter",
+AI_TERMS = ("Hana", "Groq", "Grok", "Claude", "ChatGPT", "Gemini", "OpenAI", "OpenRouter",
              "DeepSeek", "Ollama", "Whisper", "Codex", "Antigravity", "Anthropic", "Telegram")
 MAX_VOCABULARY = 60          # Whisper chỉ nhìn ~224 token cuối của prompt; hơn nữa là vô ích
 MAX_GHEP = 3              # ghép tối đa 3 tiếng liền nhau làm một ứng viên ("Gia vít", "Open Router")
@@ -70,11 +72,11 @@ NGUONG_GOI_TEN = 0.8
 # được 0,75, đủ để một câu lệnh bình thường mất chữ cuối.
 KHOA_MIN_MO = 4
 
-# Từ đứng TRƯỚC vị trí gọi tên: "hey Javis", "ok Javis", "này Javis", "cảm ơn Javis".
+# Từ đứng TRƯỚC vị trí gọi tên: "hey Hana", "ok Hana", "này Hana", "cảm ơn Hana".
 _MO_DAU = frozenset("""
 hey hi hello ok okay alo alô này ê ơi à ừ ờ ừm um rồi thôi nào chào ơn xin cám cảm thanks thank
 """.split())
-# Từ đứng SAU vị trí gọi tên: "Javis ơi", "Javis à", "Javis này".
+# Từ đứng SAU vị trí gọi tên: "Hana ơi", "Hana à", "Hana này".
 _KET_GOI = frozenset("ơi à ạ nhé nha này ei ê hey".split())
 # Từ đứng trước cho biết đang nói về NGƯỜI THỨ BA, không phải gọi trợ lý.
 _NGOI_THU_BA = frozenset("""
@@ -94,8 +96,8 @@ one two three four five six seven eight nine ten hundred thousand million
 """.split())
 # Everyday Vietnamese function words, compared WITH their tone marks (2026-11-13). A group of two or three syllables
 # that holds one of them is ordinary speech far more often than a misheard name: "đã viết" has nearly the sound key of
-# "Javis" and "cần và" exactly that of "Canva", so "rồi đã viết xong" became "rồi Javis xong" and "anh cần và em" became
-# "anh Canva em". Such a group is only taken when it is already spelled like the term; the rewrite model, which reads
+# the assistant's name at the time and "cần và" exactly that of "Canva", so "rồi đã viết xong" lost two words to the
+# name and "anh cần và em" became "anh Canva em". Such a group is only taken when it is already spelled like the term; the rewrite model, which reads
 # the whole sentence and its context, decides the rest. One syllable alone ("David") is never held back by this.
 COMMON_WORDS = frozenset("""
 đã sẽ đang vì và cần có là mà thì để khi nếu như nhưng hay hoặc cũng rất lại còn vẫn đều được bị phải nên muốn
@@ -106,7 +108,7 @@ bạn nó họ các những cái việc người
 # NGỮ CẢNH GIAO DIỆN. Cả hai không phải lời nói. 0.65.29: trước chỉ nhận khối sau, nên khi đang mở
 # file thì khối FILE bị tính là lời nói; dòng JAVIS_NGHE (chỉ có lời nói) bị coi là cắt chữ, và
 # cả lượt lặng lẽ rơi sang bộ não chính dù đã chọn bộ não trả lời nhanh.
-_UI_CONTEXT = re.compile(r"\A(?:\s*\[(?:FILE ĐANG MỞ trong trình sửa của Javis:|NGỮ CẢNH GIAO DIỆN:)"
+_UI_CONTEXT = re.compile(r"\A(?:\s*\[(?:FILE ĐANG MỞ trong trình sửa của Hana:|NGỮ CẢNH GIAO DIỆN:)"
                          r"[^\]]*\]\s*)+")
 # Speech can contain literal identifiers. Do not rewrite pieces of paths, URLs or email.
 VERBATIM = re.compile(r"\S*(?:[/\\@:_]|\w\.\w)\S*")
@@ -138,7 +140,7 @@ def bo_dau(s: str) -> str:
 def khoa_am(tu: str) -> str:
     """Rút một từ (hay cụm đã ghép liền) về khoá âm để so mờ.
 
-    Ví dụ: Javis, David, Davis, Jarvis, Gia vít, Ja vịt, Đa vít -> đều là "davit".
+    Ví dụ: David, Davis, Jarvis, Gia vít, Ja vịt, Đa vít -> đều là "davit"; Grok, Groq, Grox -> đều là "grot".
     """
     s = re.sub(r"[^a-z]", "", bo_dau(tu))
     if not s:
@@ -228,7 +230,7 @@ def goi_y_whisper(tv, ky_thuat=TU_TIENG_ANH_MOI) -> str:
 
     Whisper coi prompt là "đoạn trước" của bản ghi và bắt chước cách viết trong đó, nên chỉ cần
     tên xuất hiện là nó ưu tiên chép đúng chính tả ấy. Cố ý KHÔNG viết thành câu ("Nói chuyện
-    với Javis") vì gặp im lặng Whisper hay chép lại chính câu mồi.
+    với Hana") vì gặp im lặng Whisper hay chép lại chính câu mồi.
 
     `ky_thuat` (mặc định `TU_TIENG_ANH_MOI`) đứng TRƯỚC bộ từ vựng: Whisper chỉ giữ phần cuối
     prompt, nên từ người dùng khai phải ở sát audio nhất; cắt độ dài thì bỏ từ mồi chung trước.
@@ -290,28 +292,95 @@ def _ten_rieng_hai_chu(toks, i, n, s, term) -> bool:
     return w[:1].isupper() and w.lower() not in _KET_GOI
 
 
-# Ca nghe nhầm ĐÃ BIẾT, sửa theo đúng chính tả, không cần so âm. Tên Javis hay bị máy nghe ra
-# "Jarvis" (2026-11-06, chủ dự án báo: nói "Javis OS" mà chép thành "Jarvis OS").
-KNOWN_MISHEARINGS = (("Jarvis OS", "Javis OS"), ("Jarvis", "Javis"))
-_KNOWN_MISHEARINGS_RE = [(re.compile(r"(?<!\w)" + re.escape(a) + r"(?!\w)", re.IGNORECASE), b)
-                 for a, b in KNOWN_MISHEARINGS]
+# The assistant's NAME is repaired from a list of known spellings, never by sound. Its sound key is three letters
+# ("ana") and both syllables are everyday Vietnamese, so the fuzzy matcher below turned ordinary speech into the name:
+# "em thích ăn na lắm" -> "em thích Hana lắm", "hả na ná nhau à" -> "Hana ná nhau à", "Anna gửi mail chưa" -> "Hana gửi
+# mail chưa". Matching is exact on letters and tone marks, ignoring case:
+#   - a variant written as ONE word ("Hanna", "Ha-na", or the name itself in the wrong case) is repaired at any
+#     position, under the same third-person and two-word-proper-name guards as every other term;
+#   - a variant written as SEPARATE syllables ("Ha na", "Hà Na") only where the assistant is being called
+#     (`_name_is_called`): those two syllables also meet by chance in a normal sentence.
+# Names that sound like the old name ("David", "Jarvis") are other people now and are left alone.
+ASSISTANT_NAME = BASE_VOCABULARY[0]
+NAME_VARIANTS = ("Hanna", "Hannah", "Ha-na", "Ha na", "Hà Na")
+# Directly BEFORE the name: "hey Ha na", "xin chào Hà Na". Directly AFTER it, at the start of a sentence: "Ha na ơi".
+_NAME_LEAD = frozenset("hey hi hello ê này alo chào".split())
+_NAME_TAIL = frozenset("ơi à này".split())
+_SENTENCE_END = re.compile(r"[.!?…\n]")
 
 
-def fix_known_mishearings(text) -> str:
-    s = str(text or "")
-    for rx, rep in _KNOWN_MISHEARINGS_RE:
-        s = rx.sub(rep, s)
-    return s
+def _fold(w: str) -> str:
+    """Lower case, composed tone marks, any run of spaces as one: how a name variant is compared."""
+    return " ".join(unicodedata.normalize("NFC", str(w or "")).lower().split())
+
+
+_NAME_FOLDED = _fold(ASSISTANT_NAME)
+_NAME_VARIANTS = frozenset(_fold(v) for v in NAME_VARIANTS)
+
+
+def _name_candidate(toks, i, n, s):
+    """The text of n syllables from position i when they could be the name: joined by spaces or by one hyphen."""
+    if i + n > len(toks):
+        return None
+    for k in range(i, i + n - 1):
+        gap = s[toks[k].end():toks[k + 1].start()]
+        if gap != "-" and not gap.isspace():
+            return None
+    return s[toks[i].start():toks[i + n - 1].end()]
+
+
+def _name_is_called(toks, i, n, s) -> bool:
+    """A name heard as separate syllables counts only where the assistant is being called: right after a greeting
+    ("hey Ha na"), or opening a sentence and followed by "ơi", "à", "này" or a comma ("Ha na ơi", "Hà Na, mở lịch")."""
+    if i > 0:
+        gap = s[toks[i - 1].end():toks[i].start()]
+        if gap.isspace() and _fold(toks[i - 1].group(0)) in _NAME_LEAD:
+            return True
+        if not _SENTENCE_END.search(gap):
+            return False
+    elif re.search(r"\w", s[:toks[0].start()]):
+        return False
+    end = toks[i + n - 1].end()
+    after = toks[i + n] if i + n < len(toks) else None
+    gap = s[end:after.start()] if after is not None else s[end:]
+    if gap.lstrip(" \t").startswith(","):
+        return True
+    return after is not None and gap.isspace() and _fold(after.group(0)) in _NAME_TAIL
+
+
+def _name_at(toks, i, s, verbatim, own_terms):
+    """(n, action) when the syllables at position i are the assistant's name or a known spelling of it, else None.
+    action: "keep" (already right, or a case where it must stay as heard) or "fix" (write the name)."""
+    for n in (1, 2):
+        uv = _name_candidate(toks, i, n, s)
+        if uv is None:
+            break
+        key = _fold(uv)
+        if key != _NAME_FOLDED and key not in _NAME_VARIANTS:
+            continue
+        if uv == ASSISTANT_NAME:
+            return n, "keep"
+        # A spelling the user declared as a term of their own ("Hannah" the colleague) is theirs, not the assistant.
+        if key in own_terms or any(a < toks[i + n - 1].end() and b > toks[i].start() for a, b in verbatim):
+            return None
+        if " " in key:
+            return (n, "fix") if _name_is_called(toks, i, n, s) else None
+        if _ngoi_thu_ba(toks, i, s) or _ten_rieng_hai_chu(toks, i, n, s, ASSISTANT_NAME):
+            return n, "keep"
+        return n, "fix"
+    return None
 
 
 def sua(text, tv) -> str:
     """Sửa những từ nghe nhầm thành từ trong bộ từ vựng `tv`. Không có gì để sửa thì trả y nguyên."""
-    s = fix_known_mishearings(text)
+    s = str(text or "")
     prefix, speech = split_ui_context(s)
     if prefix:
         return prefix + sua(speech, tv)
-    ds = [(t, khoa_am(t), len(t.split())) for t in (tv or []) if t and khoa_am(t)]
-    if not s or not ds:
+    # The assistant's name is taken out of the fuzzy list: it is repaired from NAME_VARIANTS only (see there).
+    has_name = any(_fold(t) == _NAME_FOLDED for t in (tv or []) if t)
+    ds = [(t, khoa_am(t), len(t.split())) for t in (tv or []) if t and khoa_am(t) and _fold(t) != _NAME_FOLDED]
+    if not s or not (ds or has_name):
         return s
     toks = list(_TU.finditer(s))
     if not toks:
@@ -325,6 +394,7 @@ def sua(text, tv) -> str:
     is_protected = [w in PROTECTED_WORDS for w in lower]
     is_common = [unicodedata.normalize("NFC", w) in COMMON_WORDS for w in lower]
     joined_terms = ["".join(t.lower().split()) for t, _, _ in ds]
+    own_terms = frozenset(_fold(t) for t, _, _ in ds)
     solo = {}
 
     def _diem_don(j):
@@ -337,6 +407,16 @@ def sua(text, tv) -> str:
 
     ra, pos, i, doi = [], 0, 0, False
     while i < len(toks):
+        name = _name_at(toks, i, s, verbatim, own_terms) if has_name else None
+        if name is not None:
+            n, action = name
+            if action == "fix":
+                ra.append(s[pos:toks[i].start()])
+                ra.append(ASSISTANT_NAME)
+                pos = toks[i + n - 1].end()
+                doi = True
+            i += n
+            continue
         # Xét mọi cách ghép n tiếng từ vị trí i, lấy cách TRÙNG NHẤT (hoà thì cụm ngắn hơn).
         # Duyệt theo thứ tự "n dài trước" rồi lấy khớp đầu tiên là sai: "hey David" ghép hai
         # tiếng trùng 0,91 thắng "David" một tiếng trùng 1,0, và cả "hey" bị nuốt vào tên.

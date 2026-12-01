@@ -7,7 +7,7 @@ thời gian đang xây adaptive runtime để CHỐNG phình, và không ai bi�
 Mỗi ký tự thêm vào các khối dưới đây là thuế đánh lên MỌI lượt chat của MỌI model.
 
 Bối cảnh số học, để các trần dưới đây không phải con số cảm tính: gói Groq on_demand miễn
-phí cho `llama-3.3-70b-versatile` là 12.000 token mỗi phút. Một lượt Javis từng gửi 21.446
+phí cho `llama-3.3-70b-versatile` là 12.000 token mỗi phút. Một lượt Hana từng gửi 21.446
 token nên bị chặn trước khi kịp trả lời. Đó là bài toán gốc của cả nhánh này.
 
 Ba trần, ba mục đích khác nhau:
@@ -91,7 +91,7 @@ check(
 
 # Mục "Dev conventions" đã ĐẨY RA NGOÀI ngày 2026-09-22 (đúng cách file này dặn: chạm trần thì
 # cắt thật hoặc đẩy một mục ra, đừng nâng số). Nó chỉ dành cho phiên Claude Code sửa repo, còn
-# người dùng Javis không bao giờ cần, nên để trong prompt là đánh thuế mọi lượt chat. Trong
+# người dùng Hana không bao giờ cần, nên để trong prompt là đánh thuế mọi lượt chat. Trong
 # CLAUDE.md giờ chỉ còn một dòng trỏ sang. Hai canary dưới đây giữ cho dòng trỏ không rỗng:
 # xoá file mà quên dòng trỏ, hay đổi tên file mà quên sửa CLAUDE.md, đều đỏ ở đây.
 _QUY_UOC = ROOT / "docs" / "quy-uoc-dev.md"

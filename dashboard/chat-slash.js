@@ -21,7 +21,7 @@
   ];
   var SYSTEM_NAMES = SYSTEM_COMMANDS.map(function (x) { return x.cmd; });
   // Lệnh hệ thống CẦN nội dung (/goal, /plan) thì gõ ở đâu trong tin cũng chạy, phần chữ còn lại là nội
-  // dung (chủ repo 19/11: "...làm luôn giúp anh /goal" gõ cuối câu mà Javis chỉ chat thường). Lệnh không cần
+  // dung (chủ repo 19/11: "...làm luôn giúp anh /goal" gõ cuối câu mà Hana chỉ chat thường). Lệnh không cần
   // nội dung (/compact, /status...) vẫn chỉ ở ĐẦU tin: chạy nó giữa câu là bỏ mất câu đang viết.
   var NEED_ARG = SYSTEM_COMMANDS.filter(function (x) { return x.needArg; }).map(function (x) { return x.cmd; });
   function canNoiDung(cmd) { return NEED_ARG.indexOf(String(cmd || "").toLowerCase()) !== -1; }
@@ -41,8 +41,8 @@
   var knownSkills = [];
   var knownPartners = [];
   function setKnownPartners(agents, workflows) { knownPartners = buildMenu([], agents, workflows).filter(function (x) { return x.kind === "agent" || x.kind === "workflow"; }); }
-  // Cộng sự của một token: đúng tên menu ("agent-viet-bai", "workflow-bao-cao"), hoặc tên TRẦN ("viet-bai")
-  // khi không có skill nào trùng và chỉ đúng một cộng sự mang slug đó. Người dùng hay gõ tay tên agent mà không
+  // Trợ lý của một token: đúng tên menu ("agent-viet-bai", "workflow-bao-cao"), hoặc tên TRẦN ("viet-bai")
+  // khi không có skill nào trùng và chỉ đúng một trợ lý mang slug đó. Người dùng hay gõ tay tên agent mà không
   // biết tiền tố "agent-" của menu; trước đây tên trần giữa câu rơi thẳng xuống chat thường.
   function timCongSu(cmd) {
     var c = String(cmd || "").toLowerCase();
@@ -83,11 +83,11 @@
   var MID_RE = new RegExp("(^|\\s)\\/([a-zA-Z0-9_-]+)(?=" + DAU_CAU + "(?:\\s|$))", "g");
   var DAU_CAU_DAU = new RegExp("^" + DAU_CAU);
 
-  // Token giữa câu được nhận là lệnh khi: skill có thật, cộng sự có thật, hoặc lệnh hệ thống cần nội dung.
+  // Token giữa câu được nhận là lệnh khi: skill có thật, trợ lý có thật, hoặc lệnh hệ thống cần nội dung.
   function nhanGiuaCau(cmd) { return isKnownSkill(cmd) || !!timCongSu(cmd) || canNoiDungGiua(cmd); }
 
   // Lần xuất hiện được chọn: /goal hay /plan có mặt thì nó THẮNG (nó bọc cả việc, kể cả skill nhắc trong
-  // câu), không thì lấy lần CUỐI cùng của skill/cộng sự. `boQua(m)`: bỏ một lần khớp (vd token đầu tin đã xét).
+  // câu), không thì lấy lần CUỐI cùng của skill/trợ lý. `boQua(m)`: bỏ một lần khớp (vd token đầu tin đã xét).
   function chonLanKhop(text, boQua) {
     var hit = null, heThong = null, m;
     MID_RE.lastIndex = 0;
@@ -112,7 +112,7 @@
     var dau = (text.slice(sau).match(DAU_CAU_DAU) || [""])[0];
     var don = function (x) { return x.trim().replace(/\s{2,}/g, " "); };
     // HAI bản của phần chữ còn lại, vì hai đường dùng nó khác nhau:
-    //   arg       - BỎ HẲN token và dấu câu dính sau nó (đường cộng sự và lệnh /goal /plan: "/agent-viet"
+    //   arg       - BỎ HẲN token và dấu câu dính sau nó (đường trợ lý và lệnh /goal /plan: "/agent-viet"
     //               là một ĐỊA CHỈ, "/goal" là một CÔNG TẮC, để lại trong nội dung là chữ thừa);
     //   argGiuTen - giữ tên, chỉ bỏ dấu "/" (đường SKILL).
     // Vì sao đường skill phải giữ: tên skill hay là một THÀNH PHẦN của câu ("Skill
@@ -125,8 +125,8 @@
              giuaCau: true };
   }
 
-  // Tin có một token dạng lệnh giữa câu mà danh sách skill/cộng sự đang nhớ KHÔNG nhận ra. Trang chỉ nạp danh
-  // sách khi mở và khi gõ "/" (cache 5 giây), nên skill, agent hay workflow vừa cài GIỮA cuộc trò chuyện (Javis
+  // Tin có một token dạng lệnh giữa câu mà danh sách skill/trợ lý đang nhớ KHÔNG nhận ra. Trang chỉ nạp danh
+  // sách khi mở và khi gõ "/" (cache 5 giây), nên skill, agent hay workflow vừa cài GIỮA cuộc trò chuyện (Hana
   // tạo trong lượt trước, cài từ Store ở tab khác) bị coi là chữ thường. app.js thấy cờ này thì nạp lại danh
   // sách một lần rồi mới định tuyến.
   function coLenhLa(text) {
@@ -142,8 +142,8 @@
   }
 
   // Vùng lệnh để TÔ MÀU trong ô nhập (0.290.0): {start, end} của đúng token mà route() sẽ dùng, hoặc null.
-  // Ở đầu tin chỉ tô lệnh có thật (lệnh phiên, lệnh hệ thống, skill, cộng sự): đang gõ dở "/go" thì chưa
-  // phải lệnh nào, tô lên là nói dối. Giữa câu thì như parseSlashAnywhere: skill hay cộng sự có thật, lần
+  // Ở đầu tin chỉ tô lệnh có thật (lệnh phiên, lệnh hệ thống, skill, trợ lý): đang gõ dở "/go" thì chưa
+  // phải lệnh nào, tô lên là nói dối. Giữa câu thì như parseSlashAnywhere: skill hay trợ lý có thật, lần
   // xuất hiện cuối.
   function vungLenh(text) {
     if (typeof text !== "string" || text.indexOf("/") === -1) return null;
@@ -168,7 +168,7 @@
     return Math.max(7, Math.min(dai, 18));
   }
 
-  // Nhóm của một dòng menu: lệnh (phiên + hệ thống), cộng sự, quy trình, skill.
+  // Nhóm của một dòng menu: lệnh (phiên + hệ thống), trợ lý, quy trình, skill.
   function nhomCua(it) { return (it.kind === "session" || it.kind === "system") ? "cmd" : it.kind; }
 
   function classify(cmd) {
@@ -209,7 +209,7 @@
     if (!p) return { type: "passthrough" };
     if (classify(p.cmd) === "session") return { type: "session", cmd: p.cmd };
     // Lệnh hệ thống ở ĐẦU tin, hoặc ở bất kỳ đâu nếu nó cần nội dung (/goal, /plan: phần chữ còn lại là
-    // nội dung). Lệnh khác giữa câu thì rơi xuống nhánh skill/cộng sự bên dưới.
+    // nội dung). Lệnh khác giữa câu thì rơi xuống nhánh skill/trợ lý bên dưới.
     if (classify(p.cmd) === "system" && (!p.giuaCau || canNoiDungGiua(p.cmd))) return { type: "system", cmd: p.cmd, arg: p.arg };
     var partner = timCongSu(p.cmd);
     if (partner) return { type: partner.kind, slug: partner.slug, message: p.arg };
@@ -339,7 +339,7 @@
       return skillsCache;
     }
 
-    // Nạp lại danh sách skill/cộng sự ngay, bỏ qua cache 5 giây (app.js gọi trước khi gửi một tin có lệnh lạ).
+    // Nạp lại danh sách skill/trợ lý ngay, bỏ qua cache 5 giây (app.js gọi trước khi gửi một tin có lệnh lạ).
     api.lamMoi = function () { loadedAt = 0; return loadSkills(); };
     // Cache coi như cũ: lượt vừa xong có thể đã tạo hay cài skill, agent, workflow mới.
     api.boCache = function () { loadedAt = 0; };

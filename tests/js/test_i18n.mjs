@@ -61,7 +61,7 @@ for (const [ten, o] of [["vi.json", vi], ["en.json", en]]) {
 
 // ---- 5. Bản tiếng Anh phải THẬT SỰ được dịch ----
 // Chép nguyên tiếng Việt sang en.json thì test khớp key vẫn xanh mà người dùng vẫn thấy
-// tiếng Việt. Bắt bằng dấu riêng của tiếng Việt; tên riêng ("Javis", "Telegram") không có dấu
+// tiếng Việt. Bắt bằng dấu riêng của tiếng Việt; tên riêng ("Hana", "Telegram") không có dấu
 // nên không dính.
 const DAU_VIET = /[ăđơưảãạằắẳẵặầấẩẫậẻẽẹềếểễệỉĩịỏõọồốổỗộờớởỡợủũụừứửữựỳỷỹỵ]/i;
 const chuaDich = Object.entries(en).filter(([, v]) => DAU_VIET.test(String(v)));
@@ -69,7 +69,7 @@ check("en.json không còn chuỗi tiếng Việt", chuaDich.length === 0,
       chuaDich.map(([k]) => k).slice(0, 6).join(", "));
 
 // ---- 6. XƯNG HÔ: dùng "bạn", không dùng "anh" ----
-// Javis phục vụ NHIỀU NGƯỜI, không phải một người. Xưng "anh" với người dùng là đoán giới
+// Hana phục vụ NHIỀU NGƯỜI, không phải một người. Xưng "anh" với người dùng là đoán giới
 // tính và đoán quan hệ, và đoán sai với phần lớn người đọc. Chủ repo nói rõ điều này
 // (2026-08-14) sau khi thấy chữ "anh" trong chính mấy chuỗi vừa thêm.
 //
@@ -99,7 +99,7 @@ for (const [ten, o] of [["vi.json", vi], ["en.json", en]]) {
 {
   const html = fs.readFileSync(path.join(ROOT, "dashboard", "index.html"), "utf8")
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
-  const NGOAI_LE_TEXT = ["Ngọc Thu", "by Javis Foundation", "1.10×"];
+  const NGOAI_LE_TEXT = ["Ngọc Thu", "by Hana", "1.10×"];
   const ID_JS_TU_QUAN = ["themeToggle", "sslToggle"];
   const tuQuan = (attrs) => ID_JS_TU_QUAN.some((id) => attrs.includes('id="' + id + '"'));
   const chuaGan = [];
@@ -223,11 +223,11 @@ const NGOAI_LE_DU_LIEU = {
   "packs.js": { tran: 11, vi_sao: "tên nhóm của kho gói là khoá lọc data-kho-nhom, nhãn hiện ra đã dịch qua tw()" },
   "ui-context.js": { tran: 4, vi_sao: "khối [NGỮ CẢNH GIAO DIỆN: ...] gửi cho AI, server đọc đúng các nhãn này" },
   "voice-adaptive-ui.js": { tran: 1, vi_sao: "regex bóc lời gọi \"javis ơi\" người dùng nói" },
-  "voice-attention.js": { tran: 1, vi_sao: "regex bắt lời gọi tên Javis nghe nhầm khi nói tiếng Việt" },
+  "voice-attention.js": { tran: 2, vi_sao: "regex bắt lời gọi tên Hana (kèm ơi/à/này) và bản nghe nhầm hai tiếng có dấu khi nói tiếng Việt" },
   "voice-chunker.js": { tran: 1, vi_sao: "liên từ tiếng Việt để cắt câu cho giọng đọc" },
   "voice-lang.js": { tran: 2, vi_sao: "Vietnamese letters used to recognise the language of the text being read" },
-  "voice-turn-policy.js": { tran: 5, vi_sao: "regex phân loại câu người dùng nói (chờ, gọi, lệnh, chưa nói xong)" },
-  "voice-turn.js": { tran: 13, vi_sao: "danh sách từ người dùng nói: bảo chờ, bảo dừng, tiểu từ, liên từ" },
+  "voice-turn-policy.js": { tran: 4, vi_sao: "regex phân loại câu người dùng nói (chờ, gọi, lệnh, chưa nói xong)" },
+  "voice-turn.js": { tran: 15, vi_sao: "danh sách từ người dùng nói: bảo chờ, bảo dừng, tiểu từ, liên từ, lời gọi tên Hana" },
 };
 
 // Bỏ chú thích trước khi soi: giải thích bằng tiếng Việt trong chú thích là chuyện TỐT và là quy

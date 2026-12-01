@@ -7,7 +7,7 @@
     "openai-oauth"
   ],
   "required_terms": [
-    "You are Javis",
+    "You are Hana",
     "Never invent capabilities",
     "Live data",
     "Memory is a sourced reference",
@@ -17,7 +17,7 @@
   "forbidden_terms": [
     "# === BỘ NHỚ DÀI HẠN",
     "# === SKILL KHẢ DỤNG",
-    "# === NĂNG LỰC JAVIS HIỆN CÓ",
+    "# === NĂNG LỰC HANA HIỆN CÓ",
     "output contract",
     "Output contract"
   ]

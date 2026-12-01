@@ -2,7 +2,7 @@
 
     python tests/run.py agents_danh_sach_nhe
 
-Chủ dự án báo 22/09/2026: mở trang Cộng sự bằng menu linh vật vẫn lag, trong khi đổi brain
+Chủ dự án báo 22/09/2026: mở trang Trợ lý bằng menu linh vật vẫn lag, trong khi đổi brain
 và đổi qua lại giữa các trợ lý thì không. Khác nhau đúng một chỗ: hai đường kia dùng lại danh
 sách đã nằm sẵn trong bộ nhớ, còn đường linh vật dựng trang NGUỘI nên phải gọi GET /agents.
 

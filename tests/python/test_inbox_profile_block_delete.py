@@ -5,15 +5,15 @@
 Guarded, in order of what would hurt most if it broke:
 
   1. Delete never loses a record of something still online: when the platform refuses (a comment Facebook will
-     not delete, a Zalo conversation the CLI cannot delete), nothing is deleted in Javis either.
+     not delete, a Zalo conversation the CLI cannot delete), nothing is deleted in Hana either.
   2. A comment thread deletes the TOP-LEVEL comment on its platform; a Zalo chat is deleted on Zalo with the right
-     thread type; a Messenger or Instagram direct message is only removed from Javis (Meta has no delete API).
+     thread type; a Messenger or Instagram direct message is only removed from Hana (Meta has no delete API).
   3. Block: Messenger through the Page's block list with the PSID, Zalo through `friend block`; the chat is then
      taken over so the bot stays quiet and hidden. Every other channel (2026-11-20, owner: "chặn thì ở các kênh
-     luôn") is blocked in Javis only: no platform call, and new messages neither count as unread nor unhide the chat.
+     luôn") is blocked in Hana only: no platform call, and new messages neither count as unread nor unhide the chat.
      Unblock lifts the platform block and gives the chat back its reply mode.
   6. Leave a Zalo group (2026-11-20, owner: "nút rời nhóm ở zalo"): `group leave` with the group id, then the chat
-     is removed from Javis (owner, 2026-11-21); a refused leave changes nothing; other chats are refused.
+     is removed from Hana (owner, 2026-11-21); a refused leave changes nothing; other chats are refused.
   4. Profile: Messenger name and picture (no profile link, said in words), Instagram with its instagram.com link,
      Zalo from `friend info`.
   5. The table the dashboard reads matches what the server does.
@@ -150,7 +150,7 @@ CLI.clear()
 for chat in (ig, conv("messenger", aid, "cmt:1_2"), conv("telegram", "tg9", "4242")):
     r = cl.post(f"/conversations/{chat}/block").json()
     d = conversations.chi_tiet(chat)
-    check("no block API (Instagram, comments, Telegram): blocked in Javis only, no platform call",
+    check("no block API (Instagram, comments, Telegram): blocked in Hana only, no platform call",
           r.get("ok") and r.get("remote") is False and not GRAPH and not CLI and d["mode"] == "human"
           and d["metadata"].get("blocked") and d["hidden"] == 1, (r, GRAPH, CLI, d))
 tgb = conversations.conversation_id_of("telegram", "tg9", "4242")
@@ -164,7 +164,7 @@ conversations.dat_che_do(botc, "ai")
 cl.post(f"/conversations/{botc}/block")
 r = cl.post(f"/conversations/{botc}/unblock").json()
 d = conversations.chi_tiet(botc)
-check("Unblock in Javis: the bot answers again, the chat is back, the mark is gone",
+check("Unblock in Hana: the bot answers again, the chat is back, the mark is gone",
       r.get("ok") and d["mode"] == "ai" and d["hidden"] == 0 and not d["metadata"].get("blocked"), (r, d))
 GRAPH.clear()
 r = cl.post(f"/conversations/{dm}/unblock").json()
@@ -186,7 +186,7 @@ MODE["graph"] = "ok"
 fbc = conv("messenger", aid, "cmt:10_20")
 GRAPH.clear()
 r = cl.post(f"/conversations/{fbc}/delete").json()
-check("Facebook comment thread: the top-level comment is deleted on Facebook, then the chat in Javis",
+check("Facebook comment thread: the top-level comment is deleted on Facebook, then the chat in Hana",
       r.get("ok") and r.get("remote") and GRAPH == [("DELETE", "10_20", {})] and conversations.chi_tiet(fbc) is None, (r, GRAPH))
 igc = conv("messenger", aid, "igc:179")
 GRAPH.clear()
@@ -194,7 +194,7 @@ cl.post(f"/conversations/{igc}/delete")
 check("Instagram comment thread: the comment is deleted on Instagram", GRAPH == [("DELETE", "179", {})], GRAPH)
 GRAPH.clear()
 r = cl.post(f"/conversations/{dm2}/delete").json()
-check("Messenger direct message: removed from Javis only, Meta not called",
+check("Messenger direct message: removed from Hana only, Meta not called",
       r.get("ok") and r.get("remote") is False and not GRAPH and conversations.chi_tiet(dm2) is None, (r, GRAPH))
 check("its messages are gone too", conversations.tin_nhan(dm2) == [])
 CLI.clear()
@@ -208,17 +208,17 @@ check("Zalo group: deleted on Zalo as a group thread", CLI == [(["conv", "delete
 MODE["graph"] = "fail"
 fbc2 = conv("messenger", aid, "cmt:11_21")
 r = cl.post(f"/conversations/{fbc2}/delete")
-check("Facebook refuses: nothing deleted in Javis either", r.status_code == 400 and conversations.chi_tiet(fbc2) is not None,
+check("Facebook refuses: nothing deleted in Hana either", r.status_code == 400 and conversations.chi_tiet(fbc2) is not None,
       r.json())
 MODE["graph"] = "ok"
 MODE["cli"] = "fail"
 zp2 = conv("zalo_personal", "zconn1", "9002")
 r = cl.post(f"/conversations/{zp2}/delete")
-check("Zalo refuses: nothing deleted in Javis either", r.status_code == 400 and conversations.chi_tiet(zp2) is not None,
+check("Zalo refuses: nothing deleted in Hana either", r.status_code == 400 and conversations.chi_tiet(zp2) is not None,
       r.json())
 MODE["cli"] = "ok"
 r = cl.post(f"/conversations/{tg}/delete").json()
-check("any other channel: removed from Javis", r.get("ok") and conversations.chi_tiet(tg) is None, r)
+check("any other channel: removed from Hana", r.get("ok") and conversations.chi_tiet(tg) is None, r)
 
 # ============================================================
 # 6. Leave a Zalo group
@@ -227,19 +227,19 @@ zg2 = conv("zalo_personal", "zconn1", "g88", chat_type="group", name="Nhóm khá
 MODE["cli"] = "fail"
 r = cl.post(f"/conversations/{zg2}/leave")
 d = conversations.chi_tiet(zg2)
-check("Zalo refuses to let the account leave: nothing changes in Javis",
+check("Zalo refuses to let the account leave: nothing changes in Hana",
       r.status_code == 400 and d is not None and not d["metadata"].get("left") and d["hidden"] == 0, (r.json(), d))
 MODE["cli"] = "ok"
 CLI.clear()
 r = cl.post(f"/conversations/{zg2}/leave").json()
-# Owner, 2026-11-21: leaving a group also removes its chat from Javis's database (it used to stay, marked and hidden).
-check("Leave group: group leave with the group id, then the chat and its messages are gone from Javis",
+# Owner, 2026-11-21: leaving a group also removes its chat from Hana's database (it used to stay, marked and hidden).
+check("Leave group: group leave with the group id, then the chat and its messages are gone from Hana",
       r.get("ok") and r.get("deleted") and CLI == [(["group", "leave"], ["g88"], [])]
       and conversations.chi_tiet(zg2) is None and not conversations.tin_nhan(zg2), (r, CLI))
 # The "X left the group" notice Zalo posts right after, and any old message handed over again, do not reopen it.
 r2 = conversations.ghi_su_kien({"channel": "zalo_personal", "account_id": "zconn1", "external_chat_id": "g88",
                                "chat_type": "group", "sender_type": "customer", "sender_id": "u1", "sender_name": "Lan",
-                               "text": "Javis Vũ đã rời nhóm", "external_message_id": "leave-notice"})
+                               "text": "Hana Vũ đã rời nhóm", "external_message_id": "leave-notice"})
 check("a left group is not reopened by the notice that follows the leave",
       r2.get("ok") and r2.get("trung") and r2.get("deleted")
       and not [c for c in conversations.danh_sach(limit=200) if c.get("external_chat_id") == "g88"], r2)

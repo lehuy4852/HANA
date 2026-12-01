@@ -22,6 +22,8 @@ import tempfile
 
 os.environ["JAVIS_STATE_DIR"] = tempfile.mkdtemp(prefix="javis-lui-test-")
 
+# HANA: updates are off until a release source is set; this test exercises the rollback path, so it sets one.
+os.environ["HANA_UPDATE_GIT"] = "https://example.invalid/hana.git"
 import update_state as us   # noqa: E402
 import updater              # noqa: E402
 

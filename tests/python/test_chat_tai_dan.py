@@ -9,7 +9,7 @@ Hai chỗ dễ làm sai, và test này canh đúng hai chỗ đó:
 
 1. `limit` PHẢI không bắt buộc. Rất nhiều đường khác trong server vẫn gọi get_messages để
    dựng ngữ cảnh cho engine; đổi mặc định thành "chỉ 30 tin cuối" là im lặng cắt trí nhớ
-   của Javis giữa cuộc mà không ai thấy lỗi nào.
+   của Hana giữa cuộc mà không ai thấy lỗi nào.
 
 2. Con trỏ phải là CẶP (ts, id) chứ không chỉ mỗi id. Thứ tự hiển thị là `ORDER BY ts, id`,
    mà tin ghi bù (bot, việc nền) có id lớn trong khi mốc giờ nhỏ. Con trỏ chỉ có id sẽ nhảy

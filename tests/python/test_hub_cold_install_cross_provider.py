@@ -30,7 +30,7 @@ os.environ["JAVIS_STATE_DIR"] = str(_TMP / "state")
 os.environ["JAVIS_SESSIONS_DB"] = str(_TMP / "conversations.db")
 os.environ["BRAINS_DIR"] = str(_TMP / "brains")
 os.environ["HOME"] = str(_TMP / "home")
-for _d in ("state", "brains/Brain Default/Javis", "home"):
+for _d in ("state", "brains/Brain Default/Hana", "home"):
     (_TMP / _d).mkdir(parents=True, exist_ok=True)
 os.environ["JAVIS_MCP_DISCOVER_TIMEOUT"] = "0.4"
 

@@ -5,7 +5,7 @@
 Owner, 2026-11-13: "phần đang viết lại câu cho đúng nó rất chậm" and "phần chép lời real time thì nó lại thường bị
 sai". No network: the models are fakes. Pins:
   - the word rules give the same answer as before, much faster (similar_from never changes a result);
-  - an everyday group of words is not turned into a name ("đã viết" is not "Javis", "cần và" is not "Canva");
+  - an everyday group of words is not turned into a name ("đã viết" is not "Hana", "cần và" is not "Canva");
   - the names of the MCP connections reach the model's prompt but never the fuzzy rules;
   - the quick API key is asked with thinking turned down and room for the whole sentence, per vendor;
   - an answer cut at the token limit is refused, not taken as the sentence;
@@ -78,9 +78,11 @@ KEEP = [
 ]
 for t in KEEP:
     check(f"everyday words stay: {t!r}", nghe_sua.sua(t, TV) == t)
-check("a misheard name is still fixed: David ơi", nghe_sua.sua("David ơi, mở lịch", TV) == "Javis ơi, mở lịch")
-check("a name split in two is still fixed: Gia vít ơi", nghe_sua.sua("Gia vít ơi, tóm tắt email", TV).startswith("Javis ơi"))
-check("an everyday group spelled like the term is still the term", nghe_sua.sua("mở Javis OS giúp anh", TV) == "mở Javis OS giúp anh")
+check("a misheard name is still fixed: Hanna ơi", nghe_sua.sua("Hanna ơi, mở lịch", TV) == "Hana ơi, mở lịch")
+check("a name split in two is still fixed: Ha na ơi", nghe_sua.sua("Ha na ơi, tóm tắt email", TV) == "Hana ơi, tóm tắt email")
+for t in ("David ơi, mở lịch", "Gia vít ơi, tóm tắt email", "em thích ăn na lắm", "hai cái này hả na ná nhau"):
+    check(f"another name or everyday syllables are not the assistant: {t!r}", nghe_sua.sua(t, TV) == t)
+check("an everyday group spelled like the term is still the term", nghe_sua.sua("mở Hana giúp anh", TV) == "mở Hana giúp anh")
 
 # ---- the MCP names go to the prompt, not to the rules ----
 real_labels = voice_ear._mcp_labels

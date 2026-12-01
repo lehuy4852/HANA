@@ -42,7 +42,7 @@ import _resonance_agent as RA  # noqa: E402
 
 def _brain():
     d = Path(tempfile.mkdtemp(prefix="brain-toolpath-")).resolve()
-    (d / "Javis").mkdir()
+    (d / "Hana").mkdir()
     return str(d)
 
 

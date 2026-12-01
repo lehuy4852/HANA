@@ -97,7 +97,7 @@ check("và nạp SỚM, trước cả i18n",
 # ============================================================
 check("freshness.js tự cài crc32, không GỌI crypto.subtle",
       "0xEDB88320" in FRESH and "crypto.subtle.digest" not in FRESH)
-# Vì sao không dùng crypto.subtle: nó chỉ tồn tại trong ngữ cảnh bảo mật, mà Javis rất hay
+# Vì sao không dùng crypto.subtle: nó chỉ tồn tại trong ngữ cảnh bảo mật, mà Hana rất hay
 # chạy trên http:// theo IP của VPS - dùng nó là người gác cổng chết lặng đúng lúc cần nhất.
 check("CANARY: có ghi lý do không dùng crypto.subtle (http:// theo IP là ca thật)",
       "ngữ cảnh bảo mật" in FRESH)

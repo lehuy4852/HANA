@@ -1,4 +1,4 @@
-"""Phần dùng chung để Javis chạy lại CLI Zalo `javis-zalo` (server/zalo_cli.py), cho plugin zalo-image và zalo-group.
+"""Phần dùng chung để Hana chạy lại CLI Zalo `javis-zalo` (server/zalo_cli.py), cho plugin zalo-image và zalo-group.
 
     python tests/run.py zalo_cli      (KHÔNG mạng, không gọi npx thật)
 
@@ -63,7 +63,7 @@ rf = with_env(False, {"npx": "/usr/bin/npx"})
 a = Z.build_argv(["msg", "send"], ["T1", "xin chào @Quý"], ["-t", "1", "--mention", "0:111:5", "9:222:4"])
 check("tham số vị trí đứng TRƯỚC, cờ nhiều giá trị đứng CUỐI (nếu không --mention nuốt luôn threadId và nội dung)",
       a[a.index("send") + 1:] == ["T1", "xin chào @Quý", "-t", "1", "--mention", "0:111:5", "9:222:4"], a)
-check("cờ --json đứng trước lệnh con, package ghim đúng, npx dùng cache trước (tag không đổi)", a[:5] == ["/usr/bin/npx", "-y", "--prefer-offline", Z.CLI_PACKAGE, "--json"]
+check("cờ --json đứng trước lệnh con, package ghim đúng, npx dùng cache trước (tag không đổi)", a[:5] == ["/usr/bin/npx", "-y", "--prefer-offline", Z.local_package(Z.CLI_PACKAGE), "--json"]
       and a.index("--json") < a.index("msg"), a)
 
 b = Z.build_argv(["msg", "send"], ["T1", "- họp lúc 9h"], ["-t", "1", "--mention", "0:111:5"])
@@ -132,7 +132,7 @@ ROOT_INST = Path(tempfile.mkdtemp(prefix="zcli-inst-")) / "tools" / Z.CLI_NAME
 Z.install_dir = lambda: ROOT_INST
 ENTRY = ROOT_INST / "node_modules" / Z.CLI_NAME / "src" / "index.js"
 rf = with_env(False, {"npx": "/usr/bin/npx", "node": "/usr/bin/node", "npm": "/usr/bin/npm"})
-check("chưa cài thì không chạy thẳng, vẫn dùng npx", Z.direct_command() is None and Z.build_argv(["msg", "send"], ["a", "b"])[:5] == ["/usr/bin/npx", "-y", "--prefer-offline", Z.CLI_PACKAGE, "--json"])
+check("chưa cài thì không chạy thẳng, vẫn dùng npx", Z.direct_command() is None and Z.build_argv(["msg", "send"], ["a", "b"])[:5] == ["/usr/bin/npx", "-y", "--prefer-offline", Z.local_package(Z.CLI_PACKAGE), "--json"])
 
 ENTRY.parent.mkdir(parents=True)
 ENTRY.write_text("", encoding="utf-8")

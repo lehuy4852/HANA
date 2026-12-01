@@ -117,7 +117,7 @@ m.register(ctx)
 by = {t["name"]: t for t in ctx._tools}
 check("read tool is readonly, tune tool is safe",
       by["javis_reply_policy"]["min_mode"] == "readonly" and by["javis_reply_policy_tune"]["min_mode"] == "safe")
-m._bots = lambda: [{"id": "A", "name": "Javis Vũ", "channel": "zalo"}, {"id": "B", "name": "Nhi Mai", "channel": "zalo"}]
+m._bots = lambda: [{"id": "A", "name": "Hana Vũ", "channel": "zalo"}, {"id": "B", "name": "Nhi Mai", "channel": "zalo"}]
 R, T = by["javis_reply_policy"]["handler"], by["javis_reply_policy_tune"]["handler"]
 
 import time  # noqa: E402
@@ -128,8 +128,8 @@ d1 = st.log_decision({"bot_id": "A", "chat_id": "g1", "ts": now - 600, "text": "
 st.log_decision({"bot_id": "B", "chat_id": "g2", "ts": now - 500, "text": "bí mật của bot B", "verdict": "silent",
                  "silence_code": "judge_silent", "candidate": True}, now - 500)
 
-check("bots lists both with numbers", "Javis Vũ" in run(R({"op": "bots"}, ctx)) and "Nhi Mai" in run(R({"op": "bots"}, ctx)))
-rep = run(R({"op": "report", "bot": "javis vu"}, ctx))
+check("bots lists both with numbers", "Hana Vũ" in run(R({"op": "bots"}, ctx)) and "Nhi Mai" in run(R({"op": "bots"}, ctx)))
+rep = run(R({"op": "report", "bot": "hana vu"}, ctx))
 check("report by name without diacritics, own data only", "lịch học" in rep and "bí mật" not in rep, rep[:200])
 dec = run(R({"op": "decisions", "bot": "A", "code": "addressed_other"}, ctx))
 check("decisions filter by code, fenced as data", f"#{d1}" in dec and "<chat_data>" in dec)

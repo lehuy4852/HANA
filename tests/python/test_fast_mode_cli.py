@@ -54,7 +54,7 @@ check("background Claude Code runs (never touched by _cli_fast) send fastMode fa
       json.loads(getattr(e2._options(), "settings", None) or "{}").get("fastMode") is False,
       getattr(e2._options(), "settings", None))
 
-# The SDK passes Claude Code's init data through; Javis remembers the real Fast mode state.
+# The SDK passes Claude Code's init data through; Hana remembers the real Fast mode state.
 from claude_agent_sdk import SystemMessage  # noqa: E402
 map_message(SystemMessage(subtype="init", data={"session_id": "x", "fast_mode_state": "cooldown",
                                                 "fast_mode_disabled_reason": "rate limit"}))

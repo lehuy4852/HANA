@@ -46,7 +46,7 @@ def check(name: str, condition: bool) -> None:
 
 # --- Nguồn cần quét: đúng những file dựng nên giao diện app. ------------------
 # Bỏ vendor/ (mã của người khác), bỏ docs/ và voice-test.html (trang lẻ đứng
-# riêng, không phải giao diện Javis).
+# riêng, không phải giao diện Hana).
 SCAN = sorted(p for p in DASH.glob("*.js")) + [INDEX and DASH / "index.html"]
 SCAN += [DASH / "style.css", DASH / "console.css"]
 SCAN = [p for p in SCAN if p.is_file() and p.name != "icons.js"]

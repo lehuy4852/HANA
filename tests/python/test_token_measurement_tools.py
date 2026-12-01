@@ -1,6 +1,6 @@
 """The two measuring tools behind the token savings stay honest (2026-11-17).
 
-    python tests/run.py token_measurement_tools     (no network: fake Javis on localhost)
+    python tests/run.py token_measurement_tools     (no network: fake Hana on localhost)
 
 tools/token_bench.py and tools/quality_eval.py are how the owner sees "before and after" for a saving. A meter that
 quietly breaks reports a saving that is not there, so:
@@ -48,7 +48,7 @@ check("the sample set loads and has no literal banned dash",
       json.loads((ROOT / "tools/eval/sample_set.json").read_text(encoding="utf-8"))["tasks"]
       and "\u2014" not in (ROOT / "tools/eval/sample_set.json").read_text(encoding="utf-8"))
 
-# ───────────────────────── 2. a run against a fake Javis ─────────────────────────
+# ───────────────────────── 2. a run against a fake Hana ─────────────────────────
 STATE = Path(tempfile.mkdtemp(prefix="javis-qe-"))
 EVENTS = STATE / "usage-events.jsonl"
 EVENTS.write_text(json.dumps({"in": 999, "out": 9}) + "\n", encoding="utf-8")   # older activity: not counted
@@ -64,7 +64,7 @@ class _Javis(BaseHTTPRequestHandler):
     def do_POST(self):
         form = {k: v[0] for k, v in parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode()).items()}
         SEEN.append((self.path, self.headers.get("Authorization"), form))
-        with EVENTS.open("a", encoding="utf-8") as f:   # the turn's own usage, as Javis writes it
+        with EVENTS.open("a", encoding="utf-8") as f:   # the turn's own usage, as Hana writes it
             f.write(json.dumps({"in": 1200, "out": 80}) + "\n")
         raw = json.dumps({"ok": True, "text": ANSWERS[MODE["answer"]], "session": form.get("session")}).encode()
         self.send_response(200)
@@ -116,9 +116,9 @@ for note, ans in [("yaml", "javis_schedule op: create\nmode: full\nenabled: fals
     check(f"ab grade: a {note} tool call covers the loop facts", ab.grade(ans, loop_case)["coverage"] == 1.0,
           ab.grade(ans, loop_case))
 agent_case = next(c for c in ab.CASES if c["id"] == "agent")
-good = "File `agents/x.md` (not `Javis/agents/`)\ntype: agent\nslug: x\nrole: r\ntags: [a]"
+good = "File `agents/x.md` (not `Hana/agents/`)\ntype: agent\nslug: x\nrole: r\ntags: [a]"
 check("ab grade: warning against the old folder is not a fault", ab.grade(good, agent_case)["violations"] == [])
-check("ab grade: writing into the old folder is", ab.grade(good.replace("`agents/x.md`", "`Javis/agents/x.md`"),
+check("ab grade: writing into the old folder is", ab.grade(good.replace("`agents/x.md`", "`Hana/agents/x.md`"),
                                                              agent_case)["violations"] != [])
 wf_case = next(c for c in ab.CASES if c["id"] == "workflow")
 check("ab grade: a workflow whose new agents lack role: is not full",

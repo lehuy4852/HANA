@@ -2,7 +2,7 @@
 
        node tests/js/test_composer_pop_anchor.js
 
-Owner, 14/11/2026: "bị lỗi việc ấn vào model trong khung cộng sự popup bị nhảy lên trên khá xa với khung khiến cho việc lựa
+Owner, 14/11/2026: "bị lỗi việc ấn vào model trong khung trợ lý popup bị nhảy lên trên khá xa với khung khiến cho việc lựa
 chọn model bị khó khăn". The model list, Effort, plan usage and the + menu were placed against the top of the composer
 card, so a tall card (a file attached, a few lines typed) left them about 220px above the chip, and a long model list ran
 past the top of the chat column, which cut its first rows off. The Team chat's + menu and its folder and GitHub panels had

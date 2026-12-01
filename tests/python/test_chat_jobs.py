@@ -3,7 +3,7 @@
     python tests/run.py chat_jobs        (no network, the turn itself is faked)
 
 A caller on a serverless host pays for every second `/chat` holds the request open, and a dropped
-connection loses an answer Javis already finished. What is pinned, through the real routes and the
+connection loses an answer Hana already finished. What is pinned, through the real routes and the
 real login middleware, with only `_cli_turn` faked:
   1. The same 400s as /chat come back before anything starts, and /chat itself still answers.
   2. A job answers at once with a job id, reads `running`, then `done` with the /chat payload.

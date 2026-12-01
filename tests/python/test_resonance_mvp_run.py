@@ -31,7 +31,7 @@ def check(name, cond):
 
 
 BRAIN = str(Path(tempfile.mkdtemp(prefix="brain-m3-")).resolve())
-(Path(BRAIN) / "Javis").mkdir(parents=True)
+(Path(BRAIN) / "Hana").mkdir(parents=True)
 P = RS.Principal("agent", "javis", BRAIN)
 OWNER = RS.Principal("owner", "owner", BRAIN)
 store = RS.GoalStore()
@@ -295,19 +295,19 @@ check("không ghi đè file người dùng đã sửa (xung đột thì giữ ng
       target(g_pub).read_text(encoding="utf-8") == "# Bản anh tự sửa\n"
       and any(e["kind"] == "publish_conflict" for e in store.events(P, g_pub2.id)))
 # Câu báo nói đúng nguyên nhân (review pilot lần 3): g_pub2 chưa từng ghi file này nên không được nói "đã sửa sau
-# lần Javis ghi trước".
+# lần Hana ghi trước".
 _conf = [r for r in store.outbox_pending(200) if r["goal_id"] == g_pub2.id and r["kind"] == "goal.publish_conflict"]
 _t_new = R.notice_text(g_pub2, "goal.publish_conflict", _conf[0]["payload"]) if _conf else ""
 check("xung đột với file có sẵn (chưa từng ghi): báo file có sẵn, chưa tiếp nhận, bản mới chưa đăng",
       bool(_conf) and _conf[0]["payload"].get("had_baseline") is False
-      and ("đã có sẵn" in _t_new or "already existed" in _t_new) and "lần Javis ghi trước" not in _t_new)
+      and ("đã có sẵn" in _t_new or "already existed" in _t_new) and "lần Hana ghi trước" not in _t_new)
 _t_old = R.notice_text(g_pub2, "goal.publish_conflict", {"path": "Inbox/viec-dang-do.md", "had_baseline": True})
-check("xung đột sau lần đã ghi: mới nói file đã đổi sau lần Javis ghi trước",
-      "lần Javis ghi trước" in _t_old or "last wrote" in _t_old)
+check("xung đột sau lần đã ghi: mới nói file đã đổi sau lần Hana ghi trước",
+      "lần Hana ghi trước" in _t_old or "last wrote" in _t_old)
 target(g_pub).unlink(missing_ok=True)
 
-# Sản phẩm không được tạo file ở chỗ Javis tự chạy hay tự nạp (loop, agent, skill, plugin, bộ nhớ, CLAUDE.md...).
-for bad in ("Javis/loops/tu-chay.md", "agents/moi.md", "Skills/x/SKILL.md", "memory/facts/gia.md",
+# Sản phẩm không được tạo file ở chỗ Hana tự chạy hay tự nạp (loop, agent, skill, plugin, bộ nhớ, CLAUDE.md...).
+for bad in ("Hana/loops/tu-chay.md", "agents/moi.md", "Skills/x/SKILL.md", "memory/facts/gia.md",
             ".claude/commands/x.md", "Notes/CLAUDE.md", "plugins/p/README.md", "workflows/w.md", "Inbox/x.py"):
     g_bad = make_goal(criteria=[{"description": "Có file", "evaluator": "artifact_contract", "params": {"path": bad}}])
     deps_bad, _, _ = make_deps()
@@ -614,7 +614,7 @@ asyncio.run(R.drain_outbox(store, deps_ho.notify))
 check("P2-1 chỉ có human_confirmation: làm ra bản mẫu (một lượt) rồi mới chờ người dùng",
       eng_ho.queries == 1 and store.run_state(P, g_ho.id)["block_reason"] == "human_confirmation")
 check("P2-1 tin chờ duyệt kèm link tới bản mẫu trong brain",
-      any(k == "goal.waiting_human" and "Javis/resonance/outputs/" in t
+      any(k == "goal.waiting_human" and "Hana/resonance/outputs/" in t
           for (gid, k, t) in deps_ho.notify.sent if gid == g_ho.id))
 
 # Review M3 vòng 2: chính lần đăng làm guard sai (guard đọc đúng file sản phẩm). Không được đóng thành công.

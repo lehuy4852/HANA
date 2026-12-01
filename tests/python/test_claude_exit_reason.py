@@ -58,7 +58,7 @@ check("an exit code that already carries its reason (SDK 0.2.17x ResultError) is
                  "session ID (exit code: 1)", ["x"]) is None)
 
 vi, en = both([ROOT_LINE])
-check("root: says Javis runs as root, first thing", vi.startswith("Claude Code từ chối chạy vì Javis đang chạy bằng "
+check("root: says Hana runs as root, first thing", vi.startswith("Claude Code từ chối chạy vì Hana đang chạy bằng "
                                                                    "tài khoản root") and "runs as root" in en[:70])
 check("root: names both ways out", "IS_SANDBOX=1" in vi and "tài khoản thường" in vi
       and "IS_SANDBOX=1" in en and "regular user" in en)

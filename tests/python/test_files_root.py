@@ -147,7 +147,7 @@ try:
           and VI.get("cs.fm_dl_title") == "Tải file về máy")
     # 2026-11-11: the tree row keeps ONE "..." button; download is a line of the menu it opens (_vtRowMenu), worded
     # "Download" for a file and "Download folder" for a folder.
-    check("UI cây file Javis có nút tải cạnh file và trong editor",
+    check("UI cây file Hana có nút tải cạnh file và trong editor",
           '{ icon: "download", label: window.t(isDir ? "cs.fm_zip_btn" : "common.download"), '
           'run: () => { if (isDir) _dlFolder(rel, it.name); else _dlFile(rel); } }' in console_js
           and VI.get("common.download") == "Tải về" and VI.get("cs.fm_zip_btn") == "Tải thư mục"

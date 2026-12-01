@@ -31,7 +31,7 @@ check("relative paths resolve against the file's folder", () => {
   assert.equal(HP.dirOf("exports/site/index.html"), "exports/site");
   assert.equal(HP.dirOf("index.html"), "");
 });
-check("the preview never shares Javis's origin", () => {
+check("the preview never shares Hana's origin", () => {
   assert.ok(!/allow-same-origin/.test(HP.SANDBOX));
   assert.ok(/allow-scripts/.test(HP.SANDBOX));
 });

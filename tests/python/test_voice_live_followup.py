@@ -2,16 +2,16 @@
 
     python tests/run.py voice_live_followup
 
-Lỗi chủ dự án báo 01/10/2026 (tái hiện được trên dashboard thật): đang chờ Javis làm việc, người dùng
+Lỗi chủ dự án báo 01/10/2026 (tái hiện được trên dashboard thật): đang chờ Hana làm việc, người dùng
 nói thêm "Ok, xem xong kiểm tra xong thì báo anh nhé". Model nói chuyện coi câu đó là một lần giao
-việc nữa (Codex coi handoff tới giữa chừng là lời CHỈNH HƯỚNG việc đang chạy), Javis chạy bộ não chính
+việc nữa (Codex coi handoff tới giữa chừng là lời CHỈNH HƯỚNG việc đang chạy), Hana chạy bộ não chính
 lần hai, ra hai bong bóng kết quả khác chữ, rồi lời đọc lại tóm tắt thành bong bóng thứ ba. Khoá:
   - câu nói thêm chỉ là xác nhận/nhắc báo: không chạy bộ não lần nữa, không bong bóng;
   - câu nói thêm có yêu cầu thật: chạy SONG SONG với việc đang chạy (0.71.2; trước đó xếp hàng chờ việc
     đầu xong, nên hỏi giữa chừng im re mấy phút), kèm việc đang chạy làm ngữ cảnh;
     bộ não trả JAVIS_NOOP thì không bong bóng, không đọc;
   - lời model đọc lại kết quả (đã có bong bóng đầy đủ) không thành bong bóng thứ hai, không vào lịch sử;
-  - lời Javis sau khi người dùng nói tiếp vẫn hiện như thường.
+  - lời Hana sau khi người dùng nói tiếp vẫn hiện như thường.
 Câu hỏi tiến độ và lời tự lên tiếng khi việc chạy lâu nằm ở test_voice_live_progress.py.
 """
 from _paths import ROOT, SERVER  # noqa: F401
@@ -25,14 +25,14 @@ from _live_route import LiveRouteMixin
 class FollowupWordsTests(unittest.TestCase):
     def test_ack_words(self):
         for text in ("Ok, xem xong kiểm tra xong thì báo anh nhé", "ok em", "Dạ được rồi, cảm ơn em nhé",
-                     "Xong thì báo anh nha", "ok Javis, làm luôn đi", "okay let me know when done"):
+                     "Xong thì báo anh nha", "ok Hana, làm luôn đi", "okay let me know when done"):
             self.assertTrue(voice_live.is_followup_ack(text), text)
         for text in ("", "thêm cả số đơn huỷ nữa", "kiểm tra cả email nữa", "thôi không cần nữa",
                      "à mà doanh thu tháng trước bao nhiêu", "Ok, xem lịch tuần này luôn"):
             self.assertFalse(voice_live.is_followup_ack(text), text)
 
     def test_same_request(self):
-        q = "Javis ơi, xem giúp anh trong Brain có những ghi chú nào, liệt kê 5 cái mới nhất"
+        q = "Hana ơi, xem giúp anh trong Brain có những ghi chú nào, liệt kê 5 cái mới nhất"
         self.assertTrue(voice_live.is_same_request(q, q))
         self.assertTrue(voice_live.is_same_request(q, "liệt kê 5 cái mới nhất"))
         self.assertFalse(voice_live.is_same_request(q, q + " và cả lịch tuần này"), "thêm ý mới thì không phải lặp")
@@ -127,7 +127,7 @@ class LiveRouteFollowupTests(LiveRouteMixin, unittest.IsolatedAsyncioTestCase):
 
     async def test_duplicate_handoff_of_running_request_runs_brain_once(self):
         async def script(prov, h):
-            q = "Javis ơi, xem giúp anh trong brain có những ghi chú nào"
+            q = "Hana ơi, xem giúp anh trong brain có những ghi chú nào"
             await prov.q.put({"type": "tool_call", "id": "h1", "name": "ask_javis", "args": {"request": q}})
             await h.until(lambda: len(h.asks) == 1, "việc đầu")
             await prov.q.put({"type": "tool_call", "id": "h2", "name": "ask_javis", "args": {"request": q}})

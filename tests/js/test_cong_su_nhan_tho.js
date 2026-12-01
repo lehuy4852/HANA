@@ -1,4 +1,4 @@
-/* Trang Cộng sự không được kẹt nhãn ở dạng mã khoá (`ws.tab_agent`, `sess.new_chat`...).
+/* Trang Trợ lý không được kẹt nhãn ở dạng mã khoá (`ws.tab_agent`, `sess.new_chat`...).
 
        node tests/js/test_cong_su_nhan_tho.js
 
@@ -6,18 +6,18 @@
    bị mất" - các nút vẫn còn đó nhưng nhãn là `ws.tab_agent`, `ws.tab_workflow`, `ws.files_links`,
    `sess.new_chat`, `ws.tab_history`, `sess.tab_files`, `ws.tab_settings`.
 
-   Gốc: console.js khôi phục trang cuối (Trò chuyện hoặc Cộng sự) NGAY lúc khởi động, còn từ điển
+   Gốc: console.js khôi phục trang cuối (Trò chuyện hoặc Trợ lý) NGAY lúc khởi động, còn từ điển
    i18n được nạp bất đồng bộ (i18n/index.js). Từ điển về chậm hơn một nhịp (máy vừa cập nhật, server
    vừa khởi động lại, mạng chậm) thì workspace.js dựng khung bằng t() trong lúc từ điển còn rỗng, và
    t() trả về chính cái khoá. Trang Trò chuyện không dính vì nó dùng `data-i18n` + nghe "javis:i18n";
    workspace.js không có cả hai nên nhãn kẹt mãi, dù phần danh sách vẽ sau (sau khi tải dữ liệu, lúc
    từ điển đã về) vẫn ra chữ đúng - đó là lý do ảnh chụp trông "nửa Việt nửa mã khoá".
 
-   Tái hiện thật: làm chậm /static/i18n/vi.json 1,5 giây rồi mở lại trang Cộng sự; 4,7 giây sau nhãn
+   Tái hiện thật: làm chậm /static/i18n/vi.json 1,5 giây rồi mở lại trang Trợ lý; 4,7 giây sau nhãn
    vẫn là mã khoá.
 
    Cách sửa: workspace.js nhớ "khung này dựng khi từ điển chưa sẵn sàng", console.js nghe
-   "javis:i18n" và dựng lại trang Cộng sự đúng một lần khi từ điển về. Dựng lại tại chỗ là đường đã
+   "javis:i18n" và dựng lại trang Trợ lý đúng một lần khi từ điển về. Dựng lại tại chỗ là đường đã
    có sẵn (đổi brain cũng gọi renderPage thẳng), nên không thêm đường mới. */
 const fs = require("fs");
 const path = require("path");
@@ -76,13 +76,13 @@ function dungVoi(tuDienSan) {
   check("thiếu JavisI18n thì không đòi dựng lại", ctx3.window.JavisWorkspace.dungKhiChuaCoTuDien && ctx3.window.JavisWorkspace.dungKhiChuaCoTuDien() === false);
 }
 
-// ---- 2. console.js dựng lại trang Cộng sự khi từ điển về ----
+// ---- 2. console.js dựng lại trang Trợ lý khi từ điển về ----
 const i = CON.indexOf('window.addEventListener("javis:i18n", () => {');
 const NGHE = i === -1 ? "" : CON.slice(i, CON.indexOf("\n  });", i));
 check("tìm thấy bộ nghe javis:i18n của console.js", NGHE.length > 0);
 check("bộ nghe hỏi workspace.js xem khung có dựng khi chưa có từ điển không",
   /JavisWorkspace\.dungKhiChuaCoTuDien\(\)/.test(NGHE));
-check("chỉ dựng lại khi đang đứng ở trang Cộng sự",
+check("chỉ dựng lại khi đang đứng ở trang Trợ lý",
   /\.active === "workspace"/.test(NGHE));
 check("dựng lại bằng renderPage (đường tại chỗ đã có, giống lúc đổi brain)",
   /renderPage\("workspace"\)/.test(NGHE));

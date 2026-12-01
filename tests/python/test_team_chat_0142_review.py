@@ -306,7 +306,7 @@ check("người tạo là chủ máy, do server điền (không từ client)", t
       and team["creator"]["you"] is True, team.get("creator"))
 r3 = c.post(f"/teams{Q}", json=dict(body, client_req_id="req-2", created_by="hacker", creator={"kind": "agent"}))
 check("client khai người tạo khác: bỏ qua", r3.json()["team"]["creator"]["kind"] == "owner")
-check("thành viên mang vai (title) của trang Cộng sự cho gợi ý @",
+check("thành viên mang vai (title) của trang Trợ lý cho gợi ý @",
       {m["slug"]: m.get("title") for m in team["members"]} == {"lan": "Chăm khách", "minh": "Viết bài"}, team["members"])
 
 # Nhóm tạo trước 0.142.0 (bảng teams chưa có created_by): mở bằng mã mới thì nhận người tạo là chủ máy.

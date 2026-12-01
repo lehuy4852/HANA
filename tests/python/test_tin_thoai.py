@@ -1,4 +1,4 @@
-"""Ghi âm gửi qua Telegram / Zalo thì Javis NGHE được (Whisper qua Groq), chưa đấu key thì nói rõ.
+"""Ghi âm gửi qua Telegram / Zalo thì Hana NGHE được (Whisper qua Groq), chưa đấu key thì nói rõ.
 
     python tests/run.py tin_thoai
 

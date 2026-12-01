@@ -137,8 +137,8 @@ vctx.openVaultPath("agents/x.md#L66-L75");
 check("CANARY: openVaultPath opens agents/x.md#L66-L75 in the editor as agents/x.md",
   opened[0] === "note:agents/x.md", opened);
 opened.length = 0;
-vctx.openVaultPath("Javis/loops#L5");
-check("a folder with a stray suffix opens the folder on the Files page", opened[0] === "files:Javis/loops", opened);
+vctx.openVaultPath("Hana/loops#L5");
+check("a folder with a stray suffix opens the folder on the Files page", opened[0] === "files:Hana/loops", opened);
 opened.length = 0;
 vctx.openVaultPath("wiki/a.md#lien-he");
 check("openVaultPath leaves a heading anchor alone", /#lien-he$/.test(opened[0] || ""), opened);

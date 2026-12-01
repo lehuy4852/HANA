@@ -1,4 +1,4 @@
-"""Two personal Zalo accounts on one Javis: signing in the second must not cut the first off.
+"""Two personal Zalo accounts on one Hana: signing in the second must not cut the first off.
 
     python tests/run.py zalo_two_accounts      (no network; spawns a few sleeping dummy processes)
 

@@ -1,7 +1,7 @@
 """Từng lệnh của CLI. Mỗi hàm trả mã thoát (0 = xong).
 
 Nguyên tắc xuyên suốt: CLI chỉ gọi endpoint SẴN CÓ của máy chủ. Không lệnh nào ở đây được tự
-tính toán thay server, vì làm vậy là bắt đầu nuôi một bản Javis thứ hai trong terminal.
+tính toán thay server, vì làm vậy là bắt đầu nuôi một bản Hana thứ hai trong terminal.
 """
 import json
 import os
@@ -86,9 +86,9 @@ def _in_ket_qua(d: dict) -> int:
 
 
 def chat(args) -> int:
-    """Phiên tương tác. Giữ NGUYÊN một mã phiên cho cả phiên terminal, nên Javis nhớ mạch."""
+    """Phiên tương tác. Giữ NGUYÊN một mã phiên cho cả phiên terminal, nên Hana nhớ mạch."""
     sid = getattr(args, "session", "") or "t" + uuid.uuid4().hex[:8]
-    r.tieu_de("Javis - gõ câu hỏi, Ctrl+D hoặc /thoat để ra. Phiên: " + sid)
+    r.tieu_de("Hana - gõ câu hỏi, Ctrl+D hoặc /thoat để ra. Phiên: " + sid)
     while True:
         try:
             cau = input("› ").strip()
@@ -123,7 +123,7 @@ def login(args) -> int:
     d = c.get("/version")           # thử thật, không lưu một cấu hình chưa bao giờ chạy được
     ten = args.name or "mac-dinh"
     cfgmod.luu(ten, url, token, args.brain or "")
-    r.tieu_de(f"Đã lưu hồ sơ '{ten}' -> {url} (Javis v{d.get('current', '?')})")
+    r.tieu_de(f"Đã lưu hồ sơ '{ten}' -> {url} (Hana v{d.get('current', '?')})")
     r.trang_thai("Cấu hình: " + str(cfgmod.DUONG_DAN))
     return 0
 
@@ -131,7 +131,7 @@ def login(args) -> int:
 def status(args) -> int:
     c = _client(args)
     v = c.get("/version")
-    r.tieu_de(f"Javis v{v.get('current', '?')} · {v.get('mode', '?')}")
+    r.tieu_de(f"Hana v{v.get('current', '?')} · {v.get('mode', '?')}")
     if v.get("update_available"):
         r.nhac(f"Có bản mới: v{v.get('latest')}")
     try:
@@ -234,7 +234,7 @@ def _dang_chay(url: str) -> bool:
 
 
 def _tim_javis() -> Path:
-    """Tìm bản cài Javis trên máy này. Chỉ nhận chỗ có `server/main.py` THẬT.
+    """Tìm bản cài Hana trên máy này. Chỉ nhận chỗ có `server/main.py` THẬT.
 
     Không đoán bừa: `javis up` mà bật nhầm thứ gì đó là kiểu hỏng khó lần nhất.
     """
@@ -243,7 +243,7 @@ def _tim_javis() -> Path:
         ung_vien.append(Path(os.environ["JAVIS_HOME"]))
     ung_vien += [Path.cwd(), Path.cwd().parent,
                  Path(os.path.expanduser("~")) / "javis-os",
-                 Path(os.path.expanduser("~")) / "Javis-OS"]
+                 Path(os.path.expanduser("~")) / "Hana-OS"]
     for p in ung_vien:
         try:
             if (p / "server" / "main.py").is_file():
@@ -254,25 +254,25 @@ def _tim_javis() -> Path:
 
 
 def up(args) -> int:
-    """Bật Javis trên chính máy này rồi gắn CLI vào.
+    """Bật Hana trên chính máy này rồi gắn CLI vào.
 
     Vẫn MỘT server, MỘT brain - CLI chỉ là thứ khởi động nó. Gói CLI KHÔNG chứa server, nên
-    lệnh này chỉ chạy khi máy đã có bản cài Javis; không có thì nói thẳng chứ không giả vờ.
+    lệnh này chỉ chạy khi máy đã có bản cài Hana; không có thì nói thẳng chứ không giả vờ.
     """
     url = (getattr(args, "url", "") or "http://127.0.0.1:7777").rstrip("/")
     if _dang_chay(url):
-        r.tieu_de("Javis đã chạy sẵn ở " + url)
+        r.tieu_de("Hana đã chạy sẵn ở " + url)
     else:
         goc = _tim_javis()
         if not goc:
-            r.loi("Không thấy bản cài Javis trên máy này.\n"
-                  "javis up chỉ khởi động Javis đã cài sẵn - nó KHÔNG chứa server bên trong.\n"
-                  "Cách xử lý: đặt JAVIS_HOME trỏ tới thư mục Javis, hoặc chạy lệnh này từ trong "
-                  "thư mục đó, hoặc dùng `javis login <địa-chỉ>` để nối tới một Javis đang chạy "
+            r.loi("Không thấy bản cài Hana trên máy này.\n"
+                  "javis up chỉ khởi động Hana đã cài sẵn - nó KHÔNG chứa server bên trong.\n"
+                  "Cách xử lý: đặt JAVIS_HOME trỏ tới thư mục Hana, hoặc chạy lệnh này từ trong "
+                  "thư mục đó, hoặc dùng `javis login <địa-chỉ>` để nối tới một Hana đang chạy "
                   "ở nơi khác.")
             return 1
         py = shutil.which("python3") or shutil.which("python") or sys.executable
-        r.tieu_de(f"Đang bật Javis từ {goc} ...")
+        r.tieu_de(f"Đang bật Hana từ {goc} ...")
         try:
             subprocess.Popen(
                 [py, "-m", "uvicorn", "main:app", "--app-dir", "server",
@@ -287,9 +287,9 @@ def up(args) -> int:
                 break
             time.sleep(0.5)
         else:
-            r.loi("Bật rồi nhưng máy chủ chưa trả lời sau 30 giây. Xem log trong thư mục Javis.")
+            r.loi("Bật rồi nhưng máy chủ chưa trả lời sau 30 giây. Xem log trong thư mục Hana.")
             return 1
-        r.tieu_de("Javis đã sẵn sàng ở " + url)
+        r.tieu_de("Hana đã sẵn sàng ở " + url)
 
     # Lưu hồ sơ localhost nếu chưa có, để lần sau `javis "..."` là chạy luôn.
     p = cfgmod.ho_so()

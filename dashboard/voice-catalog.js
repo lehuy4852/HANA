@@ -1,4 +1,4 @@
-// voice-catalog.js - nam hay nữ của từng giọng Javis có thể nói (0.298.0).
+// voice-catalog.js - nam hay nữ của từng giọng Hana có thể nói (0.298.0).
 //
 // Chủ repo báo 23/10/2026: "cài đặt là nữ nhưng khi nói là giọng nói nam, lưu thế nào cũng không cài được".
 // Hai nguyên nhân, cả hai đều ở cách thẻ Giọng nói trình bày:

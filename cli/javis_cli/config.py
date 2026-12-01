@@ -1,4 +1,4 @@
-"""Hồ sơ kết nối của CLI: đọc/ghi ~/.javis/config.json, và biến môi trường đè lên file.
+"""Hồ sơ kết nối của CLI: đọc/ghi ~/.hana/config.json, và biến môi trường đè lên file.
 
 Vì sao có biến môi trường đè: CI, Docker và script chạy nền không có chỗ nào để mount một
 file cấu hình cho tử tế. `JAVIS_URL` + `JAVIS_TOKEN` là đường vào không cần trạng thái.
@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-DUONG_DAN = Path(os.path.expanduser("~")) / ".javis" / "config.json"
+DUONG_DAN = Path(os.path.expanduser("~")) / ".hana" / "config.json"
 
 
 def _doc() -> dict:

@@ -1,5 +1,5 @@
 // ============================================================
-// Javis - "Try bot" panel (0.78.0).
+// Hana - "Try bot" panel (0.78.0).
 //
 // The owner types a message as if a customer sent it (privately or in a group) and sees what the bot WOULD do:
 // reply or stay silent, why (the same gate, reply judge and Agent the real message goes through), the answer

@@ -2,12 +2,12 @@
 
     python tests/python/test_zalo_admin_agent_history.py        (no network, scratch brains)
 
-Owner report: "khi giao bot Zalo làm kênh admin ... nó không hiện lịch sử chat lên trên Javis, nhất là nối với một
+Owner report: "khi giao bot Zalo làm kênh admin ... nó không hiện lịch sử chat lên trên Hana, nhất là nối với một
 agent. Khi mà nối agent với cả bot Zalo đấy thì nó không hiện kênh admin lên trên chat." Pinned here through the real
 Zalo admin functions and the real shell (`_tg_answer`), with only the model engine faked:
   1. `@<agent> ...` and /agent on the Zalo admin bot reach that agent, like Telegram.
   2. Zalo commands act on the session its turns use (`zalo:<id>`): /reset, /stop, /agent.
-  3. Where the chats are stored and listed: Javis Core's history holds the plain admin chats, an agent's history
+  3. Where the chats are stored and listed: Hana Core's history holds the plain admin chats, an agent's history
      holds the admin chats routed to it (`<channel>@<slug>`), an older agent chat is relabelled on its next turn.
   4. A dedicated bot can neither verify nor poll the admin bot's token.
 """
@@ -88,7 +88,7 @@ main._get_adaptive_context = lambda: Recorder()
 main.claude_engine = lambda **kw: FakeClaude(**kw)
 main._apply_mcp = lambda *a, **k: None
 main._chat_provider = lambda mcfg: ("anthropic-cli", "cli", "", "opus")
-main.build_system_prompt = lambda *a, **k: "JAVIS MAIN PROMPT"
+main.build_system_prompt = lambda *a, **k: "HANA MAIN PROMPT"
 main.usage_store.record = lambda *a, **k: None
 main.channel_context.collect_turn_files = lambda *a, **k: []
 main._schedule_cancel_action = _none
@@ -124,7 +124,7 @@ check("@<agent> on Zalo: a turn of that agent, the reply names it",
 check("@<agent> on Zalo: the agent's own conversation, stored as zalo@writer",
       channel_of("zalo:" + OWNER + "@writer") == "zalo@writer", channel_of("zalo:" + OWNER + "@writer"))
 out = zalo("plain question")
-check("no mention: Javis answers, stored as plain zalo", "JAVIS MAIN PROMPT" in FakeClaude.runs[-1]["system_prompt"]
+check("no mention: Hana answers, stored as plain zalo", "HANA MAIN PROMPT" in FakeClaude.runs[-1]["system_prompt"]
       and channel_of("zalo:" + OWNER) == "zalo", channel_of("zalo:" + OWNER))
 pre = main._zalo_precheck("@Nobody hi", {"chat_id": OWNER})
 check("unknown mention from the owner: the agent list before a turn", isinstance(pre, dict)
@@ -134,7 +134,7 @@ pre = main._zalo_precheck("@Nobody hi", {"chat_id": STRANGER})
 check("a stranger gets the pairing code, never the agent list", isinstance(pre, dict)
       and "Writer" not in pre.get("reply", "") and pre.get("reply"), pre)
 zalo("@Writer hi", chat=STRANGER)
-check("a stranger's mention never reaches an agent", "JAVIS MAIN PROMPT" in FakeClaude.runs[-1]["system_prompt"])
+check("a stranger's mention never reaches an agent", "HANA MAIN PROMPT" in FakeClaude.runs[-1]["system_prompt"])
 
 # ================================================================
 # 2. Commands act on the session Zalo turns use
@@ -183,10 +183,10 @@ def listed(channel, **extra):
 
 
 core_hist = listed(javis_core.CHANNEL, bots=1)
-check("Javis Core's history holds the plain admin chats (Zalo, Telegram) and its own web chat",
+check("Hana Core's history holds the plain admin chats (Zalo, Telegram) and its own web chat",
       {web_core, z_plain, tg_plain} <= core_hist and z_agent not in core_hist, core_hist)
 w_hist = listed("agent:writer", bots=1)
-check("the agent's history holds the Zalo chat routed to it, not Javis's",
+check("the agent's history holds the Zalo chat routed to it, not Hana's",
       {web_writer, z_agent} <= w_hist and z_plain not in w_hist and tg_plain not in w_hist, w_hist)
 check("opening the agent (limit=1, no bots) still picks its own web chat, never the Zalo one",
       [x["id"] for x in cl.get("/sessions", params={"brain": "brain", "channel": "agent:writer", "limit": 1})

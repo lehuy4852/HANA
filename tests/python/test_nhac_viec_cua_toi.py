@@ -4,7 +4,7 @@
 
 The owner: "Phần nhiệm vụ của tôi đang chưa được nối lên phần thông báo ... hãy thông báo tất cả những gì có ở trong
 phần của tôi". Before, only habits and the appointments with a reminder chosen were announced: a task with a time never
-was, and an appointment Javis made from chat (reminder left empty, the page showing "15 minutes before") neither.
+was, and an appointment Hana made from chat (reminder left empty, the page showing "15 minutes before") neither.
 Now a timed task is announced at its time, an empty appointment reminder means 15 minutes before, and a morning list
 names everything on today with the count of overdue tasks. "No reminder" ("0") still means none.
 """

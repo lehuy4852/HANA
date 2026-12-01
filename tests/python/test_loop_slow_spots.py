@@ -5,7 +5,7 @@ Measured on a test server: the Kanban dispatcher (every 5 s and on every wake) w
 whole server froze 0.3-1.2 s whenever another writer held the Kanban file; a 7 ms request took 1.2 s. The model list
 of Claude Code (a scan of the 200 MB binary) froze it 3 s. loop_watch only reported freezes of 2 s or more.
 
-  1. loop_watch counts a 0.5 s freeze as a slow spot, named after the Javis function it was stuck in, without
+  1. loop_watch counts a 0.5 s freeze as a slow spot, named after the Hana function it was stuck in, without
      turning it into a 2 s incident; GET /health/loop shows it.
   2. One dispatcher pass, the 30-second tick and the nudge route do their Kanban reads and writes off the loop thread.
   3. Claude Code's model list is read in a worker thread by the updater and by /voice/options.

@@ -1,6 +1,6 @@
 """A Claude chat turn that starts a new thread is served by the process opened ahead for it.
 
-Measured 2026-11-23: 38% of Claude turns were cold because Javis had just rotated a long thread, and a turn without a
+Measured 2026-11-23: 38% of Claude turns were cold because Hana had just rotated a long thread, and a turn without a
 session never looked in the warm pool at all. This drives the real `claude_warm._query` over a fake `claude` client:
 
   - the first turn of a chat is cold and says it had no thread ("new_thread");

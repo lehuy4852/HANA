@@ -1,4 +1,4 @@
-/* Đường LƯU của trang Cộng sự: mở lại phiên sau khi lưu, danh sách rỗng thì khoá chat,
+/* Đường LƯU của trang Trợ lý: mở lại phiên sau khi lưu, danh sách rỗng thì khoá chat,
    và lưu hỏng phải nói ra chứ không giả vờ xong.
 
        node tests/js/test_workspace_save.js */

@@ -1,15 +1,15 @@
-"""Javis Core's own name and style in one brain (owner, 04/11/2026: "add a button so people can rename Javis Core, and on
-the first chat it asks for its name, keeps a style that suits the user and learns, instead of always Javis Core").
+"""Hana Core's own name and style in one brain (owner, 04/11/2026: "add a button so people can rename Hana Core, and on
+the first chat it asks for its name, keeps a style that suits the user and learns, instead of always Hana Core").
 
     python tests/run.py javis_core_name
 
 No network, no model.
 - identity(): empty by default; set_identity() cleans the name (one line, no long dashes, 40 characters) and saves it
-  in <brain>/Javis/core.json, one file per brain.
+  in <brain>/Hana/core.json, one file per brain.
 - The role block: no name and never asked = ask once and call op=asked; asked = no asking again; a name = speak as it.
 - The agent editor (POST /agents) renames it for that brain only; GET /agents?system=1 shows the name, keeps the slug.
 - The chat tool `javis_core_name` (bundled plugin) writes the same file, owner only.
-- The agent routes still refuse to delete or edit Javis Core, and no longer say it cannot be renamed.
+- The agent routes still refuse to delete or edit Hana Core, and no longer say it cannot be renamed.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import importlib.util
@@ -39,16 +39,16 @@ import javis_core  # noqa: E402
 A = Path(tempfile.mkdtemp(prefix="core-name-a-"))
 B = Path(tempfile.mkdtemp(prefix="core-name-b-"))
 check("no name by default", javis_core.identity(A) == {"name": "", "style": "", "asked": False})
-check("...so it is still called Javis Core", javis_core.display_name(A) == "Javis Core")
+check("...so it is still called Hana Core", javis_core.display_name(A) == "Hana Core")
 me = javis_core.set_identity(A, name="  Mây " + chr(0x2014) + " bé\n xinh  ")
 check("the name is cleaned: one line, no long dash, spaces collapsed", me["name"] == "Mây bé xinh", me)
 check("a name counts as asked", me["asked"] is True)
-check("saved as the name in the brain's own Javis Core agent file",
+check("saved as the name in the brain's own Hana Core agent file",
       javis_core._read_file(A / "agents" / "javis-core.md")[0].get("name") == "Mây bé xinh")
 check("another brain keeps its own (none)", javis_core.identity(B)["name"] == "")
 check("40 characters at most", len(javis_core.set_identity(B, name="x" * 99)["name"]) == 40)
 javis_core.set_identity(B, name="")
-check("an empty name goes back to Javis Core", javis_core.display_name(B) == "Javis Core")
+check("an empty name goes back to Hana Core", javis_core.display_name(B) == "Hana Core")
 javis_core.set_identity(A, style="thân thiện, ngắn gọn")
 check("style is kept apart from the name", javis_core.identity(A)["name"] == "Mây bé xinh"
       and javis_core.identity(A)["style"] == "thân thiện, ngắn gọn")
@@ -64,7 +64,7 @@ blk = javis_core.prompt_block(A)
 check("named: speaks as that name, with the agreed style",
       "**Mây bé xinh**" in blk and "thân thiện, ngắn gọn" in blk and "op=asked" not in blk)
 check("without a brain the block is the plain role block", javis_core.prompt_block() == javis_core.prompt_block(None)
-      and "name of your own" not in javis_core.prompt_block().split("# === JAVIS CORE ===")[-1].split("Name and style")[0])
+      and "name of your own" not in javis_core.prompt_block().split("# === HANA CORE ===")[-1].split("Name and style")[0])
 check("the block stays small with a name and a style", len(javis_core.prompt_block(A)) < 3000, len(javis_core.prompt_block(A)))
 check("the role body tells it to fit its style to the user and save it with the tool",
       "javis_core_name" in javis_core.definition()["body"] and "style" in javis_core.definition()["body"])
@@ -93,11 +93,11 @@ ds = client.get("/agents", params={"brain": str(D), "prompt": 0, "system": 1}).j
 core = ds[0]
 check("the Partners list shows the new name, same slug and system flags",
       core["slug"] == "javis-core" and core["name"] == "Sky" and core["custom_name"] == "Sky"
-      and core["system_name"] == "Javis Core" and core["system"] is True, core)
+      and core["system_name"] == "Hana Core" and core["system"] is True, core)
 sid = main.get_store().create_session(brain=main._brain_key(str(D)), channel=javis_core.CHANNEL)
 check("a Core chat of that brain is told its name", "**Sky**" in main._javis_core_block(sid))
 javis_core.set_identity(D, name="")
-check("an empty name goes back to Javis Core", javis_core.display_name(D) == "Javis Core"
+check("an empty name goes back to Hana Core", javis_core.display_name(D) == "Hana Core"
       and client.get("/agents", params={"brain": str(D), "prompt": 0, "system": 1}).json()["agents"][0]["custom_name"] == "")
 r = client.post("/agents/delete", data={"slug": "javis-core", "brain": str(D)})
 check("deleting it is still refused", r.status_code == 403)
@@ -138,7 +138,7 @@ check("op=set saves name and style", javis_core.identity(ctx.vault_root)["name"]
       and javis_core.identity(ctx.vault_root)["style"] == "vui vẻ" and "Bé Na" in out, out)
 check("op=set with nothing to set is an error", run({"op": "set"}, ctx).startswith("ERROR"))
 run({"op": "reset"}, ctx)
-check("op=reset goes back to Javis Core", javis_core.identity(ctx.vault_root)["name"] == ""
+check("op=reset goes back to Hana Core", javis_core.identity(ctx.vault_root)["name"] == ""
       and javis_core.identity(ctx.vault_root)["style"] == "")
 check("no brain: refused, nothing written", run({"op": "set", "name": "X"}, type("C", (), {"vault_root": ""})()).startswith("ERROR"))
 

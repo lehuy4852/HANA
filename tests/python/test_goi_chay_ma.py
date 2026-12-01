@@ -167,7 +167,7 @@ with tempfile.TemporaryDirectory() as td:
         tat = pack_install.quet_tuong_thich()
         check("quét lúc khởi động TẮT gói không còn khớp phiên bản",
               any(x["id"] == "acme.cu" for x in tat))
-        check("và nêu lý do đọc được", "cần Javis" in (tat[0]["reason"] if tat else ""))
+        check("và nêu lý do đọc được", "cần Hana" in (tat[0]["reason"] if tat else ""))
         check("tool của nó biến mất", not route_co("tool_cu"))
         check("nhưng gói KHÔNG bị xoá (hạ cấp rồi nâng lại là chạy tiếp)",
               (packs.PACKS_DIR / "acme.cu").is_dir())
@@ -224,10 +224,10 @@ src_js = (DASHBOARD / "console.js").read_text(encoding="utf-8")
 # Từ 0.55.54 chữ của dashboard nằm trong từ điển i18n, console.js chỉ gọi khoá. Kiểm ĐỦ HAI VẾ:
 # nhánh `pack` của bảng nguồn gọi đúng khoá, VÀ khoá đó trong vi.json mang đúng nhãn "Từ gói".
 _VI = json.loads((DASHBOARD / "i18n" / "vi.json").read_text(encoding="utf-8"))
-# 2026-11-20: the Plugins page is one list; a store plugin carries a "Javis Store" tag instead of a group heading.
-check("thẻ plugin của gói mang tag 'Javis Store'",
+# 2026-11-20: the Plugins page is one list; a store plugin carries a "Kho tiện ích" tag instead of a group heading.
+check("thẻ plugin của gói mang tag 'Kho tiện ích'",
       'return `<span class="pl-tag pack">${esc(tt("cs.pl_tag_pack"))}' in src_js
-      and _VI.get("cs.pl_tag_pack", "") == "Javis Store")
+      and _VI.get("cs.pl_tag_pack", "") == "Kho tiện ích")
 check("plugin của gói chỉ quản lý ở Kho cài đặt, không bật tắt lẻ",
       'class="pl-bypack" data-open=' in src_js and "cs.pl_d_pack_note" in src_js)
 

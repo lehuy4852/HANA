@@ -1,6 +1,6 @@
 // Back on a chat whose turn is still running (owner, 05/11/2026): "khi javis đang chat, anh back ra khung chat khác và
 // truy cập lại thì nó hiện 1 bong bóng rỗng". Opening the chat again drew an empty answer bubble above the activity chip
-// while Javis had not written a word yet. Now a bubble is drawn only when the turn has text.
+// while Hana had not written a word yet. Now a bubble is drawn only when the turn has text.
 //
 //     node tests/js/test_quay_lai_phien_dang_chay.js
 //

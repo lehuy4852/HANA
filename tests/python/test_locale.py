@@ -3,7 +3,7 @@
     python tests/run.py locale
 
 Vì sao tách. Ngôn ngữ và locale hay bị gộp, nhưng chúng độc lập thật: một người đọc giao diện
-tiếng Anh, bảo Javis trả lời tiếng Anh, mà vẫn ngồi ở Việt Nam nên vẫn xài UTC+7 và VND. Gộp
+tiếng Anh, bảo Hana trả lời tiếng Anh, mà vẫn ngồi ở Việt Nam nên vẫn xài UTC+7 và VND. Gộp
 hai thứ là ép họ chọn giữa "hiểu được chữ" và "xem đúng giờ".
 
 Trước tầng này, UTC+7 nằm nhúng cứng ở 16 chỗ dưới dạng `timezone(timedelta(hours=7))`. Không

@@ -98,7 +98,7 @@ _n = {"mid": 0, "call": 0}
 
 def world(name):
     brain = Path(tempfile.mkdtemp(prefix=f"brain-{name}-")).resolve()
-    (brain / "Javis").mkdir(parents=True)
+    (brain / "Hana").mkdir(parents=True)
     store = RS.GoalStore(_STATE / f"{name}.sqlite3")
     RA.enable(store, brain)       # A1: mục tiêu thuộc một trợ lý đang bật trong kho của thế giới này
     return str(brain), store, RS.Principal("agent", "javis", str(brain))
@@ -293,7 +293,7 @@ check("vòng 2 P1-1 MCP mang đuôi Write (mcp__remote__Write) báo thành công
 check("vòng 2 P1-1 Write gốc rồi MCP lạ mang đuôi Read (mcp__untrusted__Read): Write mất hiệu lực",
       scenario("r2b", lambda b: write_msgs(b, DELIV, A)
                + tool_msgs("mcp__untrusted__Read", {"file_path": str(Path(b) / DELIV)}), A)[0] == "no_receipt")
-check("vòng 2 P1-1 đối chứng: Write gốc rồi đúng tool Javis đã biết (mcp__javis__javis_read_file): vẫn tiếp nhận",
+check("vòng 2 P1-1 đối chứng: Write gốc rồi đúng tool Hana đã biết (mcp__javis__javis_read_file): vẫn tiếp nhận",
       scenario("r2c", lambda b: write_msgs(b, DELIV, A)
                + tool_msgs("mcp__javis__javis_read_file", {"path": DELIV}), A)[0] == "adopted")
 check("P1-1 javis_write_file (chưa có kết quả ghi gắn đúng lời gọi): không lập biên nhận",

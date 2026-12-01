@@ -1,6 +1,6 @@
 """Signed-in browser (2026-11-21, server/browser_login.py).
 
-A sign-in from the Cookies page goes into the browser the Playwright connection drives, so Javis can click and
+A sign-in from the Cookies page goes into the browser the Playwright connection drives, so Hana can click and
 fill forms signed in (`javis_login` op=browser). These tests keep what makes that safe and what keeps it working:
 
 - only a sign-in whose own "act" switch is on goes in, and rows stored before this feature start with it off;

@@ -32,7 +32,7 @@ def check(name, cond, extra=""):
 
 
 # ---- 1. What counts as small talk ----
-for text in ("chào em", "Chào em 👋", "cảm ơn em nhé", "Cảm ơn nhiều ạ", "hi Javis", "thanks!",
+for text in ("chào em", "Chào em 👋", "cảm ơn em nhé", "Cảm ơn nhiều ạ", "hi Hana", "thanks!",
              "Xin chào", "chào buổi sáng anh", "Thank you so much", "em cảm ơn ạ"):
     check(f"small talk: {text!r}", fp.is_small_talk(text))
 for text in ("ok", "ok làm đi", "ok cảm ơn", "chào em, doanh thu hôm nay thế nào?",

@@ -2,7 +2,7 @@
 //
 //     node tests/js/test_cai_goi_di_kem.js
 //
-// Ba plugin Zalo (gửi ảnh, tag người, đọc ảnh trong nhóm) rời app sang Javis Store. Javis không có
+// Ba plugin Zalo (gửi ảnh, tag người, đọc ảnh trong nhóm) rời app sang Kho tiện ích. Hana không có
 // đường tự cài gói, nên lối vào là `JavisPacks.caiGoiKho(id, tuy)`: tìm gói trong kho rồi mở ĐÚNG màn
 // hình đồng ý của đường cài từ kho. Những điều phải giữ:
 //   1. Không có lần cài nào trước khi người dùng bấm Cài: lối vào mới không được ngắn hơn đường kho.

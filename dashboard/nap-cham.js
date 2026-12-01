@@ -9,7 +9,7 @@
 
    Hai đường nạp, để không có chỗ nào thấy "module chưa sẵn sàng":
    - TRANG: console.js renderPage chờ `JavisNapCham.cho(nhóm)` trước khi vẽ trang đó. Chỗ gọi chéo (thông báo mở một
-     nhóm Teams, nút Store ở trang Cộng sự...) cũng chờ đúng nhóm nó cần.
+     nhóm Teams, nút Store ở trang Trợ lý...) cũng chờ đúng nhóm nó cần.
    - NỀN: trang mở xong và rảnh thì nạp nốt mọi nhóm, lần lượt, đúng thứ tự cũ trong index.html. Nên hầu như lúc người
      dùng bấm sang trang khác thì code đã nằm sẵn, chỉ khác là nó không còn chặn lúc mở app.
 

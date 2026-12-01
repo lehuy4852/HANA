@@ -75,6 +75,8 @@ class _HttpxGia:
 # Chặn mọi đường ra ngoài: file này phải chạy được khi CI không có mạng.
 sys.modules["httpx"] = _HttpxGia
 main._read_version = lambda: "0.5.0"
+# Hana fork: nguồn cập nhật mặc định để trống (HANA_UPDATE_REPO). File này giả lập một kho phát hành nên đặt nó ra.
+main.GITHUB_REPO = "vi-du/hana"
 main._CL_LOCAL.update({"sig": ("gia",), "releases": main._parse_changelog(LOCAL_MD)})
 main._cl_local_releases = lambda: main._CL_LOCAL["releases"]
 
@@ -146,6 +148,22 @@ async def chay_mat_mang():
 
 
 asyncio.run(chay_mat_mang())
+
+
+# ── 5. Chưa đặt nguồn cập nhật: không ra mạng, trang vẫn có nhật ký của bản đang cài ──
+async def chay_chua_dat_nguon():
+    reset()
+    main.GITHUB_REPO = ""
+    try:
+        d = await main.changelog_index(limit=20)
+        check("chưa đặt nguồn: không ra mạng lần nào", _dem["mang"] == 0)
+        check("chưa đặt nguồn: vẫn trả nhật ký của bản đang cài", len(d["releases"]) == 20 and d["total"] == 50)
+        check("chưa đặt nguồn: không bịa ra bản mới", d["update_available"] is False)
+    finally:
+        main.GITHUB_REPO = "vi-du/hana"
+
+
+asyncio.run(chay_chua_dat_nguon())
 
 print("")
 print(("ĐỎ: " + ", ".join(fails)) if fails else "OK - test_nhat_ky_cap_nhat_nhanh: tất cả pass")

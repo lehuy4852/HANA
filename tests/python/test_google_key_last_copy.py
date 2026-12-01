@@ -4,7 +4,7 @@
 
 No network: endpoints are called directly with a fake request, OAuth sign-in is stubbed.
 
-Why: Google shows a client secret (and a service account key) only once, when it is made. Javis keeps keys per
+Why: Google shows a client secret (and a service account key) only once, when it is made. Hana keeps keys per
 connection, with no separate key store (the owner chose that, 2026-11-16), so two moments matter:
 - the "change key" form of an account can borrow a key another Google account holds (server-side copy);
 - the delete dialog names the case where this account holds the last copy of its key.

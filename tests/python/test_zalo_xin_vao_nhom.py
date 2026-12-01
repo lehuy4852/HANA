@@ -2,8 +2,8 @@
 
     python tests/run.py zalo_xin_vao_nhom      (KHÔNG mạng, MCP giả)
 
-Chủ repo chọn hướng "anh ra lệnh, Javis làm": hỏi Javis ai đang xin vào nhóm, bảo duyệt hay từ chối thì Javis làm,
-có người mới xin vào thì Javis báo chủ. Bot chuyên trách KHÔNG được tự quyết ai vào nhóm.
+Chủ repo chọn hướng "anh ra lệnh, Hana làm": hỏi Hana ai đang xin vào nhóm, bảo duyệt hay từ chối thì Hana làm,
+có người mới xin vào thì Hana báo chủ. Bot chuyên trách KHÔNG được tự quyết ai vào nhóm.
 
 File này canh:
   1. Quyền: liệt kê là ĐỌC, duyệt/từ chối là NGUY HIỂM (đổi thành viên nhóm, không hoàn tác được).
@@ -46,14 +46,14 @@ check("CANARY: duyệt hay từ chối là NGUY HIỂM (đổi thành viên nhó
 # ============================================================
 # 2 + 3. Vòng đọc: sự kiện vào Hộp thư, không tới bot, chủ được báo
 # ============================================================
-CONN = {"id": "zalo-1", "label": "Javis Vũ", "connector_id": "zalo"}
+CONN = {"id": "zalo-1", "label": "Hana Vũ", "connector_id": "zalo"}
 NHOM = "9990001"
 KHO_TIN, BAO, BOT = [], [], []
 
 
 async def _goi_gia(conn, tool, args):
     if tool == "zalo_list_threads":
-        return {"threads": [{"threadId": NHOM, "name": "Zoom | Javis OS", "type": "group"}]}
+        return {"threads": [{"threadId": NHOM, "name": "Zoom | Hana", "type": "group"}]}
     if tool == "zalo_get_messages":
         tin = list(KHO_TIN)
         KHO_TIN.clear()
@@ -94,7 +94,7 @@ async def doc():
 
 
 async def chay():
-    TEN = {NHOM: {"name": "Zoom | Javis OS", "type": "group"}}
+    TEN = {NHOM: {"name": "Zoom | Hana", "type": "group"}}
     ev = zc.chuan_hoa_tin(dict(CONN), xin("7301", "Lan", "x"), TEN)
     md = (ev or {}).get("metadata", {})
     check("tin group.join_request thành sự kiện xin vào nhóm, người gửi là người xin",
@@ -110,7 +110,7 @@ async def chay():
     check("chủ được báo đúng MỘT lần cho cả lô của nhóm", len(BAO) == 1, BAO)
     cau = BAO[0]["text"] if BAO else ""
     check("câu báo có tên cả hai người và tên nhóm",
-          "Lan" in cau and "Minh" in cau and "Zoom | Javis OS" in cau, cau)
+          "Lan" in cau and "Minh" in cau and "Zoom | Hana" in cau, cau)
     check("câu báo chỉ cách xử lý và điều kiện trưởng/phó nhóm",
           ("duyệt" in cau or "approve" in cau) and ("phó nhóm" in cau or "deputy" in cau), cau)
     check("báo vào hòm thư chung của chủ (không gắn hội thoại nào), loại hệ thống",

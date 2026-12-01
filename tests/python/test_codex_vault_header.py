@@ -1,4 +1,4 @@
-"""Hồi quy: header X-Javis-Vault mà Javis gắn cho Codex phải THẬT SỰ tới được hub.
+"""Hồi quy: header X-Javis-Vault mà Hana gắn cho Codex phải THẬT SỰ tới được hub.
 
 Sự cố 27/09/2026: dashboard đang ở brain "My Bullet Journal", lệnh xem trước đơn TTS lại chạy
 trên brain "Ngọc Thu Phạm". Kết nối không có lỗi gì (mcp_store là toàn cục). Hub không nhận được

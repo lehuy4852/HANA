@@ -1,4 +1,4 @@
-"""0.142.0: tab Công việc của trợ lý ở trang Cộng sự.
+"""0.142.0: tab Công việc của trợ lý ở trang Trợ lý.
 
     python tests/run.py agent_jobs_0142
 

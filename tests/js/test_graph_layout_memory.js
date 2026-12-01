@@ -5,7 +5,7 @@
    Owner: "tối ưu tốc độ tải và tốc độ khởi động ... để không gặp tình trạng giựt lag đơ". Measured with 2,600 notes on a
    simulated phone: opening the home screen blocked the page for 1.1 s in one go (the library's 24 warm-up steps over
    every dot) and then stuttered through five seconds of physics, 3.3 s blocked in all, on EVERY opening and again each
-   time Javis wrote a note. Now where the dots came to rest is kept in the browser (numbers only: a hash of the note id
+   time Hana wrote a note. Now where the dots came to rest is kept in the browser (numbers only: a hash of the note id
    and two coordinates) and the next opening starts from that picture: no warm-up, a short settle for new notes, and no
    physics at all once the layout is settled or the machine proved too slow to animate it. Same measurement: 0.5 s. */
 const path = require("path");
@@ -143,7 +143,7 @@ function run(g, lib, ticks, ms) {
   lib.handlers.onEngineStop();
   check("a run that was paused does not change the verdict", JSON.parse(store[M.KEY + "source=brain"]).s === 1);
 
-  // ───────── a note Javis writes while the graph is open ─────────
+  // ───────── a note Hana writes while the graph is open ─────────
   lib = fakeLib();
   g = await open(list, lib);
   lib.calls.length = 0;

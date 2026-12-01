@@ -68,8 +68,8 @@ class VoiceTurnIntegrity(unittest.IsolatedAsyncioTestCase):
                 store._conn.close()
 
     async def test_destructive_first_line_cannot_overwrite_or_execute_ui(self):
-        original = 'Javis, đừng mở trang Models, đưa anh về trò chuyện nhé.'
-        messages, frames, fallbacks, ui = await self.run_turn(original, ['JAVIS_NGHE: Javis\n', 'Đã mở.\nJAVIS_UI: open_page models'])
+        original = 'Hana, đừng mở trang Models, đưa anh về trò chuyện nhé.'
+        messages, frames, fallbacks, ui = await self.run_turn(original, ['JAVIS_NGHE: Hana\n', 'Đã mở.\nJAVIS_UI: open_page models'])
         self.assertEqual(messages, [original])
         self.assertEqual(fallbacks, [original])
         self.assertFalse(ui)
@@ -77,7 +77,7 @@ class VoiceTurnIntegrity(unittest.IsolatedAsyncioTestCase):
 
     async def test_late_rewrite_is_validated_before_speech(self):
         original = 'Đưa anh về màn hình trò chuyện nhé.'
-        messages, frames, fallbacks, ui = await self.run_turn(original, ['Em đây anh.\n', 'JAVIS_NGHE: Javis'])
+        messages, frames, fallbacks, ui = await self.run_turn(original, ['Em đây anh.\n', 'JAVIS_NGHE: Hana'])
         self.assertEqual(messages, [original])
         self.assertEqual(fallbacks, [original])
         self.assertFalse([f for f in frames if f['type'] == 'stream'])
@@ -101,20 +101,28 @@ class VoiceTurnIntegrity(unittest.IsolatedAsyncioTestCase):
         self.assertFalse([f for f in frames if f.get('bo_qua')])
 
     async def test_spelling_correction_cannot_replace_newer_message(self):
-        messages, frames, _, ui = await self.run_turn('David ơi', ['JAVIS_NGHE: Javis ơi\nEm đây anh.'], append_new='câu mới')
-        self.assertEqual(messages, ['David ơi', 'câu mới'])
+        messages, frames, _, ui = await self.run_turn('Hả na ơi', ['JAVIS_NGHE: Hana ơi\nEm đây anh.'], append_new='câu mới')
+        self.assertEqual(messages, ['Hả na ơi', 'câu mới'])
         self.assertFalse([f for f in frames if f['type'] == 'user_text'])
         self.assertFalse(ui)
 
     async def test_grounded_context_repair_updates_bubble_with_raw(self):
         # 0.64.38: sửa từ nghe nhầm có căn cứ về âm được nhận, và không âm thầm.
         prefix = '[NGỮ CẢNH GIAO DIỆN: trang=chat]\n\n'
-        messages, frames, fallbacks, _ = await self.run_turn(prefix + 'David ơi', ['JAVIS_NGHE: Javis ơi\n', 'Em đây anh.'])
-        self.assertEqual(messages, [prefix + 'Javis ơi'])
+        messages, frames, fallbacks, _ = await self.run_turn(prefix + 'Hả na ơi', ['JAVIS_NGHE: Hana ơi\n', 'Em đây anh.'])
+        self.assertEqual(messages, [prefix + 'Hana ơi'])
         corrected = [f for f in frames if f['type'] == 'user_text']
-        self.assertEqual(corrected[0]['text'], 'Javis ơi')
-        self.assertEqual(corrected[0]['raw'], 'David ơi')
+        self.assertEqual(corrected[0]['text'], 'Hana ơi')
+        self.assertEqual(corrected[0]['raw'], 'Hả na ơi')
         self.assertFalse(fallbacks)
+
+    async def test_another_persons_name_is_not_rewritten_to_the_assistant(self):
+        # A name that only sounded like the assistant's OLD name is somebody else: the model's rewrite is refused,
+        # the bubble keeps the words as heard and the turn goes to the main brain with them.
+        messages, frames, fallbacks, _ = await self.run_turn('David ơi', ['JAVIS_NGHE: Hana ơi\n', 'Em đây anh.'])
+        self.assertEqual(messages, ['David ơi'])
+        self.assertFalse([f for f in frames if f['type'] == 'user_text'])
+        self.assertEqual(fallbacks, ['David ơi'])
 
     async def test_meaning_change_is_rejected(self):
         # Ca 0.64.32: "vâng" không được thành tên "Vân"; phủ định không được đổi.

@@ -1,4 +1,4 @@
-"""Resonance M3: pilot thật một mục tiêu có sự kiện tiếp tục, qua đường host thật của Javis.
+"""Resonance M3: pilot thật một mục tiêu có sự kiện tiếp tục, qua đường host thật của Hana.
 
     JAVIS_RESONANCE_PILOT=1 JAVIS_RESONANCE_PILOT_SETTINGS=<settings.json thật> python tests/run.py resonance_mvp_pilot -v
 
@@ -53,8 +53,8 @@ def check(name, cond):
 
 
 BRAIN = Path(tempfile.mkdtemp(prefix="brain-pilot-")).resolve()
-(BRAIN / "Javis").mkdir(parents=True)
-(BRAIN / "Javis" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
+(BRAIN / "Hana").mkdir(parents=True)
+(BRAIN / "Hana" / "resonance.json").write_text('{"enabled": true}', encoding="utf-8")
 (BRAIN / "Notes").mkdir()
 (BRAIN / "Notes" / "ghi-chu-cu.md").write_text("Ghi chú cũ, không được xoá.\n", encoding="utf-8")
 KEY = main._brain_key(str(BRAIN))

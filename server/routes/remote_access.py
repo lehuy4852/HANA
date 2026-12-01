@@ -41,8 +41,8 @@ def _make_router() -> APIRouter:
         if (loi := _DEPS.browser_session_error(request)) is not None:
             return loi
         if not cfgmod.auth_enabled():
-            return _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở Javis ra Internet.",
-                        "Set a login password first (Settings, Account), then open Javis to the Internet.",
+            return _err("Đặt mật khẩu đăng nhập trước (Cài đặt, mục Tài khoản), rồi mới mở Hana ra Internet.",
+                        "Set a login password first (Settings, Account), then open Hana to the Internet.",
                         409, need_password=True)
         mode = (mode or "").strip().lower()
         if mode not in remote_tunnel.MODES:

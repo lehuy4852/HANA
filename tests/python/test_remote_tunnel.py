@@ -2,7 +2,7 @@
 
     python tests/run.py remote_tunnel      (no network: a fake cloudflared script stands in for the real one)
 
-Owner request 2026-10-20: someone running Javis on Windows or macOS fills in a form in Settings and reaches Javis from
+Owner request 2026-10-20: someone running Hana on Windows or macOS fills in a form in Settings and reaches Hana from
 anywhere. This file pins what that must and must not do:
 
 1. the token is found inside whatever the owner pastes (bare, or Cloudflare's install command), the right release file
@@ -101,16 +101,17 @@ check("quick link read from the box cloudflared prints", rt.parse_quick_url(box)
 check("the request to api.trycloudflare.com is not taken for the link",
       rt.parse_quick_url('failed to request quick Tunnel: Post "https://api.trycloudflare.com/tunnel"') == "")
 cfg_line = ('2026-10-20T03:47:15Z INF Updated to new configuration config="{\\"ingress\\":[{\\"hostname\\":'
-            '\\"Javis.Example.com\\", \\"service\\":\\"http://localhost:7777\\"}, {\\"service\\":\\"http_status:404\\"}],'
+            '\\"Hana.Example.com\\", \\"service\\":\\"http://localhost:7777\\"}, {\\"service\\":\\"http_status:404\\"}],'
             ' \\"warp-routing\\":{\\"enabled\\":false}}" version=3')
 check("hostname and service read from a token tunnel's config line",
-      rt.parse_ingress(cfg_line) == [("javis.example.com", "http://localhost:7777")])
+      # the sample hostname in cfg_line is "Hana.Example.com" since the rebrand; the parser lowercases it
+      rt.parse_ingress(cfg_line) == [("hana.example.com", "http://localhost:7777")])
 check("an unrelated line is not a config line", rt.parse_ingress("INF Starting tunnel") is None)
-check("localhost:7777 points at this Javis", rt.service_points_here("http://localhost:7777"))
-check("127.0.0.1:7777 points at this Javis", rt.service_points_here("http://127.0.0.1:7777"))
+check("localhost:7777 points at this Hana", rt.service_points_here("http://localhost:7777"))
+check("127.0.0.1:7777 points at this Hana", rt.service_points_here("http://127.0.0.1:7777"))
 check("another port does not", not rt.service_points_here("http://localhost:8080"))
 check("another machine does not", not rt.service_points_here("http://192.168.1.5:7777"))
-check("default target is loopback on the Javis port", rt.local_target() == "http://127.0.0.1:7777")
+check("default target is loopback on the Hana port", rt.local_target() == "http://127.0.0.1:7777")
 
 # ============================================================
 # 2. Settings: encrypted at rest, hidden from GET /settings, forces login
@@ -188,7 +189,7 @@ r = cl.post("/remote-access/enable", data={"mode": "token", "token": f"cloudflar
 check("token mode accepted from the pasted install command", r.status_code == 200 and r.json().get("ok"), r.text)
 check("the quick tunnel was stopped before the named one started", wait_for(lambda: not alive(pid_quick), 5))
 check("token mode reaches running with the owner's hostname",
-      wait_for(lambda: rt.MANAGER.status()["url"] == "https://javis.example.com"
+      wait_for(lambda: rt.MANAGER.status()["url"] == "https://hana.example.com"
                and rt.MANAGER.status()["state"] == "running"))
 last = calls.read_text().splitlines()[-1]
 argv, env_token = last.split("|", 1)
@@ -197,7 +198,7 @@ check("token NOT on the command line", TOKEN not in argv and argv.startswith("tu
 st = rt.MANAGER.status()
 check("status shows the tunnel id, never the token", st["has_token"] and st["tunnel_id"] == "1234abcd"
       and TOKEN not in json.dumps(st))
-check("service matches this Javis: no mismatch warning", st["service_mismatch"] == [])
+check("service matches this Hana: no mismatch warning", st["service_mismatch"] == [])
 
 r = cl.post("/remote-access/enable", data={"mode": "token"})
 check("re-enable with an empty box keeps the saved token", r.status_code == 200 and c.read_settings()["remote_tunnel"]["token"] == TOKEN)
@@ -293,7 +294,7 @@ check("HTTPS not enabled yet -> waiting with the enable link",
       wait_for(lambda: rt.MANAGER.status()["enable_url"] == "https://login.tailscale.com/f/serve?node=n123abc"
                and rt.MANAGER.status()["state"] == "waiting", 10))
 ts_set(backend="Running", https=True)
-check("owner enables HTTPS -> Javis retries by itself and runs on the ts.net link",
+check("owner enables HTTPS -> Hana retries by itself and runs on the ts.net link",
       wait_for(lambda: rt.MANAGER.status()["state"] == "running"
                and rt.MANAGER.status()["url"] == "https://may-cua-quy.tail1234.ts.net", 15))
 check("serve points tailscaled at this server on :443",

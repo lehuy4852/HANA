@@ -1,8 +1,8 @@
-"""Javis Gate (0.440.0): AI bên ngoài đọc và nhắn vào hội thoại của Javis như chủ gõ tay.
+"""Hana Gate (0.440.0): AI bên ngoài đọc và nhắn vào hội thoại của Hana như chủ gõ tay.
 
     python tests/run.py javis_gate_chat -v      (KHÔNG mạng)
 
-Người dùng báo 02/11: ChatGPT giao việc cho Javis qua Kanban nên không ai biết việc chạy tới đâu, và Javis không học
+Người dùng báo 02/11: ChatGPT giao việc cho Hana qua Kanban nên không ai biết việc chạy tới đâu, và Hana không học
 được gì vì trao đổi không đi qua khung chat. File này chạy THẬT vòng chat web (`main._chat_socket`) với engine API giả
 (HTTP của nhà cung cấp giả lập), và khoá:
 
@@ -12,8 +12,8 @@ Người dùng báo 02/11: ChatGPT giao việc cho Javis qua Kanban nên không 
 3. Không đọc, không gửi vào hội thoại của khách (bot) hay phiên nhóm.
 4. Bốn tool chỉ có ở cửa Gate; tool GỬI chỉ ở mức Toàn quyền.
 5. Khối nguồn không lọt ra tên hội thoại, trang chia sẻ, bong bóng.
-6. Ghi chép (0.441.0): AI bên ngoài lưu phần đáng giữ của cuộc chat bên nó vào Javis, không chạy lượt nào của
-   Javis, nhưng vẫn vào Lịch sử, nhật ký và vòng tự học; mỗi cuộc chat bên ngoài một hội thoại "Từ <AI>: <tên>".
+6. Ghi chép (0.441.0): AI bên ngoài lưu phần đáng giữ của cuộc chat bên nó vào Hana, không chạy lượt nào của
+   Hana, nhưng vẫn vào Lịch sử, nhật ký và vòng tự học; mỗi cuộc chat bên ngoài một hội thoại "Từ <AI>: <tên>".
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import asyncio
@@ -108,7 +108,7 @@ ss.append_message(WEB, "user", "Làm trang web bán nước mắm giúp anh")
 ss.append_message(WEB, "assistant", "Em đã dựng xong bản nháp trang chủ.")
 BOT = ss.create_session(brain=BRAIN, engine="test", model="test", title="Viết web khách hỏi", channel="bot:shop")
 ss.append_message(BOT, "user", "khách hỏi giá web")
-DOI_TAC = ss.create_session(brain=BRAIN, engine="test", model="test", title="Cộng sự viết bài", channel="agent:viet-bai")
+DOI_TAC = ss.create_session(brain=BRAIN, engine="test", model="test", title="Trợ lý viết bài", channel="agent:viet-bai")
 
 SU_KIEN = []
 
@@ -144,7 +144,7 @@ SU_KIEN.clear()
 r = chay(CB.gui(WEB, "Anh đã duyệt màu cam. Làm tiếp trang giỏ hàng.", "ChatGPT"))
 check("gửi vào khung Trò chuyện: lượt bắt đầu", r.get("ok") and r.get("mode") == "started", r)
 kq = chay(CB.ket_qua(WEB, r["after_id"], 10))
-check("đọc kết quả: Javis trả lời đúng tin vừa gửi", kq.get("status") == "done"
+check("đọc kết quả: Hana trả lời đúng tin vừa gửi", kq.get("status") == "done"
       and "trang giỏ hàng" in kq.get("answer", ""), kq)
 tin = ss.get_messages(WEB)
 chu = [m for m in tin if m["role"] == "user"][-1]["content"]
@@ -191,7 +191,7 @@ check("không gửi vào hội thoại của khách", not chay(CB.gui(BOT, "xin 
 check("không gửi vào hội thoại không tồn tại", not chay(CB.gui("khong-co", "x", "ChatGPT"))["ok"])
 check("không gửi tin rỗng", not chay(CB.gui(WEB, "   ", "ChatGPT"))["ok"])
 check("không gửi tin quá dài", not chay(CB.gui(WEB, "a" * (CB.MAX_TIN + 1), "ChatGPT"))["ok"])
-check("chat với Cộng sự thì gửi được", CB.gui_duoc("agent:viet-bai") and CB.gui_duoc("web"))
+check("chat với Trợ lý thì gửi được", CB.gui_duoc("agent:viet-bai") and CB.gui_duoc("web"))
 check("phiên nhóm và quy trình thì không", not CB.gui_duoc("team:x") and not CB.gui_duoc("workflow:x")
       and not CB.gui_duoc("telegram"))
 check("tên nguồn bị làm sạch: không phá được khối", CB.ten_nguon("Evil] [x.\nhack") == "Evil x hack")
@@ -214,7 +214,7 @@ sug = ten_tool("suggest", GATE)
 check("Chỉ đọc: không có tool gửi, vẫn tìm và đọc được",
       "javis_chat_send" not in sug and "javis_chat_find" in sug and "javis_chat_read" in sug)
 khong = ten_tool("full", None)
-check("không qua cửa Gate (engine của chính Javis): không có tool chat nào",
+check("không qua cửa Gate (engine của chính Hana): không có tool chat nào",
       not any(t in khong for t in CB.TOOLS))
 
 
@@ -270,7 +270,7 @@ check("hội thoại mới mang tên 'Từ ChatGPT: <tên>' và nằm trong Lị
 tin = ss.get_messages(SID_GC)
 check("lưu tin của chủ kèm nhãn nguồn, đủ ba phần", tin[0]["role"] == "user" and CB.nguon_cua(tin[0]["content"])
       == "ChatGPT" and "phương án 2" in tin[0]["content"] and "Chủ đã chốt" in tin[0]["content"], tin[0]["content"][:200])
-check("Javis không chạy lượt nào (không gọi engine)", not GOI_ENGINE)
+check("Hana không chạy lượt nào (không gọi engine)", not GOI_ENGINE)
 check("ghi chép vào nhật ký hội thoại", any("phương án 2" in u for u, _ in NHAT_KY), NHAT_KY)
 check("ghi chép vào hàng đợi tự học", any(sid == SID_GC and "phương án 2" in u for sid, u, _ in HOC))
 check("tab đang mở thấy tin và dòng xác nhận ngay",
@@ -292,7 +292,7 @@ txt, loi = goi("javis_chat_note", {"asked": "thiếu tên"})
 check("thiếu cả title lẫn id: báo lỗi rõ", loi and "title is required" in txt, txt)
 txt, loi = goi("javis_chat_note", {"title": "x", "answered": "chỉ có câu trả lời"})
 check("không có gì chủ nói hay chốt: không lưu", loi, txt)
-check("Javis vẫn không chạy lượt nào sau mọi ghi chép", not GOI_ENGINE)
+check("Hana vẫn không chạy lượt nào sau mọi ghi chép", not GOI_ENGINE)
 ss.delete(SID_GC)
 txt, loi = goi("javis_chat_note", {"title": "Kế hoạch Tết", "asked": "Ghi lại sau khi xoá"})
 check("chủ xoá hội thoại ghi chép: lần ghi sau mở hội thoại mới", not loi and json.loads(txt)["id"] != SID_GC, txt)
@@ -316,7 +316,7 @@ check("tên hội thoại bỏ khối Gate", sessions.title_from_message(tho) ==
       sessions.title_from_message(tho))
 check("trang chia sẻ bỏ khối Gate", share_render.chu_nguoi_go(tho) == "làm tiếp trang giỏ hàng")
 app = (ROOT / "dashboard" / "app.js").read_text(encoding="utf-8")
-check("dashboard gỡ khối Gate như các khối ngữ cảnh khác", '"[GỬI QUA JAVIS GATE:"' in app)
+check("dashboard gỡ khối Gate như các khối ngữ cảnh khác", '"[GỬI QUA HANA GATE:"' in app)
 check("dashboard vẽ bong bóng khi nhận external_message", 'data.type === "external_message"' in app)
 check("bong bóng tin cũ đọc nhãn nguồn từ chữ gốc", 'appendUserMessage(_sach, _atts, ts, nguonGate(m.content || ""))' in app)
 for f in ("vi", "en"):

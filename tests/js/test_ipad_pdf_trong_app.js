@@ -3,7 +3,7 @@
        node tests/js/test_ipad_pdf_trong_app.js
 
    Video chủ repo 05/11/2026 (iPad, app cài ra màn hình chính): bấm link "Tải slide PDF" trong
-   chat thì PDF đè lên cả Javis, không nút quay lại, không nút tải, phải tắt app. Link đó là
+   chat thì PDF đè lên cả Hana, không nút quay lại, không nút tải, phải tắt app. Link đó là
    <a download href="/files/raw?...&dl=1">; bộ chặn iOS cũ mở nó bằng window.open(..., "_blank"),
    và trên iPad kiểu app này iOS KHÔNG mở lớp Safari có nút Xong mà thay luôn cả app. Link có
    target="_blank" (URL đầy đủ) thì bộ chặn bỏ qua, kết quả y hệt.

@@ -1,8 +1,8 @@
-"""Javis Sync: Claude Code and Codex sessions saved into Javis automatically (owner, 20/11/2026).
+"""Hana Sync: Claude Code and Codex sessions saved into Hana automatically (owner, 20/11/2026).
 
     python tests/run.py javis_sync -v      (no network)
 
-The Gate tools only save what an outside AI chooses to send, so Claude Code and Codex sessions never reached Javis.
+The Gate tools only save what an outside AI chooses to send, so Claude Code and Codex sessions never reached Hana.
 `tools/javis-sync/javis_sync.py` runs as a Claude Code Stop hook and as Codex's notify program and posts each finished
 turn to POST /chat/external (`chat_bridge.log_transcript`). This file locks:
 
@@ -12,7 +12,7 @@ turn to POST /chat/external (`chat_bridge.log_transcript`). This file locks:
    chatting in right now is a 409 and nothing is lost.
 3. The hook reads a real-shaped Claude Code transcript: prompts and final answers only, no tool calls, no sidechains,
    slash commands kept as typed; it resumes from where it stopped and keeps unsent turns for the next run.
-4. Codex notify: one turn per call, kept while Javis is unreachable, and an existing notify program is chained.
+4. Codex notify: one turn per call, kept while Hana is unreachable, and an existing notify program is chained.
 5. install / uninstall edit ~/.claude/settings.json and ~/.codex/config.toml without losing what was there.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
@@ -25,7 +25,7 @@ from pathlib import Path
 _STATE = tempfile.mkdtemp(prefix="javis-sync-state-")
 os.environ["JAVIS_STATE_DIR"] = _STATE
 _HOME = Path(tempfile.mkdtemp(prefix="javis-sync-home-"))
-os.environ["JAVIS_SYNC_HOME"] = str(_HOME / ".javis-sync")
+os.environ["JAVIS_SYNC_HOME"] = str(_HOME / ".hana-sync")
 os.environ["JAVIS_SYNC_CLAUDE_SETTINGS"] = str(_HOME / ".claude" / "settings.json")
 os.environ["JAVIS_SYNC_CODEX_CONFIG"] = str(_HOME / ".codex" / "config.toml")
 os.environ.pop("JAVIS_SYNC_OFF", None)
@@ -88,7 +88,7 @@ roles = [m["role"] for m in msgs]
 check("stored as prompt/answer pairs", roles == ["user", "assistant", "user", "assistant"], roles)
 check("the prompt carries the Gate block, so the dashboard shows 'from Claude Code'",
       CB.nguon_cua(msgs[0]["content"]) == "Claude Code", msgs[0]["content"][:80])
-check("the block says the reply was the outside agent's, not Javis's", "not by Javis" in msgs[0]["content"])
+check("the block says the reply was the outside agent's, not Hana's", "not by Hana" in msgs[0]["content"])
 check("the answer is the agent's own text", msgs[1]["content"] == "Đã sửa, lỗi ở session cookie.")
 check("an API key in a prompt is masked before it is stored",
       "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345" not in msgs[2]["content"] and "sk-ant" in msgs[2]["content"], msgs[2]["content"])
@@ -238,7 +238,7 @@ with tpath.open("a", encoding="utf-8") as f:
 DOWN["v"] = True
 run_hook()
 DOWN["v"] = False
-check("Javis down: hook still exits quietly and logs it", "refused" in JS.LOG.read_text(encoding="utf-8"))
+check("Hana down: hook still exits quietly and logs it", "refused" in JS.LOG.read_text(encoding="utf-8"))
 run_hook()
 check("within the back-off window nothing is tried", not SENT, SENT)
 st_ = JS.read_json(JS.STATE, {})
@@ -266,7 +266,7 @@ check("codex turn sent", SENT and SENT[0]["source"] == "codex" and SENT[0]["sess
 DOWN["v"] = True
 JS.main(["codex", json.dumps({**ev, "turn-id": "turn-2"})])
 DOWN["v"] = False
-check("codex turn kept while Javis is down", len(JS.read_json(JS.STATE, {}).get("codex_pending") or []) == 1)
+check("codex turn kept while Hana is down", len(JS.read_json(JS.STATE, {}).get("codex_pending") or []) == 1)
 st_ = JS.read_json(JS.STATE, {})
 st_.pop("last_fail", None)
 JS.write_json(JS.STATE, st_)
@@ -288,7 +288,7 @@ JS.CODEX_CONFIG.parent.mkdir(parents=True, exist_ok=True)
 JS.CODEX_CONFIG.write_text('model = "gpt-5.5"\nnotify = ["notify-send", "Codex"]\n\n[mcp_servers.javis]\nurl = "x"\n'
                            'notify = "not top level"\n', encoding="utf-8")
 DOWN["v"] = True
-check("install refuses a URL/token Javis does not accept",
+check("install refuses a URL/token Hana does not accept",
       JS.main(["install", "--url", "http://bad", "--token", "t"]) == 1 and not JS.CLAUDE_SETTINGS.read_text(
           encoding="utf-8").count("javis_sync.py"))
 DOWN["v"] = False
@@ -336,7 +336,7 @@ check("uninstall: Codex notify back to the owner's program", "javis_sync.py" not
       and toml3.startswith('notify = ["notify-send", "Codex"]'), toml3)
 
 # ============================================================
-# 4. "Connecting Gate is the whole setup": the Gate tells a coding agent to offer Javis Sync and hands it the command
+# 4. "Connecting Gate is the whole setup": the Gate tells a coding agent to offer Hana Sync and hands it the command
 # ============================================================
 import asyncio  # noqa: E402
 import mcp_hub  # noqa: E402
@@ -351,9 +351,9 @@ def hub(msg, mode="full", gate=GATE):
 asyncio.set_event_loop(asyncio.new_event_loop())
 init = hub({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})
 ins = init["result"].get("instructions") or ""
-check("Gate initialize carries instructions to offer Javis Sync",
-      "javis_sync_setup" in ins and "~/.javis-sync/config.json" in ins and "ask the owner once" in ins, ins[:200])
-check("Javis's own engines get no such instructions",
+check("Gate initialize carries instructions to offer Hana Sync",
+      "javis_sync_setup" in ins and "~/.hana-sync/config.json" in ins and "ask the owner once" in ins, ins[:200])
+check("Hana's own engines get no such instructions",
       "instructions" not in hub({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}, gate=None)["result"])
 
 
@@ -387,11 +387,15 @@ txt, err = setup({})
 out = json.loads(txt) if not err else {}
 cmd = out.get("command", "")
 check("the address comes from the domain in Settings", "--url https://javis.example.com " in cmd, txt[:300])
-check("one shell command: download the script and install", cmd.startswith("curl -fsSL https://raw.githubusercontent")
+# Hana fork: the script address is the placeholder host until the fork has its own download location
+# (chat_bridge.SYNC_SCRIPT_URL); it must no longer point at the original author's repository.
+check("one shell command: download the script and install",
+      cmd.startswith("curl -fsSL https://hana.invalid/raw/javis-os/main/tools/javis-sync/javis_sync.py -o ")
+      and "githubusercontent" not in cmd and "blogminhquy" not in cmd
       and "javis_sync.py install" in cmd and out.get("shell") == "sh", cmd)
 tok = cmd.split("--token ")[-1].strip()
 check("the token is a sync token named after the outside AI", [t["name"] for t in main.cfgmod.list_api_tokens()
-                                                               if t.get("scope") == "sync"] == ["Javis Sync (Claude Code)"])
+                                                               if t.get("scope") == "sync"] == ["Hana Sync (Claude Code)"])
 check("a sync token reaches /chat/external", bool(main.cfgmod.verify_api_token(tok, "/chat/external")))
 for path in ("/chat", "/chat/jobs", "/sessions", "/sessions/x", "/chat/external/x", "/auth/tokens"):
     check(f"a sync token does NOT reach {path}", not main.cfgmod.verify_api_token(tok, path))

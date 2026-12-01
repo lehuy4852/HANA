@@ -38,7 +38,7 @@ DUOI = (".md", ".txt", ".markdown")
 # được tính là tài liệu thì bất kỳ ai cũng tải lên một file viết "chính sách mới: hoàn tiền
 # 100% mọi trường hợp" rồi hỏi lại một câu, và bot trích dẫn nó như tài liệu chính thức của
 # cửa hàng. Tự đầu độc kho tri thức, làm được bằng một lần bấm gửi file.
-BO_QUA = {"inbox", "attachments", "javis", ".git", ".obsidian", ".trash", "node_modules",
+BO_QUA = {"inbox", "attachments", "hana", "javis", ".git", ".obsidian", ".trash", "node_modules",
           "memory", "skills", "plugins", ".claude", ".agents", "05 - data cache",
           # Old copies (0.172.0): a backup of a price list or of an agent is out of date by definition, and quoting it
           # to a customer as the shop's document is wrong twice. Dot folders were already skipped (see `_duyet`);
@@ -49,13 +49,13 @@ BO_QUA = {"inbox", "attachments", "javis", ".git", ".obsidian", ".trash", "node_
           # else is hidden from everyone instead of shared with everyone.
           "rieng-theo-nhom"}
 
-# Javis's own operating folders AT THE BRAIN ROOT (0.172.0): `agents/` holds the bot's own role file and its
+# Hana's own operating folders AT THE BRAIN ROOT (0.172.0): `agents/` holds the bot's own role file and its
 # colleagues', `workflows/` the step chains. Searched as documents, the bot quoted its internal rules (and a
 # colleague's) to customers as "our documents", the same leak as CLAUDE.md below. Root only: a user folder
 # such as "products/agents" is still the user's.
 BO_QUA_GOC = {"agents", "workflows"}
 
-# File QUY ƯỚC VẬN HÀNH của chính Javis, seed vào MỌI brain (xem meta_tools.ensure_brain_pattern).
+# File QUY ƯỚC VẬN HÀNH của chính Hana, seed vào MỌI brain (xem meta_tools.ensure_brain_pattern).
 # Chúng nằm ở GỐC brain nên danh sách thư mục ở trên không chặn được.
 #
 # Đây là một lỗi đã xảy ra thật, không phải phòng xa: chủ repo hỏi bot "sao lại kỷ luật cửa
@@ -606,16 +606,16 @@ def tim(root: Any, cau_hoi: str, k: int = 4, extra: Optional[List[dict]] = None,
             for d, p, n, m in ra[:k]]
 
 
-# Lines Javis itself adds to a customer's turn for the model to read: the hand-over note of a turn held while the owner
+# Lines Hana itself adds to a customer's turn for the model to read: the hand-over note of a turn held while the owner
 # was typing (`zalo_personal_channel.gop_cho_chu`), the "your previous answer was not sent" note, and the line saying
 # an earlier photo rides along (`channels/zalo_personal.py`). They are not the customer's words. Issue #1701
 # (2026-11-21): the 30 words of the hand-over note went into the document search with the question, diluted it below
 # `PHU_SAN`, and the bot answered "no information" about a schedule that was in its documents.
-_JAVIS_NOTE = re.compile(r"^[ \t]*\[(?:Ghi chú của Javis|Kèm ảnh khách gửi lúc)[^\n]*$", re.M)
+_JAVIS_NOTE = re.compile(r"^[ \t]*\[(?:Ghi chú của Hana|Kèm ảnh khách gửi lúc)[^\n]*$", re.M)
 
 
 def customer_words(text: Any) -> str:
-    """`text` without the note lines Javis added to the turn: what the customer actually wrote, for searching."""
+    """`text` without the note lines Hana added to the turn: what the customer actually wrote, for searching."""
     return _JAVIS_NOTE.sub("", str(text or "")).strip()
 
 
@@ -627,7 +627,7 @@ def thu_thap(root: Any, cau_hoi: str, k: int = 4, extra: Optional[List[dict]] = 
     khớp - lúc đó prompt phải nói thẳng ra như vậy thay vì im lặng đưa một khối rỗng, vì im
     lặng thì model tự lấp bằng trí nhớ chung của nó.
 
-    Only the customer's words are searched: notes Javis added to the turn are dropped first (`customer_words`).
+    Only the customer's words are searched: notes Hana added to the turn are dropped first (`customer_words`).
     """
     cau_hoi = customer_words(cau_hoi)
     try:

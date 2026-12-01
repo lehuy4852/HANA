@@ -379,7 +379,7 @@ _p = [{"fn": "x", "description": "y" * 500, "schema": {}}]
 check("_pool_chars đếm theo ký tự schema thật", mcp_hub._pool_chars(_p) > 500)
 check("_pool_chars không nổ với dữ liệu lạ", mcp_hub._pool_chars([{"fn": object()}]) == 0)
 
-# Skill bị giấu vẫn phải TÌM LẠI được, nếu không thì tiết kiệm token bằng cách làm hỏng Javis.
+# Skill bị giấu vẫn phải TÌM LẠI được, nếu không thì tiết kiệm token bằng cách làm hỏng Hana.
 _vs = tempfile.mkdtemp(prefix="javis-skillfind-")
 for _slug, _desc in [("viet-email", "Soạn email bán hàng theo giọng thương hiệu")]:
     _d = os.path.join(_vs, "skills", _slug)

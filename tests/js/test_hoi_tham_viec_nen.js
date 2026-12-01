@@ -1,4 +1,4 @@
-/* Javis TỰ HỎI THĂM khi việc nền chạy lâu (0.57.19).
+/* Hana TỰ HỎI THĂM khi việc nền chạy lâu (0.57.19).
 
        node tests/js/test_hoi_tham_viec_nen.js
 

@@ -2,7 +2,7 @@
 
        node tests/js/test_tasks_partners_draw_once.js
 
-   Owner: "Tối ưu tiếp trang Nhiệm vụ và Cộng sự". Measured in a real browser on a phone-speed CPU (4x slower), 170 tasks
+   Owner: "Tối ưu tiếp trang Nhiệm vụ và Trợ lý". Measured in a real browser on a phone-speed CPU (4x slower), 170 tasks
    and 28 assistants, the bundle and minifier on:
    - Tasks drew its whole list (340 KB of HTML) twice on every opening, again on every poll (every 30 s, every 5 s
      while a task runs) and on every letter typed in the search box, and built the wide and the phone layout each time:

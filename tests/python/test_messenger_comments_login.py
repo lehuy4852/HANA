@@ -6,7 +6,7 @@ No network: Graph is faked. Guarded, in order of what would hurt most if it brok
 
   1. Comments are threads like Pancake shows them: a top-level comment opens conversation
      `cmt:<comment id>`, a reply under it joins that same conversation, the Page's own comments
-     (every reply Javis sends) are skipped, so the bot never answers itself.
+     (every reply Hana sends) are skipped, so the bot never answers itself.
   2. Sending to a comment conversation posts a reply under the top-level comment, never a
      Messenger message, and shows no typing indicator.
   3. Modes: "reply" runs a bot turn told the comment is public, "inbox" only records it,
@@ -72,7 +72,7 @@ top = messenger_bot.comment_event(change(TOP, POST)["value"], PAGE)
 rep = messenger_bot.comment_event(change(REPLY, TOP)["value"], PAGE)
 check("a top-level comment is its own thread", top and top["root_id"] == TOP, top)
 check("a reply under it joins that thread", rep and rep["root_id"] == TOP, rep)
-check("the Page's own comment (a reply Javis sent) is skipped",
+check("the Page's own comment (a reply Hana sent) is skipped",
       messenger_bot.comment_event(change("555_102", TOP, who=PAGE)["value"], PAGE) is None)
 check("an edited comment is skipped", messenger_bot.comment_event(change(TOP, POST, verb="edited")["value"], PAGE) is None)
 check("a reaction or a post is skipped",

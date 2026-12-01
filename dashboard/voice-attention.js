@@ -3,16 +3,24 @@
    0.65.22 (chủ dự án chốt 01/10): bỏ công tắc "Tập trung" và bỏ luật phải gọi tên. Rào chỉ còn
    bật ở đường Live (app.js đặt enabled theo đường gọi): im IDLE_MS thì ngắt nhà cung cấp cho đỡ
    tốn hạn mức, rồi CÂU NÓI THẬT đầu tiên (wakes) là nối lại. Đường Cơ bản không có gì để ngắt nên
-   nghe suốt cuộc gọi. Không dùng Groq: chữ "Javis" trình duyệt hay chép thành "David", bắt buộc gọi
+   nghe suốt cuộc gọi. Không dùng Groq: chữ "Hana" trình duyệt hay chép thành "Hà Na", bắt buộc gọi
    tên là đúng khâu từng làm cuộc gọi không nối lại được. */
 (function (root) {
   "use strict";
-  const wake = /^(?:(?:hey|hi|hello|ê|này|alo|chào)\s+)?(?:javis|jarvis)(?=$|[\s,.!?:;])/iu;
-  // Câu mở đầu GẦN GIỐNG tên gọi mà Web Speech hay chép lệch ("David ơi", "Gia vít"). KHÔNG mở
+  // Tên gọi "Hana" và các cách máy nghe hay chép (cùng danh sách với server/nghe_sua.py NAME_VARIANTS). Viết LIỀN
+  // ("Hana", "Hanna", "Hannah", "Ha-na") thì nhận ở đầu câu như trước. Bị tách HAI TIẾNG ("Ha na", "Hà Na") thì chỉ
+  // nhận khi đúng là đang gọi: sau "hey/chào...", hoặc đầu câu mà theo sau là "ơi", "à", "này" hay dấu phẩy, vì hai
+  // tiếng đó vốn là tiếng Việt thường ngày. Tên cũ (javis, jarvis) không còn là tên gọi.
+  const LEAD = '(?:hey|hi|hello|ê|này|alo|chào)\\s+', END = '(?=$|[\\s,.!?:;])';
+  const ONE = '(?:hana|hanna|hannah|ha-na)', TWO = '(?:ha|hà)\\s+na';
+  const wake = new RegExp('^(?:(?:' + LEAD + ')?' + ONE + END + '|' + LEAD + TWO + END +
+    '|' + TWO + '(?=\\s*,|\\s+(?:ơi|à|này)' + END + '))', 'iu');
+  // Câu mở đầu GẦN GIỐNG tên gọi mà Web Speech hay chép lệch: hai tiếng "ha na" với dấu bất kỳ ("Hà na mở lịch",
+  // "Hả na ơi") đứng đầu câu mà chưa đủ chắc để mở rào. KHÔNG mở
   // rào: chỉ cho phép đưa âm thanh cho tai nghe lại, rồi rào xét lại trên chữ của tai (0.65.15).
   const IDLE_MS = 30000;      // chủ dự án 01/10: 20 giây hơi ít
   const WAKE_MIN_WORDS = 2;   // "ừ", tiếng ho không đủ; "mở lịch" là đủ
-  const nearWake = /^(?:(?:hey|hi|hello|ê|này|alo|chào)\s+)?(?:david|davis|javix|jarvix|đa\s*vít|gia\s*vít|ja\s*vít|ja\s*vịt|giá\s*vít|chavis)(?=$|[\s,.!?:;])/iu;
+  const nearWake = new RegExp('^(?:' + LEAD + ')?h[aàáảãạ][\\s-]+n[aàáảãạ]' + END, 'iu');
   class Attention {
     constructor({ now = Date.now, idleMs = IDLE_MS, candidateMs = 120000 } = {}) {
       this.now = now; this.idleMs = idleMs; this.candidateMs = candidateMs;

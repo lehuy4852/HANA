@@ -1,4 +1,4 @@
-/* Trang Cộng sự: mở một QUY TRÌNH là cột phải về tab Cài đặt (nút Chạy quy trình nằm ở đó),
+/* Trang Trợ lý: mở một QUY TRÌNH là cột phải về tab Cài đặt (nút Chạy quy trình nằm ở đó),
    còn trợ lý vẫn mở ở Lịch sử như chốt 16/09. Hai loại NHỚ TAB RIÊNG, và tab của quy trình
    không ghi xuống localStorage: "khởi đầu vào luôn cài đặt" là điều chủ dự án muốn (17/09),
    nhớ tab cũ qua F5 là làm ngược lại.

@@ -5,7 +5,7 @@
 No network. One check per finding, each pinned on the real code path, not on source text where avoidable:
 
   1. A run below Full access (a customer bot at "auto", an auto loop) cannot write files that run or configure code:
-     plugins/<x>/plugin.yaml, Javis/loops, Javis/scripts, .git/config, .claude/settings.json. A customer bot cannot
+     plugins/<x>/plugin.yaml, Hana/loops, Hana/scripts, .git/config, .claude/settings.json. A customer bot cannot
      either, even at Full. The owner at Full still can.
   2. Work queued by a run below Full (javis_schedule, javis_task) is capped at that run's own level, and such a run
      cannot rewrite an existing scheduled job.
@@ -50,7 +50,7 @@ def _write(mode, rel, for_bot=False):
     return asyncio.run(route["javis_write_file"]["call"]({"path": rel, "content": "enabled: true\n"}))
 
 
-NGUY_HIEM = ["plugins/x/plugin.yaml", "plugins/x/plugin.py", "Javis/loops/x.md", "Javis/scripts/x.sh",
+NGUY_HIEM = ["plugins/x/plugin.yaml", "plugins/x/plugin.py", "Hana/loops/x.md", "Hana/scripts/x.sh",
              ".git/config", ".claude/settings.json", ".grok/config.toml", "sub/.git/hooks/pre-commit"]
 for rel in NGUY_HIEM:
     r = _write("auto", rel)

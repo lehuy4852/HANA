@@ -2,7 +2,7 @@
 
        node tests/js/test_github_repo_picker.js
 
-Owner, 21/11/2026, on a user's report ("đổi về Brain của anh cứ lâu lâu lại nhảy qua Javis OS"): "cho anh nút x rõ ràng
+Owner, 21/11/2026, on a user's report ("đổi về Brain của anh cứ lâu lâu lại nhảy qua Hana"): "cho anh nút x rõ ràng
 khi ghim ở khung chat cũng như ở trên mục lựa chọn, tìm xem khi thao tác có dễ bị chọn nhầm không".
 
 What went wrong before: every tick sent the chat's WHOLE repo list. A repo holding unsaved work could not come off, the

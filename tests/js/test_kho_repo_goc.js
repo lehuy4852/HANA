@@ -28,7 +28,7 @@ const host = { innerHTML: "", querySelector: () => null, querySelectorAll: () =>
 
 const goi = (o) => Object.assign({
   id: "javis.x", kind: "skill", name: { vi: "X" }, description: { vi: "mo ta" },
-  tier: "data", verified: true, nguon: "kho", author: { name: "Javis" },
+  tier: "data", verified: true, nguon: "kho", author: { name: "Hana" },
   version: "1.0.0", installed: false, download: { url: "https://x/y.zip", sha256: "a" }, nhom: "Sang tao",
   upstream: {},
 }, o);

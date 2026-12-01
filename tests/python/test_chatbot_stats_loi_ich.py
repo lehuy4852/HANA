@@ -96,7 +96,7 @@ check("an empty period: zeros and no medians", empty["ai"] == 0 and empty["wait_
       empty["ai_rest"] == 0 and empty["chats"] == 0 and empty["new_chats"] == 0 and sum(empty["hours"]) == 0, empty)
 check("rest hours are 21:00 to 07:00", (conversations.NGHI_TU, conversations.NGHI_DEN) == (21, 7))
 
-# 0.401.0 (owner, 2026-10-29: "ở nick Javis Vũ anh không trả lời tý nào mà nó tính 45% câu do A.I. lo"): a second account
+# 0.401.0 (owner, 2026-10-29: "ở nick Hana Vũ anh không trả lời tý nào mà nó tính 45% câu do A.I. lo"): a second account
 # answered by hand must not lower the first account's A.I. share.
 put("x", "customer", luc(22, 10), acc="acc2")
 put("x", "human", luc(22, 10, 1), acc="acc2")

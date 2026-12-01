@@ -9,11 +9,11 @@ private repo it could do neither half on its own (owner, 12/11/2026):
   - `git merge origin/<base>` stopped with "could not fetch <sha> from promisor remote", the merge needing file
     contents that were never downloaded.
 
-Javis now downloads the base and those contents itself, with its token, before the fix round starts. Covered:
+Hana now downloads the base and those contents itself, with its token, before the fix round starts. Covered:
   1. The fix round no longer asks the engine to fetch.
   2. A plain `git merge` with no token in its environment merges the CURRENT base, makes no request to GitHub, and can
      be completed after the conflict is resolved.
-  3. When Javis cannot reach GitHub the fix round waits and starts on a later tick, instead of being spent on a merge
+  3. When Hana cannot reach GitHub the fix round waits and starts on a later tick, instead of being spent on a merge
      that cannot work.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
@@ -136,7 +136,7 @@ move_base("acme/offline")
 clone2 = github_repos.session_repos("c2", BRAIN)[0]["clone"]
 real_url = git(["remote", "get-url", "origin"], clone2).stdout.strip()
 # The outage is on the MACHINE's side: its own git config (here the process environment, which git reads as config)
-# sends GitHub's host to a dead port. Rewriting `origin` inside the clone would test something else: Javis refuses
+# sends GitHub's host to a dead port. Rewriting `origin` inside the clone would test something else: Hana refuses
 # to use the token in a clone whose origin was changed (test_github_token_isolation).
 slot = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
 outage = {"GIT_CONFIG_COUNT": str(slot + 1), f"GIT_CONFIG_KEY_{slot}": "url.http://127.0.0.1:9/.insteadOf",

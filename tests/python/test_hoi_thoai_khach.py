@@ -2,7 +2,7 @@
 
     python tests/run.py hoi_thoai_khach      (KHÔNG mạng)
 
-Cột sống của cả tính năng là một câu: MỘT tin Telegram hoặc Zalo đi vào Javis, được lưu đúng
+Cột sống của cả tính năng là một câu: MỘT tin Telegram hoặc Zalo đi vào Hana, được lưu đúng
 Khách -> Hội thoại -> Tin, rồi mở trang Hội thoại đọc lại được. Test này canh đúng câu đó, ở
 ba lớp:
 

@@ -59,7 +59,7 @@ check("câu nhắc sau 30 phút -> nhận đúng create",
           [{"role": "user", "content": "30 phút nữa nhắc anh gọi khách"}]))
 _booking_question = [{"role": "user", "content":
     "Cái khung hơi xấu và giá trị ưu tiên hỏi đáp quá đắt, liệu thay bằng việc đặt lịch tư vấn 1-1 có ok không?"}]
-check("bàn phương án đặt lịch tư vấn -> không phải lệnh tạo lịch Javis",
+check("bàn phương án đặt lịch tư vấn -> không phải lệnh tạo lịch Hana",
       not engine._schedule_create_request(_booking_question))
 check("bàn phương án đặt lịch tư vấn -> không ép javis_schedule",
       engine._tool_requirement(_booking_question, schedule_tool) is None)

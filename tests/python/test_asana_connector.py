@@ -53,7 +53,7 @@ check("the resource is declared", auth.get("resource") == RESOURCE, auth.get("re
 check("no scopes are asked for", not auth.get("scopes"), auth.get("scopes"))
 check("the owner pastes client_id and client_secret",
       [f.get("key") for f in auth.get("fields") or []] == ["client_id", "client_secret"])
-check("a wizard step copies Javis's redirect URL", any(s.get("copy") == "redirect" for s in auth.get("steps") or []))
+check("a wizard step copies Hana's redirect URL", any(s.get("copy") == "redirect" for s in auth.get("steps") or []))
 check("starts at read-only", a.get("default_perm") == "readonly", a.get("default_perm"))
 check("the logo file exists", (ROOT / "dashboard" / "logos" / "asana.svg").exists())
 

@@ -60,7 +60,7 @@ api_owner = json.loads(mcp_hub._connections_json(include_ambient=False, owner_ch
 acc = [r for r in api_owner if r.get("source") == "claude_account"]
 check("API engine, owner chat: the Claude-account connector is listed", [r["connector"] for r in acc] == ["Composio_MCP"])
 check("... marked not usable on this turn", acc and acc[0].get("dung_duoc_o_luot_nay") is False)
-check("... with the two real fixes (connect it in Javis, or switch to Claude Code)",
+check("... with the two real fixes (connect it in Hana, or switch to Claude Code)",
       acc and "trang Kết nối" in acc[0]["ly_do"] and "Claude Code" in acc[0]["ly_do"])
 
 bot = json.loads(mcp_hub._connections_json(include_ambient=False, owner_chat=False))

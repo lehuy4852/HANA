@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix="javis-updater-merge-") as tmp:
     remote = base / "release"
     remote.mkdir()
     git(remote, "init", "-b", "main")
-    git(remote, "config", "user.name", "Javis Test")
+    git(remote, "config", "user.name", "Hana Test")
     git(remote, "config", "user.email", "javis-test@example.invalid")
     (remote / "VERSION").write_text("1.0.0\n", encoding="utf-8")
     (remote / "shared.txt").write_text("base\n", encoding="utf-8")
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix="javis-updater-merge-") as tmp:
 
     install = base / "install"
     git(base, "clone", remote, install)
-    git(install, "config", "user.name", "Javis Test")
+    git(install, "config", "user.name", "Hana Test")
     git(install, "config", "user.email", "javis-test@example.invalid")
     git(install, "switch", "-c", "my-custom-branch")
     (install / "custom.txt").write_text("my own commit\n", encoding="utf-8")

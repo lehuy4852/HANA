@@ -8,7 +8,7 @@ Khoá:
   - realtime/start: v3, webrtc, includeStartupContext=false (không cho Codex soi máy), giọng
     mặc định juniper, handoff do client lo, lịch sử chat vào initialItems, bộ nhớ vào prompt;
   - answer SDP về qua thông báo thread/realtime/sdp;
-  - dịch thông báo: lời người dùng nháp/chốt, lời Javis, turn_done, handoff thành ask_javis
+  - dịch thông báo: lời người dùng nháp/chốt, lời Hana, turn_done, handoff thành ask_javis
     (yêu cầu quá ngắn ghép câu vừa nói), lượt Codex tự mở bị interrupt;
   - kết quả bộ não đi appendSpeech đã lột markdown, ngắn; chữ gõ đi appendText;
   - make_provider chọn chatgpt không cần key, chưa nối ChatGPT thì báo lỗi dễ hiểu;
@@ -78,7 +78,7 @@ async def main():
     async def getter():
         return fake
 
-    prov = voice_live.ChatGPTLive(memory_index="- Chủ dự án xưng anh, gọi Javis là em.",
+    prov = voice_live.ChatGPTLive(memory_index="- Chủ dự án xưng anh, gọi Hana là em.",
                                   app_server_getter=getter)
     check("transport của ChatGPT Live là webrtc", prov.transport == "webrtc")
     check("giọng mặc định juniper", prov.voice == "juniper")
@@ -114,7 +114,7 @@ async def main():
           rs.get("version") == "v3" and rs.get("outputModality") == "audio"
           and rs.get("transport") == {"type": "webrtc", "sdp": "v=0 offer"})
     check("realtime/start: KHÔNG cho Codex soi máy (includeStartupContext=false)", rs.get("includeStartupContext") is False)
-    check("realtime/start: handoff do Javis lo", rs.get("clientManagedHandoffs") is True)
+    check("realtime/start: handoff do Hana lo", rs.get("clientManagedHandoffs") is True)
     check("realtime/start: giọng juniper", rs.get("voice") == "juniper")
     check("realtime/start: lịch sử chat vào initialItems (bỏ tin system)",
           rs.get("initialItems") == [{"role": "user", "text": "Doanh thu hôm qua bao nhiêu?"},
@@ -134,7 +134,7 @@ async def main():
           evs[0] == {"type": "transcript", "role": "user", "text": "Doanh thu", "final": False}
           and evs[1]["text"] == "Doanh thu hôm nay" and evs[1]["final"] is False
           and evs[2] == {"type": "transcript", "role": "user", "text": "Doanh thu hôm nay", "final": True})
-    check("lời Javis rồi turn_done",
+    check("lời Hana rồi turn_done",
           evs[3]["role"] == "assistant" and evs[3]["text"] == "Để em xem nhé." and evs[4] == {"type": "turn_done"})
 
     fake.push("thread/realtime/itemAdded", item={"type": "handoff_request", "handoff_id": "h1",
@@ -225,9 +225,9 @@ seq = [
 ]
 evs = [e for m in seq for e in tp.translate(m)]
 finals = [e["text"] for e in evs if e.get("role") == "user" and e.get("final")]
-check("lời Javis chen trước chữ cuối: chỉ MỘT bong bóng người dùng, đủ câu", finals == ["Chào em. Hôm nay em có khỏe không"])
+check("lời Hana chen trước chữ cuối: chỉ MỘT bong bóng người dùng, đủ câu", finals == ["Chào em. Hôm nay em có khỏe không"])
 order = [(e.get("role"), e.get("final")) for e in evs if e["type"] == "transcript" and (e.get("final") or e.get("role") == "assistant")]
-check("câu người dùng chốt đứng TRƯỚC lời Javis đã giữ lại",
+check("câu người dùng chốt đứng TRƯỚC lời Hana đã giữ lại",
       order[:2] == [("user", True), ("assistant", False)] and evs[-1] == {"type": "turn_done"})
 
 tp2 = voice_live.ChatGPTLive(app_server_getter=lambda: None)

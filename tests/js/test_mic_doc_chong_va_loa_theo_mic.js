@@ -5,7 +5,7 @@
    Chủ repo gửi ảnh 02/09: tin nhắn ĐỌC BẰNG MIC trên điện thoại thành "Ok Ok Ok Ok có Ok có
    vẻ Ok có vẻ ở Ok có vẻ ở bản ..." - mỗi mảnh nghe được lại chép cả câu tới lúc đó thêm một
    lần. Cùng ảnh đó: thanh nhập trên điện thoại có kẹp giấy, mic, gửi - KHÔNG có nút loa, nên
-   không có chỗ nào bật/tắt giọng Javis.
+   không có chỗ nào bật/tắt giọng Hana.
 
    Gốc lỗi thứ nhất nằm ở voice.js: onresult làm `accumulated += final` từ resultIndex trở
    đi. Chrome Android giao resultIndex đứng ở 0 và final là CẢ câu tới lúc đó, nên cộng dồn là
@@ -68,7 +68,7 @@ check("onstart/onend/onerror vẫn hạ _starting ở dòng đầu",
   /onstart = \(\) => \{\s*\n\s*this\._starting = false;/.test(voice)
   && /onend = \(\) => \{\s*\n\s*this\._starting = false;/.test(voice));
 
-// ---- 3. Javis không đọc trùng ----
+// ---- 3. Hana không đọc trùng ----
 check("enqueueSpeak bỏ đoạn y hệt đoạn vừa xếp", /if \(clean === this\._lastQueued && !opts\.force\) return;/.test(voice));
 check("stopSpeaking xoá dấu vết đoạn cuối để lượt sau đọc lại được", /this\._lastQueued = "";/.test(voice));
 
@@ -86,11 +86,11 @@ check("CANARY: thả Space KHÔNG tắt loa", !/JavisTts/.test(keyup));
 // (test_mic_khong_tu_gui canh kỹ chỗ đó), không phải một đường gửi tin mới.
 // 6 từ 0.57.17: chỗ thứ 6 cũng là HOÃN - câu nói chen ngang gửi lại sau khi lượt cũ dừng hẳn.
 // 7 từ 0.58.2: chỗ thứ 7 cũng HOÃN - câu gửi lúc mất WebSocket, gửi lại khi nối lại được.
-// 10 từ 0.65.28: chỗ thứ 10 cũng HOÃN - câu nói lúc Javis đang trả lời trong cuộc gọi, gửi khi lượt xong.
+// 10 từ 0.65.28: chỗ thứ 10 cũng HOÃN - câu nói lúc Hana đang trả lời trong cuộc gọi, gửi khi lượt xong.
 // 11 từ 0.203.0: chỗ thứ 11 là cú bấm Nghe trên thẻ cuộc gọi hẹn giờ (người bấm, không phải mic tự gửi).
 // 10 từ 0.349.0: nút "Gửi lại câu này" thành nút Tua lại, chỉ đưa câu hỏi về ô nhập chứ không tự gửi.
 // 11 từ 06/11/2026: chỗ thứ 11 cũng HOÃN - câu đang nói dở lúc ChatGPT Live hết lượt, gửi qua đường Cơ bản (chuyenSangCoBan).
-// 12 từ 19/11/2026: chỗ thứ 12 cũng HOÃN - tin có "/ten" lạ giữa câu, nạp lại danh sách skill/cộng sự rồi gửi.
+// 12 từ 19/11/2026: chỗ thứ 12 cũng HOÃN - tin có "/ten" lạ giữa câu, nạp lại danh sách skill/trợ lý rồi gửi.
 check("có 12 chỗ (thêm tin chờ nạp lại danh sách lệnh /) gọi sendMessage", (app.match(/(?<!function )\bsendMessage\(/g) || []).length === 12,
   (app.match(/(?<!function )\bsendMessage\(/g) || []).length);
 

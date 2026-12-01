@@ -4,7 +4,7 @@
 
 A local install with no password opens every page without a login, but the Store (installing a pack runs
 someone else's code in the server) needs a real session. With no password no session can exist, so the
-Store was shut for good with a bare "Sign in to Javis to manage packs." The refusal now carries
+Store was shut for good with a bare "Sign in to Hana to manage packs." The refusal now carries
 `need_password` and says where to set one, while an install that has a password keeps the old message.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401

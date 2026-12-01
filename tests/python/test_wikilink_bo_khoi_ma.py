@@ -7,7 +7,7 @@ Vấp thật 15/09: vừa cài bộ skill lập trình vào brain xong là khung
     Error: node not found: ! "$command_file" =~ \\.md$
 
 Đó là một dòng bash trong skill: `[[ ! "$command_file" =~ \\.md$ ]]`. Bash dùng `[[ ... ]]` làm
-phép thử, trùng y hệt cú pháp wikilink của Obsidian. Bộ dò của Javis quét THẲNG văn bản thô nên
+phép thử, trùng y hệt cú pháp wikilink của Obsidian. Bộ dò của Hana quét THẲNG văn bản thô nên
 đẻ ra một "note" tên là đoạn mã ấy, gửi cho trình duyệt làm đầu dây, và force-graph ném lỗi mỗi
 khung hình cho tới khi đồ thị chết.
 

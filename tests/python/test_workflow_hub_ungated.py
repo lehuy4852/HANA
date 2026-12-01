@@ -1,10 +1,10 @@
-"""A Claude workflow step that is not gated gets the Javis hub, at the run's level (#1252).
+"""A Claude workflow step that is not gated gets the Hana hub, at the run's level (#1252).
 
     python tests/run.py workflow_hub_ungated      (no network, spawns nothing)
 
 The bug: `_workflow_agent_helpers._mk` built the Claude engine of an ungated step (a workflow run from chat, or a Kanban
 `wf:` job at `full`, where tools is None) with only `javis_vault` set. In-process plugins worked; every MCP registered
-in Javis did not, so the agent reported "missing tool" and the Kanban job stopped at its acceptance check. The Codex
+in Hana did not, so the agent reported "missing tool" and the Kanban job stopped at its acceptance check. The Codex
 branch of the same function already attached the hub (_apply_codex_hub), and route `auto` at `full` did too.
 
 Pinned here:

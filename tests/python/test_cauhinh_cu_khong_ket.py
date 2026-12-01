@@ -1,9 +1,9 @@
-"""Máy đã chạy Javis từ trước nâng cấp lên: mức tiết kiệm phải chạy được ngay.
+"""Máy đã chạy Hana từ trước nâng cấp lên: mức tiết kiệm phải chạy được ngay.
 
     python tests/run.py cauhinh_cu_khong_ket
 
 Vì sao có file này. Chủ repo bật mức tiết kiệm trên gói ChatGPT rồi chat, mà dòng dưới câu
-trả lời vẫn ghi "Đầy đủ". Máy anh cài Javis từ trước, và đó chính là cả vấn đề:
+trả lời vẫn ghi "Đầy đủ". Máy anh cài Hana từ trước, và đó chính là cả vấn đề:
 
   - `write_settings` ghi lại TOÀN BỘ config đã trộn, nên mặc định của ngày hôm đó bị đóng
     băng vào settings.json ngay lần đầu người dùng bấm bất cứ thứ gì.

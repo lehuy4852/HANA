@@ -2,7 +2,7 @@
 
     python tests/run.py zalo_send_file      (no network, no real Zalo, no npx)
 
-Incident 2026-10-14: Javis had to send an 11 KB Excel list to a staff member. `msg send-file` hung twice until it was killed at
+Incident 2026-10-14: Hana had to send an 11 KB Excel list to a staff member. `msg send-file` hung twice until it was killed at
 120 seconds and the file never arrived, while PNG images through the same path went fine. Cause, read in zca-js 2.2.0
 (`apis/uploadAttachment.js`, `apis/listen.js`): a file that is not an image is only confirmed (`file_done`) over the live
 WebSocket, and the one-shot CLI never opens one, so zca-js waits forever. Opening one there would evict the MCP listener of the
@@ -118,8 +118,8 @@ check("CANARY: outbox cleaned up after a failure too", list(outbox.iterdir()) ==
 
 reply["raise"] = RuntimeError("MCP error -32602: Tool zalo_send_file not found")
 ok, data, err = send([SRC / "Danh sach.xlsx"])
-check("older javis-zalo without the tool: says to update Javis and restart the connection, no QR",
-      ok is False and "bản javis-zalo cũ" in err and "Cập nhật Javis" in err, err)
+check("older javis-zalo without the tool: says to update Hana and restart the connection, no QR",
+      ok is False and "bản javis-zalo cũ" in err and "Cập nhật Hana" in err, err)
 
 reply["raise"] = TimeoutError("tool không phản hồi sau 120s")
 ok, data, err = send([SRC / "Danh sach.xlsx"])
@@ -167,7 +167,7 @@ zalo = find_zalo(cat)
 # 0.346.0: v1.8.0 (group note-list, note-edit keeps the pin: the Store tools zalo_list_notes / zalo_edit_note).
 # 0.414.0: v1.9.0 (zalo_send_typing for "đang soạn tin", styles on zalo_send_message).
 # v1.9.1: replayed messages reach the live feed after a short drop; one bad message no longer drops its frame.
-# v1.10.0: live push, javis-zalo wakes Javis when a message arrives (zalo_push.py), no read on a timer.
+# v1.10.0: live push, javis-zalo wakes Hana when a message arrives (zalo_push.py), no read on a timer.
 # v1.11.0: zalo_send_message takes replyToMsgId (quote-reply to one earlier text message).
 # v1.12.0: a group joined after start-up gets its name (zalo_list_threads), not a bare id in the inbox.
 # v1.13.0: zalo_send_link, a link goes out as a card with the page's title and thumbnail.

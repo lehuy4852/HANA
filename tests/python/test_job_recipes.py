@@ -160,14 +160,14 @@ check("Tuesday and Wednesday cannot tell 'yesterday' from 'last business day'",
 check("...Thursday replays", jr.plan(r6, TASK, MODE, THU)[0]["args"]["day"] == "2026-11-11")
 check("...Monday is not guessed (Sunday or Friday?)", jr.plan(r6, TASK, MODE, NEXT_MON) is None)
 
-# periods Javis cannot move: never learned
+# periods Hana cannot move: never learned
 for label, args in (("a year-month", {"month": "2026-11"}), ("a month number", {"month": 11, "year": 2026}),
                     ("a slashed date", {"from": "01/11/2026"}), ("a week number", {"week": 46}),
                     ("a Unix time", {"since": 1794300000}), ("a compact date", {"d": "20261110"}),
                     ("a date inside SQL text", {"sql": "SELECT 1 WHERE m = '2026-11'"})):
     j = "reminder:r_period_" + label.replace(" ", "_") + ":1"
     got = observe(TUE, [{"tool": "shop__stats", "args": args}], job=j)
-    check(f"{label} is a period Javis cannot recompute: the chain is not learned", got == "skipped" and jr.load(BRAIN, j) is None, got)
+    check(f"{label} is a period Hana cannot recompute: the chain is not learned", got == "skipped" and jr.load(BRAIN, j) is None, got)
 check("plain arguments and ISO dates are not mistaken for such a period",
       jr.unmovable_period([{"tool": "t", "args": {"shop_id": 714317363, "limit": 50, "status": "done", "page_size": 100,
                                                   "from": "2026-11-09", "to": "2026-11-10T23:59:59", "ids": [12, 13]}}]) == "",
@@ -202,7 +202,7 @@ jr.finish(BRAIN, "reminder:r_desc:1", ok=True, task=TASK, mode=MODE, run_day=TUE
 check("calls that only teach how to call a tool are not replayed",
       "describe" not in jr.load(BRAIN, "reminder:r_desc:1")["skeleton"])
 check("the recipe is a readable file in the brain",
-      os.path.isfile(os.path.join(BRAIN, "Javis", "recipes", "reminder_r_week.json")))
+      os.path.isfile(os.path.join(BRAIN, "Hana", "recipes", "reminder_r_week.json")))
 
 # ============================================================
 # 3. Through the hub: record a real run, replay it another day
@@ -405,17 +405,17 @@ _calls.clear()
 body, err = run(fire(HJOB))
 check("the job still runs and answers", body == "xong" and not err, (body, err))
 check("the model's prompt carries the prefetched data for the right day",
-      "DỮ LIỆU JAVIS ĐÃ LẤY SẴN" in _GOT["prompt"] and '"from": "2026-11-11"' in _GOT["prompt"], _GOT["prompt"][-400:])
+      "DỮ LIỆU HANA ĐÃ LẤY SẴN" in _GOT["prompt"] and '"from": "2026-11-11"' in _GOT["prompt"], _GOT["prompt"][-400:])
 check("the task itself is still in the prompt", HTASK in _GOT["prompt"])
 check("the run is closed as a replay", jr.finish(HUB_BRAIN, HJOB, ok=True, task=HTASK, mode="full", run_day=THU) == "replayed")
 _GOT.clear()
 body, err = run(fire(""))
-check("a one-off reminder gets no prefetch", "DỮ LIỆU JAVIS ĐÃ LẤY SẴN" not in _GOT["prompt"])
+check("a one-off reminder gets no prefetch", "DỮ LIỆU HANA ĐÃ LẤY SẴN" not in _GOT["prompt"])
 _GOT.clear()
 _fail_next.append("ERROR: upstream 500")
 body, err = run(fire(HJOB))
 check("a failed prefetch: the job runs the normal way, nothing half-injected",
-      body == "xong" and "DỮ LIỆU JAVIS ĐÃ LẤY SẴN" not in _GOT["prompt"])
+      body == "xong" and "DỮ LIỆU HANA ĐÃ LẤY SẴN" not in _GOT["prompt"])
 jr.finish(HUB_BRAIN, HJOB, ok=True, task=HTASK, mode="full", run_day=THU)
 jr.today = _real_today
 

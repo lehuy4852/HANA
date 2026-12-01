@@ -1,8 +1,8 @@
-"""A voice call from a partner's chat speaks as that partner, not as plain Javis.
+"""A voice call from a partner's chat speaks as that partner, not as plain Hana.
 
     python tests/run.py voice_persona
 
-Owner report 2026-11-05: in a voice call with a partner (Partners page) the call model had neither the Javis context
+Owner report 2026-11-05: in a voice call with a partner (Partners page) the call model had neither the Hana context
 nor the partner's prompt, and asked who it was it answered "em là ChatGPT". No engine runs here: the pure prompt
 builders, the session -> partner lookup in main.py, and (by reading the code) that every call path uses them.
 """
@@ -35,12 +35,12 @@ for label, base in (("voice_live.SYSTEM_PROMPT", voice_live.SYSTEM_PROMPT),
     check(f"{label} opens with the clause voice_persona swaps", base.startswith(voice_persona.OPENING))
     out = voice_persona.apply(base, "Người viết", "BLOCK")
     check(f"{label} front-loads partner identity before the generic voice prompt",
-          out.startswith("BLOCK\n\nBạn là Người viết, một cộng sự của chủ trong Javis,")
+          out.startswith("BLOCK\n\nBạn là Người viết, một trợ lý của chủ trong Hana,")
           and voice_persona.OPENING not in out)
 
 block = voice_persona.identity_block("Người viết", "viết bài", "Viết súc tích.", "## Luật chủ dặn\n- không emoji")
-check("identity block: name, role, Javis context",
-      "**Người viết**" in block and "Vai trò: viết bài." in block and "Javis OS" in block)
+check("identity block: name, role, Hana context",
+      "**Người viết**" in block and "Vai trò: viết bài." in block and "Hana" in block)
 check("identity block: never claims to be ChatGPT", "KHÔNG tự nhận là ChatGPT" in block)
 check("identity block: explicit English identification",
       'When asked in English "Who are you?"' in block and "I\'m Người viết" in block)
@@ -88,7 +88,7 @@ class _Fake(voice_live.LiveProvider):
 prov = _Fake("key")
 prov.system = voice_persona.apply(prov.system, "Người viết", block)
 check("Live provider prompt speaks as the partner, identity first",
-      prov.system.startswith(block + "\n\n") and "Bạn là Người viết, một cộng sự của chủ trong Javis," in prov.system
+      prov.system.startswith(block + "\n\n") and "Bạn là Người viết, một trợ lý của chủ trong Hana," in prov.system
       and voice_persona.OPENING not in prov.system)
 
 conf = {"provider": "openai", "model": "m", "api_key": "k", "system": "PROMPT RIÊNG"}
@@ -96,7 +96,7 @@ b = voice_brain._make(conf)
 check("fast lane brain takes the partner prompt", b.system == "PROMPT RIÊNG")
 check("fast lane builds its messages from that prompt",
       voice_brain.build_messages([], "chào", b.system)[0]["content"] == "PROMPT RIÊNG")
-check("fast lane without a partner keeps the Javis prompt",
+check("fast lane without a partner keeps the Hana prompt",
       voice_brain._make({"provider": "openai", "model": "m", "api_key": "k"}).system == voice_brain.SYSTEM_PROMPT)
 check("seed text carries the partner prompt for brains without a system flag",
       "PROMPT RIÊNG" in voice_brain.seed_text([], "chào", with_prompt=True, system="PROMPT RIÊNG"))
@@ -115,8 +115,8 @@ agent = main._voice_agent(sid_agent, "brain")
 check("a call in a partner's chat finds the partner",
       agent is not None and agent["slug"] == "nguoi-viet" and agent["brain"] == main._brain_root("brain"))
 check("a plain chat call has no partner", main._voice_agent(sid_plain, "brain") is None)
-check("a partner whose file is gone: plain Javis call", main._voice_agent(sid_gone, "brain") is None)
-check("no session: plain Javis call", main._voice_agent("", "brain") is None)
+check("a partner whose file is gone: plain Hana call", main._voice_agent(sid_gone, "brain") is None)
+check("no session: plain Hana call", main._voice_agent("", "brain") is None)
 
 persona = main._voice_persona(sid_agent, "brain")
 check("persona carries the partner's name and file",
@@ -124,7 +124,7 @@ check("persona carries the partner's name and file",
 fast = main._voice_brain_conf({"provider": "openai"}, sid_agent, "brain")
 check("fast lane conf of a partner chat speaks as the partner",
       fast.get("system", "").startswith(persona[1] + "\n\n")
-      and "Bạn là Người viết, một cộng sự của chủ trong Javis," in fast.get("system", "")
+      and "Bạn là Người viết, một trợ lý của chủ trong Hana," in fast.get("system", "")
       and fast["provider"] == "openai")
 check("fast lane conf of a plain chat is unchanged",
       main._voice_brain_conf({"provider": "openai"}, sid_plain, "brain") == {"provider": "openai"})
@@ -132,8 +132,8 @@ check("fast lane conf of a plain chat is unchanged",
 # The work a call hands off runs as the partner too, with the voice channel line.
 p = main._agent_chat_prompt("brain", "nguoi-viet", channel="voice", conv_sid=sid_agent)
 check("handed-off work: partner prompt with the call channel", "cuộc gọi thoại" in p and f"web:{sid_agent}" in p)
-check("partner chat prompt says who it is inside Javis",
-      "cộng sự (trợ lý chuyên trách) trong Javis OS" in p and "KHÔNG tự nhận là" in p)
+check("partner chat prompt says who it is inside Hana",
+      "trợ lý (trợ lý chuyên trách) trong Hana" in p and "KHÔNG tự nhận là" in p)
 
 # --- every call path reads it (code reading: these paths run engines) ---
 src = (SERVER / "main.py").read_text(encoding="utf-8")

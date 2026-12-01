@@ -7,7 +7,7 @@ Chủ dự án 15/09: "về phần trình duyệt lên vps thì anh muốn có n
 cài các tool hay không, anh nghĩ javis cũng nên như thế".
 
 Ràng buộc không lách được, và nó quyết định cách chia:
-  - Trong Docker, Javis chạy bằng user `javis` không phải root, mã nguồn để chỉ đọc. Nên phần
+  - Trong Docker, Hana chạy bằng user `javis` không phải root, mã nguồn để chỉ đọc. Nên phần
     cần `apt-get` (thư viện hệ thống cho Chromium) BẮT BUỘC nằm trong ảnh - Dockerfile lo, để
     riêng một lớp đo được. CI đo thật: 108 MB trên ảnh 1824 MB.
   - Bản thân trình duyệt thì KHÔNG vào ảnh: tải lúc chạy vào `STATE_DIR/browsers`, tức trên ổ
@@ -49,11 +49,11 @@ he_thong = ct._chrome_he_thong()
 if he_thong:
     check("máy đã có trình duyệt -> báo sẵn sàng, KHÔNG mời tải",
           d["trang_thai"] == "san_sang" and he_thong in d["ly_do"])
-    check("không cho gỡ trình duyệt của HỆ THỐNG (Javis không đặt nó vào đó)", d["go_duoc"] is False)
+    check("không cho gỡ trình duyệt của HỆ THỐNG (Hana không đặt nó vào đó)", d["go_duoc"] is False)
 else:
     check("máy chưa có gì -> mời cài", d["trang_thai"] == "chua_cai")
 
-# ---- 2. Gỡ: chỉ đụng bản Javis tự tải ----
+# ---- 2. Gỡ: chỉ đụng bản Hana tự tải ----
 r = ct.go("browser")
 check("chưa tải gì mà bấm gỡ thì từ chối kèm lý do",
       r["ok"] is False and "để gỡ" in r["error"])
@@ -73,7 +73,7 @@ check("giá trị mặc định là chrome hoặc chromium", md in ("chrome", "c
 if he_thong:
     check("máy có Chrome -> mặc định dùng chrome (khỏi tải gì)", md == "chrome")
 else:
-    check("máy không có gì -> mặc định chromium (bản Javis tải)", md == "chromium")
+    check("máy không có gì -> mặc định chromium (bản Hana tải)", md == "chromium")
 env = ct.env_playwright()
 check("env luôn nói rõ dùng trình duyệt nào", env.get("PLAYWRIGHT_MCP_BROWSER") == md)
 check("chưa tải thì KHÔNG đặt đường dẫn kho trình duyệt (để Playwright tự lo)",

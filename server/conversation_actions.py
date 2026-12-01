@@ -9,14 +9,14 @@ so before anyone clicks:
     name, Zalo name, avatar and phone when the person shares it (`javis-zalo friend info`). Groups have no profile.
   - Block (offered on EVERY channel since the owner asked on 2026-11-20: "chặn thì ở các kênh luôn"). Messenger: the
     Page's block list (`POST /<page>/blocked` with the PSID). Zalo personal account: `javis-zalo friend block`. Every
-    other chat (Instagram, comments, Telegram, a Zalo group...) has no block in its API, so it is blocked in Javis only:
+    other chat (Instagram, comments, Telegram, a Zalo group...) has no block in its API, so it is blocked in Hana only:
     the bot stays quiet, the chat is hidden and new messages never bring it back or count as unread (`unblock` undoes
     it, and on Messenger and Zalo also lifts the block on the platform).
   - Leave (2026-11-20, owner: "nút rời nhóm ở zalo"). A Zalo group the account is in: `javis-zalo group leave`.
   - Delete. A Facebook or Instagram comment thread: the top-level comment is deleted on the platform (its replies go
     with it). A Threads reply (0.448.0) cannot be deleted by anyone but its author, so it is hidden under the post. Zalo personal account: the conversation is deleted on Zalo (`javis-zalo conv delete`). Messenger and
-    Instagram direct messages: Meta lets no app delete them, so only the copy in Javis goes. In every case the
-    conversation then leaves the Javis inbox. When the platform refuses, nothing is deleted in Javis either, so the
+    Instagram direct messages: Meta lets no app delete them, so only the copy in Hana goes. In every case the
+    conversation then leaves the Hana inbox. When the platform refuses, nothing is deleted in Hana either, so the
     owner can retry instead of losing the record of something still online.
 
 Each function takes a conversation as `conversations.chi_tiet` returns it and never raises: errors come back as text.
@@ -57,7 +57,7 @@ def kind(c: dict) -> str:
 
 
 # What each kind of chat can do on its platform. The dashboard reads the same table (`capabilities`). BLOCK here means
-# blocked ON THE PLATFORM; every other chat can still be blocked in Javis only (see `block`).
+# blocked ON THE PLATFORM; every other chat can still be blocked in Hana only (see `block`).
 _CAN = {
     "messenger_dm": {PROFILE, BLOCK},
     "ig_dm": {PROFILE},
@@ -75,8 +75,8 @@ def capabilities(c: dict) -> list:
 
 
 def _no(what: str) -> dict:
-    return {"ok": False, "error": localefmt.chu(f"Kênh này không cho {what} qua Javis",
-                                                f"This channel does not allow {what} from Javis")}
+    return {"ok": False, "error": localefmt.chu(f"Kênh này không cho {what} qua Hana",
+                                                f"This channel does not allow {what} from Hana")}
 
 
 def _messenger_creds(c: dict) -> dict:
@@ -166,7 +166,7 @@ async def profile(c: dict) -> dict:
 async def block(c: dict) -> dict:
     """Block the person of a chat on the platform when it allows it. {"ok", "remote": bool} or {"ok": False, "error"}.
 
-    `remote` False: the platform has no block, so the caller blocks in Javis only (never an error: the owner asked for
+    `remote` False: the platform has no block, so the caller blocks in Hana only (never an error: the owner asked for
     Block on every channel)."""
     k = kind(c)
     if BLOCK not in _CAN.get(k, set()):

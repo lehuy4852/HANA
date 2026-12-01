@@ -1,4 +1,4 @@
-// Resonance A1: khối Cộng hưởng theo trợ lý (dashboard/resonance-agent.js) và chỗ nối ở trang Cộng sự, Cài đặt.
+// Resonance A1: khối Cộng hưởng theo trợ lý (dashboard/resonance-agent.js) và chỗ nối ở trang Trợ lý, Cài đặt.
 //
 //     python tests/run.py --js resonance_a1_ui -v
 //
@@ -71,7 +71,7 @@ const data = {
 };
 const goals = [{ goal_id: "g_old", revision: 3, understanding: "Mục tiêu <cũ>" }];
 const s = RA.settingsHtml(data, goals);
-check("cài đặt (T0): tóm tắt số trợ lý đang bật và nút sang trang Cộng sự, không còn công tắc",
+check("cài đặt (T0): tóm tắt số trợ lý đang bật và nút sang trang Trợ lý, không còn công tắc",
       !s.includes("rsa-set-toggle") && s.includes(vi["resonance.t0_settings_summary"].replace("{n}", "1"))
       && s.includes("rsa-goto-ws"));
 check("cài đặt: chống chèn HTML từ tên trợ lý và cách hiểu", !s.includes("<tra>") && !s.includes("<cũ>"));
@@ -84,7 +84,7 @@ check("Chờ gán: mỗi mục tiêu một ô chọn, chỉ liệt kê trợ lý
 check("cài đặt: ghi chú công tắc brain cũ không còn dùng", s.includes(vi["resonance.a1_legacy_note"]));
 check("cài đặt: không có mục tiêu chờ gán thì không vẽ mục đó",
       !RA.settingsHtml(data, []).includes(vi["resonance.a1_unassigned_title"]));
-check("brain chưa có trợ lý: chỉ đường tạo ở trang Cộng sự", RA.settingsHtml({ agents: [] }, []).includes(vi["resonance.a1_settings_empty"]));
+check("brain chưa có trợ lý: chỉ đường tạo ở trang Trợ lý", RA.settingsHtml({ agents: [] }, []).includes(vi["resonance.a1_settings_empty"]));
 
 // ───────────── dây nối ─────────────
 // T0 nhóm chat team: công tắc trên dòng trợ lý không gửi session_id; trạng thái của phiên đang mở vẫn do bảng bên phải
@@ -96,7 +96,7 @@ check("không còn đọc hay ghi công tắc brain cũ ở giao diện", !CR.in
 check("trang Cài đặt có chỗ cho danh sách trợ lý, nạp resonance-agent.js sau chat-resonance.js",
       HTML.includes('id="resonanceAgents"') && HTML.indexOf("/static/chat-resonance.js") > 0
       && HTML.indexOf("/static/chat-resonance.js") < HTML.indexOf("/static/resonance-agent.js"));
-check("trang Cộng sự: khối Cộng hưởng đứng đầu cột phải của trợ lý, gắn lại khi mở phiên",
+check("trang Trợ lý: khối Cộng hưởng đứng đầu cột phải của trợ lý, gắn lại khi mở phiên",
       WS.includes('id="wsResonance"') && (WS.match(/ganCongHuong\(/g) || []).length >= 3
       && /onNewSession: function \(\) \{ var x = dangChon\(\); return x \? moPhien\(x, true\)/.test(WS));
 check("thẻ mục tiêu biết các lý do chặn mới của A1",

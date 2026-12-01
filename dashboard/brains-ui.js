@@ -200,7 +200,7 @@
     return r;
   }
 
-  // Rename (0.219.0): only the SHOWN name changes, kept inside the brain (Javis/brain.json). The folder stays, so saved
+  // Rename (0.219.0): only the SHOWN name changes, kept inside the brain (Hana/brain.json). The folder stays, so saved
   // choices, bots, reminders, background work and /brains/<folder>/... links keep pointing right. Brain Default too.
   async function rename(value, label) {
     const r = await post("/brains/label", { brain: value, label: (label || "").trim() });

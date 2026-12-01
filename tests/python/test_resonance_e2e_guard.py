@@ -188,12 +188,12 @@ check("bảng đúng kèm dòng tóm tắt nhắc cả ba người: dòng tóm t
 
 # ───────────── Pilot lần 3: ảnh chụp brain, khung tìm tool (sổ lượt chat kiểm ở test_resonance_achieve_stages) ─────
 br = tmp / "brain3"
-(br / "Javis").mkdir(parents=True)
-(br / "Javis" / "resonance.json").write_text("{}", encoding="utf-8")
+(br / "Hana").mkdir(parents=True)
+(br / "Hana" / "resonance.json").write_text("{}", encoding="utf-8")
 (br / "Notes").mkdir()
 (br / "Notes" / "a.md").write_text("a", encoding="utf-8")
 s0 = G.snapshot_files(br)
-check("ảnh chụp brain bỏ thư mục hệ thống Javis/", "Javis/resonance.json" not in s0 and "Notes/a.md" in s0)
+check("ảnh chụp brain bỏ thư mục hệ thống Hana/", "Hana/resonance.json" not in s0 and "Notes/a.md" in s0)
 (br / "Notes" / "a.md").write_text("a2", encoding="utf-8")
 (br / "Docs").mkdir()
 (br / "Docs" / "b.md").write_text("b", encoding="utf-8")

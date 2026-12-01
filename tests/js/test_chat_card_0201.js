@@ -1,4 +1,4 @@
-// 0.201.0: interactive cards in a Javis answer. Model output is escaped, capped and secret-masked; a broken block
+// 0.201.0: interactive cards in a Hana answer. Model output is escaped, capped and secret-masked; a broken block
 // disappears instead of eating the answer; buttons only carry a reply text.
 const path = require("path");
 const C = require(path.join(__dirname, "../../dashboard/chat-card.js"));

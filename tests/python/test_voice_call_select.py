@@ -73,7 +73,7 @@ r = voice_call.select_call_engine({"model": {"gemini_api_key": "g"}, "voice": {"
 check("khoá cũ Live Gemini vẫn là Gemini dù ChatGPT sẵn", r["engine"] == "api" and r["live_provider"] == "gemini")
 
 # ---- issue 1315: Automatic picks ChatGPT Live only when ChatGPT is one of the owner's brains ----
-# Codex works on this machine (`codex login`), but Javis holds no ChatGPT sign-in.
+# Codex works on this machine (`codex login`), but Hana holds no ChatGPT sign-in.
 r = voice_call.select_call_engine({"model": {"order": ["anthropic-cli"]}, "voice": {}})
 check("auto, Codex signed in on the machine only, ChatGPT not in the order -> previous path, connect hint",
       r["engine"] == "basic" and r["reason"] == "auto_basic" and r["detail"] == "no_login")

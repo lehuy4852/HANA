@@ -34,7 +34,7 @@ except Exception:
 
 try:
     from PIL import Image  # noqa: E402
-except Exception:      # noqa: BLE001 - Pillow is NOT a dependency of Javis (CI and the Docker image run without it)
+except Exception:      # noqa: BLE001 - Pillow is NOT a dependency of Hana (CI and the Docker image run without it)
     Image = None
 
 import vision_input as vi  # noqa: E402

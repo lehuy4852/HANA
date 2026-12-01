@@ -1,4 +1,4 @@
-"""One Javis per port, and the updater never starts a copy launchd does not know about (2026-11-19).
+"""One Hana per port, and the updater never starts a copy launchd does not know about (2026-11-19).
 
 The incident: a uvicorn the updater started with nohup held port 7777 for 8 days while launchd's KeepAlive copy
 failed to bind every 10 s, each failed copy running the whole startup first.
@@ -45,7 +45,7 @@ check("pytest importing main is not", pg.server_launch(["/x/pytest", "tests/pyth
 check("a test script is not", pg.server_launch(["tests/python/test_x.py"]) is None)
 
 # --- who is an orphan ---
-check("uvicorn from this folder is a Javis server",
+check("uvicorn from this folder is a Hana server",
       pg.is_javis_server("/v/bin/python -m uvicorn main:app --port 7777", SRV))
 check("uvicorn from another checkout is not", not pg.is_javis_server("python -m uvicorn main:app", "/elsewhere"))
 check("another program is not", not pg.is_javis_server("cloudflared tunnel run", SRV))
@@ -54,7 +54,7 @@ check("custom label", pg.managed_by_launchd({"XPC_SERVICE_NAME": "x.j", "JAVIS_L
 check("terminal copy is not managed", not pg.managed_by_launchd({}))
 
 orphan = [(68134, "/v/bin/python -m uvicorn main:app --port 7777", SRV)]
-check("managed copy stops an orphan Javis", pg.decide(orphan, True) == "stop")
+check("managed copy stops an orphan Hana", pg.decide(orphan, True) == "stop")
 check("unmanaged copy never stops anything", pg.decide(orphan, False) == "exit")
 check("managed copy leaves a foreign program alone",
       pg.decide(orphan + [(9, "node other.js", "/tmp")], True) == "exit")
@@ -139,7 +139,7 @@ with patch.object(updater, "run", return_value=subprocess.CompletedProcess([], 5
 check("launchctl unusable -> stop the copy, let KeepAlive restart it",
       kill.call_args[0][0] == 4242 and not popen.called)
 
-# Nothing comes back after the copy is stopped (plist left over, agent switched off): start Javis directly rather
+# Nothing comes back after the copy is stopped (plist left over, agent switched off): start Hana directly rather
 # than leave it down until someone opens it by hand.
 _ports = iter([[4242], [], []])
 with patch.object(updater, "run", return_value=subprocess.CompletedProcess([], 5, "", "")), \
@@ -149,7 +149,7 @@ with patch.object(updater, "run", return_value=subprocess.CompletedProcess([], 5
         patch.object(updater, "_start_nohup") as nohup, \
         patch.object(updater, "_kill_pid") as kill:
     updater.start_server("launchd", "7777")
-check("launchd never brings it back -> start Javis directly as a last resort",
+check("launchd never brings it back -> start Hana directly as a last resort",
       kill.call_args[0][0] == 4242 and nohup.called)
 
 with patch.object(updater.subprocess, "run",

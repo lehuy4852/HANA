@@ -1,11 +1,11 @@
 """
 Ngữ cảnh kênh hội thoại - port ý tưởng gateway của hermes-agent (NousResearch).
 
-Vấn đề: Javis nhận tin từ nhiều "cửa" (Telegram, dashboard web) nhưng model
+Vấn đề: Hana nhận tin từ nhiều "cửa" (Telegram, dashboard web) nhưng model
 không tự biết mình đang trả lời qua cửa nào, và file tạo ra không quay về
 đúng kênh. Hermes giải bằng cách gateway CHÈN metadata kênh vào context mỗi
 phiên (gateway/session.py: Source + User + Connected Platforms + Delivery
-options). Module này làm đúng việc đó cho Javis:
+options). Module này làm đúng việc đó cho Hana:
 
 1. build_channel_block()  - block metadata kênh chèn vào system prompt.
 2. collect_turn_files()   - gom file sinh ra trong 1 lượt trả lời để gateway
@@ -35,7 +35,7 @@ _CHAT_APPS = {
     "whatsapp": ("WhatsApp", "a WhatsApp group", (
         "- A CAP of about 4000 characters per message. Write tight from the start; do not let the gateway "
         "cut it for you.",
-        "- WhatsApp lets Javis message first only within 24 HOURS of this person's last message. Background "
+        "- WhatsApp lets Hana message first only within 24 HOURS of this person's last message. Background "
         "work that runs longer than that may never deliver its result: say so plainly when you hand off "
         "long-running work over WhatsApp.")),
     "discord": ("Discord", "a Discord channel", (
@@ -80,7 +80,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
     Claude Code lane appends this whole prompt as one cached block, so a per-chat id here made every
     new chat rewrite ~40k tokens of cache instead of reading them.
 
-    2026-11-15: the text is English (it was Vietnamese). Javis talks to people in any language, and these
+    2026-11-15: the text is English (it was Vietnamese). Hana talks to people in any language, and these
     rules were the longest Vietnamese text the model read last before writing. Names the program itself
     reads or writes stay as they are: the block header, `[Phiên chat: ...]`, `[NGỮ CẢNH GIAO DIỆN: ...]`
     with its `trang=`/`chọn=`/`ngắt_lời=`/`kênh=giọng` fields, and the Vietnamese page names next to the
@@ -90,7 +90,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
     # The brain key-value pair for the curl JSON body (empty when the brain is unknown, the old behavior).
     # json.dumps so a path with SPACES ("My Bullet Journal") is still a valid JSON string.
     brain_kv = f'"brain":{json.dumps(brain_root)},' if brain_root else ""
-    platforms = ["local (files on the machine running Javis)", "web dashboard"]
+    platforms = ["local (files on the machine running Hana)", "web dashboard"]
     if telegram_running or source == "telegram":
         platforms.append("Telegram bot")
     if source == "zalo":
@@ -106,11 +106,11 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
 
     lines = [
         "", "",
-        "# === KÊNH HỘI THOẠI HIỆN TẠI (current chat channel, inserted by the Javis gateway: real data, not a "
+        "# === KÊNH HỘI THOẠI HIỆN TẠI (current chat channel, inserted by the Hana gateway: real data, not a "
         "guess) ===",
         "- A user message may come from SPEECH RECOGNITION (mic, voice note): words from another language, "
-        "proper names and tool names are often written down as similar-sounding words (Javis becomes "
-        "David/Jarvis). Read the sentence through the context of the conversation and do what they meant; "
+        "proper names and tool names are often written down as similar-sounding words (Hana becomes "
+        "Hanna/Ha na). Read the sentence through the context of the conversation and do what they meant; "
         "do not cling to the literal misheard word and do not comment on it. Ask back only when a wrong "
         "guess would do harm (numbers, recipients, outside actions).",
         "- When the user asks about the CURRENT state of a cron job, recurring job, reminder or medication "
@@ -120,7 +120,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
         "you MUST use `javis_schedule`. To delete or cancel without an id, call `op=list`, match the exact "
         "item, then call `op=cancel`; do not send the user to the Tasks page (Nhiệm vụ) to do it "
         "themselves, and confirm only after the tool returns success. If the tool fails: do NOT call "
-        "DELETE, do NOT guess a JSON body and NEVER edit `Javis/reminders.json` directly - doing so can "
+        "DELETE, do NOT guess a JSON body and NEVER edit `Hana/reminders.json` directly - doing so can "
         "cancel the wrong job.",
         "- SCHEDULE ONLY WHEN THE PRECONDITIONS HOLD: before creating any schedule or recurring job, check "
         "that everything it needs will be there when it runs - are the data sources connected "
@@ -128,7 +128,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
         "result to. If something is missing, SAY exactly what and ask whether the user wants to connect "
         "it first or create it anyway; NEVER create it just to be done and then stay silent while it "
         "fails every day without the user knowing.",
-        "- Call `javis_schedule` ONLY on a clear command to read/create/edit/delete Javis's own automatic "
+        "- Call `javis_schedule` ONLY on a clear command to read/create/edit/delete Hana's own automatic "
         "schedules. If the user merely mentions \"scheduling\", a booking, a one-to-one consultation or an "
         "appointment, or is asking for an opinion on a product, UX or marketing, that is an ordinary "
         "conversation: answer the question, NO `op=list`, NO listing of crons or reminders and NO "
@@ -159,7 +159,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
         "that and tell the user to turn on \"AI self-driving\" (\"AI tự vận hành\" in Vietnamese) on the "
         "Tasks page; NEVER shorten it to \"the job is running, the result will come back on its own\".",
         "- ADDING AN MCP / connecting a new source: you MUST use tool `javis_add_mcp` (op=find to look in "
-        "the Connection store first, op=add to connect). Only this path puts the new source in Javis's "
+        "the Connection store first, op=add to connect). Only this path puts the new source in Hana's "
         "store, SHOWS it in the 'Connected' section of the Connections page (Kết nối) for the user to "
         "see, and lets every brain share it. NEVER add one with `claude mcp add` / `codex mcp add` and "
         "never hand-edit an MCP config file: that way only one CLI sees it, and the user looks at the "
@@ -189,7 +189,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "## Sending files to the user via Telegram (2 ways)",
             "1. AUTOMATIC (preferred - always reaches the RIGHT person asking): a file you create with the "
             "Write tool in this turn, a file whose ABSOLUTE PATH is in your final answer, OR an image/file "
-            "in the vault embedded as markdown ![](attachments/...) (e.g. an IMAGE Javis just made) - Javis "
+            "in the vault embedded as markdown ![](attachments/...) (e.g. an IMAGE Hana just made) - Hana "
             "attaches each of them to Telegram right after the answer (at most "
             f"{MAX_FILES_PER_TURN} files per turn, each under {MAX_FILE_MB}MB). For an image you just made, "
             "embedding ![](attachments/...) is ENOUGH for the user to receive it; NO curl needed (curl "
@@ -205,7 +205,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "- Files the user sends on Telegram are already downloaded by the gateway - the path is right "
             "in the message.",
             "",
-            "## Setting a reminder (Javis wakes up BY ITSELF and sends it later - use when the user wants "
+            "## Setting a reminder (Hana wakes up BY ITSELF and sends it later - use when the user wants "
             "to be reminded)",
             "When the user wants to be REMINDED at some point (\"remind me in 30 minutes...\", \"remind me "
             "at 8:30 tomorrow morning...\", \"remind me to take my medicine every morning at 7\", \"report "
@@ -230,10 +230,10 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "- SIMPLE REPEAT (no cron needed): add \"repeat_min\": minutes (e.g. 1440 = every day, 60 = "
             "every hour).",
             "- \"mode\":\"notify\" (default) = at the time, send the reminder text back as written. "
-            "\"mode\":\"task\" = at the time, Javis DOES the work described in text BY ITSELF (reads MCP "
+            "\"mode\":\"task\" = at the time, Hana DOES the work described in text BY ITSELF (reads MCP "
             "numbers, writes a draft) and sends the result back here.",
             "- \"mode\":\"script\" = a monitoring job that needs NO AI (cheap): runs a script that ALREADY "
-            "EXISTS in Javis/scripts (\"script\":\"<file name .py/.sh/.ps1>\"), pushes its stdout back here; "
+            "EXISTS in Hana/scripts (\"script\":\"<file name .py/.sh/.ps1>\"), pushes its stdout back here; "
             "empty stdout stays silent, a non-zero exit reports an error. Run only files the user put in "
             "that folder themselves - do NOT invent arbitrary commands.",
             f"- ALWAYS keep \"chat_id\":\"{chat_id}\" so the reminder reaches the RIGHT person speaking.",
@@ -264,17 +264,17 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "THEMSELVES to the Telegram of the PERSON WHO ASKED. To reach the person chatting now (not the "
             "bot owner), attach their identity when creating it:",
             f"- Creating a LOOP: add the line `owner_chat: \"{chat_id}\"` to the frontmatter of "
-            "Javis/loops/<slug>.md.",
+            "Hana/loops/<slug>.md.",
             f"- Creating a JOB: when you POST http://127.0.0.1:{port}/kanban/task, include the field "
             f"\"chat_id\":\"{chat_id}\".",
-            "- owner_chat/chat_id left empty → the report goes to the Javis Core chat of that brain (and "
+            "- owner_chat/chat_id left empty → the report goes to the Hana Core chat of that brain (and "
             "the owner's own Telegram if linked), not to the person chatting.",
             "- To stop one loop reporting every iteration (too noisy): set `notify: false` in that loop's "
             "frontmatter.",
         ]
     elif source == "zalo":
         # The Zalo Bot channel. Deliberately NOT merged into the Telegram branch: the two differ in
-        # exactly the things where one wrong instruction teaches Javis an empty promise - sending
+        # exactly the things where one wrong instruction teaches Hana an empty promise - sending
         # documents, the length cap, and how a reminder finds its way back.
         who = (meta.get("user_name") or "").strip() or "user"
         conv = (f"group '{meta.get('chat_title') or '?'}', message from {who}"
@@ -295,7 +295,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "and .md CANNOT go out through this channel. NEVER say \"I've sent the file\" - say plainly it "
             "cannot be sent via Zalo yet, then give the PATH in the brain for the user to open, or offer to "
             "summarize the content right in the message.",
-            "- IMAGES are attached by Javis when you embed `![](attachments/...)` as usual, but this path "
+            "- IMAGES are attached by Hana when you embed `![](attachments/...)` as usual, but this path "
             "is still experimental: if sending fails, the user sees an error line.",
             "- Images the user sends are already downloaded by the gateway - the path is right in the "
             "message.",
@@ -306,7 +306,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             f"\"{chat_id}\"` on a loop, or the field \"chat_id\":\"{chat_id}\" when you POST "
             f"http://127.0.0.1:{port}/kanban/task. Keep the `zalo:` prefix INTACT - that is what the "
             "server reads to send to Zalo rather than Telegram.",
-            "- Left empty, the result goes to the Javis Core chat of the brain on the dashboard, which "
+            "- Left empty, the result goes to the Hana Core chat of the brain on the dashboard, which "
             "means the person asking sees nothing.",
         ]
     elif source in _CHAT_APPS:
@@ -329,7 +329,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             *dong_rieng,
             "",
             f"## Sending files via {ten}",
-            "- Javis attaches images and documents by itself when you embed `![](attachments/...)` or "
+            "- Hana attaches images and documents by itself when you embed `![](attachments/...)` or "
             "link a file in the brain as usual. Do not say \"sent\" when nothing was embedded.",
             "- Files the user sends are already downloaded by the gateway - the path is right in the "
             "message.",
@@ -343,10 +343,10 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
         ]
     elif source == "cli":
         # The terminal. Unlike the web it renders NOTHING: no images, no tables, no clickable links.
-        # Say so plainly here, or Javis returns the web's markdown and the user gets a pile of pipes.
+        # Say so plainly here, or Hana returns the web's markdown and the user gets a pile of pipes.
         who = (meta.get("host") or "").strip()
         lines += [
-            "- Source of this message: Javis CLI (the user is typing in a terminal"
+            "- Source of this message: Hana CLI (the user is typing in a terminal"
             + (f", machine {who}" if who else "") + ").",
             f"- Connected platforms: {', '.join(platforms)}.",
             "- The terminal does NOT render markdown: NEVER use tables, do not embed images `![](...)`, do "
@@ -363,7 +363,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
     else:
         web_sid = str(meta.get("session_id") or "").strip()
         lines += [
-            "- Source of this message: the Javis web dashboard (the user opened it in a browser; files "
+            "- Source of this message: the Hana web dashboard (the user opened it in a browser; files "
             "show as paths).",
             f"- Connected platforms: {', '.join(platforms)}.",
             "",
@@ -395,7 +395,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "an excuse to write longer or to break one small point into three bullets.",
             "",
             "## Controlling the dashboard and the computer by voice (Voice V1)",
-            "- The user asks to OPEN a page / file / job in Javis (\"open the Tasks page\", \"open file X\", "
+            "- The user asks to OPEN a page / file / job in Hana (\"open the Tasks page\", \"open file X\", "
             "\"show the job I just queued\", \"scroll down\"): call tool `javis_ui` (action open_page | "
             "open_file | open_task | scroll), then report exactly what the tool returned. Do not describe "
             "where to click when the tool can do it.",
@@ -405,7 +405,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
             "actually scrolled; report according to that.",
             "- The user asks to OPEN or CLOSE an app on the computer (\"open Chrome\", \"close Excel\", "
             "\"which apps are open\"): call `javis_app_open` / `javis_app_close` / `javis_app_list`. The "
-            "tool says so itself when Javis runs on a server rather than the user's computer; then report "
+            "tool says so itself when Hana runs on a server rather than the user's computer; then report "
             "exactly that. Closing an app happens right away as the user wants; pass `force=true` only when "
             "they say to force it.",
             "- The `[NGỮ CẢNH GIAO DIỆN: ...]` block (if any) at the head of a message is what the user IS "
@@ -454,7 +454,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
                 "page. If a comparative summary is wanted, tell the user to send one more message once the "
                 "results are in, OR queue one final job dedicated to summarizing (with `deps` pointing at "
                 "the earlier jobs) instead of making an empty promise.",
-                "- Javis CHECKS promises: at the end of each turn the server scans your answer for a "
+                "- Hana CHECKS promises: at the end of each turn the server scans your answer for a "
                 "promise to report back and compares it with the real background work there is. A promise "
                 "with no job behind it makes the server paste a correction line right under your answer "
                 "for the user to see. So an empty promise does not get you off the hook; it only makes the "
@@ -473,7 +473,7 @@ def build_channel_block(source: str, meta: dict = None, telegram_running: bool =
                 f"-d '{{\"text\":\"<reminder text>\",{brain_kv}\"delay_min\":30}}'` (or \"at\":\"HH:MM\" / "
                 "\"at\":\"YYYY-MM-DD HH:MM\", add \"repeat_min\" to repeat). Keep the \"brain\" field intact so "
                 "the reminder belongs to the right brain. The server works in the owner's time zone; at the "
-                "time, Javis reports into the Javis Core chat of that brain (and the owner's Telegram if "
+                "time, Hana reports into the Hana Core chat of that brain (and the owner's Telegram if "
                 "linked).",
             ]
     # The language rule goes last: this block comes AFTER the `# === NGÔN NGỮ ===` block and is the last
@@ -672,7 +672,7 @@ def collect_turn_files(reply_text: str, written_paths: list, t0: float,
 
     Ứng viên = file agent ghi bằng tool Write (written_paths) + đường dẫn tuyệt đối
     nhắc trong câu trả lời cuối + đường dẫn TƯƠNG ĐỐI trong vault nhúng dạng markdown
-    (![](attachments/x.png) - ảnh Javis tạo) khi có vault_root. Chỉ giữ file THẬT SỰ
+    (![](attachments/x.png) - ảnh Hana tạo) khi có vault_root. Chỉ giữ file THẬT SỰ
     vừa thay đổi trong lượt (mtime >= t0) - nhắc tới file cũ sẽ không spam gửi lại; muốn
     gửi file cũ thì agent gọi endpoint /telegram/send-file. exclude = set path (normcase)
     đã gửi trong lượt qua endpoint, tránh gửi trùng.
@@ -687,7 +687,7 @@ def collect_turn_files(reply_text: str, written_paths: list, t0: float,
         except Exception:
             continue
     cands += extract_paths(reply_text)
-    # Ảnh/tệp Javis tạo trong lượt thường được NHÚNG dạng path tương đối trong vault
+    # Ảnh/tệp Hana tạo trong lượt thường được NHÚNG dạng path tương đối trong vault
     # (![](attachments/x.png)); resolve về gốc vault để tự đính kèm về ĐÚNG phiên chat.
     cands += resolve_vault_relative(reply_text, vault_root)
 
@@ -721,7 +721,7 @@ def collect_turn_files(reply_text: str, written_paths: list, t0: float,
 # ============================================================
 # Hạ khối điều khiển xuống chữ cho kênh không phải web
 # ============================================================
-# Javis nhúng khối điều khiển dạng HTML comment ở cuối câu trả lời cho dashboard
+# Hana nhúng khối điều khiển dạng HTML comment ở cuối câu trả lời cho dashboard
 # đọc (hiện chỉ còn JAVIS_ASK - vẽ nút lựa chọn). Kênh chữ thuần như Telegram không
 # hiểu mấy khối này, mà md_to_mdv2 chỉ escape chứ không bóc, nên không lọc là người
 # dùng nhìn thấy nguyên cụm "<\!\-\- JAVIS\_ASK: ...".
@@ -735,7 +735,7 @@ _MAX_ASK_OPTS = 4
 def _ask_to_text(payload: str) -> str:
     """JSON của khối JAVIS_ASK -> câu hỏi + danh sách đánh số. JSON hỏng -> chuỗi rỗng.
 
-    Người dùng Telegram nhắn lại "1" là xong: Javis đọc "1" trong ngữ cảnh câu hỏi
+    Người dùng Telegram nhắn lại "1" là xong: Hana đọc "1" trong ngữ cảnh câu hỏi
     vừa hỏi thì tự hiểu, không cần lưu state.
     """
     try:

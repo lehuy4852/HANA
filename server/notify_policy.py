@@ -1,12 +1,12 @@
-"""Javis Core as the notification commander (0.403.0; owner, 2026-10-29).
+"""Hana Core as the notification commander (0.403.0; owner, 2026-10-29).
 
 Spec: docs/dev/2026-10-javis-core-chi-huy-thong-bao.md sections 3 to 6.
 
 Every notice that reaches the bell has a GROUP (what it is about) and a LEVEL (info, important, urgent). Each group has
 a MODE, the lowest level that still rings (all, important, urgent, off). The owner's default is "urgent": only urgent
-notices ring, the rest are kept in the bell as already read and marked `filtered`. Javis Core's judge tunes the modes
+notices ring, the rest are kept in the bell as already read and marked `filtered`. Hana Core's judge tunes the modes
 and the per-kind rules from the owner's emoji feedback (the Resonance set, `reaction_values.REACTION_EMOJI`) and stops
-a notice that repeats itself. Javis Core never silences an urgent notice; only the owner can (mode "off", or "Not
+a notice that repeats itself. Hana Core never silences an urgent notice; only the owner can (mode "off", or "Not
 needed" on that very kind).
 
 `decide` is the one place that turns (group, level, title) into loud / quiet / drop. The host (main.py) calls it from
@@ -39,7 +39,7 @@ DEFAULT_MODE = "urgent"            # owner, 2026-10-29: "mặc định chỉ tin
 # a reminder". Its reminders go to "reminder" (urgent); its suggestions get their own group that rings from "important"
 # by default, so they reach the owner the way a person's message would. Every other group keeps DEFAULT_MODE.
 # Owner, 2026-11-23: "answer" is the push of a dashboard chat answer (push_policy.py). It rings as before by default
-# ("all"); the owner can lower it or turn it off here, and Javis Core mutes it when the owner keeps ignoring it.
+# ("all"); the owner can lower it or turn it off here, and Hana Core mutes it when the owner keeps ignoring it.
 # Owner, 2026-11-23: "nếu có plugin trong store có phiên bản mới thì có thông báo cập nhật". A Store update is an "info"
 # notice of the group "update", so under the global "urgent" default it was filed under Filtered, already read, and
 # nobody saw it. The group rings on everything by default; it only gets one notice per new version (pack_updates).
@@ -302,7 +302,7 @@ def undo(change_id: str) -> Optional[dict]:
         return c
 
 
-# ── Javis Core's judge: learn from the owner's reactions ───────────────────────────────────────────────────────────
+# ── Hana Core's judge: learn from the owner's reactions ───────────────────────────────────────────────────────────
 def score_of(value: str = "", axis: str = "") -> int:
     return int(EMOJI_SCORE.get(str(value or ""), 0)) + int(AXES.get(str(axis or ""), 0))
 
@@ -364,7 +364,7 @@ def react(item: dict, value: str = "", axis: str = "") -> List[dict]:
 
 
 def describe(c: dict, hint: bool = True) -> str:
-    """One sentence about a change, for Javis Core's chat and the chat tool (`hint`: say where to undo it)."""
+    """One sentence about a change, for Hana Core's chat and the chat tool (`hint`: say where to undo it)."""
     vi = _vi()
     if c.get("kind") == "group":
         g = group_name(str(c.get("target")))

@@ -101,7 +101,7 @@ async def main():
     check("resolve_page: 'trợ lý' -> workspace", m.resolve_page("trợ lý") == "workspace")
     check("resolve_page: 'cho xem trang quy trình' -> workspace",
           m.resolve_page("cho xem trang quy trình") == "workspace")
-    check("resolve_page: 'cộng sự' -> workspace", m.resolve_page("cộng sự") == "workspace")
+    check("resolve_page: 'trợ lý' -> workspace", m.resolve_page("trợ lý") == "workspace")
     # Id trang số nhiều cũ (trước 0.59.0): prompt/bookmark cũ gọi thẳng "agents"/"workflows"
     # vẫn phải ra đúng trang mới, không phải rỗng.
     check("resolve_page: 'agents' -> workspace", m.resolve_page("agents") == "workspace")

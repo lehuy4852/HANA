@@ -1,4 +1,4 @@
-"""0.203.0: Javis calls you at a set time.
+"""0.203.0: Hana calls you at a set time.
 
 A reminder created with `call` keeps the flag, shows it, can be switched off, and when it fires its
 JAVIS_VIEC block carries "call" so the open dashboard rings (dashboard/incoming-call.js). A failed run

@@ -1,5 +1,5 @@
 /* Probe cho tests/python/test_agent_tags.py (không phải test chạy riêng): đọc danh sách agent đúng như
-   GET /agents trả (stdin, JSON), chạy MÃ THẬT phần tag của trang Cộng sự (workspace.js) và trang Studio
+   GET /agents trả (stdin, JSON), chạy MÃ THẬT phần tag của trang Trợ lý (workspace.js) và trang Studio
    (studio.js), in kết quả JSON để test Python so với cách server so trùng tag.
 
        node tests/js/agent_tags_ui_probe.js < agents.json

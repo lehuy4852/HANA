@@ -2,7 +2,7 @@
 
     python tests/run.py bot_signin_answer     (no network, no real CLI, fake Telegram)
 
-Owner's screenshot, 22/11/2026, a customer Telegram group with four members: the bot "Javis Vũ" quoted a member and
+Owner's screenshot, 22/11/2026, a customer Telegram group with four members: the bot "Hana Vũ" quoted a member and
 posted, as its reply:
 
     Failed to authenticate: this login reached its time limit and cannot be renewed. Run claude auth login to sign in
@@ -243,7 +243,7 @@ def _end_to_end():
     chatbot_runtime.wire(answer=engine, brain_root=lambda b: brain,
                          read_agent=lambda b, slug: ({"name": "Vũ", "role": "Trợ lý"}, "Ngắn gọn."),
                          notify=lambda text: bell.append(text))
-    bid, err = chatbot_store.create_bot({"name": "Javis Vũ", "agent_slug": "vu", "brain": "b", "token": "1:x",
+    bid, err = chatbot_store.create_bot({"name": "Hana Vũ", "agent_slug": "vu", "brain": "b", "token": "1:x",
                                          "channel": "telegram"})
     check("a test bot is made", bool(bid) and not err, err)
     tg = _FakeTelegram()

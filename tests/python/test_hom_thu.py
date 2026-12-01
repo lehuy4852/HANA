@@ -26,7 +26,7 @@ os.environ.setdefault("JAVIS_STATE_DIR", tempfile.mkdtemp(prefix="javis-homthu-"
 import inbox  # noqa: E402
 import main   # noqa: E402
 
-# 0.403.0: Javis Core rings only urgent notices by default (that default is tested in test_notify_commander.py). This
+# 0.403.0: Hana Core rings only urgent notices by default (that default is tested in test_notify_commander.py). This
 # file checks how important notices are routed, so every group rings from "important" up, as before 0.403.0.
 import notify_policy  # noqa: E402
 for _g in notify_policy.GROUPS:
@@ -62,12 +62,12 @@ check("CANARY: dấu câu trong tiêu đề giữ nguyên",
       inbox._title_from_text("- **Kết quả:** 12 đơn (tăng 3)"))
 check("CANARY: tiêu đề không có markdown thì y nguyên",
       inbox._title_from_text("✅ Loop 'sang' vừa chạy (cron).") == "✅ Loop 'sang' vừa chạy (cron).")
-# Owner, 22/11/2026 (screenshot): a reminder starting "Anh ơi, 20:00 tối nay là [Javis OS K8 Buổi 2](https://www.google.com/
+# Owner, 22/11/2026 (screenshot): a reminder starting "Anh ơi, 20:00 tối nay là [Hana K8 Buổi 2](https://www.google.com/
 # calendar/event?eid=...)" put the whole raw link in the bell card's title, and the unbroken URL ran past the card's
 # edge. A markdown link keeps only its words, in a title made from the text and in one passed in.
-_cal = "Anh ơi, 20:00 tối nay là [Javis OS K8 Buổi 2](https://www.google.com/calendar/event?eid=a2E4dTM4Zm5zbDRk) nhé"
+_cal = "Anh ơi, 20:00 tối nay là [Hana K8 Buổi 2](https://www.google.com/calendar/event?eid=a2E4dTM4Zm5zbDRk) nhé"
 check("a markdown link in the title keeps only its words",
-      inbox._title_from_text(_cal) == "Anh ơi, 20:00 tối nay là Javis OS K8 Buổi 2 nhé", inbox._title_from_text(_cal))
+      inbox._title_from_text(_cal) == "Anh ơi, 20:00 tối nay là Hana K8 Buổi 2 nhé", inbox._title_from_text(_cal))
 _given = inbox.add("x", title="Xem [lịch](https://calendar.google.com/x?eid=abc) tối nay", read=True)
 check("a markdown link in a title passed in keeps only its words", _given["title"] == "Xem lịch tối nay", _given["title"])
 check("an image link keeps its alt text",
@@ -105,7 +105,7 @@ check("CANARY: cắt bớt nhưng KHÔNG xoá thư chưa đọc",
 inbox.STORE.unlink(missing_ok=True)
 n0 = len(inbox.danh_sach(10_000))
 gui = []
-# 0.186.0: a `web:` target is that chat only while the chat exists (a deleted one goes to the brain's Javis Core,
+# 0.186.0: a `web:` target is that chat only while the chat exists (a deleted one goes to the brain's Hana Core,
 # or stays in the bell when the brain is unknown, test_javis_core_routing.py). These two chats exist.
 for _sid in ("phien-abc", "phien-xyz"):
     main.get_store().create_session(session_id=_sid)
@@ -189,7 +189,7 @@ check("câu trả lời thường bắn chat_unread cho chấm đỏ trên menu"
 
 
 # ─────────── 4b. Mẩu thư mang theo KÊNH để bấm vào là về đúng trang (0.59.22) ───────────
-# Hội thoại của một trợ lý / quy trình phải mở ở trang Cộng sự. Thiếu trường `channel` thì
+# Hội thoại của một trợ lý / quy trình phải mở ở trang Trợ lý. Thiếu trường `channel` thì
 # dashboard đổ nó vào khung chat của bộ não chính, và tin gõ tiếp bay vào phiên của trợ lý mà
 # người dùng không hay - đúng lỗi bản 0.59.15 đã chữa cho đường rời trang.
 _kenh_cua_phien = {"phien-cs": "workflow:gui-zalo", "phien-thuong": "web"}
@@ -216,7 +216,7 @@ finally:
     main._gui_qua_kenh = that_kenh
 
 _thu = {x["title"]: x for x in inbox.danh_sach(50)}
-check("thư của hội thoại cộng sự mang đúng kênh",
+check("thư của hội thoại trợ lý mang đúng kênh",
       _thu["Quy trình chạy xong"]["channel"] == "workflow:gui-zalo",
       _thu["Quy trình chạy xong"].get("channel"))
 check("thư của hội thoại thường mang kênh web",
@@ -236,11 +236,11 @@ check("loop báo kèm cờ quiet", "quiet=not (failed or paused_now)" in _khoi)
 check("CANARY: vòng HỎNG và vòng tự tạm dừng vẫn kêu",
       "failed or paused_now" in _khoi and "quiet=True" not in _khoi)
 
-# Cảnh báo ngân sách là Javis TỰ nói, không phải trả lời ai - inbox.py đặt sẵn nhãn "system"
+# Cảnh báo ngân sách là Hana TỰ nói, không phải trả lời ai - inbox.py đặt sẵn nhãn "system"
 # cho đúng ca này, và nhãn đó là thứ người dùng đọc trên thẻ thư để biết tin từ đâu ra.
 _mp = (ROOT / "server" / "main.py").read_text(encoding="utf-8")
 check("cảnh báo ngân sách vào hòm với nhãn hệ thống",
-      '_notify_owner("", tin, kind="system", source="cost",' in _mp)   # 0.403.0: + its group for Javis Core
+      '_notify_owner("", tin, kind="system", source="cost",' in _mp)   # 0.403.0: + its group for Hana Core
 
 _tk = (ROOT / "server" / "tasks.py").read_text(encoding="utf-8")
 # 2026-11-21: a done job that leaves steps for the owner ("Left for you", `handoff`) rings like a review.

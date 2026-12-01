@@ -637,12 +637,12 @@ def review_message(res: dict) -> str:
                           b=name, n=len(res["applied"])))
         parts += [f"- {x}" for x in res["applied"]]
     if res.get("feedback"):
-        parts.append(_chu("Có một chỗ phải sửa trong mã (đã ghi vào Javis/gop-y-bo-phan-xu.md): {f}",
-                          "One issue needs a code change (written to Javis/gop-y-bo-phan-xu.md): {f}",
+        parts.append(_chu("Có một chỗ phải sửa trong mã (đã ghi vào Hana/gop-y-bo-phan-xu.md): {f}",
+                          "One issue needs a code change (written to Hana/gop-y-bo-phan-xu.md): {f}",
                           f=untrusted_text(res["feedback"], 240)))
     if res.get("applied"):
-        parts.append(_chu('Không vừa ý thì nhắn Javis: "hoàn lại lần tự soát {r} của {b}".',
-                          'If you do not like it, tell Javis: "undo review {r} of {b}".', r=res["review_id"], b=name))
+        parts.append(_chu('Không vừa ý thì nhắn Hana: "hoàn lại lần tự soát {r} của {b}".',
+                          'If you do not like it, tell Hana: "undo review {r} of {b}".', r=res["review_id"], b=name))
     return "\n".join(parts)
 
 

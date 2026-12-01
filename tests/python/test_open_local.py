@@ -2,7 +2,7 @@
 
     python tests/python/test_open_local.py
 
-Owner request 2026-11-09: Javis builds teaching decks in ~/Documents and names them in chat, but the
+Owner request 2026-11-09: Hana builds teaching decks in ~/Documents and names them in chat, but the
 chat only linked brain files, so the name was dead text. POST /files/open-local asks the OS to open
 the file. These checks pin the guard rails: no tunnel or proxy, only inside the home folder, only
 document types are opened, programs and scripts are only revealed. No network, nothing is launched.

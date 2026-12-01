@@ -2,7 +2,7 @@
 
     python tests/run.py go_chatgpt_web
 
-Vì sao gỡ: model này lái một trình duyệt vào chatgpt.com, mà Javis chạy trên máy chủ thuê nên
+Vì sao gỡ: model này lái một trình duyệt vào chatgpt.com, mà Hana chạy trên máy chủ thuê nên
 Cloudflare chặn theo IP. Chủ repo đưa hai dự án làm cùng việc để đối chiếu
 (`miuuyy/codex-chatgpt-web`, `XiaoDuoYa/codex-with-chatgpt`): CẢ HAI đều chạy trình duyệt
 trên máy của người dùng, không dự án nào có đường qua Cloudflare từ máy chủ. Chủ repo chốt gỡ

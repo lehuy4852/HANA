@@ -138,7 +138,7 @@ green(r["head_sha"])
 run(w.tick())
 r = S().get("c3", "acme/off")
 check("auto-merge off: ready, not merged", r["integ"] == "ready" and not fake.pulls["acme/off"][0]["merged"])
-check("the chat is told why Javis did not merge", any("acme/off" in t and ("tắt" in t or "off" in t) for _, t, _ in posted))
+check("the chat is told why Hana did not merge", any("acme/off" in t and ("tắt" in t or "off" in t) for _, t, _ in posted))
 out = run(w.merge_by_person("c3", "acme/off"))
 check("a person can merge a ready PR", out["row"]["integ"] == "merged" and fake.pulls["acme/off"][0]["merged"])
 
@@ -191,7 +191,7 @@ r = push_change("c5", "acme/noci", wt5, "src/a.py", "a = 6\n")
 w.NO_CI_GRACE_S = 0
 run(w.tick())
 w.NO_CI_GRACE_S = 180
-check("no CI: ready for a person, never merged by Javis", S().get("c5", "acme/noci")["integ"] == "ready"
+check("no CI: ready for a person, never merged by Hana", S().get("c5", "acme/noci")["integ"] == "ready"
       and not fake.pulls["acme/noci"][0]["merged"])
 
 # ---- merge method not allowed: next allowed one ----
@@ -263,8 +263,8 @@ check("tool cancel drops it", "Đã bỏ" in plug._chay({"op": "cancel", "chat_i
 check("tool refuses outside a web chat", plug._chay({"op": "status"}, Ctx()).startswith("ERROR"))
 check("a next job needs an attached repo", plug._chay({"op": "next", "chat_id": "web:nope", "text": "x"}, Ctx()).startswith("ERROR"))
 
-# ---- a PR merged while Javis could not reach GitHub keeps the CI mark it had: merged still means merged ----
-# Real case 2026-11-07 (PR #1120): the token dropped while CI ran, a person merged, Javis saw the merge after
+# ---- a PR merged while Hana could not reach GitHub keeps the CI mark it had: merged still means merged ----
+# Real case 2026-11-07 (PR #1120): the token dropped while CI ran, a person merged, Hana saw the merge after
 # reconnecting, and the chat kept the "working / waiting for CI" icon with no way out.
 S().ensure("c9", "acme/stale", brain=BRAIN, worktree="")
 S().update("c9", "acme/stale", branch="javis/c9", head_sha="abc123", pr_number=7, ci="pending", integ="merged",

@@ -1,11 +1,11 @@
-"""The model row on the Javis Core card (0.461.0; owner 04/11/2026: Javis Core showed no model, so it looked like it had
+"""The model row on the Hana Core card (0.461.0; owner 04/11/2026: Hana Core showed no model, so it looked like it had
 none; agreed design: name the main model it follows, let the card pin it, one pin shared with the Core chat model bar).
 
     python tests/run.py core_model_card_api
 
 No network, no model.
 - GET /javis-core/model: no pin = follows the main model and says which; `run_*` is what the next Core turn runs on.
-- POST /javis-core/model pins Javis Core as a whole (same `core_provider/core_model` as the Core chat model bar), and
+- POST /javis-core/model pins Hana Core as a whole (same `core_provider/core_model` as the Core chat model bar), and
   an empty provider removes the pin. Unknown provider = 400.
 - The card and the Core chat model bar read and write the same pin, both ways.
 - A pin that cannot run (no key) says so and shows the main model as what runs.
@@ -92,17 +92,17 @@ src = (SERVER / "main.py").read_text(encoding="utf-8")
 check("one writer of the Core pin", src.count('{"model": {"core_provider": prov, "core_model": mdl}}') == 1 and
       src.count("await _set_core_pin(") == 3)
 
-# 2026-11-05: Javis Core's card is the ordinary agent editor; its Model field saves the same pin.
+# 2026-11-05: Hana Core's card is the ordinary agent editor; its Model field saves the same pin.
 B = Path(tempfile.mkdtemp(prefix="core-card-brain-"))
 (B / "agents").mkdir()
-r = client.post("/agents", data={"slug": "javis-core", "name": "Javis Core", "role": "r", "prompt": "p",
+r = client.post("/agents", data={"slug": "javis-core", "name": "Hana Core", "role": "r", "prompt": "p",
                                  "model": "qwen3-32b", "model_provider": "groq", "reasoning": "high", "brain": str(B)})
-check("saving the agent form pins Javis Core", r.status_code == 200 and mcfg().get("core_provider") == "groq"
+check("saving the agent form pins Hana Core", r.status_code == 200 and mcfg().get("core_provider") == "groq"
       and mcfg().get("core_model") == "qwen3-32b" and mcfg().get("core_reasoning") == "high", (r.text, mcfg()))
 g = client.get("/agents/get", params={"slug": "javis-core", "brain": str(B)}).json()
 check("...and the form reads it back", g.get("model") == "qwen3-32b" and g.get("model_provider") == "groq"
       and g.get("reasoning") == "high", g)
-client.post("/agents", data={"slug": "javis-core", "name": "Javis Core", "role": "r", "prompt": "p", "model": "",
+client.post("/agents", data={"slug": "javis-core", "name": "Hana Core", "role": "r", "prompt": "p", "model": "",
                              "model_provider": "", "brain": str(B)})
 check("Default in the form = follow the main model", not mcfg().get("core_provider"), mcfg())
 

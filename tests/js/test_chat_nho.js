@@ -35,7 +35,7 @@ const src = read("chat-nho.js");
 check("Undo forgets it on the server (not learnt again), success only after the reply",
   src.includes('fetch("/memory/forget"') && /r\.status !== 200 && r\.status !== 404\) throw/.test(src));
 const app = read("app.js");
-check("every Javis message goes through it (live push and reopened chat)",
+check("every Hana message goes through it (live push and reopened chat)",
   app.includes("window.JavisNho.tach(tv.clean)") && app.includes("if (tn.nho) window.JavisNho.ve(div, tn.nho);"));
 check("the line is not a message: no reactions (live or reopened), never read aloud",
   /if \(el && el\.classList\.contains\("msg-nho"\)\) \{ scrollBottom\(\); notifySessions\(\); return; \}/.test(app)

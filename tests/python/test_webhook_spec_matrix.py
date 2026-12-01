@@ -141,9 +141,9 @@ def child(code: str, state: Path, env_extra=None) -> subprocess.CompletedProcess
 
 
 ORDER = {"shop_id": 7, "id": 1001, "status": 1, "bill_full_name": "Nguyễn Lan", "bill_phone_number": "0912345678",
-         "items": [{"name": "Nước mắm"}, {"name": "Gói TRỢ LÝ AI JAVIS 12 tháng"}]}
+         "items": [{"name": "Nước mắm"}, {"name": "Gói TRỢ LÝ AI HANA 12 tháng"}]}
 SPEC_RULES = {"filter": {"all": [{"path": "status", "op": "eq", "value": 1},
-                                 {"path": "items[*].name", "op": "contains", "value": "TRỢ LÝ AI JAVIS",
+                                 {"path": "items[*].name", "op": "contains", "value": "TRỢ LÝ AI HANA",
                                   "quantifier": "any", "case_sensitive": False, "reason": "product_not_found"}]},
               "dedup": {"policy_version": 1, "business_paths": ["shop_id", "id", "status"], "ttl_s": 604800,
                         "missing": "quarantine"},
@@ -315,7 +315,7 @@ async def matrix():
                                                                                                 "filtered"),
              "null status": (dict(ORDER, status=None), "filtered"),
              "missing status": ({k: v for k, v in ORDER.items() if k != "status"}, "filtered"),
-             "unicode case": (dict(ORDER, items=[{"name": "trợ lý ai javis"}]), "done")}
+             "unicode case": (dict(ORDER, items=[{"name": "trợ lý ai hana"}]), "done")}
     got = {}
     for n, (o, _) in cases.items():
         got[n] = (await send_order(hfl, tfl, o, "")).get("status")

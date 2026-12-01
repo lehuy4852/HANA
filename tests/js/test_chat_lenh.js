@@ -152,7 +152,7 @@ check("việc nền: trống", L.dinhDangViec({ orchestration: "auto", columns: 
 check("việc nền: cắt bớt khi quá nhiều", (() => { const ds = Array.from({ length: 9 }, (_, i) => ({ title: "v" + i })); return L.dinhDangViec({ columns: { running: ds } }, 5).includes("4"); })());
 check("bộ nhớ: link tương đối được gắn tiền tố memory/", L.vaLinkBoNho("- [A](facts/a.md) [B](https://x.vn) [C](/abs) [D](#neo)") === "- [A](memory/facts/a.md) [B](https://x.vn) [C](/abs) [D](#neo)");
 check("bộ nhớ: trống thì nói trống", L.dinhDangBoNho({ text: "  " }).includes("memory/MEMORY.md"));
-check("xuất: bỏ khối điều khiển khỏi tin của Javis, làm sạch tin người dùng", (() => {
+check("xuất: bỏ khối điều khiển khỏi tin của Hana, làm sạch tin người dùng", (() => {
   const md = L.dinhDangXuat({ title: "Kế hoạch", messages: [
     { role: "user", content: "[SKILL: x\nHãy dùng]\n\nchào" },
     { role: "assistant", content: 'Xin chào\n<!-- JAVIS_GOAL: {"done":true} -->' },

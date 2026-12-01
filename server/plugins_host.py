@@ -1,5 +1,5 @@
 """
-plugins_host.py - Hệ PLUGIN của Javis (port ý tưởng "plugin" của nousresearch/hermes-agent).
+plugins_host.py - Hệ PLUGIN của Hana (port ý tưởng "plugin" của nousresearch/hermes-agent).
 
 Plugin = THƯ MỤC Python thả vào, tự thêm TOOL (ra MỌI engine qua mcp_hub) + HOOK lifecycle,
 KHÔNG phải sửa lõi. Mỗi plugin gồm:
@@ -8,10 +8,10 @@ KHÔNG phải sửa lõi. Mỗi plugin gồm:
 
 NGUỒN plugin (giống bundled/user của Hermes):
     - BUNDLED  <project>/system/plugins/<slug>/    ship theo app, TIN CẬY
-    - VAULT    <vault>/plugins/<slug>/  (hoặc  <vault>/Javis/plugins/<slug>/)   do user tạo
+    - VAULT    <vault>/plugins/<slug>/  (hoặc  <vault>/Hana/plugins/<slug>/)   do user tạo
 
 TOOL plugin đi qua mcp_hub.discover_all → Claude Code / Codex (HTTP /hub/mcp) + engine API
-(in-process). TÔN TRỌNG 3 mức quyền của Javis qua `min_mode` (readonly/safe/full), enforce y hệt
+(in-process). TÔN TRỌNG 3 mức quyền của Hana qua `min_mode` (readonly/safe/full), enforce y hệt
 tool ghi file builtin. HOOK 'pre_tool_call'/'post_tool_call' được mcp_hub bắn quanh MỌI tool call
 khi có plugin đăng ký (0 overhead khi không plugin nào dùng hook).
 
@@ -201,14 +201,14 @@ def _write_state(state: dict) -> None:
 # ============================================================
 def vault_plugins_dir(vault_root: Optional[str]) -> Optional[Path]:
     """Thư mục plugin của vault: ưu tiên <root>/plugins (cấu trúc phẳng mới),
-    fallback <root>/Javis/plugins (cấu trúc cũ). Trả path mặc định (có thể chưa tồn tại)."""
+    fallback <root>/Hana/plugins (cấu trúc cũ). Trả path mặc định (có thể chưa tồn tại)."""
     if not vault_root:
         return None
     root = Path(vault_root)
     flat = root / "plugins"
     if flat.is_dir():
         return flat
-    nested = root / "Javis" / "plugins"
+    nested = root / "Hana" / "plugins"
     if nested.is_dir():
         return nested
     return flat
@@ -448,8 +448,8 @@ class PluginContext:
     def on_unload(self, fn: Callable) -> None:
         """Đăng ký việc phải làm khi plugin bị TẮT hoặc GỠ. Chạy ngược thứ tự đăng ký.
 
-        Tool và hook thì Javis tự thu hồi được: chúng chỉ nằm trong danh sách của
-        `LoadedPlugin` trong cache, và hub dựng lại bảng route mỗi lần cache hết hạn. Cái Javis
+        Tool và hook thì Hana tự thu hồi được: chúng chỉ nằm trong danh sách của
+        `LoadedPlugin` trong cache, và hub dựng lại bảng route mỗi lần cache hết hạn. Cái Hana
         KHÔNG tự thu hồi được là thứ `register()` mở ra với thế giới bên ngoài - một thread,
         một socket, một watcher hệ tệp, một tiến trình con. Nếu plugin mở thứ như vậy thì phải
         tự đóng ở đây, nếu không nó sống tiếp sau khi người dùng đã bấm Tắt.
@@ -489,7 +489,7 @@ class PluginContext:
 
     # ---- đường HTTP (0.64.26) ----
     #
-    # Sinh ra để "Javis trong ChatGPT" rời lõi thành một gói trong kho: gói đó phải mở cửa OAuth
+    # Sinh ra để "Hana trong ChatGPT" rời lõi thành một gói trong kho: gói đó phải mở cửa OAuth
     # và một địa chỉ MCP cho máy chủ OpenAI gọi vào, mà plugin trước đây chỉ đăng ký được tool
     # và hook. Cố ý làm CHUNG chứ không may đo cho một gói: webhook của dịch vụ ngoài là cùng
     # một nhu cầu.
@@ -603,7 +603,7 @@ def _signature(vault_root: Optional[str], scope_vault: bool = True) -> tuple:
     2026-11-13: computing it walks every plugin folder (bundled, packs, user, vault) and stats four files per
     plugin, a few hundred disk calls with a dozen packs installed, and `_load_all` asks for it on every tool list,
     every tool call that has hooks and every bot turn. On the event loop it now comes from memory (kept.py);
-    `invalidate()` drops it, so a plugin changed through Javis is seen at once."""
+    `invalidate()` drops it, so a plugin changed through Hana is seen at once."""
     return _SIGS.get((vault_root, bool(scope_vault)))
 
 
@@ -1264,7 +1264,7 @@ async def _fire_pre(vault_root: Optional[str], payload: dict) -> dict:
       - trả None / bất cứ gì khác -> không ảnh hưởng, y như trước
 
     **FAIL-OPEN là cố ý.** Hook ném lỗi thì tool VẪN CHẠY, chỉ ghi một dòng stderr. Hook là
-    thứ người dùng tự cài; để một plugin hỏng khoá được mọi tool của Javis là đổi một lỗi nhỏ
+    thứ người dùng tự cài; để một plugin hỏng khoá được mọi tool của Hana là đổi một lỗi nhỏ
     lấy một hệ thống chết. Ai cần fail-closed thì tự bắt lỗi trong hook rồi trả `deny`.
 
     Nhiều hook cùng đăng ký thì hook ĐẦU TIÊN nói `deny` thắng và dừng luôn vòng lặp: đã có

@@ -24,7 +24,7 @@ function T(k) { return String(vi[k]).replace(/&/g, "&amp;").replace(/</g, "&lt;"
 const now = Date.now() / 1000;
 const ap = { approval_id: "ap_9", team_rev: 4, kind: "action", title: "Mở khoá V03 và V02", requested_by: "ag_an",
   action: "Mở khoá V03 khi V03 đạt", impact: "Cần thuê thêm 1 VPS", status: "pending", deadline_at: now + 5 * 3600 + 60,
-  evidence: ["/brains/My Bullet Journal/Javis/blog-v03-cham-v3.md", "/brains/x/blog-chon-vps.md (Điểm kẹt 9)", "ghi chú tay"],
+  evidence: ["/brains/My Bullet Journal/Hana/blog-v03-cham-v3.md", "/brains/x/blog-chon-vps.md (Điểm kẹt 9)", "ghi chú tay"],
   actions: [{ label: "x", call: "vps_create {}", used: false }] };
 const msg = { id: 7, author_kind: "system", meta: { kind: "approval_request", approval: ap } };
 const closed = { id: "", mode: "ask", quote: -1, draft: "" };
@@ -40,7 +40,7 @@ check("each line has a quote button to ask about that exact line", (h.match(/dat
   && h.includes('data-ap-quote="1" data-ap="ap_9"'), h);
 check("evidence and calls fold away with a count; a path shows its file name, the full path in the tooltip",
   /<details class="tm-ap-more"><summary>[\s\S]*?Bằng chứng<\/span><span class="tm-ap-n">3<\/span>/.test(h)
-  && h.includes(">blog-v03-cham-v3.md<") && h.includes('title="/brains/My Bullet Journal/Javis/blog-v03-cham-v3.md"')
+  && h.includes(">blog-v03-cham-v3.md<") && h.includes('title="/brains/My Bullet Journal/Hana/blog-v03-cham-v3.md"')
   && h.includes(">blog-chon-vps.md (Điểm kẹt 9)<") && h.includes(">ghi chú tay<"), h);
 
 h = TM.approvalCardHtml(msg, { id: "ap_9", mode: "ask", quote: 1, draft: "" });
@@ -87,8 +87,11 @@ const keys = ["teams.ap.reply", "teams.ap.mode_ask", "teams.ap.mode_changes", "t
   "teams.ap.sug_fix_later", "teams.ap.sug_rej_notnow", "teams.ap.sug_rej_cost", "teams.ap.sug_rej_wrong"];
 check("every new word exists in Vietnamese and English", keys.every(function (k) { return vi[k] && en[k]; }),
   keys.filter(function (k) { return !vi[k] || !en[k]; }).join(", "));
-check("the card says cộng sự, never trợ lý", !/trợ lý/i.test(["teams.ap.prose", "teams.ap.reject_prompt", "teams.ap.st.approved"]
-  .map(function (k) { return vi[k]; }).join(" ")));
+// The original locked the old house word: "cộng sự", never "trợ lý". Hana renamed "cộng sự" to "trợ lý" everywhere, so the
+// rule is turned around: each of the three sentences names the "trợ lý", and the old word "cộng sự" is gone from them.
+var apWords = ["teams.ap.prose", "teams.ap.reject_prompt", "teams.ap.st.approved"].map(function (k) { return String(vi[k] || ""); });
+check("the card says trợ lý, never cộng sự", apWords.every(function (w) { return /trợ lý/i.test(w); })
+  && !/cộng sự/i.test(apWords.join(" ")), apWords.join(" | "));
 
 check("buttons are 48px and the box fits a phone", /\.tm-ap-acts \.ws-btn \{[^}]*min-height: 48px/.test(css)
   && /\.tm-ap-seg \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/.test(css) && /\.tm-ap-ta \{[^}]*font-size: 16px/.test(css));

@@ -1,8 +1,8 @@
-/* Trang Cộng sự: MỘT ngăn tài liệu, công tắc "của trợ lý / chỉ cuộc này" ở đầu.
+/* Trang Trợ lý: MỘT ngăn tài liệu, công tắc "của trợ lý / chỉ cuộc này" ở đầu.
 
        node tests/js/test_tai_lieu_cong_su_mot_ngan.js
 
-   Chủ repo báo 23/09: trang Cộng sự có hai lối vào tài liệu trông giống hệt nhau (nút "File &
+   Chủ repo báo 23/09: trang Trợ lý có hai lối vào tài liệu trông giống hệt nhau (nút "File &
    link" trên thanh đầu = tài liệu của CUỘC, nút trong Cài đặt = tài liệu của TRỢ LÝ), cùng
    khung, cùng hai tab File/Link, chỉ khác một câu ghi chú nhỏ ở cuối. Gắn một chỗ rồi đi tìm
    ở chỗ kia. Nay cả hai nút mở chung một ngăn, phạm vi chọn bằng công tắc có số lượng. */
@@ -23,21 +23,21 @@ const check = (ten, ok) => { console.log((ok ? "ok   " : "FAIL ") + ten); if (!o
 
 // ---- 1. Một lối vào chung ----
 check("sessions-ui xuất moTaiLieu", /moTaiLieu: openTaiLieuCongSu/.test(SU));
-check("nút trên thanh đầu trang Cộng sự mở ngăn có công tắc (tab Trợ lý)",
+check("nút trên thanh đầu trang Trợ lý mở ngăn có công tắc (tab Trợ lý)",
   /S\.loai === "agent" && x && window\.JavisChatSide\.moTaiLieu\) window\.JavisChatSide\.moTaiLieu\(x\.slug, x\.name\)/.test(WS));
-check("nút trong Cài đặt trợ lý (trang Cộng sự) cũng đi đường đó, đứng sẵn ở phạm vi trợ lý",
+check("nút trong Cài đặt trợ lý (trang Trợ lý) cũng đi đường đó, đứng sẵn ở phạm vi trợ lý",
   /opts\.host && window\.JavisChatSide && window\.JavisChatSide\.moTaiLieu\)\s*\n\s*window\.JavisChatSide\.moTaiLieu\(a\.slug, a\.name \|\| a\.slug, "agent"\)/.test(ST));
 check("Studio (không có cuộc liên quan) vẫn mở ngăn riêng của trợ lý", /window\.JavisChatSide\.moKhungAgent\(a\.slug/.test(ST));
 
 // ---- 2. Công tắc ----
 check("khung ngăn kéo có chỗ cho công tắc", /'<div class="pd-scope" hidden><\/div>'/.test(SU));
 check("veDrawer vẽ công tắc mỗi lần", /veThanhPhamVi\(\);/.test(SU.split("function veDrawer()")[1] || ""));
-check("công tắc chỉ hiện khi mở từ trang Cộng sự",
+check("công tắc chỉ hiện khi mở từ trang Trợ lý",
   /if \(!pdCongSu \|\| !\(pdLaAgent\(\) \|\| pdLaCuoc\(\)\)( \|\| projTab === "learned")?\) \{ host\.hidden = true;/.test(SU));
 check("mở project thì tắt công tắc", /pdCheDo = "project";\s*\n\s*pdCongSu = null;/.test(SU));
 check("đóng ngăn thì tắt công tắc",
   /pdOnboard = false;\s*\n\s*pdCongSu = null;\s*\n\s*\}/.test(SU.split("function closeProjDrawer()")[1] || ""));
-check("mở cuộc/trợ lý kiểu cũ (không từ Cộng sự) cũng tắt công tắc",
+check("mở cuộc/trợ lý kiểu cũ (không từ Trợ lý) cũng tắt công tắc",
   /if \(!giuCongSu\) pdCongSu = null;[\s\S]*if \(!giuCongSu\) pdCongSu = null;/.test(SU));
 check("chưa có cuộc thì nút Chỉ cuộc này bị khoá, không bấm ra lỗi",
   /if \(pv === "cuoc" && !currentId\(\)\) return;/.test(SU) && /coCuoc \? soTaiLieu\(cuocTS\) : null, !coCuoc\)/.test(SU));

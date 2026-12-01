@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Javis Sync: save every Claude Code and Codex conversation into Javis, automatically.
+"""Hana Sync: save every Claude Code and Codex conversation into Hana, automatically.
 
-The Javis Gate tools only save what an outside AI chooses to send, and a coding agent busy writing code almost
+The Hana Gate tools only save what an outside AI chooses to send, and a coding agent busy writing code almost
 never calls them. This script runs on the machine where Claude Code or Codex runs:
 
 - as a Claude Code **Stop hook**: after each answer it reads the session transcript and sends the turns it has not
   sent yet (the owner's prompt and the agent's final answer, not the tool calls in between);
 - as the Codex **notify** program: Codex calls it after each turn with the prompt and the last answer.
 
-Each turn goes to `POST /chat/external` on Javis, which saves it into one Javis conversation per session
+Each turn goes to `POST /chat/external` on Hana, which saves it into one Hana conversation per session
 ("From Claude Code: <project>: <first prompt>"), through the normal save path: History, memory/conversations and the
-learning queue. Javis runs no model for it.
+learning queue. Hana runs no model for it.
 
 Setup, once per machine (Python 3.8+, standard library only):
 
     python3 javis_sync.py install --url https://your-javis.example.com --token jvs_...
 
-The token comes from Javis: Integrations page, tab API tokens (scope "chat" is enough). `install` copies this file
-to ~/.javis-sync/, saves the URL and token there (file mode 600), adds the Stop hook to ~/.claude/settings.json and
+The token comes from Hana: Integrations page, tab API tokens (scope "chat" is enough). `install` copies this file
+to ~/.hana-sync/, saves the URL and token there (file mode 600), adds the Stop hook to ~/.claude/settings.json and
 the notify line to ~/.codex/config.toml (an existing Codex notify program keeps running: it is chained). Other
 commands: `status`, `uninstall`. Skip one shell: JAVIS_SYNC_OFF=1. Skip folders: "exclude" in the config file.
 
-A hook must never break the agent: every failure is logged to ~/.javis-sync/sync.log and the script exits 0. Turns
-that could not be sent are kept and sent on the next run; Javis skips any turn it already has.
+A hook must never break the agent: every failure is logged to ~/.hana-sync/sync.log and the script exits 0. Turns
+that could not be sent are kept and sent on the next run; Hana skips any turn it already has.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-HOME = Path(os.environ.get("JAVIS_SYNC_HOME") or (Path.home() / ".javis-sync"))
+HOME = Path(os.environ.get("JAVIS_SYNC_HOME") or (Path.home() / ".hana-sync"))
 CONFIG = HOME / "config.json"
 STATE = HOME / "state.json"
 LOG = HOME / "sync.log"
@@ -46,10 +46,10 @@ CODEX_CONFIG = Path(os.environ.get("JAVIS_SYNC_CODEX_CONFIG")
                     or (Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex")) / "config.toml"))
 
 TIMEOUT_S = 5            # per request; a hook must not hold the agent up
-BACKOFF_S = 60           # after a failed send, skip the network for this long (Javis down = no 5 s wait per turn)
+BACKOFF_S = 60           # after a failed send, skip the network for this long (Hana down = no 5 s wait per turn)
 BATCH = 50               # turns per request (server limit)
 MAX_TEXT = 8000          # the server cuts at the same length; cutting here keeps requests small
-MAX_PENDING = 300        # Codex turns kept while Javis is unreachable
+MAX_PENDING = 300        # Codex turns kept while Hana is unreachable
 MAX_LOG_BYTES = 200_000
 MARK = "javis_sync.py"   # how install/uninstall recognise our own hook entries
 
@@ -119,7 +119,7 @@ def project_name(cwd: str) -> str:
     return os.path.basename(os.path.normpath(cwd or "")) or ""
 
 
-# ─────────────────────────── talking to Javis ───────────────────────────
+# ─────────────────────────── talking to Hana ───────────────────────────
 
 class SendError(Exception):
     pass
@@ -128,7 +128,7 @@ class SendError(Exception):
 def post(cfg: dict, body: dict) -> dict:
     url = str(cfg.get("url") or "").rstrip("/")
     if not url:
-        raise SendError("no Javis URL configured (run: javis_sync.py install --url ... --token ...)")
+        raise SendError("no Hana URL configured (run: javis_sync.py install --url ... --token ...)")
     headers = {"Content-Type": "application/json", "User-Agent": "javis-sync/1"}
     if cfg.get("token"):
         headers["Authorization"] = "Bearer " + str(cfg["token"])
@@ -149,7 +149,7 @@ def post(cfg: dict, body: dict) -> dict:
 
 
 def send_turns(cfg: dict, state: dict, source: str, session: str, project: str, turns: list) -> bool:
-    """Send turns in batches. True when Javis has all of them (saved now or before)."""
+    """Send turns in batches. True when Hana has all of them (saved now or before)."""
     if not turns:
         return True
     if time.time() - float(state.get("last_fail") or 0) < BACKOFF_S:
@@ -158,7 +158,7 @@ def send_turns(cfg: dict, state: dict, source: str, session: str, project: str, 
         for i in range(0, len(turns), BATCH):
             out = post(cfg, {"source": source, "session": session, "project": project, "turns": turns[i:i + BATCH]})
             if not out.get("ok"):
-                raise SendError(str(out.get("error") or "Javis refused the turns"))
+                raise SendError(str(out.get("error") or "Hana refused the turns"))
     except SendError as e:
         state["last_fail"] = time.time()
         log(f"{source} {session[:12]}: {e}")
@@ -251,7 +251,7 @@ def run_claude(cfg: dict) -> None:
     mine = sessions.get(session) or {}
     offset = int(mine.get("offset") or 0)
     size = path.stat().st_size
-    if offset > size:   # the file was rewritten: start over, Javis skips what it has
+    if offset > size:   # the file was rewritten: start over, Hana skips what it has
         offset = 0
     with path.open("rb") as f:
         f.seek(offset)
@@ -399,7 +399,7 @@ def install_codex(cfg: dict) -> str:
     if old_argv and not any(MARK in a for a in old_argv):
         cfg["codex_chain"] = old_argv
     argv = [_python(), INSTALLED_SCRIPT.as_posix(), "codex"]
-    new = "notify = [" + ", ".join(json.dumps(a) for a in argv) + "]  # Javis Sync"
+    new = "notify = [" + ", ".join(json.dumps(a) for a in argv) + "]  # Hana Sync"
     if CODEX_CONFIG.exists():
         shutil.copy2(CODEX_CONFIG, CODEX_CONFIG.with_name(CODEX_CONFIG.name + ".bak"))
     CODEX_CONFIG.parent.mkdir(parents=True, exist_ok=True)
@@ -454,7 +454,7 @@ def cmd_install(argv: list) -> int:
         try:
             post(cfg, {"check": True})
         except SendError as e:
-            print(f"Javis did not accept the connection: {e}\nNothing was installed. Fix the URL or token, or pass "
+            print(f"Hana did not accept the connection: {e}\nNothing was installed. Fix the URL or token, or pass "
                   "--no-check to install anyway.")
             return 1
     want_claude = "--claude" in argv or "--codex" not in argv
@@ -468,7 +468,7 @@ def cmd_install(argv: list) -> int:
     if want_codex:
         report.append(install_codex(cfg))
     write_json(CONFIG, cfg, private=True)
-    report.append("Done. From the next answer on, each Claude Code / Codex turn appears in Javis History as "
+    report.append("Done. From the next answer on, each Claude Code / Codex turn appears in Hana History as "
                   "'From Claude Code: ...' or 'From Codex: ...'. Open sessions pick the hook up after a restart.")
     print("\n".join(report))
     return 0
@@ -477,7 +477,7 @@ def cmd_install(argv: list) -> int:
 def cmd_status() -> int:
     cfg = load_config()
     print(f"Config: {CONFIG} ({'found' if CONFIG.exists() else 'missing'})")
-    print(f"Javis:  {cfg.get('url') or '(not set)'}  token: {'set' if cfg.get('token') else 'not set'}")
+    print(f"Hana:  {cfg.get('url') or '(not set)'}  token: {'set' if cfg.get('token') else 'not set'}")
     settings = read_json(CLAUDE_SETTINGS, {})
     print("Claude Code hook: " + ("installed" if MARK in json.dumps(settings.get("hooks") or {}) else "not installed"))
     codex = CODEX_CONFIG.read_text(encoding="utf-8") if CODEX_CONFIG.exists() else ""

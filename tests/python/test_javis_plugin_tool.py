@@ -1,4 +1,4 @@
-"""javis_plugin: Javis creates, reads and edits user plugins in place from chat (2026-10-25).
+"""javis_plugin: Hana creates, reads and edits user plugins in place from chat (2026-10-25).
 
     python tests/run.py javis_plugin_tool
 
@@ -53,7 +53,7 @@ def desc(slug):
 
 
 YAML = ("name: Tinh VAT\nslug: vat-calc\nversion: 1.0.0\ndescription: Tinh thue VAT 10 phan tram\n"
-        "author: Javis\nenabled: true\nmin_mode: readonly\ntools: [vat_calc]\nhooks: []\n")
+        "author: Hana\nenabled: true\nmin_mode: readonly\ntools: [vat_calc]\nhooks: []\n")
 PY = ("def register(ctx):\n"
       "    def handler(args, ctx):\n"
       "        return str(round(float(args.get('amount') or 0) * 1.1, 2))\n"
@@ -100,7 +100,7 @@ import main  # noqa: E402  (GET /plugins and the operations index)
 lst = asyncio.run(main.plugins_list(brain=VAULT))
 check("GET /plugins lists it", any(p["slug"] == "vat-calc" and p["source"] == "user" for p in lst["plugins"]))
 plugin_authoring.rebuild_index(VAULT)
-idx = Path(VAULT) / "Javis" / "index.md"
+idx = Path(VAULT) / "Hana" / "index.md"
 check("operations index rebuilt with the plugin", idx.is_file() and "vat-calc" in idx.read_text(encoding="utf-8"))
 
 # ---- 3. read ----

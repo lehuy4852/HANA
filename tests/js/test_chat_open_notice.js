@@ -200,7 +200,7 @@ function safeDraw() {
 
   ({ ctx, area } = drawCtx());
   const u = ctx._safeDraw(() => { throw new Error("x"); },
-    { id: 8, role: "user", content: "[FILE ĐANG MỞ trong trình sửa của Javis: a.md]\n\nSua giup anh", ts: 3 }, "b");
+    { id: 8, role: "user", content: "[FILE ĐANG MỞ trong trình sửa của Hana: a.md]\n\nSua giup anh", ts: 3 }, "b");
   check("a user message falls back without the context block the app added",
     /msg-user/.test(area[0].className) && area[0].children[0].textContent === "Sua giup anh" && u.text === "Sua giup anh");
 

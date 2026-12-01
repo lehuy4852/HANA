@@ -3,7 +3,7 @@ own channel, the same path as the owner typing in the inbox.
 
     python tests/run.py inbox_reply_tool      (no network: the channel send is a fake)
 
-Owner (2026-11-17): Javis told them "there is no Messenger send tool, paste the drafts yourself". Guards:
+Owner (2026-11-17): Hana told them "there is no Messenger send tool, paste the drafts yourself". Guards:
   1. inbox_find locates a Messenger and an Instagram chat by name and returns their conversation_id.
   2. inbox_reply sends through `channels.gui` with the Page account and the raw chat id, records a `human` message
      marked via=tool, and leaves the chat's bot running (a reply typed in the inbox still takes over).

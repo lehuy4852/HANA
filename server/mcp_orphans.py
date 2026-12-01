@@ -1,6 +1,6 @@
-"""Stdio MCP processes that outlived the Javis server which started them.
+"""Stdio MCP processes that outlived the Hana server which started them.
 
-Why this exists (field report 2026-10-13, bot "Javis Vũ"): the bot stopped answering a Zalo group at
+Why this exists (field report 2026-10-13, bot "Hana Vũ"): the bot stopped answering a Zalo group at
 21:09. The account had TWO `javis-zalo mcp start` processes: one from 20:49, one the server started
 when it came back at 21:10. Zalo pushes each message to one socket only, the bot read the new process,
 and the new process received almost nothing (one sticker in two hours).
@@ -58,7 +58,7 @@ def _proc_start(pid: int) -> str:
 # Start time of this server process (0.283.0). A recorded owner pid that is alive is only the same server when its
 # start time matches: after a restart the old server's pid is often handed to another process (a container hands out
 # small pids again), and the old reaper then read "its server still runs" and left the survivor alive. Field report
-# 22/10/2026 (Javis Vũ): after an update, an old `mcp start` kept evicting the new one every few minutes.
+# 22/10/2026 (Hana Vũ): after an update, an old `mcp start` kept evicting the new one every few minutes.
 _SERVER_START = _proc_start(os.getpid())
 
 
@@ -122,9 +122,14 @@ def _markers(args: List[str]) -> List[str]:
     if m:
         out.append(m)
     for a in args or []:
-        mm = re.match(r"https?://codeload\.github\.com/[^/]+/([^/]+)/tar\.gz/", str(a))
+        # any host: the package name is the path part right before /tar.gz/ (the URL no longer has to be GitHub's)
+        mm = re.match(r"https?://[^/]+/(?:[^/]+/)*?([^/]+)/tar\.gz/", str(a))
         if mm and len(mm.group(1)) >= 4:
             out.append("/" + mm.group(1) + "/")
+        # HANA: the Zalo CLI shipped as a local tarball (`file:/.../javis-zalo/javis-zalo-1.14.0.tgz`) marks by its folder
+        mf = re.match(r"file:(?:.*/)?([^/]+)/[^/]+\.tgz$", str(a))
+        if mf and len(mf.group(1)) >= 4:
+            out.append("/" + mf.group(1) + "/")
     return out
 
 

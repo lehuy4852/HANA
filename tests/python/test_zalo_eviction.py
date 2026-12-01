@@ -2,7 +2,7 @@
 
     python tests/run.py zalo_eviction      (no network; spawns a few sleeping dummy processes on Linux)
 
-Field report 22/10/2026 (bot Javis Vũ): after an update, the account's live socket was evicted right after every
+Field report 22/10/2026 (bot Hana Vũ): after an update, the account's live socket was evicted right after every
 re-login, javis-zalo backed off up to five minutes, and the bot only heard messages in the seconds after each
 reconnect. Three hours of tags went unanswered while the bot card stayed green, and some replies showed in the bot
 history without ever reaching the customer. Checks:
@@ -41,11 +41,19 @@ def check(name, cond, them=""):
         _fails.append(name)
 
 
-URL = "https://codeload.github.com/blogminhquy/javis-zalo/tar.gz/refs/tags/v1.6.1"
+URL = "https://hana.invalid/codeload/javis-zalo/tar.gz/refs/tags/v1.6.1"
 
 # ---- 1. ledger ---------------------------------------------------------------------------------------
 check("markers: last long arg plus the package name of a tarball URL",
       mcp_orphans._markers(["-y", "--prefer-offline", URL, "mcp", "start"]) == [URL, "/javis-zalo/"])
+# Hana fork: the package URL no longer sits on codeload.github.com, so the name is read from the path on any host.
+_GH = "https://codeload.github.com/owner/javis-zalo/tar.gz/refs/tags/v1.6.1"
+check("markers: the GitHub tarball shape still gives the package name",
+      mcp_orphans._markers(["-y", _GH, "mcp", "start"]) == [_GH, "/javis-zalo/"])
+check("markers: the pinned Zalo CLI package gives its package name",
+      "/javis-zalo/" in mcp_orphans._markers(["-y", "--prefer-offline", __import__("zalo_cli").PINNED_PACKAGE_URL, "mcp", "start"]))
+check("markers: the Zalo CLI shipped as a local tarball gives its package name",
+      "/javis-zalo/" in mcp_orphans._markers(["-y", "--prefer-offline", __import__("zalo_cli").local_package(__import__("zalo_cli").CLI_PACKAGE), "mcp", "start"]))
 check("markers: an ordinary package keeps one marker", mcp_orphans._markers(["-y", "mcp-server-gsc"]) == ["mcp-server-gsc"])
 LINUX = os.name != "nt" and os.path.isdir("/proc")
 if LINUX:
@@ -109,7 +117,7 @@ async def _bell(*a, **k):
 
 
 zc.NOTIFY_OWNER = _bell
-CONN = {"id": "zl-1", "label": "Javis Vũ", "env": {"HOME": "/tmp/zl"}}
+CONN = {"id": "zl-1", "label": "Hana Vũ", "env": {"HOME": "/tmp/zl"}}
 
 
 async def watch(lines):
@@ -127,7 +135,7 @@ check("one quick close is not a rival", not REAPED and not BELL and not zc.evict
 asyncio.run(watch([line(1, 1), line(2, 3)]))
 check("rapid closes: local rivals reaped, keeping our own group", REAPED == [("/tmp/zl", (4242,))], REAPED)
 check("rapid closes: the bot card shows eviction", zc.evicted_recently("zl-1"))
-check("rapid closes: the owner is told once", len(BELL) == 1 and "Javis Vũ" in str(BELL[0]), BELL)
+check("rapid closes: the owner is told once", len(BELL) == 1 and "Hana Vũ" in str(BELL[0]), BELL)
 asyncio.run(watch([line(1, 1), line(2, 3)]))
 check("the same log line is handled once", len(REAPED) == 1 and len(BELL) == 1)
 asyncio.run(watch([line(3, 4)]))

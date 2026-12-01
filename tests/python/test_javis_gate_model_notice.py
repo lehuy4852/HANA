@@ -1,8 +1,8 @@
-"""Javis Gate: model and effort from the outside AI's command, and a notice when work it sent finishes unread.
+"""Hana Gate: model and effort from the outside AI's command, and a notice when work it sent finishes unread.
 
     python tests/run.py javis_gate_model_notice -v      (no network)
 
-Owner, 14/11/2026: "ChatGPT should be able to change Javis's model and effort from inside its command", and "when Javis
+Owner, 14/11/2026: "ChatGPT should be able to change Hana's model and effort from inside its command", and "when Hana
 finishes a long job, tell ChatGPT so it wakes up and reads the result". ChatGPT cannot be woken from outside, so the
 second half becomes: ChatGPT waits longer in the same reply, the owner's phone rings when work it sent finishes while
 it is not waiting, and `javis_chat_updates` hands every unread result over in any ChatGPT chat.
@@ -182,8 +182,8 @@ check("the same id on a plan card and an API card: no guess, both offered",
       r[0] == "ERR" and "anthropic-cli/claude-opus-5-5" in r[1] and "anthropic-api/claude-opus-5-5" in r[1], r)
 r = chon("llama")
 check("nothing matches: says so and points to javis_chat_models", r[0] == "ERR" and "javis_chat_models" in r[1], r)
-check("effort: Javis's own levels pass through", CB.chuan_effort("xhigh") == "xhigh" and CB.chuan_effort("") == "")
-check("effort: other vendors' names map ('max' is Javis's 'ultra')",
+check("effort: Hana's own levels pass through", CB.chuan_effort("xhigh") == "xhigh" and CB.chuan_effort("") == "")
+check("effort: other vendors' names map ('max' is Hana's 'ultra')",
       CB.chuan_effort("max") == "ultra" and CB.chuan_effort("none") == "off" and CB.chuan_effort("High") == "high")
 check("effort: Vietnamese words map", CB.chuan_effort("cao") == "high" and CB.chuan_effort("tối đa") == "ultra")
 check("effort: anything else is refused", CB.chuan_effort("turbo") is None)
@@ -197,11 +197,11 @@ check("Full access lists javis_chat_models and javis_chat_updates",
 sug = ten_tool("suggest", GATE)
 check("Read only still lists both (they only read)", "javis_chat_models" in sug and "javis_chat_updates" in sug)
 props = full["javis_chat_send"]["inputSchema"]["properties"]
-check("javis_chat_send takes model and effort, effort on Javis's ladder",
+check("javis_chat_send takes model and effort, effort on Hana's ladder",
       "model" in props and props["effort"].get("enum") == list(engine.REASONING_LEVELS), props.get("effort"))
 check("javis_chat_send keeps id and message as the only required fields",
       full["javis_chat_send"]["inputSchema"]["required"] == ["id", "message"])
-check("the tools never show on Javis's own engines", "javis_chat_models" not in ten_tool("full", None))
+check("the tools never show on Hana's own engines", "javis_chat_models" not in ten_tool("full", None))
 
 txt, loi = goi("javis_chat_models", {"id": WEB})
 d = json.loads(txt) if not loi else {}
@@ -222,7 +222,7 @@ GOI.clear()
 txt, loi = goi("javis_chat_send", {"id": WEB, "message": "Viết lại trang chủ.", "model": "openrouter/test-model-2",
                                    "effort": "high", "wait_seconds": 10})
 kq = json.loads(txt) if not loi else {}
-check("send with model + effort: Javis answers", not loi and (kq.get("result") or {}).get("status") == "done", txt[:300])
+check("send with model + effort: Hana answers", not loi and (kq.get("result") or {}).get("status") == "done", txt[:300])
 row = ss.get_session(WEB)
 check("the chat is pinned to that model, as the model bar does",
       row.get("pinned_provider") == "openrouter" and row.get("pinned_model") == "test-model-2", row)
@@ -294,7 +294,7 @@ check("the bell is the chat's, with the answer, and asks for a push", c.get("cha
 dong_dau = c.get("text", "").splitlines()[0] if c.get("text") else ""
 check("its first line (the phone's title) names the AI and the chat",
       "ChatGPT" in dong_dau and "Kế hoạch Tết" in dong_dau, dong_dau)
-check("it tells the owner what to say to ChatGPT", "xem kết quả Javis" in c.get("text", ""), c.get("text"))
+check("it tells the owner what to say to ChatGPT", "xem kết quả Hana" in c.get("text", ""), c.get("text"))
 check("one notice per task (dedup key of the task)", c.get("dedup") == f"gate:{WEB2}:{gui1['after_id']}", c.get("dedup"))
 ngu(0.6)
 check("no second ring later", len(CHUONG) == 1, len(CHUONG))
@@ -304,7 +304,7 @@ check("Claude does not see ChatGPT's tasks", not loi and json.loads(txt)["items"
 txt, loi = goi("javis_chat_updates", {})
 d = json.loads(txt) if not loi else {}
 it = (d.get("items") or [{}])[0]
-check("javis_chat_updates: the unread result, with Javis's answer", it.get("id") == WEB2 and it.get("status") == "done"
+check("javis_chat_updates: the unread result, with Hana's answer", it.get("id") == WEB2 and it.get("status") == "done"
       and "quảng cáo Tết" in it.get("answer", ""), txt[:300])
 txt, loi = goi("javis_chat_updates", {})
 check("read once: the next call has nothing new", not loi and json.loads(txt)["items"] == [], txt[:200])

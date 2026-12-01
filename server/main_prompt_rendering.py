@@ -143,7 +143,7 @@ def render_capability_summary(c: dict, latest_workflow_line: str = "") -> str:
     """Render already observed capabilities; never discover or load plugins here."""
     if not any(c.values()):
         return ""
-    parts = ["\n\n# === NĂNG LỰC JAVIS HIỆN CÓ (current capabilities: details and triggers in `Javis/index.md`) ==="]
+    parts = ["\n\n# === NĂNG LỰC HANA HIỆN CÓ (current capabilities: details and triggers in `Hana/index.md`) ==="]
     if c["agents"]:
         parts.append("Agents: " + ", ".join(a["name"] for a in c["agents"][:30]))
     if c["skills"]:
@@ -179,7 +179,7 @@ def render_skill_router(visible_metas: list, *, skills_dir, hidden_count: int = 
         # slug kể cả skill không nằm trong danh sách trên, nên một skill bị cắt vẫn dùng được
         # nếu model biết tên. Câu cũ chỉ trỏ sang một file mà model không đọc.
         lines.append(f"…(+{hidden_count} more skills not listed here - the full list is in "
-                     f"`Javis/index.md`, and `javis_use_skill(name=<slug>)` loads one directly "
+                     f"`Hana/index.md`, and `javis_use_skill(name=<slug>)` loads one directly "
                      f"when you know its name)")
     lines.append(
         "HOW TO USE: when the user's request MATCHES the description of a skill above, LOAD that skill "
@@ -200,9 +200,9 @@ def render_usage_block(today_total: dict) -> str:
     _t = today_total
     if _t.get("in") or _t.get("out"):
         _c = f", ~${_t.get('cost', 0):.4f}" if _t.get("cost") else ""
-        return (f"\n\n# === MỨC DÙNG HÔM NAY (today's usage, measured by Javis) ===\n"
+        return (f"\n\n# === MỨC DÙNG HÔM NAY (today's usage, measured by Hana) ===\n"
                 f"{_t.get('in', 0):,} tokens in + {_t.get('out', 0):,} tokens out over "
-                f"{_t.get('turns', 0)} turns{_c}. Javis MEASURES these tokens ITSELF; they are NOT the "
+                f"{_t.get('turns', 0)} turns{_c}. Hana MEASURES these tokens ITSELF; they are NOT the "
                 f"subscription plan's quota (most providers do not expose account quotas through the "
                 f"API). Per-provider detail is in the 'Usage' panel of the dashboard.")
     return ""

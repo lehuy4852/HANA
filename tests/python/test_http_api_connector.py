@@ -2,7 +2,7 @@
 
     python tests/run.py http_api_connector     (no network: httpx.MockTransport)
 
-Owner, 15/11/2026: "many people need to connect an advanced API key into Javis OS to wire other tools". Many tools
+Owner, 15/11/2026: "many people need to connect an advanced API key into Hana to wire other tools". Many tools
 (POS, CRM, shipping, e-invoices) publish a REST API and a key but no MCP server. Before this the only ways were a
 Python plugin (no place for the key, off by default) or the terminal (the key lands in the chat with the model).
 

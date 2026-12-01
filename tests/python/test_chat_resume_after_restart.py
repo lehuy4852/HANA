@@ -2,7 +2,7 @@
 
     python tests/python/test_chat_resume_after_restart.py      (no network, fake Claude engine over the real WebSocket)
 
-Owner: "Những việc nào đang dang dở kể cả ở cộng sự, ở chat hay team và workflow, khởi động lại server sau khi update
+Owner: "Những việc nào đang dang dở kể cả ở trợ lý, ở chat hay team và workflow, khởi động lại server sau khi update
 cũng phải khởi động lại tất cả các tiến trình". Before this the question of a turn that was still answering when the
 server stopped sat in the chat with no answer and no notice. Now the turn is on disk while it runs (turn_ledger.py) and
 the first page back after the restart runs it again. It is not run again when it had already done something outside,

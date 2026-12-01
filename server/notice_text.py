@@ -2,12 +2,12 @@
 
 Why this file exists
 ====================
-The owner compared Javis's bell with the activity cards of another assistant: "theirs are short and easy to read,
+The owner compared Hana's bell with the activity cards of another assistant: "theirs are short and easy to read,
 ours are hard to read and people skip them". Two causes, both fixed here:
 
 1. The bell took the FIRST line of a background run as its title. A model that works with tools often opens with a
    line about what it is about to do ("Em kiểm tra hướng dẫn và lượt nhắc đến hạn, rồi đối chiếu..."), so the card
-   said what Javis was going to do, never what it found. `headline` skips those lines.
+   said what Hana was going to do, never what it found. `headline` skips those lines.
 2. Nobody wrote a headline at all. A background run can now end with one hidden block,
    `<!-- JAVIS_NOTIFY: {"title": "...", "line": "...", "act": true} -->`, written by the model that did the work and
    knows what matters. `split_block` takes it out of the text (channels never show it) and the bell uses it.
@@ -45,7 +45,7 @@ PROMPT = (
 # "will / is / let me", then a working verb, with no "đã" (done) in between. English: the usual openers.
 _NARRATION = re.compile(
     r"^(?:"
-    r"(?:để|bây giờ|giờ|trước tiên|đầu tiên)?\s*(?:em|mình|tôi|tớ|javis)\s+"
+    r"(?:để|bây giờ|giờ|trước tiên|đầu tiên)?\s*(?:em|mình|tôi|tớ|hana|javis)\s+"
     r"(?:sẽ|đang|xin phép|tiếp tục|cần|bắt đầu|thử)?\s*"
     r"(?:kiểm tra|kiểm|xem|xem lại|đọc|rà|rà soát|tìm|tra|tra cứu|đối chiếu|mở|lấy|soát|chạy|gọi|tải|"
     r"truy vấn|nạp|quét|liệt kê|lọc|so sánh|tổng hợp|phân tích|bắt đầu|tiến hành|thử)\b"
@@ -56,7 +56,7 @@ _NARRATION = re.compile(
 )
 _MARKUP = re.compile(r"\*\*|__|`")
 # A markdown link or image, `[words](url)` / `![alt](url)`: a card line and the phone's lock screen show its words only.
-# Owner, 22/11/2026: a reminder's "... là [Javis OS K8 Buổi 2](https://www.google.com/calendar/event?eid=...)" put the
+# Owner, 22/11/2026: a reminder's "... là [Hana K8 Buổi 2](https://www.google.com/calendar/event?eid=...)" put the
 # raw link in the bell card, and the unbroken URL ran past the card's edge.
 _MD_LINK = re.compile(r"!?\[([^\]\n]+)\]\([^)\s]*\)")
 
@@ -100,7 +100,7 @@ def clean_line(s) -> str:
 
 
 def is_narration(line: str) -> bool:
-    """True for a line that says what Javis is about to do rather than what it found."""
+    """True for a line that says what Hana is about to do rather than what it found."""
     return bool(_NARRATION.match(clean_line(line)))
 
 

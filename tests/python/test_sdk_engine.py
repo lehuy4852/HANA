@@ -282,7 +282,7 @@ try:
           errs and "Mở hội thoại mới" in errs[0]["content"])
 
     # v0.25.6: đặt 0 = BỎ HẲN trần, và đây là MẶC ĐỊNH của hai trần đo sự im lặng của model.
-    # Ca thật của chủ repo: bảo Javis viết một file .md dài, Javis soạn nội dung file để đưa
+    # Ca thật của chủ repo: bảo Hana viết một file .md dài, Hana soạn nội dung file để đưa
     # vào tool Write - suốt lúc đó SDK không phát message nào và lượt bị chém ở giây 180.
     os.environ["JAVIS_CLAUDE_IDLE_TIMEOUT"] = "0"
     os.environ["JAVIS_CLAUDE_FIRST_TIMEOUT"] = "0"
@@ -386,7 +386,7 @@ finally:
 # CreateProcess chết -> FileNotFoundError bị dán nhãn "Claude Code not found at ...\\_bundled\\claude.exe".
 from pathlib import Path as _Path6  # noqa: E402
 
-_big = "Bạn là Javis.\n" + ("- một dòng hướng dẫn dài để độn kích thước prompt. " * 900)
+_big = "Bạn là Hana.\n" + ("- một dòng hướng dẫn dài để độn kích thước prompt. " * 900)
 _e6 = ClaudeSDK(system_prompt=_big, tag="t6")
 _opts6 = _e6._options()
 _ea6 = getattr(_opts6, "extra_args", None) or {}

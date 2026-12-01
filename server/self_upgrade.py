@@ -1,7 +1,7 @@
-"""Improve on the owner's request: an assistant changes itself, the brain, and Javis's own code (2026-11-15).
+"""Improve on the owner's request: an assistant changes itself, the brain, and Hana's own code (2026-11-15).
 
 Owner, 14/11/2026: "khi anh yêu cầu nó cải tiến thì nó cũng có thể thay đổi được chính nó và cải tiến toàn bộ hệ
-thống được", then chose the widest scope: everything in the brain AND Javis's source code.
+thống được", then chose the widest scope: everything in the brain AND Hana's source code.
 
 Before this module an assistant at Full access could already write its own file, any skill or workflow, by hand. Three
 things were missing, and this is what the tool `javis_improve` (system/plugins/javis-improve) adds on top:
@@ -13,7 +13,7 @@ things were missing, and this is what the tool `javis_improve` (system/plugins/j
 2. Backup and undo. Every save keeps the previous bytes, gets an id, and `undo` puts them back (an undo is itself a
    change, so it can be undone). Chat edits had no undo before: the change receipt under an answer only removes NEW
    items.
-3. A path for Javis's own code. `attach_source` attaches the official repo to the chat through GitHub in chat
+3. A path for Hana's own code. `attach_source` attaches the official repo to the chat through GitHub in chat
    (github_repos.attach): the server checks, pushes, opens the PR, follows CI and merges on green as for any repo, then
    the Release workflow numbers the version. Only on an install whose GitHub account can push to it (its
    maintainers); every other install gets a prefilled issue link instead (`report_url`, 2026-11-20). Putting that
@@ -36,7 +36,7 @@ from typing import Any, Awaitable, Callable, Iterable, Optional
 
 from config import STATE_DIR
 
-SOURCE_REPO = "blogminhquy/javis-os"        # the repo every install updates from (updater.release_source)
+SOURCE_REPO = "hana.invalid/hana"        # the repo every install updates from (updater.release_source)
 STORE_DIR = STATE_DIR / "self_upgrade"
 OWNER_SCHEDULED = ("kanban", "reminder")     # background work the owner set up runs with the owner's word
 MAX_CHARS = 200_000
@@ -45,7 +45,7 @@ HISTORY_KEEP = 300
 SKILL_DESC_MAX = 150                         # the skill router cuts descriptions at 150 characters (CLAUDE.md)
 
 # Areas of the brain an owner-requested improvement may change, by the first path parts.
-_AREAS = (("agents",), ("skills",), ("workflows",), ("Javis", "loops"), ("memory",))
+_AREAS = (("agents",), ("skills",), ("workflows",), ("Hana", "loops"), ("memory",))
 # Never, even on request: switches and lists the owner sets on pages, and anything hidden.
 _DENY_NAMES = {"learning.json", "forgotten.json"}
 
@@ -93,8 +93,8 @@ def resolve(brain_root: str, path: str) -> tuple:
     try:
         rel = full.relative_to(root).as_posix()
     except ValueError:
-        raise ImproveError(_c("Chỉ sửa được file trong brain. Mã nguồn Javis sửa qua op=source.",
-                              "Only files inside the brain. Javis's own code goes through op=source."))
+        raise ImproveError(_c("Chỉ sửa được file trong brain. Mã nguồn Hana sửa qua op=source.",
+                              "Only files inside the brain. Hana's own code goes through op=source."))
     parts = tuple(rel.split("/"))
     if any(x.startswith(".") for x in parts) or parts[-1] in _DENY_NAMES:
         raise ImproveError(_c(f"Không được sửa {rel}.", f"{rel} cannot be changed here."))
@@ -102,13 +102,13 @@ def resolve(brain_root: str, path: str) -> tuple:
         return full, rel, "brain_rules"
     for area in _AREAS:
         if parts[:len(area)] == area and len(parts) > len(area):
-            kind = {"agents": "agent", "skills": "skill", "workflows": "workflow", "Javis": "loop",
+            kind = {"agents": "agent", "skills": "skill", "workflows": "workflow", "Hana": "loop",
                     "memory": "memory"}[area[0]]
             return full, rel, kind
     raise ImproveError(_c(
-        f"{rel} không thuộc vùng tự cải tiến (agents/, skills/, workflows/, Javis/loops/, memory/, CLAUDE.md của brain). "
+        f"{rel} không thuộc vùng tự cải tiến (agents/, skills/, workflows/, Hana/loops/, memory/, CLAUDE.md của brain). "
         "Plugin dùng javis_plugin, cài đặt dùng công cụ riêng của nó.",
-        f"{rel} is outside what an improvement may change (agents/, skills/, workflows/, Javis/loops/, memory/, the "
+        f"{rel} is outside what an improvement may change (agents/, skills/, workflows/, Hana/loops/, memory/, the "
         "brain's CLAUDE.md). Plugins go through javis_plugin, settings through their own tools."))
 
 
@@ -200,7 +200,7 @@ def _get_blob(brain_root: str, sha: str) -> Optional[str]:
 
 def _write(full: Path, text: str) -> None:
     full.parent.mkdir(parents=True, exist_ok=True)
-    tmp = full.with_name(full.name + ".javis-tmp")
+    tmp = full.with_name(full.name + ".hana-tmp")
     tmp.write_text(text, encoding="utf-8", newline="")
     os.replace(tmp, full)
 
@@ -339,7 +339,7 @@ def history(brain_root: str, limit: int = 10) -> list:
     return list(reversed(d["changes"]))[:max(1, int(limit))]
 
 
-# ── Javis's own code ───────────────────────────────────────────────────────────────────────────────────────────────
+# ── Hana's own code ───────────────────────────────────────────────────────────────────────────────────────────────
 
 def source_status(sid: str, brain_root: str) -> dict:
     """Is GitHub connected, and is the official repo attached to this chat (with its worktree)?"""
@@ -357,8 +357,8 @@ def source_status(sid: str, brain_root: str) -> dict:
 def can_write_source() -> bool:
     """True only when GitHub says the connected account may push to the official repo, i.e. a maintainer's install.
 
-    Every install ships `op=source`, so before 2026-11-20 a user's Javis cloned the public repo, edited it for a whole
-    turn and then failed the push with "account X cannot write to blogminhquy/javis-os". Owner, 20/11/2026: keep the
+    Every install ships `op=source`, so before 2026-11-20 a user's Hana cloned the public repo, edited it for a whole
+    turn and then failed the push with "account X cannot write to hana.invalid/hana". Owner, 20/11/2026: keep the
     value (users sending fixes) without that dead end, the smallest way: no write access means no clone and no edit,
     the model writes a bug report instead (`report_url`). Not connected, or GitHub not answering who may push
     (`permissions` missing, 401/403/404), counts as no. Any other failure (network) raises, so a maintainer whose
@@ -397,7 +397,7 @@ def report_url(title: str, body: str, version: str = "") -> str:
                               "Missing title: one line saying what the bug or proposal is."))
     body = str(body or "").strip()
     if version:
-        body += f"\n\n---\nJavis v{version}"
+        body += f"\n\n---\nHana v{version}"
     base = f"https://github.com/{SOURCE_REPO}/issues/new?title={quote(title, safe='')}&body="
     room = REPORT_URL_MAX - len(base)
     if len(quote(body, safe="")) <= room:

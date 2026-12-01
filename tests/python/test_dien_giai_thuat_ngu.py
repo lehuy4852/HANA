@@ -34,13 +34,16 @@ NHAN = [
     ("cave là gì", "KV là gì"),
     ("vẫn không nhận ra huyết áp Action luôn", "vẫn không nhận ra GitHub Actions luôn"),
     ("anh hỏi về khít half action", "anh hỏi về GitHub Actions"),
-    ("xin chào David", "xin chào Javis"),
+    ("xin chào Hanna", "xin chào Hana"),
+    ("Hà Na ơi mở lịch", "Hana ơi mở lịch"),
     ("xem đơn trên pan cake", "xem đơn trên Pancake"),
 ]
 for cu, moi in NHAN:
     check(f"nhận: {cu!r} -> {moi!r}", vb.safe_transcript_rewrite(cu, moi) == moi)
 
 CHAN = [
+    ("xin chào David", "xin chào Hana"),             # tên gần âm tên CŨ: không còn là tên trợ lý
+    ("Jarvis ơi mở lịch", "Hana ơi mở lịch"),
     ("mở trang việc", "mở trang Webhook"),          # từng LỌT ở 0.64.68: so mặt chữ được 0,67
     ("mở trang kênh", "mở trang Canva"),
     ("mở lịch", "mở Slack"),

@@ -5,8 +5,8 @@
 Customer report 2026-10-20 (Hostinger): the domain was saved and DNS checked green, but the domain did not open and
 Settings only said "SSL: qua Hostinger" with a hint that DNS might be wrong. This file pins:
 
-1. what each answer on https://<domain>/tls-check means: this Javis (valid or not-yet-valid certificate), Traefik's
-   "no route" 404, a 502, another Javis, another site, nothing at all;
+1. what each answer on https://<domain>/tls-check means: this Hana (valid or not-yet-valid certificate), Traefik's
+   "no route" 404, a 502, another Hana, another site, nothing at all;
 2. the reason names the Hostinger fix (DOMAIN_NAME / Host line + Redeploy) for "no route";
 3. a domain that already answers over HTTPS is never reported as "needs Redeploy", even when DOMAIN_NAME in the
    container env is still "localhost" (owners without an Environment box edit the Host line in the YAML directly).
@@ -49,7 +49,7 @@ c.update_settings({"domain": {"custom": DOMAIN}})
 # The real answers, taken from the app itself rather than typed by hand.
 mine = cl.get(f"/tls-check?domain={DOMAIN}")
 other = cl.get("/tls-check?domain=khac.example.com")
-check("this Javis answers 200 for its own domain", mine.status_code == 200, mine.text)
+check("this Hana answers 200 for its own domain", mine.status_code == 200, mine.text)
 check("and 403 for a domain it does not hold", other.status_code == 403, other.text)
 TRAEFIK_404 = "404 page not found\n"   # Traefik's body when no router matches the Host
 
@@ -57,11 +57,11 @@ TRAEFIK_404 = "404 page not found\n"   # Traefik's body when no router matches t
 # 1. Classifier
 # ============================================================
 cases = [
-    ("this Javis, valid certificate -> ok", (200, mine.text, True), "ok"),
-    ("this Javis behind a bad certificate -> cert_pending", (200, mine.text, False), "cert_pending"),
+    ("this Hana, valid certificate -> ok", (200, mine.text, True), "ok"),
+    ("this Hana behind a bad certificate -> cert_pending", (200, mine.text, False), "cert_pending"),
     ("Traefik 404 -> no_route (verified)", (404, TRAEFIK_404, True), "no_route"),
     ("Traefik 404 behind its default certificate -> no_route", (404, TRAEFIK_404, False), "no_route"),
-    ("another Javis (403 JSON) -> other_javis", (403, other.text, True), "other_javis"),
+    ("another Hana (403 JSON) -> other_javis", (403, other.text, True), "other_javis"),
     ("502 from the proxy -> bad_gateway", (502, "Bad Gateway", True), "bad_gateway"),
     ("some other web page -> other_site", (200, "<html>Welcome to nginx</html>", True), "other_site"),
     ("other page behind a bad certificate -> cert_invalid", (200, "<html>parked</html>", False), "cert_invalid"),
@@ -120,7 +120,7 @@ check("Traefik default cert + 404 behind it -> no_route (the customer's case)", 
 
 fake_network(ssl_err, (200, mine.text))
 active, why, code = probe()
-check("bad certificate but Javis behind it -> cert_pending", not active and code == "cert_pending", code)
+check("bad certificate but Hana behind it -> cert_pending", not active and code == "cert_pending", code)
 
 fake_network(ssl_err, ssl_err)
 active, why, code = probe()

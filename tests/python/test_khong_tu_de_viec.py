@@ -1,16 +1,16 @@
-"""Javis không được TỰ đẻ việc nền từ kế hoạch của chính mình.
+"""Hana không được TỰ đẻ việc nền từ kế hoạch của chính mình.
 
     python tests/run.py khong_tu_de_viec
 
 Chủ repo báo 01/09/2026, kèm ảnh chuông thông báo: đang bàn kế hoạch trong khung chat thì
-Javis tự giao một loạt việc Kanban ("Áp dụng kế hoạch ramp ... vào Funnel Tripwire",
+Hana tự giao một loạt việc Kanban ("Áp dụng kế hoạch ramp ... vào Funnel Tripwire",
 "Cập nhật timeline dự án ..."), rồi mỗi việc xong hoặc kẹt lại bắn một thông báo về chuông
 và về đúng khung chat đang nói chuyện. Việc thì không ai yêu cầu, mà tiếng ồn thì thật.
 
 Vì sao model làm vậy: prompt kênh dạy nó chỉ có HAI lối đúng khi không làm xong trong lượt
 ("làm luôn" hoặc "giao việc nền"), cộng bộ dò lời hứa dán đính chính khi hứa mà không tạo
 việc. Hai thứ đó đúng cho một YÊU CẦU CỦA NGƯỜI DÙNG, nhưng chúng không hề nói rằng một kế
-hoạch do chính Javis vừa nghĩ ra thì KHÔNG phải là yêu cầu. Thiếu vế đó, đường an toàn nhất
+hoạch do chính Hana vừa nghĩ ra thì KHÔNG phải là yêu cầu. Thiếu vế đó, đường an toàn nhất
 với model là cứ giao việc cho chắc.
 
 Test canh cái vế vừa thêm, ở cả BA nơi model thật sự đọc:
@@ -41,7 +41,7 @@ khoi = channel_context.build_channel_block("dashboard", {"session_id": "s-test"}
 check("khối kênh dựng được", bool(khoi), repr(khoi)[:80])
 check("có cổng 'chỉ giao việc khi người dùng bảo làm'",
       "QUEUE BACKGROUND WORK ONLY WHEN THE USER ASKS FOR IT" in khoi)
-check("nói rõ kế hoạch của chính Javis chưa được user gật thì vẫn là đề xuất",
+check("nói rõ kế hoạch của chính Hana chưa được user gật thì vẫn là đề xuất",
       "they are still proposals" in khoi)
 check("nêu đúng mấy cái tên việc tự đẻ hay gặp",
       "apply the plan above" in khoi and "update the timeline" in khoi)
@@ -97,7 +97,7 @@ claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
 # NGẮN: CLAUDE.md giữ điều luật, còn ví dụ và lý do nằm ở khối kênh (mục 1) vốn không bị trần này.
 check("CLAUDE.md: việc nền chỉ cho việc USER yêu cầu",
       "a ONE-OFF job THE USER ASKED FOR" in claude_md)
-check("CLAUDE.md: kế hoạch do Javis đề xuất KHÔNG phải mệnh lệnh",
+check("CLAUDE.md: kế hoạch do Hana đề xuất KHÔNG phải mệnh lệnh",
       "is not an order" in claude_md and "never queue it" in claude_md)
 check("CLAUDE.md nói rõ hội thoại lập kế hoạch tạo ZERO việc",
       "ZERO tasks" in claude_md)

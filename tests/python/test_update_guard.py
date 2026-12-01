@@ -1,15 +1,15 @@
-"""The update guard brings Javis back when an update leaves it gone or stopped.
+"""The update guard brings Hana back when an update leaves it gone or stopped.
 
 Run: python tests/run.py update_guard
 
-Context (owner report 2026-11-13): Javis answered 404 right after updates. Watchtower stops the old
+Context (owner report 2026-11-13): Hana answered 404 right after updates. Watchtower stops the old
 container, removes it, then creates the new one. On a VPS with a slow disk the removal ran past the
 10 minutes Watchtower gives an update from the button: Watchtower logged "context deadline exceeded",
-gave up without creating the new container, and Docker finished the removal anyway. No Javis
+gave up without creating the new container, and Docker finished the removal anyway. No Hana
 container was left at all. Reproduced with Watchtower v1.24.0 against a real Docker daemon.
 
 docker/guard.py runs beside Watchtower (service `guard` in both compose files) and recreates or
-restarts Javis in exactly those states. A real Docker daemon is not available in CI, so this test
+restarts Hana in exactly those states. A real Docker daemon is not available in CI, so this test
 drives the guard against an in-memory Docker that answers the same API calls.
 """
 from _paths import ROOT  # noqa: E402,F401  (also points tempfile at a per-run folder)
@@ -47,13 +47,13 @@ guard.GRACE = 120
 guard.log = lambda msg: None
 
 OLD_IMAGE, NEW_IMAGE = "sha256:" + "1" * 64, "sha256:" + "2" * 64
-REF = "ghcr.io/blogminhquy/javis-os:latest"
+REF = "hana.invalid/javis-os:latest"
 IMAGE_CONFIG = {   # what the old image itself sets (Dockerfile ENV, CMD, VOLUME, EXPOSE, LABEL)
     "Env": ["PATH=/usr/local/bin:/usr/bin", "JAVIS_PORT=7777", "JAVIS_CODEX_SANDBOX=off"],
     "Cmd": ["sh", "-c", "python -m uvicorn main:app"],
     "Entrypoint": ["/usr/bin/tini", "--", "/app/docker/entrypoint.sh"],
     "WorkingDir": "/app", "User": "javis",
-    "Labels": {"org.opencontainers.image.title": "Javis OS", "org.opencontainers.image.version": "0.556.2"},
+    "Labels": {"org.opencontainers.image.title": "Hana", "org.opencontainers.image.version": "0.556.2"},
     "Volumes": {"/data": {}, "/brains": {}, "/home/javis/.claude": {}, "/home/javis/.codex": {}},
     "ExposedPorts": {"7777/tcp": {}},
     "Healthcheck": {"Test": ["CMD-SHELL", "python -c probe || exit 1"]},
@@ -239,14 +239,14 @@ check("create_spec leaves the snapshot itself untouched",
       snap["container"]["Config"]["Hostname"] == "a" * 12 and snap["container"]["HostConfig"]["Binds"] is None)
 
 # ------------------------------------------------------------------
-# 2. The incident: an update removed Javis and never created the new one
+# 2. The incident: an update removed Hana and never created the new one
 # ------------------------------------------------------------------
 reset_store()
 d = FakeDocker()
 d.containers["javis"] = javis_inspect()
 d.images[REF] = OLD_IMAGE
 g, clock = new_guard(d)
-check("a running Javis is fine", g.check() == "ok")
+check("a running Hana is fine", g.check() == "ok")
 check("its snapshot is saved to the guard volume", os.path.exists(os.path.join(guard.STORE, "javis.json")))
 d.images[REF] = NEW_IMAGE           # Watchtower pulled the new version...
 del d.containers["javis"]           # ...removed the old container, timed out, and gave up
@@ -255,7 +255,7 @@ clock.t += 60
 check("still waiting at 60 s", g.check() == "waiting" and not d.made("/containers/create"))
 clock.t += 61
 check("gone for 2 minutes: recreated", g.check() == "recreated")
-check("Javis runs again", d.containers["javis"]["State"]["Status"] == "running")
+check("Hana runs again", d.containers["javis"]["State"]["Status"] == "running")
 check("on the NEW version Watchtower already pulled", d.containers["javis"]["Image"] == NEW_IMAGE)
 check("under the same name", d.made("/containers/create")[0][1] == "/containers/create?name=javis")
 check("compose's image label points at the new image (no needless recreate on the next `up`)",
@@ -269,7 +269,7 @@ g2, clock2 = new_guard(d)
 clock2.t += 1
 g2.check()
 clock2.t += 121
-check("a restarted guard still has the snapshot and recreates Javis", g2.check() == "recreated")
+check("a restarted guard still has the snapshot and recreates Hana", g2.check() == "recreated")
 
 # ------------------------------------------------------------------
 # 3. Edge cases of recreating
@@ -285,7 +285,7 @@ g.check()
 clock.t += 121
 check("image missing: pulled, then created", g.check() == "recreated" and d.made("/images/create"))
 check("pull asks for the repository and the tag separately",
-      d.made("/images/create")[0][1] == "/images/create?fromImage=ghcr.io%2Fblogminhquy%2Fjavis-os&tag=latest")
+      d.made("/images/create")[0][1] == "/images/create?fromImage=hana.invalid%2Fjavis-os&tag=latest")
 
 del d.containers["javis"]
 g.check()
@@ -297,7 +297,7 @@ check("the grace period starts over after an attempt", g.since is None)
 reset_store()
 d = FakeDocker()
 g, clock = new_guard(d)
-check("never saw Javis run, so no snapshot: does nothing", g.check() == "no-snapshot")
+check("never saw Hana run, so no snapshot: does nothing", g.check() == "no-snapshot")
 clock.t += 500
 check("...even much later", g.check() == "no-snapshot" and not d.made("/containers/create"))
 
@@ -465,12 +465,12 @@ for name in ("docker-compose.yml", "docker-compose.hostinger.yml"):
     check(f"{name}: guard reaches the Docker socket and keeps its snapshot on a volume",
           "/var/run/docker.sock:/var/run/docker.sock" in svc.get("volumes", [])
           and "guard-data:/guard" in svc.get("volumes", []))
-    check(f"{name}: guard watches THIS stack's Javis", svc.get("environment", {}).get("JAVIS_NAME") == "${JAVIS_NAME:-javis}"
+    check(f"{name}: guard watches THIS stack's Hana", svc.get("environment", {}).get("JAVIS_NAME") == "${JAVIS_NAME:-javis}"
           and svc.get("container_name") == "${JAVIS_NAME:-javis}-guard")
     check(f"{name}: guard comes back after a reboot", svc.get("restart") == "unless-stopped")
-    check(f"{name}: guard is stopped before Javis on `down`", svc.get("depends_on") == ["javis"])
-    # Watchtower must never update the guard: it watches only the Javis container by exact name.
-    check(f"{name}: Watchtower watches Javis only", str(services["watchtower"]["command"]).strip() == "${JAVIS_NAME:-javis}")
+    check(f"{name}: guard is stopped before Hana on `down`", svc.get("depends_on") == ["javis"])
+    # Watchtower must never update the guard: it watches only the Hana container by exact name.
+    check(f"{name}: Watchtower watches Hana only", str(services["watchtower"]["command"]).strip() == "${JAVIS_NAME:-javis}")
     wt_env = services["watchtower"]["environment"]
     check(f"{name}: an update from the button gets 30 minutes, not Watchtower's 10",
           wt_env.get("WATCHTOWER_HTTP_API_UPDATE_TIMEOUT") == "30m")

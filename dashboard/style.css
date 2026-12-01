@@ -21,8 +21,8 @@
   --bg2: #181822;
   --bg3: #22222e;
   --border: #36364c;
-  --accent: #ff7a3c;
-  --accent2: #8b5cf6;
+  --accent: #8f87f2;
+  --accent2: #2db5a6;
   --text: #f3f3fb;
   --text2: #c0c0da;
   --text3: #9a9ab6;
@@ -37,13 +37,13 @@
          quầng sáng). Trên nền tối chữ nhấn phải sáng hơn nền; trên nền trắng nó
          phải đậm hơn hẳn, nếu bê nguyên #ff7a3c sang chỉ đạt 3.4:1 - đọc mỏi. --- */
   --text-hi: #ffffff;              /* chữ bật lên khi hover/chọn */
-  --accent-ink: #ffab81;
-  --accent2-ink: #d5b5ff;
+  --accent-ink: #bab4f8;
+  --accent2-ink: #7fdccf;
   /* Cam để TÔ ĐẶC nút có chữ đè lên. Tách khỏi --accent vì tương phản là ĐỐI XỨNG:
      một màu vừa nổi trên nền trắng vừa đỡ được chữ trắng là bất khả. --accent giữ
      cam thương hiệu cho chấm/gạch/viền (không mang chữ), --accent-solid sẫm hơn
      để chữ trắng đặt lên vẫn đạt chuẩn đọc. */
-  --accent-solid: #ff7a3c;
+  --accent-solid: #8f87f2;
 
   /* --- Mặt phẳng nổi chồng lên nền (nút mờ, thẻ, dòng hover) --- */
   --surface-1: rgba(255, 255, 255, 0.025);
@@ -60,13 +60,13 @@
                                                  mép ngăn kéo trượt - cần tự đặt offset */
 
   /* --- Vùng nhuộm màu nhấn (nền cảnh báo, thẻ chưa đọc, nút chính) --- */
-  --accent-wash: rgba(255, 101, 45, 0.07);
-  --accent-wash-2: rgba(255, 105, 45, 0.12);
-  --accent-line: rgba(255, 130, 67, 0.30);
-  --accent-ring: 0 0 18px rgba(255, 107, 43, 0.20);
-  --accent2-wash: rgba(159, 104, 255, 0.12);
-  --accent2-wash-2: rgba(124, 58, 237, 0.22);
-  --accent2-line: rgba(124, 58, 237, 0.4);
+  --accent-wash: rgba(143, 135, 242, 0.09);
+  --accent-wash-2: rgba(143, 135, 242, 0.15);
+  --accent-line: rgba(143, 135, 242, 0.34);
+  --accent-ring: 0 0 18px rgba(143, 135, 242, 0.22);
+  --accent2-wash: rgba(45, 181, 166, 0.12);
+  --accent2-wash-2: rgba(45, 181, 166, 0.20);
+  --accent2-line: rgba(45, 181, 166, 0.4);
 
   /* --- Nền của khối chứa chữ. Tách riêng vì đây là cụm làm vỡ tông sáng nặng
          nhất: chỗ nào gõ cứng nền tối mà chữ lấy từ var(--text) thì lật sáng
@@ -96,7 +96,7 @@
   --btn-fill-hover: rgba(255, 255, 255, 0.12);
   --ctl-h: 40px;
   /* Violet solid button (.s-btn). White on #7c3aed is 5.7:1; the old dark text on #8b5cf6 was 4.3:1. */
-  --accent2-solid: #7c3aed;
+  --accent2-solid: #0c7c71;
   --on-accent2: #ffffff;
   /* Text and wash for destructive buttons. Many rules already read var(--danger-ink, #b3261e), whose
      fallback is 2.4:1 on the dark theme; declaring the token makes them readable there. */
@@ -145,12 +145,12 @@
    ========================================================================== */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #fbf9f7;
+  --bg: #fafafd;
   --bg2: #ffffff;
-  --bg3: #f7f4ef;
-  --border: #e7e1da;
-  --accent: #e85d1f;
-  --accent2: #7c3aed;
+  --bg3: #f3f2fa;
+  --border: #e4e2f0;
+  --accent: #534ab7;
+  --accent2: #0f8b7f;
   --text: #1c1a24;
   --text2: #55505f;
   --text3: #6e6878;
@@ -159,9 +159,9 @@
   --yellow: #96590a;
 
   --text-hi: #08060e;
-  --accent-ink: #b4430d;
-  --accent2-ink: #6d28d9;
-  --accent-solid: #c2410c;   /* chữ trắng đặt lên đạt 5.2:1 */
+  --accent-ink: #3c3489;
+  --accent2-ink: #0b6b62;
+  --accent-solid: #534ab7;   /* chữ trắng đặt lên đạt 5.2:1 */
 
   /* Nền sáng thì "nổi lên" = tô SẪM nhẹ, ngược hẳn với nền tối. Sắc nâu ấm
      (60,42,24) thay vì đen thuần để không bị xám xịt trên giấy ngà. */
@@ -176,14 +176,14 @@
   --shadow-3: 0 22px 58px rgba(76, 58, 38, 0.16);
   --shadow-veil: rgba(76, 58, 38, 0.16);
 
-  --accent-wash: rgba(232, 93, 31, 0.075);
-  --accent-wash-2: rgba(232, 93, 31, 0.14);
-  --accent-line: rgba(232, 93, 31, 0.34);
+  --accent-wash: rgba(83, 74, 183, 0.075);
+  --accent-wash-2: rgba(83, 74, 183, 0.14);
+  --accent-line: rgba(83, 74, 183, 0.34);
   /* Quầng toả sáng vô nghĩa trên giấy - đổi thành vòng đặc ôm sát viền. */
-  --accent-ring: 0 0 0 3px rgba(232, 93, 31, 0.13);
-  --accent2-wash: rgba(124, 58, 237, 0.10);
-  --accent2-wash-2: rgba(124, 58, 237, 0.17);
-  --accent2-line: rgba(124, 58, 237, 0.34);
+  --accent-ring: 0 0 0 3px rgba(83, 74, 183, 0.13);
+  --accent2-wash: rgba(15, 139, 127, 0.10);
+  --accent2-wash-2: rgba(15, 139, 127, 0.17);
+  --accent2-line: rgba(15, 139, 127, 0.34);
 
   /* Ô nhập trên giấy: trắng có viền, KHÔNG tô sẫm - tô sẫm làm chữ nhập vào
      nhìn như đang bị vô hiệu hoá. Khay/panel thì trắng thật để nổi trên nền ngà. */
@@ -222,7 +222,7 @@
   --code-ink: #2c2438;
   --tok-c: #6f6880;
   --tok-s: #0a7d3f;
-  --tok-n: #b4430d;
+  --tok-n: #3c3489;
   --tok-k: #7c3aed;
   --tok-t: #0b5fa5;
   --tok-a: #9a5b00;
@@ -231,7 +231,7 @@
      bằng chính màu giấy (không phải bằng màu đen). */
   --brain-bg: radial-gradient(ellipse 58% 54% at 50% 43%,
       rgba(124, 58, 237, 0.13) 0%, rgba(124, 58, 237, 0.06) 30%,
-      rgba(232, 93, 31, 0.05) 52%, rgba(255, 255, 255, 0) 72%),
+      rgba(83, 74, 183, 0.05) 52%, rgba(255, 255, 255, 0) 72%),
     linear-gradient(176deg, #fffdfc 0%, #faf6f1 46%, #f2ebe2 100%);
   --brain-vignette: radial-gradient(ellipse 74% 74% at 50% 43%,
     transparent 40%, rgba(226, 215, 201, 0.5) 100%);
@@ -242,7 +242,7 @@
   --brain-halo: 0 1px 2px rgba(255, 255, 255, 0.95), 0 0 9px rgba(255, 255, 255, 0.92);
   --brain-ink: #4a3568;
   --brain-ink2: #6f6486;
-  --brain-ink-hot: #c2410c;
+  --brain-ink-hot: #3c3489;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html {
@@ -302,7 +302,7 @@ button, input, select, textarea { font-family: inherit; }
 .hud-top-right { display: flex; align-items: center; gap: 8px; justify-self: end; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .brand-icon { color: var(--accent); font-size: 18px; }
-.brand-text { font-family: 'Montserrat', var(--font); font-size: 15px; font-weight: 700; letter-spacing: 3px; }
+.brand-text { font-family: 'Montserrat', var(--font); font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
 .hud-center-title {
   min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
   white-space: nowrap; overflow: visible;
@@ -422,7 +422,7 @@ button, input, select, textarea { font-family: inherit; }
 @media (pointer: coarse) { .noti-x { width: 34px; height: 34px; } .noti-x svg { width: 17px; height: 17px; } }
 /* "Show N read notices" / "Hide read notices" under the list. */
 .noti-read-toggle { display: block; margin: 8px auto 4px; font-size: 13px; }
-/* What Javis Core learned from "Not needed", shown once above the list after that card left it. */
+/* What Hana Core learned from "Not needed", shown once above the list after that card left it. */
 .noti-flash { margin: 2px 4px 8px; padding: 9px 11px; border-radius: 9px; font-size: 13px; line-height: 1.5;
   color: var(--text2); background: var(--surface-2); }
 .noti-card h4 { margin: 8px 0 4px; color: var(--text); font-size: 14px; line-height: 1.35; }
@@ -478,7 +478,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 /* 0.204.0: display above beat the hidden attribute, so an empty tab showed a "0" pill. */
 .noti-tab-count[hidden] { display: none; }
-/* 0.403.0: Javis Core as the notification commander. Filter tab, filtered notices, feedback row, filter view. */
+/* 0.403.0: Hana Core as the notification commander. Filter tab, filtered notices, feedback row, filter view. */
 .noti-tab-filter { margin-left: auto; }
 .noti-why { display: inline-block; margin: 8px 8px 0 0; padding: 2px 7px; border-radius: 6px; font-size: 11px;
   color: var(--text3); background: var(--surface-2); }
@@ -1167,7 +1167,7 @@ li.task-done > .dv-ttext { text-decoration: line-through; text-decoration-color:
   padding: 8px 12px; border-radius: 12px 12px 3px 12px; max-width: 90%;
   line-height: 1.55; font-size: 16px; font-family: var(--font-chat);
 }
-/* 0.440.0: label above a message an outside AI posted through Javis Gate ("từ ChatGPT"). */
+/* 0.440.0: label above a message an outside AI posted through Hana Gate ("từ ChatGPT"). */
 .msg-user .msg-via { font-size: 14px; color: var(--text3); margin: 0 4px 3px; }
 /* Bong bóng câu trả lời: giới hạn chiều dài dòng, nền nhẹ và nhịp chữ riêng để đoạn dài
    vẫn dễ quét. Khối mã và bảng có cơ chế cuộn riêng; khung hẹp tự co theo màn hình. */
@@ -1549,7 +1549,7 @@ li.task-done > .dv-ttext { text-decoration: line-through; text-decoration-color:
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* Bước mới nhất hiện ngay trên dòng tóm tắt lúc đang chạy (khối mặc định gấp, 0.64.44):
-   không phải bấm mở vẫn biết Javis đang làm gì. Cắt một dòng để không đẩy khung chat. */
+   không phải bấm mở vẫn biết Hana đang làm gì. Cắt một dòng để không đẩy khung chat. */
 .steps-sum { max-width: 100%; min-width: 0; }
 .steps-sum-text { flex-shrink: 0; }
 .steps-sum-now {
@@ -1843,7 +1843,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 /* 0.231.0: send is hidden while the box is empty (voice chat takes its place), but while dictating it is the
    "stop and send" button, so it stays even before the first word lands. */
 .hud-voice.dictating #sendBtn { display: flex !important; }
-/* 2026-11-19 (owner): Stop and send share one spot while Javis works. Dictating is typing by voice, so Stop steps aside
+/* 2026-11-19 (owner): Stop and send share one spot while Hana works. Dictating is typing by voice, so Stop steps aside
    for send here too, even before the first words reach the box. */
 .hud-voice.dictating #stopBtn { display: none !important; }
 /* The voice chat button sits where send appears, so it wears the same filled circle: one spot, two jobs. In a call
@@ -2125,7 +2125,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 /* Dòng nhắc dưới các chip (file chưa tải lên được): chiếm trọn một hàng để không chen vào chip. */
 .attach-bar .attach-note { flex-basis: 100%; font-size: 13px; color: var(--warn-ink, #b45309); }
 /* Chip FILE ĐANG MỞ (ghim): phải nhìn ra ngay là khác đính kèm một lần - nó sống qua nhiều
-   lượt chat nên người dùng cần thấy "à, Javis vẫn đang làm việc trên file này". */
+   lượt chat nên người dùng cần thấy "à, Hana vẫn đang làm việc trên file này". */
 .attach-chip.pinned {
   background: var(--accent-wash-2); border-color: var(--accent-line); max-width: 300px;
 }
@@ -2460,7 +2460,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 .mic-meter { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin: 2px 0 6px; }
 .mic-meter-bar { height: 100%; width: 0%; background: var(--accent); transition: width 80ms linear; }
 .mic-result { font-size: 16px; line-height: 1.5; color: var(--text2); min-height: 1.5em; margin-bottom: 8px; }
-/* Ô chọn kèm nút ngay bên phải (Giọng Javis + Nghe thử ở thẻ Giọng nói): cả cụm chiếm đúng chỗ
+/* Ô chọn kèm nút ngay bên phải (Giọng Hana + Nghe thử ở thẻ Giọng nói): cả cụm chiếm đúng chỗ
    của một ô chọn trong hàng "nhãn trái, ô chọn phải". */
 .qs-field > .v2-voice-row { flex: 0 1 400px; min-width: 0; }
 .qs-block .opt-sub { font-size: 12.5px; line-height: 1.5; color: var(--text3); }
@@ -2633,7 +2633,7 @@ textarea.sug-ghosted::placeholder { color: transparent; }
 .cside-item.archived .ci-title { color: var(--text2); font-weight: 500; }
 .ci-title { color: var(--text); font-size: 14px; font-weight: 600;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 0.491.0: a chat Javis answered after the owner last looked at it: red dot before the title, title in full weight. */
+/* 0.491.0: a chat Hana answered after the owner last looked at it: red dot before the title, title in full weight. */
 .ci-unread { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red);
   margin-right: 6px; vertical-align: middle; position: relative; top: -1px; }
 .cside-item.has-unread .ci-title { font-weight: 800; }
@@ -3194,7 +3194,7 @@ body.jv-artpanel-open { overflow: hidden; }
   background: var(--panel-solid); }
 .note-editor[hidden] { display: none; }
 .note-editor.ne-full { position: fixed; inset: 0; z-index: 1000;
-  /* VÙNG AN TOÀN (0.65.30, cùng bài với .jv-lb): mở Javis từ màn hình chính iPhone thì thanh
+  /* VÙNG AN TOÀN (0.65.30, cùng bài với .jv-lb): mở Hana từ màn hình chính iPhone thì thanh
      trạng thái trong suốt (black-translucent) đè lên mép trên, nên thanh tên file + nút nằm lẫn
      dưới đồng hồ và vạch pin. Đệm ở chính lớp này; box-sizing border-box toàn cục nên inset:0
      vẫn phủ kín màn hình. Máy không có tai thỏ thì env() bằng 0, không đổi gì.
@@ -3210,7 +3210,7 @@ body.jv-artpanel-open { overflow: hidden; }
    (chủ repo báo 27/08, ảnh chụp 'AGENTS.md' còn 'ENTS.md'). Nâng cả stacking context
    lên trong lúc phóng to là đủ, và 250 vẫn THẤP HƠN thông báo/panel artifact/modal
    (350, 390, 3200+) nên các lớp đó vẫn nổi lên trên đúng như trước.
-   Màn Javis (.hud) không cần luật này: .hud không có z-index nên .ne-full nằm thẳng
+   Màn Hana (.hud) không cần luật này: .hud không có z-index nên .ne-full nằm thẳng
    ở tầng gốc và vốn đã phủ được rail. */
 body.ne-full-on .cview { z-index: 250; }
 /* flex-wrap: hàng nút (8 nút, không nút nào xuống dòng được) phải TỰ RỚT xuống dòng dưới khi
@@ -3958,7 +3958,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .cb-src { font-size: 11.5px; color: var(--text3); margin-top: 5px;
           display: inline-flex; align-items: center; gap: 4px; }
 
-/* ===== Nhắc thêm Javis vào Màn hình chính (install-nudge.js) =====
+/* ===== Nhắc thêm Hana vào Màn hình chính (install-nudge.js) =====
    Bảng trượt từ đáy chứ không phải hộp giữa màn: trên điện thoại đáy là chỗ ngón cái với
    tới, và nó không che mất nội dung người ta đang đọc ở nửa trên. */
 .inud-wrap { position: fixed; inset: 0; z-index: 3400; display: flex; align-items: flex-end; }
@@ -3992,7 +3992,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .inud-cai:disabled { opacity: .6; cursor: default; }
 
 /* ===== Chip project + ngăn kéo Hướng dẫn / File / Link ==========================
-   Chip đứng ở thanh tiêu đề khung chat (màn Javis và trang Trò chuyện), ngăn kéo mở ra từ
+   Chip đứng ở thanh tiêu đề khung chat (màn Hana và trang Trò chuyện), ngăn kéo mở ra từ
    chip. MỘT khung duy nhất cho cả hai bề ngang: rộng thì nó trượt vào từ phải, hẹp thì nó
    dâng lên từ đáy. Nhân đôi DOM cho hai bản là nhân đôi luôn số chỗ để quên khi sửa. */
 .proj-chip-host { display: inline-flex; min-width: 0; }
@@ -4010,7 +4010,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 /* Chấm báo "project này đã có nội dung" chỉ dùng ở bản hẹp, chỗ hai con số bị giấu đi. */
 .pc-dot { display: none; }
 /* Bản hẹp KHÔNG thu chip về một cái thư mục tròn nữa (chủ repo yêu cầu 01/09). Thanh tiêu đề
-   vừa bỏ chữ "Trò chuyện với Javis" nên đã có đất, mà một icon không tên thì phải bấm vào mới
+   vừa bỏ chữ "Trò chuyện với Hana" nên đã có đất, mà một icon không tên thì phải bấm vào mới
    biết đang chat trong project nào - đúng câu hỏi chip sinh ra để trả lời. Chỉ bỏ hai con số
    file/link và siết bề ngang lại, còn TÊN thì giữ. */
 @media (max-width: 860px) {
@@ -4115,7 +4115,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
   color: var(--text); font-size: 13.5px; }
 .pd-row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--text3); font-size: 11.5px; }
-/* 2026-11-13: one line saying what an attached file or link holds (Javis writes it, the owner can fix it). It wraps
+/* 2026-11-13: one line saying what an attached file or link holds (Hana writes it, the owner can fix it). It wraps
    to two lines instead of cutting at the edge: the whole point of the line is to be read. */
 .pd-row-desc { color: var(--text2); font-size: 13px; line-height: 1.45; white-space: normal;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -4143,7 +4143,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .pd-tabs::-webkit-scrollbar { display: none; }
 .pd-tab { flex: 1 0 auto; white-space: nowrap; }
 
-/* Tab "Đã học" (2026-11-13): the notes Javis keeps about the project. A note is a sentence to read, so it wraps in
+/* Tab "Đã học" (2026-11-13): the notes Hana keeps about the project. A note is a sentence to read, so it wraps in
    full and uses the reading size of the drawer (14px, 15px on a phone), not the small size of a file path. */
 .pd-learn-head { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.5; }
 .pd-nrow { display: flex; align-items: flex-start; gap: 6px; padding: 9px 9px 9px 11px; border-radius: 9px;
@@ -4546,7 +4546,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .pet-face { fill: var(--pet-face, #f28c28); }
 .pet-eyes { fill: var(--pet-eye, #201e1e); }
 .pet-line { fill: none; stroke: var(--pet-eye, #201e1e); stroke-width: 7; stroke-linecap: round; }
-/* Vành quỹ đạo: MỘT path có dash xoay. Chỉ thấy rõ khi Javis đang làm việc thật
+/* Vành quỹ đạo: MỘT path có dash xoay. Chỉ thấy rõ khi Hana đang làm việc thật
    (thinking / speaking), lúc nghỉ thì mờ gần hết đúng như chủ dự án chốt. */
 .pet-ring {
   /* NÉT MẢNH. Bản 0.59.4 để 7 (và 13 lúc đang làm việc) cho dễ thấy, nhưng chủ dự án nhìn bản
@@ -4558,7 +4558,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
      `strokeDashoffset` lên chính thẻ này MỖI KHUNG HÌNH, và chuyển cảnh bị khởi động lại
      theo từng lần ghi - đo thật: sau 800ms nét mới bò tới 12,087px trên đường về 13px, nên
      đổi trạng thái xong nhìn vẫn như chưa đổi. Đổi tức thì cũng đúng ý hơn: người dùng cần
-     thấy NGAY là Javis vừa bắt đầu làm việc. */
+     thấy NGAY là Hana vừa bắt đầu làm việc. */
   transition: opacity .3s ease;
   /* Phóng to hơn thân để vòng CHẠY BÊN NGOÀI chứ không nằm đè lên mép thân: dùng chung path
      với thân nên không phóng thì nét vẽ bị thân nuốt mất một nửa. 1,14 chứ không phải 1,1 -
@@ -4841,7 +4841,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 .cb-rp-pre { white-space: pre-wrap; font-size: 12.5px; background: var(--surface-3); border-radius: 8px;
   padding: 8px 10px; margin: 4px 0; }
 
-/* ===== Thanh gọi (call-bar.js, 0.65.18): bấm mic là gọi Javis ===== */
+/* ===== Thanh gọi (call-bar.js, 0.65.18): bấm mic là gọi Hana ===== */
 .call-bar { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 8px; padding: 6px 8px 6px 12px;
   border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1, rgba(127,127,127,.06)); font-size: 13px; }
 .call-bar[hidden] { display: none; }
@@ -4865,7 +4865,7 @@ div.cb-quyen > svg { flex: none; margin-top: 2px; }
 /* Nút mic khi đang gọi: thành nút Cúp máy đỏ. */
 .mic-big.in-call { background: #ef4444 !important; border-color: #ef4444 !important; color: #fff !important; }
 
-/* Resonance M4: thẻ "Javis đang hướng tới" (chat-resonance.js). Nằm trong bong bóng của tin mang khối
+/* Resonance M4: thẻ "Hana đang hướng tới" (chat-resonance.js). Nằm trong bong bóng của tin mang khối
    JAVIS_RESONANCE; trạng thái đọc sống qua GET /goals/{id}. Một cột, nút xuống dòng được trên điện thoại. */
 .rs-card {
   margin-top: 12px; padding: 12px 14px; border: 1px solid var(--hairline); border-left: 3px solid var(--accent);
@@ -5090,7 +5090,7 @@ div.info-body > * { margin: 0; font-size: inherit; }
    select's background, and most selects here have a see-through one, so Windows draws the list white under light text.
    Every option gets a solid theme background and the theme's text colour, in both themes. */
 select option, select optgroup { background-color: var(--bg2); color: var(--text); }
-/* 0.206.0: a message sent while Javis works shows where it is (read by the running turn, or waiting to run next). */
+/* 0.206.0: a message sent while Hana works shows where it is (read by the running turn, or waiting to run next). */
 .msg-user .steer-note { font-size: 12px; color: var(--text3); text-align: right; margin: 3px 4px 0; }
 
 /* Facebook Messenger card on the Connections page (0.311.0) */
@@ -5411,7 +5411,7 @@ a.cp-mi.gh-more-conn { text-decoration: none; color: inherit; }
 .ne-html-prev { padding: 0; display: flex; flex-direction: column; border-left: none; background: #fff; }
 .ne-html-prev .jv-html-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; display: block; }
 
-/* Brain picker (0.431.0, brain-picker.js): drawn by Javis over the hidden #graphSource, the same on every device. */
+/* Brain picker (0.431.0, brain-picker.js): drawn by Hana over the hidden #graphSource, the same on every device. */
 .graph-select.bp-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0;
   pointer-events: none; overflow: hidden; clip: rect(0 0 0 0); margin: 0; padding: 0; border: 0; }
 .bp-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; height: 30px;

@@ -120,7 +120,7 @@ asyncio.run(main._bao_luot_dai_xong("s1", "brain", "chat:s1:2", "make the video"
                                     "**Video is ready**\n[video.mp4](exports/video.mp4)", 640))
 check("a long turn leaves its answer in the bell of its own chat", bool(hom) and hom[-1][0] == "web:s1")
 kw = hom[-1][2] if hom else {}
-check("the notice pushes only where Javis is not on screen, once per turn",
+check("the notice pushes only where Hana is not on screen, once per turn",
       kw.get("push_if_away") is True and kw.get("dedup") == "turn:chat:s1:2")
 check("the notice says how long it took", "10" in str(kw.get("label") or ""), kw.get("label"))
 hom.clear()

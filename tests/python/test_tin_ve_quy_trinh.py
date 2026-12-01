@@ -2,7 +2,7 @@
 
     python tests/run.py tin_ve_quy_trinh
 
-Chuyện thật 16/09 (chủ dự án chụp lại): ở phiên workflow:<slug> của trang Cộng sự, MỌI tin
+Chuyện thật 16/09 (chủ dự án chụp lại): ở phiên workflow:<slug> của trang Trợ lý, MỌI tin
 đều thành `{{input}}` của một lần chạy. Chủ dự án gõ hai câu nói về chính quy trình:
 
     "tôi muốn cập nhật lại workflow là có xuất bài viết ngay cả khi chưa đạt..."
@@ -111,9 +111,9 @@ check("câu báo nói rõ KHÔNG chạy và chỉ hai đường ép chạy",
 
 # Khối ngữ cảnh: bộ não chính phải biết file nào, bước nào, và KHÔNG được tự chạy quy trình.
 _khoi = workflow_chat.khoi_quy_trinh_dang_mo(
-    "Viết bài chuyên sâu", "viet-bai-chuyen-sau", "/brains/Trang Javis/workflows/viet-bai.md", 2,
+    "Viết bài chuyên sâu", "viet-bai-chuyen-sau", "/brains/Trang Hana/workflows/viet-bai.md", 2,
     [{"agent": "nguoi-viet", "task": "viết bản thảo"}, {"agent": "nguoi-sua", "task": "sửa {{prev}}"}])
-check("khối ngữ cảnh mang ĐƯỜNG DẪN file quy trình", "/brains/Trang Javis/workflows/viet-bai.md" in _khoi)
+check("khối ngữ cảnh mang ĐƯỜNG DẪN file quy trình", "/brains/Trang Hana/workflows/viet-bai.md" in _khoi)
 check("khối ngữ cảnh liệt kê bước + agent", "B1. nguoi-viet: viết bản thảo" in _khoi
       and "B2. nguoi-sua" in _khoi)
 check("khối ngữ cảnh cấm tự chạy quy trình", "KHÔNG tự chạy" in _khoi)

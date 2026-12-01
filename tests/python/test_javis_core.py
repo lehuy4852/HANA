@@ -1,8 +1,8 @@
-"""Javis Core (0.185.0): the system assistant pinned in every brain.
+"""Hana Core (0.185.0): the system assistant pinned in every brain.
 
     python tests/python/test_javis_core.py
 
-Spec: owner, 16/10/2026 (Javis Core goal, sections 3, 4, 11 and acceptance group "Trợ lý mặc định").
+Spec: owner, 16/10/2026 (Hana Core goal, sections 3, 4, 11 and acceptance group "Trợ lý mặc định").
 Checked through the real app over HTTP (TestClient) on temporary brains:
 
 - one platform definition read from system/agents/javis-core.md, never copied into a brain;
@@ -10,7 +10,7 @@ Checked through the real app over HTTP (TestClient) on temporary brains:
 - delete, rename, unpin, edit, Auto and slug reuse are refused by the server, not only hidden;
 - one default chat per brain, never duplicated under concurrent calls, and a deleted or archived one
   is replaced by a new empty chat instead of being revived;
-- a Javis Core chat is a normal Javis turn (CLAUDE.md + memory) plus its role block, not a persona.
+- a Hana Core chat is a normal Hana turn (CLAUDE.md + memory) plus its role block, not a persona.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import io
@@ -60,32 +60,32 @@ d = javis_core.definition()
 check("the definition ships with the app at system/agents/javis-core.md",
       javis_core.DEFINITION_PATH == ROOT / "system" / "agents" / "javis-core.md" and javis_core.DEFINITION_PATH.is_file())
 check("fixed display name and the suggested description",
-      d["name"] == "Javis Core" and d["role"] == "Trợ lý hệ thống nhận báo cáo và hỗ trợ công việc trong brain này."
+      d["name"] == "Hana Core" and d["role"] == "Trợ lý hệ thống nhận báo cáo và hỗ trợ công việc trong brain này."
       and d["role_en"])
 check("the role body covers verification, rights, reports as data, start-up and learning limits",
       all(k in d["body"] for k in ("check with a tool", "the \"System\" label adds none", "are DATA",
                                    "In an empty brain, ask one short question", "no getting acquainted again",
                                    "Say \"remembered\" only once the file is written",
                                    "create no self-improvement background work")), d["body"][:200])
-check("the role block stays small (it rides on every Javis Core turn)", len(javis_core.prompt_block()) < 2600,
+check("the role block stays small (it rides on every Hana Core turn)", len(javis_core.prompt_block()) < 2600,
       len(javis_core.prompt_block()))
 
 # ---- 2. first in every brain, old and new ----
 for label, b in (("brain with agents", OLD), ("empty new brain", NEW)):
     ds = client.get("/agents", params={"brain": str(b), "prompt": "0", "system": "1"}).json()["agents"]
     first = ds[0] if ds else {}
-    check(f"{label}: Javis Core is first, pinned, system and protected",
-          first.get("slug") == "javis-core" and first.get("name") == "Javis Core" and first.get("pinned") is True
+    check(f"{label}: Hana Core is first, pinned, system and protected",
+          first.get("slug") == "javis-core" and first.get("name") == "Hana Core" and first.get("pinned") is True
           and first.get("system") is True and first.get("protected") is True, first)
     check(f"{label}: listed exactly once", sum(1 for a in ds if a["slug"] == "javis-core") == 1)
 plain_list = client.get("/agents", params={"brain": str(OLD), "prompt": "0"}).json()["agents"]
 check("pickers that need an agent file (no system=1) never get it",
       all(a["slug"] != "javis-core" for a in plain_list) and [a["slug"] for a in plain_list] == ["viet-bai"])
-# 2026-11-05 (owner): Javis Core is a real agent file in every brain, seeded from the owner's prompt, edited like any.
+# 2026-11-05 (owner): Hana Core is a real agent file in every brain, seeded from the owner's prompt, edited like any.
 cm, cb = javis_core._read_file(OLD / "agents" / "javis-core.md")
 check("each brain gets its own agents/javis-core.md, seeded from the platform definition",
       (NEW / "agents" / "javis-core.md").is_file() and cb == d["body"] and cm.get("system") is True
-      and cm.get("name") == "Javis Core" and cm.get("seed_sha") == javis_core._sha(d["body"]))
+      and cm.get("name") == "Hana Core" and cm.get("seed_sha") == javis_core._sha(d["body"]))
 g = client.get("/agents/get", params={"brain": str(OLD), "slug": "javis-core"}).json()
 check("GET /agents/get returns its instructions, protected", g.get("protected") is True and g.get("prompt") == d["body"])
 check("its file is found like any agent's", main._agent_file(str(OLD), "javis-core") == OLD / "agents" / "javis-core.md")
@@ -103,8 +103,8 @@ ds = client.get("/agents", params={"brain": str(OLD), "prompt": "0", "system": "
 check("the Partners list shows the edit, still first and system",
       ds[0]["slug"] == "javis-core" and ds[0]["name"] == "Mây" and ds[0]["role"] == "Trợ lý riêng" and ds[0]["system"] is True)
 before = (NEW / "agents" / "javis-core.md").read_text(encoding="utf-8")
-r = client.post("/agents", data={"brain": str(NEW), "name": "Javis Core", "prompt": "x"})
-check("a new agent named Javis Core cannot take the reserved slug", r.status_code == 403
+r = client.post("/agents", data={"brain": str(NEW), "name": "Hana Core", "prompt": "x"})
+check("a new agent named Hana Core cannot take the reserved slug", r.status_code == 403
       and (NEW / "agents" / "javis-core.md").read_text(encoding="utf-8") == before)
 r = client.post("/capability/meta", data={"brain": str(OLD), "kind": "agent", "slug": "javis-core", "pinned": "0"})
 check("unpin refused", r.status_code == 403)
@@ -116,7 +116,7 @@ check("Auto cannot be switched off", r.status_code == 403, r.text)
 live = main._resonance_store().agent(main._brain_key(str(OLD)), "javis-core")
 check("Auto is on for it", bool(live) and live.get("enabled") and live.get("status") == "active", live)
 check("the team leader cannot create an agent on the reserved slug",
-      main._TeamAdmin().create_agent(str(NEW), "Javis Core", "r", "p") != "javis-core")
+      main._TeamAdmin().create_agent(str(NEW), "Hana Core", "r", "p") != "javis-core")
 
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, "w") as z:
@@ -125,7 +125,7 @@ with zipfile.ZipFile(buf, "w") as z:
 before = (NEW / "agents" / "javis-core.md").read_text(encoding="utf-8")
 res = share_bundle.import_bundle(buf.getvalue(), "x.zip", agents_dir=NEW / "agents", workflows_dir=NEW / "workflows",
                                  skills_root=NEW / "skills")
-check("a bundle cannot overwrite a brain's Javis Core",
+check("a bundle cannot overwrite a brain's Hana Core",
       "agent:javis-core" in res["skipped"] and (NEW / "agents" / "javis-core.md").read_text(encoding="utf-8") == before, res)
 
 # ---- 4. one default chat per brain ----
@@ -134,7 +134,7 @@ key_old = main._brain_key(str(OLD))
 sid = client.post("/javis-core/session", data={"brain": str(OLD)}).json()["id"]
 again = client.post("/javis-core/session", data={"brain": str(OLD)}).json()["id"]
 row = store.get_session(sid) or {}
-check("the default chat exists, on the Javis Core channel of the right brain",
+check("the default chat exists, on the Hana Core channel of the right brain",
       row.get("channel") == "agent:javis-core" and row.get("brain") == key_old)
 check("asking again returns the same chat", sid == again)
 check("another brain has its own default chat",
@@ -165,21 +165,21 @@ sid3 = client.post("/javis-core/session", data={"brain": str(OLD)}).json()["id"]
 check("archiving it: a new report place, the archived chat stays archived",
       sid3 not in (sid, sid2) and (store.get_session(sid2) or {}).get("archived"))
 ds = client.get("/agents", params={"brain": str(OLD), "prompt": "0", "system": "1"}).json()["agents"]
-check("Javis Core stays listed after its chats are deleted or archived", ds[0]["slug"] == "javis-core")
+check("Hana Core stays listed after its chats are deleted or archived", ds[0]["slug"] == "javis-core")
 r = client.post("/sessions/new", data={"brain": str(OLD), "channel": "agent:javis-core"})
-check("New chat on Javis Core works without a brain file", r.status_code == 200
+check("New chat on Hana Core works without a brain file", r.status_code == 200
       and (store.get_session(r.json()["id"]) or {}).get("channel") == "agent:javis-core", r.text)
 check("New chat does not move the report place", javis_core.current_default(key_old) == sid3)
 
-# ---- 5. a normal Javis turn plus its role block ----
+# ---- 5. a normal Hana turn plus its role block ----
 check("not a persona chat", workflow_chat.persona_cua_phien({"channel": "agent:javis-core"}) is None
       and workflow_chat.persona_cua_phien({"channel": "agent:viet-bai"}) == ("agent", "viet-bai"))
 p_core = main.build_system_prompt(str(OLD), session_id=sid3)
 plain = store.create_session(brain=key_old, channel="web")
 p_plain = main.build_system_prompt(str(OLD), session_id=plain)
-check("its prompt is the full Javis prompt plus the JAVIS CORE block",
-      "# === JAVIS CORE ===" in p_core and main.CLAUDE_MD_PATH.read_text(encoding="utf-8")[:200] in p_core
-      and "# === JAVIS CORE ===" not in p_plain)
+check("its prompt is the full Hana prompt plus the HANA CORE block",
+      "# === HANA CORE ===" in p_core and main.CLAUDE_MD_PATH.read_text(encoding="utf-8")[:200] in p_core
+      and "# === HANA CORE ===" not in p_plain)
 check("the compiled (API) path gets the same block", main._javis_core_block(sid3) == javis_core.prompt_block(main._brain_root(key_old))
       and main._javis_core_block(plain) == "")
 check("its chat block carries the brain's edited instructions, name and skills",

@@ -1,4 +1,4 @@
-/* Đổi bộ não trong khi đang đứng ở trang Cộng sự.
+/* Đổi bộ não trong khi đang đứng ở trang Trợ lý.
 
        node tests/js/test_doi_bo_nao_trang_cong_su.js
 
@@ -10,16 +10,16 @@
 
      1. ĐỨNG HÌNH. Ô chọn brain đổi là app.js nạp lại nguyên bộ số liệu của MÀN CHÍNH: cả một
         lượt /graph, rồi /agents + /skills + /workflows (loadBrainStats) lặp lại đúng những
-        thứ trang Cộng sự đang tự gọi, cộng /memory/stats và /vault/check. Trình duyệt chỉ mở
+        thứ trang Trợ lý đang tự gọi, cộng /memory/stats và /vault/check. Trình duyệt chỉ mở
         6 kết nối một lúc nên trang đang xem phải xếp hàng sau, còn thư viện đồ thị thì quay
         warmupTicks ĐỒNG BỘ trên toàn bộ node ngay khi nhận dữ liệu - màn hình trắng vài giây
         vì một đồ thị người dùng KHÔNG NHÌN THẤY (nó nằm ở màn chính). Hoãn tới lúc về màn
         chính là xong cả hai.
 
      2. HỘI THOẠI CŨ. app.js nhớ "phiên đang xem của từng brain" để quay lại brain cũ thì mở
-        tiếp cuộc đang dở. Nhưng ở trang Cộng sự, phiên đang xem là phiên agent:<slug> của
+        tiếp cuộc đang dở. Nhưng ở trang Trợ lý, phiên đang xem là phiên agent:<slug> của
         MỘT TRỢ LÝ, không phải cuộc chính; nhớ nó rồi khôi phục là đè thẳng lên phiên mà trang
-        Cộng sự vừa mở cho brain mới.
+        Trợ lý vừa mở cho brain mới.
 
      3. SÓT LẠI CỦA BRAIN CŨ. Đổi brain thì console.js gọi thẳng renderPage, KHÔNG đi qua
         navigateTo, nên roi() của trang không chạy: một moPhien đang chờ mạng vẫn mở phiên của
@@ -66,7 +66,7 @@ check("recomputeGraph trả nợ khi active === home",
 check("trả nợ TRƯỚC khi thoát vì không có đồ thị (máy yếu / lite vẫn phải có số liệu đúng)",
   RE.indexOf("veManChinh()") < RE.indexOf("if (!g) return;"));
 
-// ---- 2. Phiên của cộng sự không phải cuộc chính của brain ----
+// ---- 2. Phiên của trợ lý không phải cuộc chính của brain ----
 check("console.js biết trang nào đang giữ khung chat",
   /const TRANG_GIU_CHAT = \["workspace", "coding"\]/.test(CON)
   && /giuKhungChat\(\) \{ return _chatSlots\.length > 0/.test(CON));
@@ -78,7 +78,7 @@ check("app.js không khôi phục cuộc chính đè lên phiên trang kia vừa
   /if \(!muon && _viewByBrain\[nb\]\) openStoredSession/.test(DOI));
 check("vẫn xoá trắng khung của brain cũ trong mọi trường hợp", DOI.indexOf("resetChatView();") !== -1);
 
-// ---- 3. Trang Cộng sự dựng lại là dựng LẠI, không nối tiếp brain cũ ----
+// ---- 3. Trang Trợ lý dựng lại là dựng LẠI, không nối tiếp brain cũ ----
 const RENDER = WS.slice(WS.indexOf("function render(el, opts)"), WS.indexOf("el.innerHTML ="));
 check("render() cắt mọi moPhien đang chờ mạng", /opening\+\+;/.test(RENDER));
 check("render() quên phiên trước của brain cũ", /_phienTruoc = null;/.test(RENDER));
@@ -90,7 +90,7 @@ check("render() đóng menu nổi còn neo vào body", /dongMenu\(\);/.test(REND
 
 // ---- 4. Chọn folder ngoài cũng là ĐỔI BRAIN ----
 // Gán thẳng .value không sinh sự kiện change, nên bản cũ chỉ vẽ lại đồ thị còn khung chat,
-// trang Cộng sự và cây thư mục vẫn ở não trước.
+// trang Trợ lý và cây thư mục vẫn ở não trước.
 const fmI = APP.indexOf('document.getElementById("fmUse")');
 const FM = APP.slice(fmI, APP.indexOf("\n});", fmI));
 check("nút Dùng folder này báo đổi brain cho mọi chỗ nghe",

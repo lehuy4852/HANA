@@ -83,7 +83,7 @@ check("...and with the code already there it still opens inside the keypress",
 check("a partner link in chat loads it first", waits(con, "congviec", "JavisWorkspace\\.openCommand\\(m\\[1\\]"));
 const notif = read("dashboard/notifications.js");
 check("a notice about a partner loads it first", waits(notif, "congviec", "JavisWorkspace\\.openCommand\\(cs\\.loai"));
-check("asking Javis Core about a notice loads it first", waits(notif, "congviec", "JavisWorkspace\\.openCommand\\(\"agent\", \"javis-core\""));
+check("asking Hana Core about a notice loads it first", waits(notif, "congviec", "JavisWorkspace\\.openCommand\\(\"agent\", \"javis-core\""));
 check("the mascot menu loads it first", waits(read("dashboard/pet.js"), "congviec", "JavisWorkspace\\.openTab\\(id\\)"));
 check("the Resonance settings link loads it first",
   waits(read("dashboard/resonance-agent.js"), "congviec", "JavisWorkspace\\.openTab\\(\"agent\"\\)"));

@@ -2,14 +2,14 @@
 
        node tests/js/test_answer_width.js
 
-   The owner sent an iPad screenshot of the Cộng sự page: answers stopped at 72ch (779px) while the pane ran on to 1064px,
+   The owner sent an iPad screenshot of the Trợ lý page: answers stopped at 72ch (779px) while the pane ran on to 1064px,
    leaving a wide empty strip on the right, and asked to stretch them over it. The cap is now 100ch (about 120 letters
    of Vietnamese prose, the line length 0.26.1 named as where reading tires): it fills an iPad or laptop pane and only
-   stops on a very wide monitor. Measured in Chromium at 1194x834 with the real CSS: Cộng sự answer 1064px, its right
+   stops on a very wide monitor. Measured in Chromium at 1194x834 with the real CSS: Trợ lý answer 1064px, its right
    edge on the right edge of the owner's own message; Chat page answer 800px, the whole column; Teams answer 1082px at
    1600px wide (was 680px).
 
-   Owner rule 2026-11-05: a chat frame change covers every chat screen in the same PR. Chat, Coding and Cộng sự share
+   Owner rule 2026-11-05: a chat frame change covers every chat screen in the same PR. Chat, Coding and Trợ lý share
    the .msg-javis rules in style.css; Teams has its own bubble caps in console.css. The customer inbox (Hội thoại) is a
    two-sided messenger of short customer messages and keeps its narrow bubbles on purpose. */
 const fs = require("fs");
@@ -40,7 +40,7 @@ check("no answer rule clamps back to the old 72ch",
 // The 0.444.0 special case (answers with a 4+ column table grew on the Chat page, their prose clamped to 72ch) is gone:
 // every answer reaches the column now, and that clamp would have made table answers narrower to read than the others.
 check("no wide-table special case left on the Chat page", !CSS.includes(".bubble:has(.md-table tr > :nth-child(4))"));
-check("no page-only widening of answers on the Chat page or the Cộng sự page",
+check("no page-only widening of answers on the Chat page or the Trợ lý page",
   !/#chatPage \.msg-javis[^{]*\{[^}]*max-width/.test(CSS) && !/\.(wspage|ws-slot|ws-main)[^{,]*\.msg-javis[^{]*\{[^}]*max-width/.test(CCSS));
 
 // A full-width answer must not lose its reaction corner (right: -6px) to the chat's overflow-x: hidden.

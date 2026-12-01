@@ -165,7 +165,7 @@ main._read_version = lambda: "0.65.26"
 main._docker_image_published = _img
 main._watchtower_update = _fake_wu
 _old_src = os.environ.get("JAVIS_IMAGE_SOURCE")
-os.environ["JAVIS_IMAGE_SOURCE"] = "ghcr.io/blogminhquy/javis-os"   # official image (stamped by the release workflow)
+os.environ["JAVIS_IMAGE_SOURCE"] = "hana.invalid/javis-os"   # official image (stamped by the release workflow)
 try:
     us.write_state({"phase": "idle"})
     _ri = asyncio.run(main.do_update())
@@ -190,7 +190,7 @@ try:
     _sbb = json.loads(_sb.body) if isinstance(_sb, JSONResponse) else {}
     check("self-built image → says pulling cannot update it, names the official image, never calls Watchtower",
           isinstance(_sb, JSONResponse) and _sb.status_code == 400 and _sbb.get("self_built") is True
-          and "ghcr.io/blogminhquy/javis-os:latest" in _sbb.get("error", "") and _triggered == []
+          and "hana.invalid/javis-os:latest" in _sbb.get("error", "") and _triggered == []
           and _sbb.get("manual") == "docker compose up -d --pull always")
     check("self-built image → releases the claim", us.read_state().get("phase") == "idle")
 finally:
@@ -326,7 +326,7 @@ _ann_raw = json.dumps({
             "summary": "Nội dung",
             "published_at": "2099-01-01",
             "priority": "high",
-            "cta": {"label": "Xem", "url": "https://javisos.com"},
+            "cta": {"label": "Xem", "url": "https://hana.invalid"},
         },
         {
             "id": "tin-het-han",
@@ -351,10 +351,37 @@ check("announcement chặn javascript URL", not (_bad_url.get("cta") or {}).get(
 main._NOTIFICATION_CACHE.update({"at": 0.0, "data": None})
 _notifications = _aio.run(main.notifications_info())
 check("/notifications hợp nhất dữ liệu", _notifications.get("unified") is True)
-check("/notifications có tin cộng đồng local", any(
-    x.get("id") == "community-notification-inbox-launch"
-    for x in _notifications.get("items", [])
-))
+# Hana fork: ANNOUNCEMENTS.json ships empty (the original author's notices were removed) and no update source is set,
+# so the inbox has no community notice by default. The mechanism itself (a local file feeds the inbox) is checked
+# with a fixture file, and with the source unset nothing is fetched from outside.
+check("ANNOUNCEMENTS.json của Hana không có tin nào",
+      json.loads((main.PROJECT_ROOT / "ANNOUNCEMENTS.json").read_text(encoding="utf-8")).get("announcements") == [])
+check("/notifications mặc định không có tin cộng đồng",
+      not any(x.get("kind") in ("marketing", "community") for x in _notifications.get("items", [])))
+import tempfile as _tf_ann  # noqa: E402
+from pathlib import Path as _P_ann  # noqa: E402
+_goc_root, _goc_repo, _goc_get, _so_lan = main.PROJECT_ROOT, main.GITHUB_REPO, _FakeClient.get, []
+
+
+async def _get_dem(self, *a, **k):
+    _so_lan.append(a)
+    return _FakeResp(404, "")
+
+
+try:
+    main.PROJECT_ROOT = _P_ann(_tf_ann.mkdtemp(prefix="hana-ann-"))
+    (main.PROJECT_ROOT / "ANNOUNCEMENTS.json").write_text(_ann_raw, encoding="utf-8")
+    _FakeClient.get = _get_dem
+    main.GITHUB_REPO = ""
+    _local, _ = _aio.run(main._load_community_announcements())
+    check("tin cộng đồng trong ANNOUNCEMENTS.json cục bộ vẫn được nạp", [x["id"] for x in _local if x["id"] == "tin-hop-le"] == ["tin-hop-le"])
+    check("chưa đặt nguồn cập nhật: không hỏi địa chỉ nào bên ngoài", _so_lan == [])
+    main.GITHUB_REPO = "vi-du/hana"
+    _aio.run(main._load_community_announcements())
+    check("đặt HANA_UPDATE_REPO thì mới hỏi đúng kho đó",
+          len(_so_lan) == 1 and _so_lan[0][0] == "https://raw.githubusercontent.com/vi-du/hana/main/ANNOUNCEMENTS.json")
+finally:
+    main.PROJECT_ROOT, main.GITHUB_REPO, _FakeClient.get = _goc_root, _goc_repo, _goc_get
 check("/notifications có release tự động", any(
     x.get("kind") == "update" and x.get("id", "").startswith("release:")
     for x in _notifications.get("items", [])

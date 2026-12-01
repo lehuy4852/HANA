@@ -307,7 +307,7 @@ write_auth("acct-1", "1")
 fp_x = codex_steer._fingerprint(ccli, ["codex", "app-server"])
 time.sleep(0.05)
 write_auth("acct-1", "2")
-check("Javis rewriting auth.json each Codex turn (same account) does not change the fingerprint",
+check("Hana rewriting auth.json each Codex turn (same account) does not change the fingerprint",
       codex_steer._fingerprint(ccli, ["codex", "app-server"]) == fp_x)
 write_auth("acct-2", "3")
 check("another ChatGPT account does", codex_steer._fingerprint(ccli, ["codex", "app-server"]) != fp_x)

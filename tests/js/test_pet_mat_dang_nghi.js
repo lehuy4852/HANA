@@ -66,7 +66,8 @@ global.document = {
   body: { appendChild() {} },
   querySelectorAll: () => [],
 };
-global.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+// HANA: linh vật mặc định TẮT (MAC_DINH.enabled = false), nên test bật nó qua cấu hình đã lưu, như người dùng bật trong Cài đặt.
+global.localStorage = { getItem: (k) => (k === "javis.pet" ? JSON.stringify({ enabled: true }) : null), setItem() {}, removeItem() {} };
 global.performance = { now: () => dongHo };
 global.requestAnimationFrame = window.requestAnimationFrame;
 global.cancelAnimationFrame = window.cancelAnimationFrame;

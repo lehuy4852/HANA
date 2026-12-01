@@ -4,7 +4,7 @@
 
 Không cần pytest, KHÔNG chạm mạng thật (mọi lần tải đều thay bằng hàm giả).
 
-Đây là đường đầu tiên trong Javis mà SERVER TỰ ĐI GỌI một địa chỉ nó không nghĩ ra, tức bề mặt
+Đây là đường đầu tiên trong Hana mà SERVER TỰ ĐI GỌI một địa chỉ nó không nghĩ ra, tức bề mặt
 SSRF đầu tiên. Rất cụ thể: `mcp_hub` đặt hub ở `http://127.0.0.1:7777/hub/mcp` và hub cầm toàn
 bộ khoá của người dùng; trên máy ảo đám mây thì `169.254.169.254` trả credential của chính máy
 đó. Nên phần lớn test này canh đúng một câu hỏi: có địa chỉ nào lọt vào trong nhà không.
@@ -241,12 +241,27 @@ check("kho hỏng KHÔNG làm hỏng phần gói đã cài",
 # Kho ở REPO RIÊNG, và bản cũ vẫn cài được
 # ============================================================
 # Tách repo là điểm mấu chốt: thêm một gói không còn dính tới việc ra bản mới của app, và người
-# lạ gửi Pull Request vào kho được mà không cần quyền ghi vào mã nguồn Javis.
-check("kho mặc định trỏ sang repo riêng, không phải repo Javis OS",
+# lạ gửi Pull Request vào kho được mà không cần quyền ghi vào mã nguồn Hana.
+check("kho mặc định trỏ sang repo riêng, không phải repo Hana",
       "javis-store" in packs_store.STORE_MAC_DINH
       and "javis-os" not in packs_store.STORE_MAC_DINH)
-check("và đọc qua raw.githubusercontent (không phải trang HTML của GitHub)",
-      packs_store.STORE_MAC_DINH.startswith("https://raw.githubusercontent.com/"))
+# Hana fork: kho mặc định là địa chỉ giữ chỗ (hana.invalid, không bao giờ phân giải được) cho tới khi bản fork có
+# kho riêng; nó không còn trỏ về hạ tầng của tác giả gốc. Địa chỉ thật đặt ở Cài đặt (settings.packs.store_url).
+_kho = urlparse(packs_store.STORE_MAC_DINH)
+check("kho mặc định là địa chỉ giữ chỗ https://hana.invalid, đọc tệp thô index.json",
+      _kho.scheme == "https" and _kho.hostname == "hana.invalid" and _kho.path.endswith("/main/index.json")
+      and "/raw/" in _kho.path)
+check("kho mặc định không còn trỏ về hạ tầng của tác giả gốc",
+      "githubusercontent" not in packs_store.STORE_MAC_DINH and "blogminhquy" not in packs_store.STORE_MAC_DINH)
+import config as _cfg_kho  # noqa: E402
+_rs_goc = _cfg_kho.read_settings
+try:
+    _cfg_kho.read_settings = lambda: {"packs": {"store_url": "  https://kho.vi-du.dev/index.json  "}}
+    check("settings.packs.store_url thắng địa chỉ mặc định", packs_store.url_kho() == "https://kho.vi-du.dev/index.json")
+    _cfg_kho.read_settings = lambda: {"packs": {"store_url": ""}}
+    check("store_url để trống thì về địa chỉ mặc định", packs_store.url_kho() == packs_store.STORE_MAC_DINH)
+finally:
+    _cfg_kho.read_settings = _rs_goc
 
 idx = json.loads((ROOT / "system" / "pack-index.json").read_text(encoding="utf-8"))
 check("repo có sẵn tệp danh mục", idx.get("format") == "javis-pack-index")
@@ -257,7 +272,7 @@ check("có tài liệu cách phát hành gói",
 
 # Danh mục CŨ trong repo này đã đông lại, nhưng KHÔNG được xoá: bản 0.55.24-0.55.29 trỏ cứng vào
 # đó. Xoá đi là mọi máy chưa cập nhật thấy kho rỗng. Nên nó phải còn, và mọi địa chỉ tải trong đó
-# phải TUYỆT ĐỐI - đường tương đối sẽ ghép với repo Javis OS, nơi không còn tệp .zip nào.
+# phải TUYỆT ĐỐI - đường tương đối sẽ ghép với repo Hana, nơi không còn tệp .zip nào.
 check("danh mục cũ vẫn còn cho bản chưa cập nhật", bool(idx.get("packs")))
 check("và mọi địa chỉ tải trong đó là tuyệt đối, trỏ sang kho mới",
       all((g.get("download") or {}).get("url", "").startswith("https://")
@@ -265,7 +280,7 @@ check("và mọi địa chỉ tải trong đó là tuyệt đối, trỏ sang kh
 check("danh mục cũ tự nói là đã đông lại, để không ai thêm nhầm vào đó",
       "ĐÔNG LẠI" in (idx.get("_doc") or ""))
 # Gói thật đã dọn sang repo kho, nên repo này không còn ôm tệp .zip nào nữa.
-check("repo Javis OS không còn giữ tệp gói", not (ROOT / "system" / "packs").exists())
+check("repo Hana không còn giữ tệp gói", not (ROOT / "system" / "packs").exists())
 
 # ============================================================
 # 4. Kho là MỘT kho, vào được từ tab của bốn trang năng lực
@@ -298,7 +313,7 @@ check("loại lọc sẵn bị XOÁ ngay sau khi dùng, không dính lại lần
 
 src_con = (DASHBOARD / "console.js").read_text(encoding="utf-8")
 src_ws = (DASHBOARD / "workspace.js").read_text(encoding="utf-8")
-check("mọi loại năng lực có đường sang kho, trợ lý và quy trình đi qua Cộng sự",
+check("mọi loại năng lực có đường sang kho, trợ lý và quy trình đi qua Trợ lý",
       all(x in src_con for x in ('skills: "skill"', 'plugins: "tool"', 'mcp: "connector"'))
       and 'window.JavisPacks.moKho(S.loai, "workspace",' in src_ws
       and 'data-loai="agent"' in src_ws and 'data-loai="workflow"' in src_ws)
@@ -330,7 +345,7 @@ check("CANARY: vẽ lại sau khi cài/gỡ KHÔNG đi qua render (đường v�
 
 # Kho có mặt trên thanh bên từ 0.55.37. Lý do ẩn nó trước đây - "đường vào đúng là cái tab
 # trên chính trang bạn đang đứng" - sai ngay khi kho thành chỗ chứa phần lớn kết nối của
-# Javis: người mới cài chưa đấu gì thì không có trang nào để mà bấm tab.
+# Hana: người mới cài chưa đấu gì thì không có trang nào để mà bấm tab.
 # 0.61.0: RAIL_AN không còn rỗng (id trang cũ "chatbots" ẩn đi vì đã gộp vào trang Hội thoại),
 # nên canh đúng ý: "packs" KHÔNG nằm trong tập ẩn.
 import re as _re
@@ -354,9 +369,9 @@ check("bật/tắt tạm chuyển lên thẻ chứ không mất",
 # Nút chọn tệp nằm TRONG thanh công cụ của lưới, tức trên đầu - không phải cuối trang.
 check("nút cài từ tệp .zip nằm trên thanh công cụ của lưới",
       src_js.index('data-kho-zip="1"') < src_js.index('id="pkGrid"'))
-# 0.384.0: the page header (VIEW_META) already reads "Javis Store", so the page body must not
+# 0.384.0: the page header (VIEW_META) already reads "Kho tiện ích", so the page body must not
 # repeat it as a second heading (owner, 2026-10-28).
-check("không lặp tiêu đề Javis Store trong thân trang", "◆ Javis Store" not in src_js)
+check("không lặp tiêu đề Kho tiện ích trong thân trang", "◆ Kho tiện ích" not in src_js)
 check("thanh tab của kho cố định khi cuộn",
       ".kho-thanh { position: sticky;" in (DASHBOARD / "console.css").read_text(encoding="utf-8"))
 check("phân trang 18 mục một trang", "const MOI_TRANG = 18;" in src_js)

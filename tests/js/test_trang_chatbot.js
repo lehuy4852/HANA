@@ -63,8 +63,11 @@ check("console vẫn biết id chatbots (nguồn icon, nhãn, bí danh)", /"chat
 // 0.62.5: `chatbots` nằm trong RAIL_AN nhưng KHÔNG nằm trong `ids` của nhóm nào, nên tới
 // 0.62.4 nó rơi qua nhánh "mục chưa xếp nhóm" và hiện ra ở CUỐI nhóm Hệ thống - cạnh Tài
 // khoản, đúng chỗ chẳng ai ngờ (chủ repo thấy 21/09). Lọc phải áp cho cả nhánh đó.
+// HANA (01/12/2026): railGroups viết lại thành MỘT nhóm gộp "Nâng cao". Cả hai lối vào nhóm đó đều phải lọc RAIL_AN:
+// danh sách có tên (HANA_ADVANCED_PAGES) và nhánh "mục chưa có tên" quét RAIL_ITEMS.
 check("CANARY: mục chưa xếp nhóm cũng phải đi qua RAIL_AN",
-  /RAIL_ITEMS\.filter\(i => !seen\.has\(i\.id\) && !RAIL_AN\.has\(i\.id\)\)/.test(CON));
+  /RAIL_ITEMS\.forEach\(i => \{ if \(!seen\.has\(i\.id\) && !RAIL_AN\.has\(i\.id\)\) \{ seen\.add\(i\.id\); items\.push\(i\); \} \}\);/.test(CON)
+  && /if \(seen\.has\(id\) \|\| RAIL_AN\.has\(id\) \|\| !RAIL_BY_ID\[id\]\) return;/.test(CON));
 // Hidden items (including chatbots) are checked through railGroups in test_settings_tabs.js.
 check("console định tuyến sang trang Chatbot",
   /if \(id === "chatbots"\) return renderChatbots\(el\)/.test(CON));
@@ -160,7 +163,7 @@ check("cảnh báo nói thẳng người điều khiển là người nhắn cho
   noi("cb.intro_6", "người điều khiển bot là người nhắn cho nó")
   || noi("cb.mq_full", "Người điều khiển là người nhắn cho nó"));
 // CANARY - chữ trên trang phải tả theo LOẠI THAO TÁC, không kể tên việc của một ngành.
-// Bản đầu viết "tạo đơn, tiêu tiền quảng cáo, đăng bài": người dùng Javis để quản lý dự án hay
+// Bản đầu viết "tạo đơn, tiêu tiền quảng cáo, đăng bài": người dùng Hana để quản lý dự án hay
 // dạy học đọc xong tưởng cảnh báo không áp cho mình. Chủ repo bác (2026-08-05).
 ["đơn hàng", "tạo đơn", "tiêu tiền", "quảng cáo", "đăng bài", "cửa hàng", "bán hàng", "bảng giá"]
   .forEach((n) => {
@@ -206,9 +209,9 @@ check("trang nói rõ đang xem bot của brain nào",
 check("trang chỉ cách xem brain khác", noi("cb.intro_8", "Đổi brain ở đầu trang"));
 // Thẻ bot bỏ dòng brain: mọi bot ở đây đều cùng một brain nên nhắc lại từng thẻ chỉ là nhiễu.
 check("thẻ bot không nhắc lại brain", !/ic\("brain"\) \+ ' ' \+ esc\(b\.brain\)/.test(CB));
-// Trang "Agents" riêng đã gộp vào trang Cộng sự, nên nút này phải dẫn tới "workspace": dẫn
+// Trang "Agents" riêng đã gộp vào trang Trợ lý, nên nút này phải dẫn tới "workspace": dẫn
 // sang một id trang không còn tồn tại thì rail không sáng mục nào và khung giữa trắng trơn.
-check("có nút sang trang Cộng sự để tạo trợ lý", /id="cbNewAgent"/.test(CB) && /JavisNav\.go\("workspace"\)/.test(CB));
+check("có nút sang trang Trợ lý để tạo trợ lý", /id="cbNewAgent"/.test(CB) && /JavisNav\.go\("workspace"\)/.test(CB));
 // Vai trò dài làm <option> tràn ngang khỏi hộp, mà <option> thì không tạo kiểu được.
 check("vai trò Agent bị cắt ngắn trước khi vào option", /vai\.slice\(0, 34\)/.test(CB));
 check("CSS chặn select nở rộng ra khỏi form", /\.cb-form select \{[^}]*text-overflow: ellipsis/.test(CSS));
@@ -286,7 +289,7 @@ check("gợi ý chế độ riêng tư chỉ hiện khi có tài khoản Telegra
       /class="cb-hint cb-chi-tg" id="cbRwTg"/.test(CB) && /a\.channel === "telegram"[\s\S]{0,160}cbRwTg/.test(CB));
 check("lựa chọn 'được gọi tên' KHÔNG được chọn sẵn khi bot đang ở Tự đánh giá",
       /var rw0 = \(b && \(b\.reply_when === "auto" \|\| b\.reply_when === "always"\)\) \? b\.reply_when : "mention"/.test(CB));
-// Chế độ riêng tư của Telegram chặn Ở PHÍA TELEGRAM, trước khi Javis nhìn thấy tin nào. Đây là
+// Chế độ riêng tư của Telegram chặn Ở PHÍA TELEGRAM, trước khi Hana nhìn thấy tin nào. Đây là
 // nguyên nhân số một của "nhắn riêng thì được, trong nhóm tag tên thì im re", nên cảnh báo phải
 // hiện cho MỌI bot có dùng nhóm - không riêng bot đặt "trả lời mọi tin" như bản trước.
 check("cảnh báo chế độ riêng tư cho mọi bot có dùng nhóm",

@@ -1,7 +1,7 @@
 /* chat-suggest.js - the suggested next message in the chat box (2026-11-07, typing along 2026-11-13).
  *
  * Owner, 2026-11-07: after Claude answers, its empty chat box shows a likely next message in grey ("ok làm theo đề xuất
- * cho cả 2 PR đi") and Tab puts it in the box. Javis does the same:
+ * cho cả 2 PR đi") and Tab puts it in the box. Hana does the same:
  *   - when a turn ends the screen calls ctl.request(context); the server (POST /chat/suggest, server/next_prompt.py)
  *     guesses the owner's next message on the background model;
  *   - the guess shows as the placeholder of the EMPTY box, never as text in it, so nothing is sent by accident;

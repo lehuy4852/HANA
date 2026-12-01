@@ -5,7 +5,7 @@
    sw.js still caches NOTHING in the normal case (the reason is written at its top: a caching worker serves old code
    after every update). One narrow exception: opening "/" and the i18n dictionaries always ask the server first and
    take its answer; only when the server cannot be reached (network error, 502, 503, 504, 520-530) the last good copy
-   is served, so the owner sees Javis with the "Reconnecting" pill instead of an error page. freshness.js then asks
+   is served, so the owner sees Hana with the "Reconnecting" pill instead of an error page. freshness.js then asks
    for the version right away and reloads a stale shell once the server is back. The pet's CSS rest has its own test
    (test_pet_nghi_yen.js). */
 const fs = require("fs");

@@ -47,8 +47,25 @@
   ];
   // Tiểu từ đuôi / xưng hô không mang nghĩa lệnh: "khoan đã nhé", "đợi chút nào".
   var PARTICLES = ["nhé", "nha", "nhá", "đã", "đi", "chút", "xíu", "tí", "nào", "ạ", "với", "please",
-                   "javis", "ơi", "nghen", "nhen", "hen", "đây", "cái"];
-  var LEAD = ["javis ơi", "ê javis", "này javis", "javis", "ơi", "ê", "này", "hey javis", "hey", "ok javis"];
+                   "ơi", "nghen", "nhen", "hen", "đây", "cái"];
+  // The assistant's name as normalize() leaves it. Written as ONE word it counts anywhere; heard as two syllables
+  // ("ha na", "hà na", also what "Ha-na" becomes) it counts only where the assistant is being called ("ha na ơi",
+  // "hey ha na"): those syllables are everyday Vietnamese. Same list and rule as server/nghe_sua.py NAME_VARIANTS.
+  var NAME = ["hana", "hanna", "hannah"], NAME_SPLIT = ["ha na", "hà na"];
+  var LEAD = [], NAME_CALL = [];
+  NAME.concat(NAME_SPLIT).forEach(function (n) { LEAD.push(n + " ơi", "ê " + n, "này " + n, "hey " + n, "ok " + n); });
+  LEAD = LEAD.concat(NAME, ["ơi", "ê", "này", "hey"]);
+  NAME.forEach(function (n) { PARTICLES.push(n); NAME_CALL.push(n, n + " ơi"); });
+  NAME_SPLIT.forEach(function (n) { NAME_CALL.push(n + " ơi"); });
+  // Only the name ("Hana", "Hana ơi"), or the name opening a longer sentence ("hana ơi mở lịch" -> "mở lịch").
+  function isNameCall(text) { return NAME_CALL.indexOf(normalize(text)) >= 0; }
+  function stripNameCall(s) {
+    for (var i = 0; i < NAME_CALL.length; i++) {
+      var c = NAME_CALL[NAME_CALL.length - 1 - i];      // "hana ơi" before "hana"
+      if (s.indexOf(c + " ") === 0) return s.slice(c.length + 1);
+    }
+    return s;
+  }
 
   // Câu kết bằng một trong các từ này thì rất có thể người dùng còn nói tiếp. Nhóm cuối là
   // tiếng ậm ừ lúc đang NGHĨ ("ừm", "ờ", "kiểu", "cái"): dừng để nghĩ, không phải dừng hẳn (V3,
@@ -156,7 +173,7 @@
     this.background = 0;
     this.slow = false;
     this.deferred = [];
-    this.interruptedAt = "";   // câu Javis đọc tới lúc bị ngắt, đi vào tin kế tiếp
+    this.interruptedAt = "";   // câu Hana đọc tới lúc bị ngắt, đi vào tin kế tiếp
     this.history = [];
     this.turnAt = 0;           // mốc ms lượt hiện tại bắt đầu xử lý (V3: câu tiến độ)
     this.spoke = false;        // lượt này đã có chữ THẬT ra loa chưa
@@ -188,8 +205,8 @@
 
   VoiceTurn.prototype.delayFor = function (text) {
     // Một tiếng gọi tên thường là mở đầu câu ra lệnh. Chờ thêm một nhịp để không gửi
-    // riêng "Javis" trước khi người dùng nói tiếp; vẫn đáp nếu họ chỉ gọi tên.
-    if (/^(javis|jarvis)( ơi)?$/.test(normalize(text))) return this.opts.maxDelay;
+    // riêng "Hana" trước khi người dùng nói tiếp; vẫn đáp nếu họ chỉ gọi tên.
+    if (isNameCall(text)) return this.opts.maxDelay;
     return looksUnfinished(text) ? this.opts.maxDelay : this.opts.minDelay;
   };
 
@@ -226,7 +243,7 @@
       return acts.concat(this._recompute());
     }
     if (isStopPhrase(t)) {
-      // "thôi / dừng lại" chỉ làm Javis IM (0.65.28): lượt đang chạy vẫn viết nốt câu trả lời vào
+      // "thôi / dừng lại" chỉ làm Hana IM (0.65.28): lượt đang chạy vẫn viết nốt câu trả lời vào
       // khung chat. Chủ dự án chốt 02/10: trong cuộc gọi, lượt chỉ dừng khi bấm lại nút mic.
       if (this.speaking) { this.speaking = false; }
       acts.push({ type: "stop_tts" });
@@ -284,7 +301,7 @@
     return this._recompute();
   };
 
-  // Bộ rình RMS đủ 500 ms tiếng nói trong lúc Javis đang đọc.
+  // Bộ rình RMS đủ 500 ms tiếng nói trong lúc Hana đang đọc.
   VoiceTurn.prototype.bargeStart = function () {
     if (!this.speaking || this.interrupted) return [];
     this.interrupted = true;
@@ -313,7 +330,7 @@
     this.speaking = false;
     this.userSpeaking = true;
     if (spokenPrefix) this.interruptedAt = String(spokenPrefix);
-    // Cắt lời chỉ làm Javis IM, KHÔNG dừng lượt đang chạy (0.65.28). Trước đây cắt lời là dừng
+    // Cắt lời chỉ làm Hana IM, KHÔNG dừng lượt đang chạy (0.65.28). Trước đây cắt lời là dừng
     // luôn lượt, và chủ dự án báo 02/10: nói chen một câu là "Đã dừng lượt này", mô hình bị cắt
     // liên tục. Nay lượt viết nốt câu trả lời vào khung chat (stop_tts đánh dấu phần còn lại không
     // đọc), câu người dùng vừa nói xếp hàng ở app.js và đi sau khi lượt xong.
@@ -367,7 +384,7 @@
 
   var api = {
     VoiceTurn: VoiceTurn, DEFAULTS: DEFAULTS,
-    normalize: normalize, coreOf: coreOf,
+    normalize: normalize, coreOf: coreOf, isNameCall: isNameCall, stripNameCall: stripNameCall,
     isWaitPhrase: isWaitPhrase, isStopPhrase: isStopPhrase, looksUnfinished: looksUnfinished
   };
   if (typeof window !== "undefined") window.JavisVoiceTurn = api;

@@ -1,6 +1,6 @@
 // voice-live.js, nhánh WebRTC của ChatGPT Live (0.65.17, docs/dev/2026-10-voice-call-spec.md mục 3.4).
 // Khoá: chờ ready rồi mới chọn đường; transport webrtc thì KHÔNG đẩy PCM mà dựng peer connection có
-// kênh oai-events, gửi offer, đặt answer; onReady chỉ báo SAU khi bắt tay xong (câu gọi Javis gửi
+// kênh oai-events, gửi offer, đặt answer; onReady chỉ báo SAU khi bắt tay xong (câu gọi Hana gửi
 // trước lúc đó không có phiên nào nhận); lỗi lúc chờ answer báo đúng một lần; tắt mic tắt track;
 // khung tool_result tới onToolResult; đường PCM cũ không đổi.
 const assert = require('node:assert/strict');

@@ -10,7 +10,7 @@ với Codex không".
 đường duy nhất để giao việc là `POST /kanban/task`, mà gọi được nó thì phải có Bash và curl - tức
 là chỉ Claude Code với Codex. Năm engine API đứng ngoài.
 
-Tệ hơn cả việc thiếu: `CLAUDE.md` còn dặn Javis "đừng bao giờ nói mình không làm task được, sai
+Tệ hơn cả việc thiếu: `CLAUDE.md` còn dặn Hana "đừng bao giờ nói mình không làm task được, sai
 sự thật". Nên engine API sẽ TỰ TIN nhận lời rồi im lặng không làm gì. Người dùng ngồi đợi một
 việc không bao giờ chạy, và không có một dòng lỗi nào ở đâu cả.
 
@@ -49,7 +49,7 @@ def check(name, cond):
 
 
 _VAULT = pathlib.Path(tempfile.mkdtemp(prefix="javis-vault-"))
-(_VAULT / "Javis").mkdir(parents=True, exist_ok=True)
+(_VAULT / "Hana").mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================
@@ -116,7 +116,7 @@ async def _chay():
     feat = tasks_mod.register(FastAPI(), tasks_mod.TasksDeps(
         brain_root=lambda b: b if os.path.isdir(b) else str(_VAULT),
         atomic_write_text=lambda p, s: pathlib.Path(p).write_text(s, encoding="utf-8"),
-        execute_workflow=None, workflows_dir=lambda b: str(_VAULT / "Javis" / "workflows"),
+        execute_workflow=None, workflows_dir=lambda b: str(_VAULT / "Hana" / "workflows"),
         build_system_prompt=lambda *a, **k: "", aux_model=lambda *a, **k: ("", ""),
         aux_swap=None, safe_tools=[], state_dir=pathlib.Path(os.environ["JAVIS_STATE_DIR"]),
         scheduler_brains=lambda: [str(_VAULT)], apply_mcp=None,
@@ -126,7 +126,7 @@ async def _chay():
     out = await goi({"op": "add", "title": "soạn báo cáo tuần", "chat_id": "web:phien123"})
     check("giao được việc", "Đã giao việc" in out)
     check("trả mã việc để theo dõi tiếp", "Mã việc:" in out)
-    check("CANARY: mặc định là full (Javis tự thao tác, luật cũ đã bỏ 2026-09-10)", "full" in out)
+    check("CANARY: mặc định là full (Hana tự thao tác, luật cũ đã bỏ 2026-09-10)", "full" in out)
 
     # Mức full truyền tường minh cũng được nhận, không còn bị từ chối như trước 2026-09-10.
     out_full = await goi({"op": "add", "title": "chạy quảng cáo hộ anh", "mode": "full",

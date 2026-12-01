@@ -1,6 +1,6 @@
 /* Thẻ Giọng nói gọn (0.65.19, docs/dev/2026-10-voice-call-spec.md mục 5).
 
-   Bấm mic là gọi Javis, nên trang Cài đặt chỉ còn: dòng "Đang dùng", Giọng Javis (danh sách đổi
+   Bấm mic là gọi Hana, nên trang Cài đặt chỉ còn: dòng "Đang dùng", Giọng Hana (danh sách đổi
    theo đường gọi); Nâng cao có Đường gọi, Bộ não trả lời nhanh (trả lại ở 0.65.25), Tốc độ đọc,
    ElevenLabs. Mọi ô tự lưu, không còn nút Lưu. Phần máy tự lo (ngôn ngữ nghe, im lặng rồi gửi,
    ngắt lời, nhịp hội thoại, tai nghe lại, đọc trả lời bằng giọng, key OpenAI) không còn ô nhập.

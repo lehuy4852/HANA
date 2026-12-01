@@ -37,7 +37,7 @@ says installed but I cannot install it there"). The ledger keeps one entry PER B
 the pack into, each with its own items and hashes. Installing from another brain adds that brain; an
 update refreshes every brain that still holds the pack; uninstalling the pack clears every brain.
 Ledger shape: `{"brains": {root: {"items": {...}}}, "brain": first root, "items": its items}`. The two
-top-level keys mirror the first brain so an older Javis (a rollback) still reads that brain correctly.
+top-level keys mirror the first brain so an older Hana (a rollback) still reads that brain correctly.
 """
 from __future__ import annotations
 
@@ -62,10 +62,10 @@ LOAI = {
 }
 
 # The folder the app READS each kind from (0.4xx, owner report 2026-11-04). The app falls back to the old
-# `Javis/agents` / `Javis/workflows` while the flat folder does not exist (`main._brain_sub`). Writing into
+# `Hana/agents` / `Hana/workflows` while the flat folder does not exist (`main._brain_sub`). Writing into
 # `<brain>/agents` on such a brain would create that folder, the app would switch to it, and every agent in
-# `Javis/agents` would vanish from the Partners page.
-_LEGACY = {"agents": "Javis/agents", "workflows": "Javis/workflows"}
+# `Hana/agents` would vanish from the Partners page.
+_LEGACY = {"agents": "Hana/agents", "workflows": "Hana/workflows"}
 
 # How many `-2`, `-3`... names to try before giving up on a clash.
 _MAX_ALT = 50

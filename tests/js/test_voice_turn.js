@@ -38,7 +38,12 @@ check("interim mới tính lại ms (bounce)", a.find(x => x.type === "arm_endpo
 check("normalize: bỏ dấu câu, thường hoá", T.normalize("  Khoan, ĐÃ! ") === "khoan đã");
 check("isWaitPhrase: 'khoan'", T.isWaitPhrase("khoan"));
 check("isWaitPhrase: 'Khoan đã nhé'", T.isWaitPhrase("Khoan đã nhé"));
-check("isWaitPhrase: 'Javis ơi, đợi anh chút'", T.isWaitPhrase("Javis ơi, đợi anh chút"));
+check("isWaitPhrase: 'Hana ơi, đợi anh chút'", T.isWaitPhrase("Hana ơi, đợi anh chút"));
+check("isWaitPhrase: tên bị chép lệch 'Hanna ơi' / 'Hà Na ơi' / 'hey Ha-na' vẫn là lời gọi",
+  T.isWaitPhrase("Hanna ơi, đợi anh chút") && T.isWaitPhrase("Hà Na ơi, đợi anh chút") && T.isWaitPhrase("hey Ha-na, đợi chút"));
+check("isWaitPhrase: 'ha na' không kèm lời gọi KHÔNG phải tên (tiếng Việt thường ngày)", !T.isWaitPhrase("ha na đợi chút"));
+check("isWaitPhrase: tên cũ / tên người khác không phải lời gọi", !T.isWaitPhrase("David ơi, đợi anh chút") && !T.isWaitPhrase("Jarvis ơi, đợi anh chút"));
+check("isStopPhrase: 'thôi Hana' là DỪNG", T.isStopPhrase("thôi Hana"));
 check("isWaitPhrase: 'để mình nghĩ đã'", T.isWaitPhrase("để mình nghĩ đã"));
 check("isWaitPhrase: 'hold on'", T.isWaitPhrase("hold on"));
 check("isWaitPhrase: câu dài 'khoan, mở chrome' KHÔNG phải cụm chờ", !T.isWaitPhrase("khoan, mở chrome"));
@@ -55,7 +60,7 @@ check("rồi gửi bình thường", has(a, "commit") && w.state === "processing
 const w2 = new T.VoiceTurn();
 w2.micOn(); w2.ttsStart();
 a = w2.endpoint("từ từ");
-check("CHỜ khi Javis đang đọc: dừng đọc + chờ", has(a, "stop_tts") && has(a, "hold") && w2.state === "waiting_for_user");
+check("CHỜ khi Hana đang đọc: dừng đọc + chờ", has(a, "stop_tts") && has(a, "hold") && w2.state === "waiting_for_user");
 a = w2.waitTimeout();
 check("hết 90 giây chờ -> về listening", w2.state === "listening");
 
@@ -69,7 +74,15 @@ check("isStopPhrase V3: 'thôi dừng việc đó lại' KHÔNG phải DỪNG", 
 check("endpointing V3: kết bằng 'ừm' -> chờ dài", v.delayFor("cho anh xem doanh thu ừm") === 2200);
 check("endpointing V3: kết bằng 'kiểu' -> chờ dài", v.delayFor("anh muốn nó kiểu") === 2200);
 check("endpointing V3: 'vậy à' là câu hỏi xong -> chờ ngắn", v.delayFor("hôm nay lỗ vậy à") === 800);
-check("chỉ gọi Javis -> chờ thêm để nghe phần yêu cầu", v.delayFor("Javis ơi") === 2200);
+check("chỉ gọi Hana -> chờ thêm để nghe phần yêu cầu", v.delayFor("Hana ơi") === 2200);
+check("chỉ gọi tên, bản chép lệch (Hana, Hanna ơi, Hà Na ơi) -> cũng chờ thêm",
+  v.delayFor("Hana") === 2200 && v.delayFor("Hanna ơi") === 2200 && v.delayFor("Hà Na ơi") === 2200);
+check("'David ơi', 'Jarvis', 'ha na', 'Hà Nam' không phải gọi tên -> chờ ngắn",
+  v.delayFor("David ơi") === 800 && v.delayFor("Jarvis") === 800 && v.delayFor("ha na") === 800 && v.delayFor("Hà Nam") === 800);
+const Policy = require("../../dashboard/voice-turn-policy.js");
+check("policy: gọi tên là 'wake', tên + lệnh là 'command'",
+  Policy.classify("Hana ơi") === "wake" && Policy.classify("Hanna") === "wake" && Policy.classify("Jarvis ơi") !== "wake"
+  && Policy.classify("Hana ơi mở lịch") === "command" && Policy.classify("mở lịch") === "command");
 
 // ---- 3. Cụm DỪNG ----
 check("isStopPhrase: 'thôi'", T.isStopPhrase("thôi"));
@@ -83,7 +96,7 @@ check("DỪNG khi đang đọc: stop_tts, không commit", has(a, "stop_tts") && 
 const s2 = new T.VoiceTurn();
 s2.micOn(); s2.turnStart();
 a = s2.endpoint("dừng lại");
-// 0.65.28: trong cuộc gọi, lượt chỉ dừng khi bấm lại nút mic. "dừng lại" làm Javis im, lượt viết nốt.
+// 0.65.28: trong cuộc gọi, lượt chỉ dừng khi bấm lại nút mic. "dừng lại" làm Hana im, lượt viết nốt.
 check("DỪNG khi đang xử lý: chỉ stop_tts, KHÔNG stop_turn, không commit",
   has(a, "stop_tts") && !has(a, "stop_turn") && !has(a, "commit") && s2.processing === true);
 

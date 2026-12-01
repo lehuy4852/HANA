@@ -4,7 +4,7 @@
 
 Chủ dự án (2026-09-30): "các đoạn hội thoại đang nằm ở Trò chuyện, anh muốn chuyển thành các đoạn phản
 hồi lại nằm trong lịch sử của agent được nối với chatbot". Phiên của bot mang kênh `bot:<tên>`; trước
-bản này chỉ các kênh cộng sự (`agent:`, `workflow:`, `coding:`) bị loại khỏi lịch sử Trò chuyện nên phiên
+bản này chỉ các kênh trợ lý (`agent:`, `workflow:`, `coding:`) bị loại khỏi lịch sử Trò chuyện nên phiên
 bot lọt vào đó.
 
 Ba thứ được canh:
@@ -43,7 +43,7 @@ mk = lambda ch, title: store.create_session(brain="brain", engine="cli", title=t
 web = mk("web", "chat thường của chủ")
 tg = mk("telegram", "chat telegram")
 own = mk("agent:lan", "chủ chat với Lan")
-bot1 = mk("bot:javis-vu", "khách nhắn Javis Vũ")
+bot1 = mk("bot:javis-vu", "khách nhắn Hana Vũ")
 bot2 = mk("bot:nhi-mai", "khách nhắn Nhi Mai")
 wf = mk("workflow:viet-bai", "chạy quy trình")
 cod = mk("coding:repo", "coding")
@@ -60,7 +60,7 @@ def ids(rows):
 chat = ids(store.list_sessions(limit=50, brain=["brain"]))
 check("Trò chuyện vẫn thấy chat thường và Telegram", {web, tg} <= chat, chat)
 check("Trò chuyện KHÔNG thấy phiên bot", not ({bot1, bot2} & chat), chat)
-check("Trò chuyện vẫn không thấy kênh cộng sự (như cũ)", not ({own, wf, cod} & chat))
+check("Trò chuyện vẫn không thấy kênh trợ lý (như cũ)", not ({own, wf, cod} & chat))
 check("vòng tự học (channel='*') vẫn thấy mọi phiên, kể cả bot",
       {web, own, bot1, bot2, wf, cod} <= ids(store.list_sessions(limit=50, brain=["brain"], channel="*")))
 
@@ -84,7 +84,7 @@ check("tìm ở Trò chuyện vẫn tìm mọi kênh (giữ hành vi cũ)", {web
 # 4. Ánh xạ Agent -> kênh bot ở tầng endpoint
 import main  # noqa: E402
 
-b1, err = chatbot_store.create_bot({"name": "Javis Vũ", "agent_slug": "lan", "brain": "brain"})
+b1, err = chatbot_store.create_bot({"name": "Hana Vũ", "agent_slug": "lan", "brain": "brain"})
 b2, err2 = chatbot_store.create_bot({"name": "Nhi Mai", "agent_slug": "hoa", "brain": "brain"})
 check("(chuẩn bị) tạo hai bot dùng hai Agent khác nhau", b1 and b2 and not err and not err2, (err, err2))
 k = main._agent_history_channels("brain", "agent:lan")
@@ -127,7 +127,7 @@ kn = main._agent_history_channels("brain", "agent:" + unicodedata.normalize("NFC
 check("tên Agent có dấu: NFD (tên file macOS) và NFC vẫn khớp", bn and "bot:" + chatbot_store.get_bot(bn)["slug"] in kn,
       (en, kn))
 
-# 5. Endpoint: gộp phiên bot là OPT-IN. Lúc trang Cộng sự chọn "phiên gần nhất để mở tiếp" (limit=1) mà lẫn phiên
+# 5. Endpoint: gộp phiên bot là OPT-IN. Lúc trang Trợ lý chọn "phiên gần nhất để mở tiếp" (limit=1) mà lẫn phiên
 #    của khách vào thì tin chủ gõ sẽ rơi vào cuộc chat của khách.
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -135,7 +135,7 @@ cl = TestClient(main.app)
 ms = main.get_store()
 own2 = ms.create_session(brain="brain", engine="cli", title="chủ chat với Lan", channel="agent:lan")
 ms.append_message(own2, "user", "đổi bộ não giúp mình")
-bot_s = ms.create_session(brain="brain", engine="cli", title="khách nhắn Javis Vũ", channel="bot:" + slug1)
+bot_s = ms.create_session(brain="brain", engine="cli", title="khách nhắn Hana Vũ", channel="bot:" + slug1)
 ms.append_message(bot_s, "user", "khách hỏi đổi bộ não")
 r = cl.get("/sessions", params={"brain": "brain", "channel": "agent:lan", "limit": 1}).json()["sessions"]
 check("mặc định (chọn phiên để mở tiếp): CHỈ phiên của chính Agent, dù phiên bot mới hơn", [x["id"] for x in r] == [own2], r)
@@ -155,21 +155,21 @@ check("giao diện: phiên bot trong lịch sử Agent mang nhãn sess.bot_badge
 check("giao diện: chỉ cột lịch sử và ô tìm của Agent xin gộp phiên bot (bots=1)",
       js.count('"&bots=1"') == 2 and 'indexOf("agent:") === 0' in js)
 ws = (ROOT / "dashboard" / "workspace.js").read_text(encoding="utf-8")
-check("trang Cộng sự chọn phiên để mở tiếp KHÔNG xin gộp phiên bot", "&limit=1" in ws and "bots=" not in ws)
+check("trang Trợ lý chọn phiên để mở tiếp KHÔNG xin gộp phiên bot", "&limit=1" in ws and "bots=" not in ws)
 import json  # noqa: E402
 for lang in ("vi", "en"):
     d = json.loads((ROOT / "dashboard" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
     check(f"i18n {lang} có sess.bot_badge", bool(d.get("sess.bot_badge")))
 
-# 7. Phiên của bot trong NHÓM mang tên NHÓM (chủ dự án 2026-09-30: xem lịch sử toàn "[Minh Quý] @Javis Vũ ..." rất loạn)
+# 7. Phiên của bot trong NHÓM mang tên NHÓM (chủ dự án 2026-09-30: xem lịch sử toàn "[Minh Quý] @Hana Vũ ..." rất loạn)
 gs = ms.create_session(brain="brain", engine="cli", title="", channel="bot:" + slug1)
-ms.append_message(gs, "user", "[Minh Quý] @Javis Vũ hầy")
+ms.append_message(gs, "user", "[Minh Quý] @Hana Vũ hầy")
 check("(chuẩn bị) phiên nhóm chưa có tên: tiêu đề hiện đang là tin đầu",
       next(x for x in ms.list_sessions(limit=50, brain=["brain"], channel="*") if x["id"] == gs)["preview"].startswith("[Minh Quý]"))
-check("đặt tên phiên theo tên nhóm", ms.name_group_session(gs, "  Lớp Javis   OS ") is True
-      and ms.get_session(gs)["title"] == "Lớp Javis OS", ms.get_session(gs))
+check("đặt tên phiên theo tên nhóm", ms.name_group_session(gs, "  Lớp   Hana ") is True
+      and ms.get_session(gs)["title"] == "Lớp Hana", ms.get_session(gs))
 check("đã có tên thì KHÔNG ghi đè (kể cả tên chủ tự đặt)", ms.name_group_session(gs, "Nhóm khác") is False
-      and ms.get_session(gs)["title"] == "Lớp Javis OS")
+      and ms.get_session(gs)["title"] == "Lớp Hana")
 gs2 = ms.create_session(brain="brain", engine="cli", title="", channel="bot:" + slug1)
 check("nhóm chưa có tiêu đề: không đặt gì, để lượt sau đặt kịp",
       ms.name_group_session(gs2, "") is False and ms.name_group_session(gs2, None) is False

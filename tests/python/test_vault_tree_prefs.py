@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("read survives a missing or broken store",
           vt.read({}, brain) == {"pinned": [], "open": []} and vt.read({vt.SETTINGS_KEY: "x"}, brain) == {"pinned": [], "open": []})
 
-    # A rename or a delete through Javis takes the saved entries along.
+    # A rename or a delete through Hana takes the saved entries along.
     saved = vt.patch(brain, {"pinned": ["projects", "03 - Wiki"], "open": ["projects/shop", "projects-old"]})
     got = vt.moved(saved, brain, brain / "projects", brain / "work")
     check("a renamed folder keeps its entries, and so do the folders inside it",

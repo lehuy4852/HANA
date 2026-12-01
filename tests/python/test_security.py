@@ -1,4 +1,4 @@
-"""Test bảo mật lõi Javis (P0). Chạy tay / CI:
+"""Test bảo mật lõi Hana (P0). Chạy tay / CI:
 
     python tests/run.py security
 
@@ -159,7 +159,7 @@ check("rào: không còn webhook Zalo local sau khi chuyển sang MCP chuẩn",
       "/hook/zalo" not in main._AUTH_LOCAL_EXACT)
 # Tin Zalo do NGƯỜI LẠ soạn và được chuyển thẳng vào Telegram của chủ. _notify_owner phải
 # gửi PLAIN TEXT: nếu ai đó thêm parse_mode như telegram_bot._send (MarkdownV2) thì chữ
-# trong tin khách sẽ dựng được markup, mở đường giả dạng lời của Javis.
+# trong tin khách sẽ dựng được markup, mở đường giả dạng lời của Hana.
 import inspect  # noqa: E402
 check("rào: _notify_owner gửi plain text, KHÔNG parse_mode (tin người lạ không dựng được markup)",
       "parse_mode" not in inspect.getsource(main._notify_owner))

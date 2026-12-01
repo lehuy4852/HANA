@@ -4,7 +4,7 @@
 
    Chủ dự án gửi ảnh 24/09: app cài ra màn hình chính iPhone, bấm "Tải ảnh PNG" trong chat thì
    cả app biến thành trang "Open in Preview / More..." của iOS, không có nút Back, không còn
-   đường về Javis. Nguyên nhân: link tải (<a download>, /files/raw, /files/zip) đi trong CÙNG
+   đường về Hana. Nguyên nhân: link tải (<a download>, /files/raw, /files/zip) đi trong CÙNG
    cửa sổ; máy tính và Android thì tải xuống, iOS thì mở trang xem file thay cho app.
 
    Test này khoá: (1) nhận diện đúng mọi kiểu link tải và không nhận nhầm link thường, (2) nhận

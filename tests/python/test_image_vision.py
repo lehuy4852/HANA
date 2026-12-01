@@ -10,7 +10,7 @@ pinned here:
   2. `javis_describe_image` in the bundled `image-chatgpt` plugin, read only.
   3. `javis_read_file` on a photo explains how to see it instead of returning mojibake.
   4. The Zalo plugins are no longer bundled, and the Zalo connector names `javis.zalo` as its companion pack so the QR flow
-     and the Connect page can offer it. Javis never installs it silently: the state is reported, nothing more.
+     and the Connect page can offer it. Hana never installs it silently: the state is reported, nothing more.
 """
 from _paths import ROOT, SERVER  # noqa: E402,F401
 import asyncio

@@ -55,7 +55,7 @@ context_compiler.dong_ho = lambda now=None, lang="": CLOCK["now"]
 
 registry = CapabilityRegistry(SCRATCH / "state")
 compiler = ContextCompiler(registry)
-BASE = "Javis base contract. " + "luật hành xử " * 400
+BASE = "Hana base contract. " + "luật hành xử " * 400
 
 
 def item(item_id, kind, content, required=False):
