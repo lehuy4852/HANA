@@ -50,8 +50,8 @@ services:
       - -c
       - |
         printf '%s\n' \
-          'javis.lehuy.io {' '	reverse_proxy 127.0.0.1:7777' '}' \
-          'hana.lehuy.io {' '	reverse_proxy 127.0.0.1:7790' '}' > /config/Caddyfile
+          'javis.lehuy.io {' '    reverse_proxy 127.0.0.1:7777' '}' \
+          'hana.lehuy.io {' '    reverse_proxy 127.0.0.1:7790' '}' > /config/Caddyfile
         exec caddy run --config /config/Caddyfile --adapter caddyfile
     volumes:
       - hana-gateway-data:/data        # chứng chỉ HTTPS, giữ qua các lần Redeploy
