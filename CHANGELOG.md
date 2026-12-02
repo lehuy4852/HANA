@@ -6,6 +6,12 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.1.0] - 2026-12-02
+### Thêm mới
+- **Phân quyền nhân sự.** Nâng cao > Phân quyền nhân sự: tạo team trong từng bộ não, giao bot cho team, thêm nhân sự (trưởng team hoặc thành viên) và tích từng quyền cho từng người. Nhân sự đăng nhập ở `/staff`, chỉ thấy bot của team mình và chỉ làm được những gì chủ đã tích. Mọi trang khác bị chặn. Khoá, đổi mật khẩu, đổi team hay xoá là người đó bị đăng xuất ngay.
+- **Mức dùng có tiền theo ngày.** Ba ô mới ở đầu: đã tiêu từ đầu kỳ (tiền và token), trung bình mỗi ngày, dự kiến cả tháng so với giá gói.
+- **Mức dùng theo từng trợ lý.** Bảng mới: mỗi trợ lý tốn bao nhiêu token, bao nhiêu tiền quy đổi, mỗi ngày bao nhiêu, chiếm bao nhiêu phần trăm và bao nhiêu tiền của gói tháng. Bot trực Zalo/Fanpage tính vào trợ lý làm bộ não của nó.
+
 ## [1.0.1] - 2026-12-01
 ### Thêm mới
 - **Nút Đăng nhập tài khoản Claude.** Đăng nhập kiểu thường để Hana thấy và dùng được các kết nối đã gắn trên claude.ai (Facebook Ads, Google Drive, Pancake...).
