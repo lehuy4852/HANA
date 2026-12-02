@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.2.0] - 2026-12-02
+### Added
+- **All eight staff tabs work.** Inbox (see what customers wrote and how the AI answered, reply instead of the AI, hand back to the AI, "fix this answer and teach"), Groups (the "who the bot answers" part of the bot form), Scheduled messages (weekly or once, send now, skip once, sent log; exact text, at most 10 chats per schedule), Temporary notices with an end date (taken off the assistant when they expire), Training chat (the AI only proposes, nothing is saved until Apply) and the team's change history for team leads. Each tab follows the permissions the owner ticked.
+
 ## [1.1.1] - 2026-12-02
 ### Improved
 - **Staff page uses the new layout.** Left column with the team's assistants (on or off) and teammates; a wide panel with tabs Inbox, Training chat, Groups, Instructions, Documents, Scheduled messages, Try, History. Tabs without permission are hidden, unfinished ones say "coming soon". A pasted chat preamble at the top of the instructions gets a warning.
