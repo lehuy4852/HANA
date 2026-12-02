@@ -32635,6 +32635,643 @@ async def staff_try(request: Request, bot_id: str = Form(...), text: str = Form(
     return {k: res.get(k) for k in keep if k in res}
 
 
+# ---- staff tabs: groups, inbox, scheduled messages, temporary notices, training chat, history (2026-12-02) ----
+import staff_extras  # noqa: E402
+from datetime import datetime  # noqa: E402  (no module-level datetime existed before; only the staff routes use it)
+
+
+def _staff_need(st, *perms):
+    return None if any(staff_accounts.has_perm(st, p) for p in perms) else _staff_no_perm()
+
+
+def _staff_doc_write(brain: str, aslug: str, slug: str, title: str, text: str):
+    """Write `tai-lieu-bot/<slug>.md` and attach it to the Agent (same as the Documents tab). Returns the error or None."""
+    rel = staff_accounts.doc_rel(slug)
+    if not rel:
+        return JSONResponse({"error": "Tên tài liệu không hợp lệ."}, status_code=400)
+    fp = Path(_brain_root(brain)).resolve() / rel
+    fp.parent.mkdir(parents=True, exist_ok=True)
+    _atomic_write_text(fp, f"# {title}\n\n{text.strip()}\n")
+    try:
+        stored = str(fp.resolve().relative_to(Path(_files_root(brain)).resolve())).replace("\\", "/")
+    except Exception:  # noqa: BLE001
+        stored = rel
+    _r, loi = _agent_assets_sua(brain, aslug, lambda m: agent_assets.them_file(m, stored, title))
+    return loi
+
+
+def _staff_doc_remove(brain: str, aslug: str, slug: str) -> None:
+    for d in _staff_docs_of(brain, aslug):
+        if d["slug"] == slug:
+            _agent_assets_sua(brain, aslug, lambda m, _i=d["file_id"]: agent_assets.go_file(m, _i))
+    fp = Path(_brain_root(brain)).resolve() / (staff_accounts.doc_rel(slug) or "x/none")
+    if fp.is_file():
+        bk = fp.parent / ".backup"
+        bk.mkdir(exist_ok=True)
+        os.replace(fp, bk / f"{slug}.{time.strftime('%Y%m%d-%H%M%S')}.md")
+
+
+def _staff_conv(st, bot_id, conv_id):
+    """The conversation if it belongs to this staff member's bot, else None."""
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return None, None
+    try:
+        c = conversations.chi_tiet(int(conv_id or 0))
+    except Exception:  # noqa: BLE001
+        c = None
+    if not c or str(c.get("bot_id") or "") != bot["id"]:
+        return bot, None
+    return bot, c
+
+
+def _conv_row(c: dict) -> dict:
+    return {"id": c.get("id"), "title": c.get("title") or c.get("customer_name") or c.get("external_chat_id") or "",
+            "chat_type": c.get("chat_type") or "private", "mode": c.get("mode") or "ai",
+            "last": str(c.get("last_message") or "")[:140], "last_by": c.get("last_sender_type") or "",
+            "at": c.get("last_message_at") or c.get("updated_at") or 0, "unread": c.get("unread_count") or 0}
+
+
+# -- Groups the bot serves (the "Bot trả lời ai" part of the owner's bot form) --
+@app.get("/staff/groups")
+async def staff_groups_get(request: Request, bot_id: str = Query(...), q: str = Query("")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "groups")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    tk = [a for a in (channel_accounts.get_account(i) for i in (bot.get("accounts") or [])) if a]
+    cho = chatbot_runtime.nhom_cho(bot["id"])
+    chats = await asyncio.to_thread(chatbot_cuoc_chat.danh_sach, tk, q, 200, cho, bot)
+    return {"ok": True, "audience": bot.get("audience") or "nhom", "reply_when": bot.get("reply_when") or "mention",
+            "chats": [{"id": c.get("id"), "type": c.get("loai"), "name": c.get("ten") or c.get("id"),
+                       "on": bool(c.get("da_chon")), "waiting": bool(c.get("cho")), "at": c.get("luc") or 0}
+                      for c in chats]}
+
+
+@app.post("/staff/groups")
+async def staff_groups_save(request: Request, bot_id: str = Form(...), audience: str = Form(...),
+                            reply_when: str = Form("mention"), groups: str = Form(""), people: str = Form(""),
+                            confirm: str = Form("")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "groups")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    aud = "all" if audience == "auto" else audience
+    if aud not in chatbot_store.AUDIENCE:
+        return JSONResponse({"error": "Chế độ không hợp lệ."}, status_code=400)
+    rw = "auto" if audience == "auto" else (reply_when if reply_when in ("mention", "always") else "mention")
+    patch = {"audience": aud, "reply_when": rw, "groups": groups, "people": people,
+             "xac_nhan_rui_ro": _env_like_true(confirm)}
+    ok, err = await asyncio.to_thread(chatbot_store.update_bot, bot["id"], patch)
+    if not ok:
+        return JSONResponse({"error": err, "need_confirm": err == chatbot_store.LOI_CHUA_XAC_NHAN_DOI_TUONG},
+                            status_code=400)
+    if bot["id"] in chatbot_runtime._RUNNING:
+        chatbot_runtime.start_bot(bot["id"])
+    _staff_log(request, st, "staff_groups_saved", f"{bot.get('name')}: {audience}")
+    return {"ok": True}
+
+
+# -- Inbox --
+@app.get("/staff/inbox")
+async def staff_inbox(request: Request, bot_id: str = Query(...), q: str = Query("")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "inbox")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    rows = await asyncio.to_thread(conversations.danh_sach, bot_id=bot["id"], q=q, limit=80)
+    return {"ok": True, "conversations": [_conv_row(c) for c in rows]}
+
+
+@app.get("/staff/inbox/messages")
+async def staff_inbox_messages(request: Request, bot_id: str = Query(...), conv_id: int = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "inbox")):
+        return r
+    bot, c = _staff_conv(st, bot_id, conv_id)
+    if not c:
+        return JSONResponse({"error": "Không tìm thấy cuộc chat."}, status_code=404)
+    msgs = await asyncio.to_thread(conversations.tin_nhan, int(conv_id), 80)
+    return {"ok": True, "conversation": _conv_row(c),
+            "messages": [{"id": m.get("id"), "who": m.get("sender_type"), "name": m.get("sender_name") or "",
+                          "text": m.get("text") or "", "type": m.get("message_type") or "text",
+                          "at": m.get("created_at") or 0} for m in msgs]}
+
+
+@app.post("/staff/inbox/reply")
+async def staff_inbox_reply(request: Request, bot_id: str = Form(...), conv_id: int = Form(...), text: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "reply")):
+        return r
+    bot, c = _staff_conv(st, bot_id, conv_id)
+    if not c:
+        return JSONResponse({"error": "Không tìm thấy cuộc chat."}, status_code=404)
+    import routes.conversations as _rc
+    res = await _rc.owner_reply(int(conv_id), text, sender_name=str(st.get("name") or st.get("user")), via="staff")
+    if not res.get("ok"):
+        return JSONResponse({"error": res.get("error") or "Không gửi được."}, status_code=400)
+    _staff_log(request, st, "staff_replied", f"{bot.get('name')}: #{conv_id}")
+    return {"ok": True, "taken_over": bool(res.get("tiep_quan"))}
+
+
+@app.post("/staff/inbox/mode")
+async def staff_inbox_mode(request: Request, bot_id: str = Form(...), conv_id: int = Form(...), mode: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "reply")):
+        return r
+    bot, c = _staff_conv(st, bot_id, conv_id)
+    if not c:
+        return JSONResponse({"error": "Không tìm thấy cuộc chat."}, status_code=404)
+    if mode not in ("ai", "human"):
+        return JSONResponse({"error": "Chế độ không hợp lệ."}, status_code=400)
+    ok, err = conversations.dat_che_do(int(conv_id), mode)
+    if not ok:
+        return JSONResponse({"error": err}, status_code=400)
+    _staff_log(request, st, "staff_mode", f"{bot.get('name')}: #{conv_id} -> {mode}")
+    return {"ok": True}
+
+
+@app.post("/staff/inbox/teach")
+async def staff_inbox_teach(request: Request, bot_id: str = Form(...), question: str = Form(""), answer: str = Form(...)):
+    """'Sửa câu này & dạy lại': the right answer goes into the assistant's 'Câu trả lời mẫu' document."""
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "teach")):
+        return r
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    a = str(answer or "").strip()[:3000]
+    if not a:
+        return JSONResponse({"error": "Cần có câu trả lời đúng."}, status_code=400)
+    fp = Path(_brain_root(brain)).resolve() / staff_accounts.doc_rel("cau-tra-loi-mau")
+    old = fp.read_text(encoding="utf-8").split("\n", 2)[-1] if fp.is_file() else ""
+    entry = f"## {str(question or '').strip()[:300] or 'Câu hỏi'}\n{a}\n(Dạy bởi {st.get('name') or st.get('user')}, " \
+            f"{time.strftime('%d/%m/%Y')})\n\n"
+    loi = await asyncio.to_thread(_staff_doc_write, brain, aslug, "cau-tra-loi-mau", "Câu trả lời mẫu", entry + old.strip())
+    if loi:
+        return loi
+    _staff_log(request, st, "staff_taught", f"{bot.get('name')}: {str(question)[:80]}")
+    return {"ok": True}
+
+
+# -- Targets for scheduled messages: the conversations this bot already has --
+@app.get("/staff/targets")
+async def staff_targets(request: Request, bot_id: str = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "schedule", "send_now")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    rows = await asyncio.to_thread(conversations.danh_sach, bot_id=bot["id"], limit=200)
+    rows.sort(key=lambda c: (c.get("chat_type") != "group", -(c.get("last_message_at") or 0)))
+    return {"ok": True, "targets": [_conv_row(c) for c in rows]}
+
+
+async def _staff_send(s: dict, conv_id: int):
+    import routes.conversations as _rc
+    c = conversations.chi_tiet(int(conv_id))
+    if not c or str(c.get("bot_id") or "") != str(s.get("bot_id") or ""):
+        return False, "cuộc chat không còn thuộc bot này"
+    r = await _rc.owner_reply(int(conv_id), s.get("text") or "", sender_name=str(s.get("by") or "Lịch gửi tin"),
+                              via="schedule", take_over=False)
+    return bool(r.get("ok")), str(r.get("error") or "")
+
+
+@app.get("/staff/schedules")
+async def staff_schedules(request: Request, bot_id: str = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "schedule", "send_now")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    names = {c["id"]: c.get("title") for c in (_conv_row(x) for x in conversations.danh_sach(bot_id=bot["id"], limit=200))}
+    items = staff_extras.list_schedules([bot["id"]])
+    for s in items:
+        s["target_names"] = [names.get(int(t), f"#{t}") for t in (s.get("targets") or [])]
+        for l in s.get("log") or []:
+            l["name"] = names.get(int(l.get("conv") or 0), f"#{l.get('conv')}")
+    return {"ok": True, "schedules": items}
+
+
+def _form_schedule(form) -> dict:
+    return {"text": form.get("text"), "kind": form.get("kind"), "at": form.get("at"), "time": form.get("time"),
+            "days": [x for x in str(form.get("days") or "").split(",") if x != ""],
+            "targets": [x for x in str(form.get("targets") or "").split(",") if x != ""]}
+
+
+@app.post("/staff/schedules/save")
+async def staff_schedule_save(request: Request):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "schedule")):
+        return r
+    form = dict(await request.form())
+    bot, _b, _s = _staff_bot(st, form.get("bot_id"))
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    data = _form_schedule(form)
+    own = {c["id"] for c in (_conv_row(x) for x in conversations.danh_sach(bot_id=bot["id"], limit=500))}
+    if any(int(t) not in own for t in data["targets"] if str(t).isdigit()):
+        return JSONResponse({"error": "Chỉ gửi được vào nhóm hoặc người mà bot đang có."}, status_code=400)
+    s, err = staff_extras.save_schedule(bot["id"], data, str(st.get("name") or st.get("user")), str(form.get("id") or ""))
+    if err:
+        return JSONResponse({"error": err}, status_code=400)
+    _staff_log(request, st, "staff_schedule_saved", f"{bot.get('name')}: {s['text'][:80]}")
+    return {"ok": True, "schedule": s}
+
+
+@app.post("/staff/schedules/toggle")
+async def staff_schedule_toggle(request: Request, bot_id: str = Form(...), id: str = Form(...), enabled: str = Form("1"),
+                                skip: str = Form("")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "schedule")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    ok = staff_extras.skip_date(id, bot["id"], skip) if skip else staff_extras.toggle_schedule(id, bot["id"], _env_like_true(enabled))
+    if not ok:
+        return JSONResponse({"error": "Không tìm thấy lịch."}, status_code=404)
+    _staff_log(request, st, "staff_schedule_toggled", f"{bot.get('name')}: {id} {'bỏ ' + skip if skip else enabled}")
+    return {"ok": True}
+
+
+@app.post("/staff/schedules/delete")
+async def staff_schedule_delete(request: Request, bot_id: str = Form(...), id: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "schedule")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot or not staff_extras.delete_schedule(id, bot["id"]):
+        return JSONResponse({"error": "Không tìm thấy lịch."}, status_code=404)
+    _staff_log(request, st, "staff_schedule_deleted", f"{bot.get('name')}: {id}")
+    return {"ok": True}
+
+
+@app.post("/staff/send-now")
+async def staff_send_now(request: Request):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "send_now")):
+        return r
+    form = dict(await request.form())
+    bot, _b, _s = _staff_bot(st, form.get("bot_id"))
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    data = _form_schedule(form)
+    data["kind"], data["time"], data["days"] = "weekly", "00:00", [0]   # passes the checks; only text and targets matter
+    clean, err = staff_extras.clean_schedule(data)
+    if err:
+        return JSONResponse({"error": err}, status_code=400)
+    own = {c["id"] for c in (_conv_row(x) for x in conversations.danh_sach(bot_id=bot["id"], limit=500))}
+    if any(t not in own for t in clean["targets"]):
+        return JSONResponse({"error": "Chỉ gửi được vào nhóm hoặc người mà bot đang có."}, status_code=400)
+    s = {"bot_id": bot["id"], "text": clean["text"], "by": str(st.get("name") or st.get("user"))}
+    sent, fails = 0, []
+    for i, cid in enumerate(clean["targets"]):
+        if i:
+            await asyncio.sleep(staff_extras.GAP_S)
+        ok, e = await _staff_send(s, cid)
+        sent += 1 if ok else 0
+        if not ok:
+            fails.append(e)
+    _staff_log(request, st, "staff_sent_now", f"{bot.get('name')}: {sent}/{len(clean['targets'])} - {clean['text'][:60]}")
+    return {"ok": True, "sent": sent, "failed": len(fails), "errors": fails[:3]}
+
+
+# -- Temporary notices --
+@app.get("/staff/notices")
+async def staff_notices(request: Request, bot_id: str = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "teach")):
+        return r
+    bot, _b, _s = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    return {"ok": True, "notices": staff_extras.list_notices([bot["id"]])}
+
+
+async def _staff_notice_add(st, bot, brain, aslug, title, content, until):
+    title, content, until = str(title or "").strip()[:100], str(content or "").strip()[:4000], str(until or "").strip()
+    if not title or not content:
+        return None, "Cần có tiêu đề và nội dung thông báo."
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", until):
+        return None, "Chọn ngày hết hạn."
+    if until < time.strftime("%Y-%m-%d"):
+        return None, "Ngày hết hạn đã qua."
+    slug = "thong-bao-" + staff_accounts.doc_slug(title)[:40]
+    d = until.split("-")
+    body = f"THÔNG BÁO TẠM THỜI, áp dụng đến hết ngày {d[2]}/{d[1]}/{d[0]}. Ưu tiên thông tin này hơn tài liệu khác " \
+           f"khi khách hỏi đúng chủ đề.\n\n{content}"
+    loi = await asyncio.to_thread(_staff_doc_write, brain, aslug, slug, f"Thông báo tạm thời: {title}", body)
+    if loi:
+        return None, "Không lưu được thông báo."
+    return staff_extras.add_notice(bot["id"], slug, title, until, str(st.get("name") or st.get("user"))), ""
+
+
+@app.post("/staff/notices/save")
+async def staff_notice_save(request: Request, bot_id: str = Form(...), title: str = Form(...), content: str = Form(...),
+                            until: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "teach")):
+        return r
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    n, err = await _staff_notice_add(st, bot, brain, aslug, title, content, until)
+    if err:
+        return JSONResponse({"error": err}, status_code=400)
+    _staff_log(request, st, "staff_notice_saved", f"{bot.get('name')}: {n['title']} đến {n['until']}")
+    return {"ok": True, "notice": n}
+
+
+@app.post("/staff/notices/delete")
+async def staff_notice_delete(request: Request, bot_id: str = Form(...), slug: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "teach")):
+        return r
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not staff_extras.drop_notice(bot["id"], slug):
+        return JSONResponse({"error": "Không tìm thấy thông báo."}, status_code=404)
+    await asyncio.to_thread(_staff_doc_remove, brain, aslug, slug)
+    _staff_log(request, st, "staff_notice_deleted", f"{bot.get('name')}: {slug}")
+    return {"ok": True}
+
+
+def _staff_sweep_notices() -> int:
+    n = 0
+    for x in staff_extras.expired_notices():
+        b = chatbot_store.get_bot(x.get("bot_id") or "")
+        a = (b or {}).get("agent") or {}
+        if b and a.get("slug"):
+            try:
+                _staff_doc_remove(a.get("brain") or b.get("brain") or "brain", a["slug"], x["slug"])
+            except Exception as e:  # noqa: BLE001
+                print(f"[staff] notice sweep: {type(e).__name__}: {e}", file=sys.stderr)
+        staff_extras.drop_notice(x.get("bot_id") or "", x["slug"])
+        n += 1
+    return n
+
+
+@app.on_event("startup")
+async def _staff_loop():
+    """Every 30 s: send the scheduled messages that are due, take expired notices off their assistant."""
+    async def _vong():
+        while True:
+            try:
+                await staff_extras.run_due(_staff_send)
+                await asyncio.to_thread(_staff_sweep_notices)
+            except Exception as e:  # noqa: BLE001
+                print(f"[staff] loop: {type(e).__name__}: {e}", file=sys.stderr)
+            await asyncio.sleep(30)
+    asyncio.create_task(_vong())
+
+
+# -- Training chat: the model only PROPOSES changes as JSON; nothing is applied until the staff member presses Apply --
+async def _staff_train_ask(prompt: str) -> str:
+    cli = _reply_policy_sandbox_engine(
+        "Bạn là trợ lý giúp nhân sự huấn luyện một chatbot chăm sóc khách. Chỉ trả về đúng một khối JSON theo khuôn "
+        "được yêu cầu, không thêm lời dẫn.", "staff-train")
+    base = cli
+    cli = aux_engine.strip_tools(_aux_swap(cli, mode="suggest", tag="staff-train"), base)
+    if not cli.is_available():
+        raise RuntimeError("Chưa có model AI sẵn sàng (chủ Hana kiểm tra trang Models).")
+    final = ""
+    async for ev in cli.query(prompt):
+        if ev.get("type") == "final":
+            final = ev.get("content", "") or ""
+        elif ev.get("type") == "error":
+            raise RuntimeError(str(ev.get("content") or "lỗi engine")[:200])
+    return final
+
+
+_TRAIN_TYPES = ("doc_upsert", "prompt_append", "prompt_replace", "notice", "schedule")
+
+
+def _train_json(raw: str) -> dict:
+    s = str(raw or "")
+    i, j = s.find("{"), s.rfind("}")
+    if i < 0 or j <= i:
+        return {"reply": s.strip()[:2000], "actions": []}
+    try:
+        d = json.loads(s[i:j + 1])
+    except Exception:  # noqa: BLE001
+        return {"reply": s.strip()[:2000], "actions": []}
+    acts = [a for a in (d.get("actions") or []) if isinstance(a, dict) and a.get("type") in _TRAIN_TYPES][:5]
+    return {"reply": str(d.get("reply") or "")[:2000], "actions": acts}
+
+
+@app.post("/staff/train")
+async def staff_train(request: Request, bot_id: str = Form(...), message: str = Form(...), history: str = Form("[]")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "chat_train")):
+        return r
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    f = _agent_md_path(brain, aslug) if bot and aslug else None
+    if not f:
+        return JSONResponse({"error": "Bot này chưa có bộ não (Agent)."}, status_code=404)
+    _m, prompt_text = _read_md(f)
+    docs = []
+    root = Path(_brain_root(brain)).resolve()
+    for d in _staff_docs_of(brain, aslug)[:20]:
+        try:
+            docs.append(f"- slug `{d['slug']}`, tên \"{d['title']}\":\n" +
+                        (root / staff_accounts.doc_rel(d["slug"])).read_text(encoding="utf-8")[:1500])
+        except OSError:
+            pass
+    targets = [_conv_row(c) for c in conversations.danh_sach(bot_id=bot["id"], chat_type="group", limit=40)]
+    try:
+        hist = [h for h in json.loads(history or "[]") if isinstance(h, dict)][-8:]
+    except Exception:  # noqa: BLE001
+        hist = []
+    today = datetime.now(localefmt.tz())
+    perms = staff_accounts.perms_of(st)
+    allowed = ["doc_upsert", "prompt_append", "prompt_replace", "notice"] if "teach" in perms else []
+    if "schedule" in perms:
+        allowed.append("schedule")
+    prompt = f"""Hôm nay là {['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][today.weekday()]}, {today.strftime('%d/%m/%Y %H:%M')}.
+Nhân sự "{st.get('name') or st.get('user')}" đang huấn luyện chatbot "{bot.get('name')}". Họ nói chuyện với bạn để sửa kiến thức của bot.
+
+LỜI DẶN HIỆN TẠI CỦA BOT:
+<<<
+{prompt_text[:6000]}
+>>>
+
+TÀI LIỆU HIỆN CÓ:
+{chr(10).join(docs) or '(chưa có)'}
+
+NHÓM ZALO BOT ĐANG CÓ (id: tên): {', '.join(f"{t['id']}: {t['title']}" for t in targets) or '(chưa có)'}
+
+CUỘC TRÒ CHUYỆN TRƯỚC:
+{chr(10).join(f"{h.get('role')}: {str(h.get('text'))[:500]}" for h in hist) or '(mới bắt đầu)'}
+
+TIN MỚI CỦA NHÂN SỰ:
+{message[:2000]}
+
+Nhiệm vụ: hiểu yêu cầu, rồi ĐỀ XUẤT thay đổi (chưa áp dụng). Các loại được phép: {', '.join(allowed) or '(không có, chỉ trả lời)'}.
+- doc_upsert: {{"type":"doc_upsert","slug":"slug có sẵn để sửa, bỏ trống nếu tạo mới","title":"...","content":"toàn bộ nội dung mới"}}
+- prompt_append: {{"type":"prompt_append","text":"đoạn thêm vào cuối lời dặn"}}
+- prompt_replace: {{"type":"prompt_replace","find":"đoạn có NGUYÊN VĂN trong lời dặn","replace":"đoạn thay thế"}}
+- notice: {{"type":"notice","title":"...","content":"...","until":"YYYY-MM-DD"}} cho thông tin chỉ đúng một thời gian
+- schedule: {{"type":"schedule","targets":[id nhóm],"text":"tin gửi nguyên văn","kind":"weekly","days":[0-6, 0 là Thứ 2],"time":"HH:MM"}} hoặc kind "once" với "at":"YYYY-MM-DD HH:MM"
+Ưu tiên sửa tài liệu thay vì lời dặn khi là thông tin (giá, lịch, địa chỉ). Thiếu thông tin thì hỏi lại, không bịa.
+Trả về DUY NHẤT JSON: {{"reply":"câu trả lời ngắn, xưng em, nói rõ em đề xuất sửa gì","actions":[...]}}"""
+    try:
+        raw = await asyncio.wait_for(_staff_train_ask(prompt), timeout=180)
+    except Exception as e:  # noqa: BLE001
+        return JSONResponse({"error": f"Trợ lý chưa trả lời được: {str(e)[:160]}"}, status_code=502)
+    if aux_engine.final_loi_dang_nhap(raw):
+        return JSONResponse({"error": "Model AI của Hana đang chưa đăng nhập. Nhờ chủ Hana vào trang Models đăng nhập lại."},
+                            status_code=502)
+    out = _train_json(raw)
+    out["actions"] = [a for a in out["actions"] if a.get("type") in allowed]
+    return {"ok": True, **out}
+
+
+@app.post("/staff/train/apply")
+async def staff_train_apply(request: Request, bot_id: str = Form(...), action: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if (r := _staff_need(st, "chat_train")):
+        return r
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    try:
+        a = json.loads(action)
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"error": "Đề xuất không đọc được."}, status_code=400)
+    t = a.get("type")
+    if t == "schedule":
+        if (r := _staff_need(st, "schedule")):
+            return r
+        data = {"text": a.get("text"), "kind": a.get("kind"), "time": a.get("time"), "days": a.get("days") or [],
+                "targets": a.get("targets") or []}
+        if a.get("kind") == "once":
+            try:
+                data["at"] = datetime.strptime(str(a.get("at")), "%Y-%m-%d %H:%M").replace(tzinfo=localefmt.tz()).timestamp()
+            except Exception:  # noqa: BLE001
+                return JSONResponse({"error": "Ngày giờ gửi không đúng dạng."}, status_code=400)
+        own = {c["id"] for c in (_conv_row(x) for x in conversations.danh_sach(bot_id=bot["id"], limit=500))}
+        if any(int(x) not in own for x in data["targets"] if str(x).isdigit()):
+            return JSONResponse({"error": "Chỉ gửi được vào nhóm mà bot đang có."}, status_code=400)
+        s, err = staff_extras.save_schedule(bot["id"], data, str(st.get("name") or st.get("user")))
+        if err:
+            return JSONResponse({"error": err}, status_code=400)
+        _staff_log(request, st, "staff_schedule_saved", f"{bot.get('name')} (chat): {s['text'][:80]}")
+        return {"ok": True, "done": "Đã tạo lịch gửi tin."}
+    if (r := _staff_need(st, "teach")):
+        return r
+    if t == "notice":
+        n, err = await _staff_notice_add(st, bot, brain, aslug, a.get("title"), a.get("content"), a.get("until"))
+        if err:
+            return JSONResponse({"error": err}, status_code=400)
+        _staff_log(request, st, "staff_notice_saved", f"{bot.get('name')} (chat): {n['title']}")
+        return {"ok": True, "done": "Đã thêm thông báo tạm thời."}
+    if t == "doc_upsert":
+        title, content = str(a.get("title") or "").strip()[:120], str(a.get("content") or "").strip()[:100_000]
+        if not title or not content:
+            return JSONResponse({"error": "Đề xuất thiếu tên hoặc nội dung tài liệu."}, status_code=400)
+        have = {d["slug"] for d in _staff_docs_of(brain, aslug)}
+        slug = str(a.get("slug") or "")
+        if slug not in have:
+            slug = staff_accounts.doc_slug(title)
+            n = 2
+            while slug in have:
+                slug, n = f"{staff_accounts.doc_slug(title)[:55]}-{n}", n + 1
+        loi = await asyncio.to_thread(_staff_doc_write, brain, aslug, slug, title, content)
+        if loi:
+            return loi
+        _staff_log(request, st, "staff_doc_saved", f"{bot.get('name')} (chat): {title}")
+        return {"ok": True, "done": f"Đã lưu tài liệu \"{title}\"."}
+    if t in ("prompt_append", "prompt_replace"):
+        def _ghi():
+            with _AGENT_META_LOCK:
+                f = _agent_md_path(brain, aslug)
+                if not f:
+                    return "Bot chưa có bộ não."
+                meta, body = _read_md(f)
+                if t == "prompt_append":
+                    add = str(a.get("text") or "").strip()[:5000]
+                    if not add:
+                        return "Đề xuất trống."
+                    new = body.rstrip() + "\n\n" + add
+                else:
+                    find, rep = str(a.get("find") or ""), str(a.get("replace") or "")
+                    if not find or find not in body:
+                        return "Không tìm thấy đoạn cần thay trong lời dặn (có thể lời dặn vừa đổi). Nhắn lại để trợ lý đề xuất mới."
+                    new = body.replace(find, rep, 1)
+                bk = Path(f).parent / ".backup"
+                bk.mkdir(exist_ok=True)
+                shutil.copy2(f, bk / f"{Path(f).stem}.{time.strftime('%Y%m%d-%H%M%S')}.md")
+                _write_md(f, meta, new)
+                return ""
+        err = await asyncio.to_thread(_ghi)
+        if err:
+            return JSONResponse({"error": err}, status_code=400)
+        _staff_log(request, st, "staff_agent_saved", f"{bot.get('name')} (chat): {t}")
+        return {"ok": True, "done": "Đã cập nhật lời dặn."}
+    return JSONResponse({"error": "Loại đề xuất không hỗ trợ."}, status_code=400)
+
+
+# -- History: what the team changed (team leads) --
+@app.get("/staff/history")
+async def staff_history(request: Request):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if st.get("role") != "lead":
+        return _staff_no_perm()
+    t = staff_accounts.team_of(st)
+    users = {"nhân sự: " + str(a.get("user")) for a in staff_accounts.list_accounts()
+             if (t and a.get("team") == t.get("id")) or a.get("id") == st.get("id")}
+    names = {"nhân sự: " + str(a.get("user")): a.get("name") or a.get("user") for a in staff_accounts.list_accounts()}
+    rows = [e for e in security_log.recent(1000) if e.get("user") in users and str(e.get("event", "")).startswith("staff_")]
+    return {"ok": True, "items": [{"ts": e.get("ts"), "who": names.get(e.get("user"), e.get("user")),
+                                   "event": e.get("event"), "detail": e.get("detail") or ""} for e in rows[:200]]}
+
+
 # ---- owner side: Account > Nhân sự ----
 @app.get("/auth/staff")
 async def auth_staff_list(request: Request, brain: str = ""):

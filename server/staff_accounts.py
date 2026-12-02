@@ -46,6 +46,10 @@ MAX_TEAMS = 30
 STAFF_PATHS = (
     "/staff/me", "/staff/logout", "/staff/bots", "/staff/agent", "/staff/docs", "/staff/doc",
     "/staff/doc/delete", "/staff/links", "/staff/links/delete", "/staff/try",
+    "/staff/groups", "/staff/inbox", "/staff/inbox/messages", "/staff/inbox/reply", "/staff/inbox/mode",
+    "/staff/inbox/teach", "/staff/targets", "/staff/schedules", "/staff/schedules/save", "/staff/schedules/toggle",
+    "/staff/schedules/delete", "/staff/send-now", "/staff/notices", "/staff/notices/save", "/staff/notices/delete",
+    "/staff/train", "/staff/train/apply", "/staff/history",
 )
 
 
