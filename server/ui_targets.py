@@ -20,7 +20,7 @@ import unicodedata
 PAGES = (
     "home", "chat", "settings", "workspace", "teams", "skills", "chatbots", "conversations", "files",
     "terminal", "coding", "tasks", "webhooks", "learn", "models", "channels", "mcp", "plugins",
-    "packs", "logs", "account", "usage", "logins", "pet", "share", "start",
+    "packs", "logs", "account", "usage", "logins", "pet", "share", "start", "staff",
 )
 
 # Bí danh người dùng hay nói, ánh xạ về id trang. Thường hoá không dấu trước khi tra, nên viết
@@ -57,6 +57,7 @@ ALIASES = {
     # nghĩa một bí danh đang dùng là lấy đi thứ họ gõ hàng ngày để tặng một trang mới.
     "coding": "coding", "lap trinh": "coding", "sua code": "coding", "repo": "coding",
     "cap nhat": "logs", "phien ban": "logs",
+    "phan quyen": "staff", "phan quyen nhan su": "staff", "nhan su": "staff", "team nhan su": "staff",
     "tai khoan": "account", "quy trinh": "workspace", "workflow": "workspace",
     "ky nang": "skills", "skill": "skills", "agent": "workspace", "chatbot": "chatbots", "bot": "chatbots",
     # Nhãn thanh bên sau khi Việt hoá (0.57.6) - nói sao thấy vậy thì mở được.

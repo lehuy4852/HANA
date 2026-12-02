@@ -382,9 +382,12 @@
       loadViec(false),
       fetch("/cache-keepwarm").then(jsonOk).catch(function () { return null; }),
       fetch("/usage/theo-gio").then(jsonOk).catch(function () { return null; }),
+      fetch("/usage/by-assistant?period=" + encodeURIComponent(state.period)
+        + (state.provider ? "&provider=" + state.provider : "")).then(jsonOk).catch(function () { return null; }),
     ]).then(function (res) {
       state.kw = res[5] || null;
       state.gio = res[6] || null;
+      state.asst = res[7] || null;
       state.nho[khoa] = { s: res[0] || {}, ins: (res[1] || {}).items || [], tq: res[2] || null };
       // Người dùng đã đổi kỳ trong lúc chờ: giữ số này cho lần sau, đừng vẽ đè lên kỳ họ vừa chọn.
       if (khoa !== state.period + "|" + state.provider) return;
@@ -897,6 +900,32 @@
       + rows + "</tbody></table>";
   }
 
+  // Per assistant (2026-12-02, owner): tokens, API-price money, money per day and the share of the plan for each one.
+  function asstHtml() {
+    var d = state.asst;
+    if (!d || !d.rows || !d.rows.length) return "";
+    var coGoi = +d.plan_price > 0;
+    var rows = d.rows.map(function (x) {
+      var ten = esc(x.label || x.key) + (x.brain ? ' <span style="color:var(--text3);font-size:11.5px">· ' + esc(x.brain) + "</span>" : "");
+      return "<tr><td>" + ten + '</td><td class="num">' + fTok(x.tokens)
+        + '</td><td class="num">' + (x.cost > 0 ? fCost(x.cost) : "-")
+        + '</td><td class="num">' + (x.per_day > 0 ? fCost(x.per_day) : "-")
+        + '</td><td class="num">' + (x.share > 0 ? pct(x.share) : "-")
+        + (coGoi ? '</td><td class="num">' + (x.plan_part > 0 ? fCost(x.plan_part) : "-") : "")
+        + "</td></tr>";
+    }).join("");
+    return '<div class="tk-sec">' + window.t("usage.asst.head") + "</div>"
+      + '<table class="tk-tbl" style="margin-bottom:8px"><thead><tr><th>' + window.t("usage.asst.th_ten") + "</th>"
+      + '<th style="text-align:right">Token</th>'
+      + '<th style="text-align:right">' + window.t("usage.th.quy_doi") + "</th>"
+      + '<th style="text-align:right">' + window.t("usage.asst.th_ngay") + "</th>"
+      + '<th style="text-align:right">' + window.t("usage.asst.th_ty_le") + "</th>"
+      + (coGoi ? '<th style="text-align:right">' + window.t("usage.asst.th_goi", { gia: fCost(d.plan_price) }) + "</th>" : "")
+      + "</tr></thead><tbody>" + rows + "</tbody></table>"
+      + '<div style="color:var(--text3);font-size:12px;margin-bottom:22px">'
+      + window.t(coGoi ? "usage.asst.note_goi" : "usage.asst.note") + "</div>";
+  }
+
   function paint(s, insights) {
     var el = state.el; if (!el) return;
     var k = s.kpi || {};
@@ -924,7 +953,26 @@
 
     var cache = t.cache || {};
     var db = t.du_bao || {};
-    var cards = '<div class="tk-cards">'
+    // Money at a glance (2026-12-02, owner): spent so far, per day, and the month-end pace, all at API prices.
+    var tienCards = "";
+    var rg = s.range || [];
+    var soNgay = 0;
+    if (rg[0] && rg[1]) soNgay = Math.round((Date.parse(String(rg[1]).slice(0, 10)) - Date.parse(String(rg[0]).slice(0, 10))) / 86400000) + 1;
+    var chiPhi = +k.cost_est || 0;
+    if (soNgay > 0 && chiPhi > 0) {
+      var moiNgay = chiPhi / soNgay;
+      tienCards += card(window.t("usage.card.da_tieu", { ky: (t.ten_ky || "").toLowerCase() }), fCost(chiPhi),
+        window.t("usage.card.da_tieu_sub", { tok: fTok(k.tokens) }), true)
+        + card(window.t("usage.card.tb_ngay"), fCost(moiNgay), window.t("usage.card.tb_ngay_sub", { tok: fTok(k.per_day_avg) }));
+      if (state.period === "this_month") {
+        var d0 = new Date(String(rg[0]).slice(0, 10) + "T00:00:00");
+        var ngayThang = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+        var giaGoi = +(((t.tien || {}).goi || {}).gia_thang_usd) || 0;
+        tienCards += card(window.t("usage.card.du_kien_thang"), fCost(moiNgay * ngayThang),
+          giaGoi > 0 ? window.t("usage.card.du_kien_goi", { gia: fCost(giaGoi) }) : window.t("usage.card.du_kien_sub"));
+      }
+    }
+    var cards = '<div class="tk-cards">' + tienCards
       + card(window.t("usage.card.tong_token"), fTok(k.tokens), deltaHtml, true, infoBtn())
       + card(window.t("usage.card.so_luot"), (k.turns || 0).toLocaleString(LOC()),
         window.t("usage.token_moi_luot", { n: fTok(k.avg_per_turn) }))
@@ -1013,7 +1061,7 @@
       quy_doi: "<b>" + window.t("usage.note_quy_doi") + "</b>",
     }));
 
-    el.innerHTML = '<div class="tk-wrap">' + mucHtml(state.muc) + bar1 + heroHtml() + act + gioHtml() + cards + note + chart + grid + tables + loopHtml() + engineHtml() + insHtml + "</div>";
+    el.innerHTML = '<div class="tk-wrap">' + mucHtml(state.muc) + bar1 + heroHtml() + act + gioHtml() + cards + asstHtml() + note + chart + grid + tables + loopHtml() + engineHtml() + insHtml + "</div>";
     // Thông báo đã hiện xong thì thôi. Không xoá ở đây thì câu "Đã chuyển sang mức Tối ưu"
     // bám vào trang qua mọi lần đổi chip kỳ, mọi lần Làm mới, cho tới khi người dùng F5 -
     // và một thông báo nói về việc xảy ra mười phút trước thì chỉ gây hiểu nhầm.

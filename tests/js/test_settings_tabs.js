@@ -19,7 +19,7 @@ assert.ok(railCtx.groups[0].solo, "the top rows are a headerless block");
 const advanced = railCtx.groups[1];
 assert.equal(advanced.label, "nav.group.nang_cao");
 assert.equal(ids(advanced)[0], "models");
-assert.deepEqual(ids(advanced).slice(-3), ["settings", "share", "account"]);
+assert.deepEqual(ids(advanced).slice(-4), ["settings", "share", "staff", "account"]);   // 2026-12-02: Staff permissions sit next to Account
 // The pages behind the AI team tab strip are reached from its tabs, not from the folded group.
 assert.ok(!ids(advanced).some(id => ["teams", "skills", "conversations"].includes(id)), "AI team tabs must not repeat in the folded group");
 const shown = railCtx.groups.flatMap(ids);

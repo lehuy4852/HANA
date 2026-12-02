@@ -1334,3 +1334,111 @@ def totals_by(dim: str, provider: str = None) -> dict:
         conn.close()
     return {r[0]: {"input": r[1] or 0, "output": r[2] or 0, "cache_read": r[3] or 0,
                    "cache_create": r[4] or 0, "sessions": r[5] or 0} for r in rows}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Usage per assistant (2026-12-02, owner): "Duyên, Trà, Huy each cost how many tokens, how much money, what share of the
+# plan". Attributed at query time, no new column in the index: each row of file_daily carries the path of the session
+# file it came from, the file name is the engine thread id, and conversations.db says which conversation (channel) that
+# thread belongs to: "agent:<slug>" is a chat with an assistant, "bot:<slug>" a chatbot (credited to its Agent).
+# ---------------------------------------------------------------------------------------------------------------------
+import re as _re
+
+_UUID_RE = _re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", _re.I)
+
+
+def _thread_ids_of(path: str) -> list:
+    """Engine thread ids a session file may belong to: its own name first, then its folders (a sub-agent transcript
+    lives under the parent session's folder)."""
+    out = []
+    p = Path(str(path or ""))
+    for part in [p.stem] + [x.name for x in p.parents][:3]:
+        m = _UUID_RE.findall(part)
+        if m:
+            out.append(m[-1].lower())
+    return out
+
+
+def _thread_channels() -> dict:
+    """{engine thread id: conversation channel} from conversations.db (current and earlier Claude threads, Codex)."""
+    p = _conversations_db()
+    out = {}
+    if not p.exists():
+        return out
+    try:
+        c = sqlite3.connect("file:%s?mode=ro" % p, uri=True)
+    except Exception:  # noqa: BLE001
+        return out
+    try:
+        for sid, cli, codex, ch in c.execute("SELECT id, cli_session_id, codex_thread_id, channel FROM sessions"):
+            for t in (cli, codex):
+                if t:
+                    out[str(t).lower()] = ch or ""
+        try:
+            for cli, ch in c.execute("SELECT h.cli_session_id, s.channel FROM cli_session_history h "
+                                     "JOIN sessions s ON s.id = h.session_id"):
+                if cli:
+                    out.setdefault(str(cli).lower(), ch or "")
+        except sqlite3.OperationalError:
+            pass
+    except Exception:  # noqa: BLE001
+        pass
+    finally:
+        c.close()
+    return out
+
+
+def by_assistant(period: str = "this_month", provider: str = None, bot_agent=None, today: date = None) -> dict:
+    """Token and API-price cost per assistant for one period.
+
+    Keys: "agent:<slug>" (chats with that assistant, its background jobs, and the chatbots it is the brain of),
+    "core" (the owner's main chat on the web, Telegram...), "background" (reminders, loops, tasks not tied to an
+    assistant), "other" (lines no conversation claims, e.g. engines with no session log).
+    `bot_agent(bot_slug) -> agent slug or ""` maps a chatbot to its Agent (given by the caller, which owns the bot store).
+    """
+    (cs, ce), _prev = resolve_period(period, today)
+    prices = up.load_prices()
+    conn = _connect()
+    try:
+        rows = _fetch_rows(conn, cs.isoformat(), ce.isoformat(), provider)
+    finally:
+        conn.close()
+    chans = _thread_channels()
+    agg = {}
+    for r in rows:
+        ch = None
+        for t in _thread_ids_of(r[10]):
+            if t in chans:
+                ch = chans[t]
+                break
+        if ch and ch.startswith("agent:"):
+            key = "agent:" + ch[6:].split(":")[0]
+        elif ch and ch.startswith("bot:"):
+            slug = ch[4:].split(":")[0]
+            a = ""
+            try:
+                a = bot_agent(slug) if bot_agent else ""
+            except Exception:  # noqa: BLE001
+                a = ""
+            key = ("agent:" + a) if a else ("bot:" + slug)
+        elif ch is not None:
+            key = "core"
+        elif (r[3] or "") in ("background", "subagent"):
+            key = "background"
+        else:
+            key = "other"
+        e = agg.setdefault(key, {"key": key, "tokens": 0, "cost": 0.0, "turns": 0, "_paths": set()})
+        e["tokens"] += _tot(r)
+        e["turns"] += r[_I_TURNS] or 0
+        e["cost"] += up.estimate_cost({"model": r[4], "input": r[6] or 0, "output": r[7] or 0,
+                                        "cache_read": r[8] or 0, "cache_create": r[9] or 0}, prices)
+        e["_paths"].add(r[10])
+    out = []
+    for e in agg.values():
+        e["sessions"] = len(e.pop("_paths"))
+        e["cost"] = round(e["cost"], 4)
+        out.append(e)
+    out.sort(key=lambda x: (-x["cost"], -x["tokens"]))
+    n_days = (ce - cs).days + 1
+    return {"period": period, "range": [cs.isoformat(), ce.isoformat()], "days": n_days, "rows": out,
+            "total_cost": round(sum(x["cost"] for x in out), 4), "total_tokens": sum(x["tokens"] for x in out)}

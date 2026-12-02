@@ -69,6 +69,8 @@
     start: "house",
     // 0.251.0: login vault, the owner's stored sign-ins (login-vault.js). 0.261.0: renamed Cookies, cookie icon.
     logins: "cookie",
+    // 2026-12-02: staff permissions (Phân quyền nhân sự), see renderStaffPage.
+    staff: "users",
   };
   // Cỡ icon rail do CSS lo (.rail-ico svg { width: 19px }), độ ưu tiên chọn tử
   // cao hơn .ic nên không cần truyền cỡ ở đây.
@@ -113,7 +115,7 @@
   const RAIL_ITEMS = [
     "home", "chat", "settings", "workspace", "teams", "skills", "chatbots", "conversations", "files",
     "terminal", "coding", "tasks", "webhooks", "learn", "models", "channels", "mcp", "plugins",
-    "packs", "logs", "account", "usage", "logins", "pet", "share", "start",
+    "packs", "logs", "account", "usage", "logins", "pet", "share", "start", "staff",
   ].map(id => ({ id, icon: ICON[id], get label() { return t(`page.${id}.label`); } }));
 
   // ---- Gom rail thành nhóm theo chức năng (dễ tìm hơn danh sách phẳng 18 mục) ----
@@ -164,7 +166,7 @@
   // RAIL_GROUPS o tren giu nguyen id nhom cho lenh bang loi (open_group): nhom nao cung mo ra nhom gop nay.
   // Thu tu trong nhom gop: thu hay dung dung truoc. Trang nao chua co ten o day thi tu xep xuong cuoi.
   const HANA_ADVANCED_PAGES = ["models", "conversations", "teams", "skills", "home", "files", "learn", "webhooks",
-    "channels", "packs", "logins", "plugins", "terminal", "settings", "share", "account"];
+    "channels", "packs", "logins", "plugins", "terminal", "settings", "share", "staff", "account"];
   function advancedGroupLabel() { return t("nav.group.nang_cao"); }
   // HANA: "Doi AI" la MOT muc tren thanh ben nhung gom bon trang, doi qua lai bang dai tab o dau trang
   // (index.html, .hana-tabs): Tro ly, Nhom, Ky nang, Chatbot. Ba trang sau vi the KHONG hien trong nhom Nang cao.
@@ -208,7 +210,7 @@
   //
   // `page.<id>.title` cho phép tiêu đề trang KHÁC nhãn trên rail khi cần (rail chật nên
   // "Việc", trang rộng nên "Việc (Kanban)"); thiếu key đó thì tự rơi về `page.<id>.label`.
-  const VIEW_META = Object.fromEntries(["start", "home", "chat", "settings", "workspace", "teams", "skills", "files", "terminal", "coding", "tasks", "webhooks", "chatbots", "conversations", "learn", "models", "channels", "mcp", "plugins", "packs", "logs", "account", "usage", "pet", "share", "logins"].map(id => [id, {
+  const VIEW_META = Object.fromEntries(["start", "home", "chat", "settings", "workspace", "teams", "skills", "files", "terminal", "coding", "tasks", "webhooks", "chatbots", "conversations", "learn", "models", "channels", "mcp", "plugins", "packs", "logs", "account", "usage", "pet", "share", "logins", "staff"].map(id => [id, {
     icon: VIEW_ICON[id],
     get label() {
       const rieng = t(`page.${id}.title`);
@@ -729,6 +731,7 @@
     }
     if (id === "channels") return renderChannels(el);
     if (id === "account")  return renderAccount(el);
+    if (id === "staff")    return renderStaffPage(el);
     if (id === "files")    return renderFiles(el);
     if (id === "coding")   return renderCoding(el);
     if (CODE_PAGES.includes(id)) return renderCode(el, id);
@@ -7850,6 +7853,143 @@
       };
     }
     renderTfa(el);
+  }
+
+  // ---- Phân quyền nhân sự (2026-12-02, owner): teams of the selected brain, the bots each team holds, and every staff
+  // member's ticked permissions. Data: GET /auth/staff (owner browser session only), see server/staff_accounts.py.
+  const STAFF_PERMS = ["inbox", "reply", "groups", "teach", "chat_train", "schedule", "send_now"];
+  const STAFF_PERM_LABEL = () => ({ inbox: t("stp.p_inbox"), reply: t("stp.p_reply"), groups: t("stp.p_groups"),
+    teach: t("stp.p_teach"), chat_train: t("stp.p_chat_train"), schedule: t("stp.p_schedule"), send_now: t("stp.p_send_now") });
+  let _stpTeam = "";
+  async function renderStaffPage(el) {
+    const brainNow = (typeof window.currentBrainPath === "function" && window.currentBrainPath()) || "brain";
+    let d;
+    try { d = await (await fetch("/auth/staff?brain=" + encodeURIComponent(brainNow))).json(); }
+    catch (e) { el.innerHTML = `<div class="pg-page"><div class="gcard-meta">${WARN_ICON} ${esc(t("cs.ch_net_err"))}</div></div>`; return; }
+    if (!d || !d.ok) { el.innerHTML = `<div class="pg-page"><div class="gcard-meta">${WARN_ICON} ${esc((d && d.error) || "")}</div></div>`; return; }
+    const brainPath = brainNow;
+    const brainLabel = d.brain_label || brainNow;
+    const teams = d.teams || [];
+    if (!teams.find(tm => tm.id === _stpTeam)) _stpTeam = teams[0] ? teams[0].id : "";
+    const team = teams.find(tm => tm.id === _stpTeam);
+    const bots = d.bots || [];
+    const people = team ? (d.accounts || []).filter(a => a.team === team.id) : [];
+    const link = location.origin + "/staff";
+    const cb = (on, attrs) => `<input type="checkbox" class="stp-cb" ${on ? "checked" : ""} ${attrs}>`;
+    const teamList = teams.map(tm => `<button type="button" class="stp-team ${tm.id === _stpTeam ? "on" : ""}" data-stp-team="${esc(tm.id)}">
+        <b>${esc(tm.name)}</b><span>${esc(t("stp.team_meta", { bot: (tm.bots || []).length, nguoi: (d.accounts || []).filter(a => a.team === tm.id).length }))}</span></button>`).join("");
+    let main = `<div class="gcard-meta">${esc(t("stp.no_team"))}</div>`;
+    if (team) {
+      const botChips = bots.map(b => {
+        const mine = (team.bots || []).includes(b.id);
+        const other = !mine && b.team ? ((d.all_teams || []).find(x => x.id === b.team) || {}).name : "";
+        return `<label class="stp-bot ${mine ? "on" : ""}">${cb(mine, `data-stp-bot="${esc(b.id)}"`)}<span>${esc(b.name || b.id)}</span>${other ? `<em>${esc(t("stp.bot_other", { team: other }))}</em>` : ""}</label>`;
+      }).join("") || `<div class="gcard-meta">${esc(t("stp.no_bots"))}</div>`;
+      const rows = people.map(a => `<tr class="${a.disabled ? "stp-off" : ""}">
+          <td><b>${esc(a.name || a.user)}</b> <span class="stp-role ${a.role === "lead" ? "lead" : ""}">${esc(t(a.role === "lead" ? "stp.role_lead" : "stp.role_member"))}</span>
+            <div class="gcard-meta">${esc(a.user)} · ${a.disabled ? `<b class="stp-red">${esc(t("staff.locked"))}</b>` : (a.last_login ? esc(t("staff.last")) + " " + esc(secWhen(a.last_login)) : esc(t("staff.never")))}</div></td>
+          ${STAFF_PERMS.map(pm => `<td>${cb((a.perms || []).includes(pm), `data-stp-perm="${pm}" data-stp-acc="${esc(a.id)}"`)}</td>`).join("")}
+          <td class="stp-acts">
+            <button type="button" class="gcard-btn ghost" data-stp-role="${esc(a.id)}" data-to="${a.role === "lead" ? "member" : "lead"}">${esc(t(a.role === "lead" ? "stp.make_member" : "stp.make_lead"))}</button>
+            <button type="button" class="gcard-btn ghost" data-st-pw="${esc(a.id)}" data-st-name="${esc(a.name || a.user)}">${esc(t("staff.reset_pw"))}</button>
+            <button type="button" class="gcard-btn ghost" data-st-lock="${esc(a.id)}" data-st-on="${a.disabled ? "0" : "1"}">${esc(t(a.disabled ? "staff.unlock" : "staff.lock"))}</button>
+            <button type="button" class="gcard-btn ghost" data-st-del="${esc(a.id)}" data-st-name="${esc(a.name || a.user)}">${esc(t("staff.del"))}</button>
+          </td></tr>`).join("");
+      main = `<div class="stp-head"><h2>${esc(team.name)}</h2>
+          <button type="button" class="gcard-btn ghost" data-stp-rename="1">${esc(t("stp.rename"))}</button>
+          <button type="button" class="gcard-btn ghost" data-stp-delteam="1">${esc(t("stp.del_team"))}</button></div>
+        <h3>${esc(t("stp.bots_head"))}</h3><div class="gcard-meta">${esc(t("stp.bots_hint"))}</div><div class="stp-bots">${botChips}</div>
+        <h3>${esc(t("stp.people_head"))}</h3>
+        ${people.length ? `<div class="stp-scroll"><table class="stp-tbl"><thead><tr><th>${esc(t("stp.th_person"))}</th>
+          ${STAFF_PERMS.map(pm => `<th>${esc(STAFF_PERM_LABEL()[pm])}</th>`).join("")}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : `<div class="gcard-meta">${esc(t("staff.none"))}</div>`}
+        <div class="gcard-meta" id="stpStatus"></div>
+        <details class="stp-add"><summary class="gcard-btn">${esc(t("stp.add_person"))}</summary>
+          <div class="stp-form">
+            <label class="js-lbl">${esc(t("staff.name"))}</label><input class="js-input" id="stName">
+            <label class="js-lbl">${esc(t("staff.user"))}</label><input class="js-input" id="stUser" autocapitalize="none" autocomplete="off">
+            <label class="js-lbl">${esc(t("staff.pw"))}</label><input class="js-input" id="stPw" type="password" autocomplete="new-password">
+            <label class="js-lbl">${esc(t("stp.role"))}</label><select class="js-input" id="stRole"><option value="member">${esc(t("stp.role_member"))}</option><option value="lead">${esc(t("stp.role_lead"))}</option></select>
+            <div class="js-actions"><button type="button" class="gcard-btn" id="stCreate">${esc(t("staff.create"))}</button></div>
+            <div class="gcard-meta" id="stStatus"></div>
+          </div></details>
+        <div class="gcard-meta stp-foot">${esc(t("stp.foot"))}</div>`;
+    }
+    el.innerHTML = `<div class="pg-page stp-page">
+      <div class="stp-wrap">
+        <aside class="gcard stp-side">
+          <div class="stp-cap">${esc(t("stp.teams_of", { nao: brainLabel }))}</div>
+          ${teamList || `<div class="gcard-meta">${esc(t("stp.no_team_short"))}</div>`}
+          <div class="stp-newteam"><input class="js-input" id="stpTeamName" placeholder="${esc(t("stp.team_ph"))}"><button type="button" class="gcard-btn" id="stpTeamAdd">${esc(t("stp.add_team"))}</button></div>
+          <div class="gcard-meta" style="margin-top:12px">${esc(t("staff.link"))}<br><b>${esc(link)}</b></div>
+          ${d.gate ? "" : `<div class="gcard-meta">${WARN_ICON} ${esc(t("staff.need_pw"))}</div>`}
+        </aside>
+        <section class="gcard stp-main">${main}</section>
+      </div></div>`;
+    const status = (msg, ok) => { const s2 = document.getElementById("stpStatus") || document.getElementById("stStatus"); if (s2) s2.innerHTML = (ok ? OK_ICON : WARN_ICON) + " " + esc(msg); };
+    const post = async (url, data) => {
+      const fd = new FormData(); Object.entries(data).forEach(([k, v]) => fd.append(k, v));
+      const r = await fetch(url, { method: "POST", body: fd });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      return r.ok && j.ok ? { ok: true, j } : { ok: false, error: j.error || ("HTTP " + r.status) };
+    };
+    el.querySelectorAll("[data-stp-team]").forEach(b => b.onclick = () => { _stpTeam = b.dataset.stpTeam; renderStaffPage(el); });
+    document.getElementById("stpTeamAdd").onclick = async () => {
+      const name = document.getElementById("stpTeamName").value.trim();
+      if (!name) return;
+      const r = await post("/auth/staff/teams", { name, brain: brainPath });
+      if (r.ok) { _stpTeam = r.j.team.id; renderStaffPage(el); } else alert(r.error);
+    };
+    if (!team) return;
+    el.querySelector("[data-stp-rename]").onclick = async () => {
+      const name = prompt(t("stp.rename_prompt"), team.name);
+      if (!name) return;
+      const r = await post("/auth/staff/teams/update", { id: team.id, name });
+      if (r.ok) renderStaffPage(el); else status(r.error);
+    };
+    el.querySelector("[data-stp-delteam]").onclick = async () => {
+      if (!confirm(t("stp.del_team_confirm", { team: team.name }))) return;
+      const r = await post("/auth/staff/teams/delete", { id: team.id });
+      if (r.ok) { _stpTeam = ""; renderStaffPage(el); } else status(r.error);
+    };
+    el.querySelectorAll("[data-stp-bot]").forEach(c => c.onchange = async () => {
+      const ids = [...el.querySelectorAll("[data-stp-bot]")].filter(x => x.checked).map(x => x.dataset.stpBot);
+      const r = await post("/auth/staff/teams/update", { id: team.id, bots: ids.join(",") });
+      if (r.ok) renderStaffPage(el); else { status(r.error); c.checked = !c.checked; }
+    });
+    el.querySelectorAll("[data-stp-perm]").forEach(c => c.onchange = async () => {
+      const acc = c.dataset.stpAcc;
+      const perms = [...el.querySelectorAll(`[data-stp-perm][data-stp-acc="${acc}"]`)].filter(x => x.checked).map(x => x.dataset.stpPerm);
+      const r = await post("/auth/staff/update", { id: acc, perms: perms.join(",") });
+      if (r.ok) status(t("staff.done"), true); else { status(r.error); c.checked = !c.checked; }
+    });
+    el.querySelectorAll("[data-stp-role]").forEach(b => b.onclick = async () => {
+      const r = await post("/auth/staff/update", { id: b.dataset.stpRole, role: b.dataset.to });
+      if (r.ok) renderStaffPage(el); else status(r.error);
+    });
+    el.querySelectorAll("[data-st-lock]").forEach(b => b.onclick = async () => {
+      const r = await post("/auth/staff/update", { id: b.dataset.stLock, disabled: b.dataset.stOn });
+      if (r.ok) renderStaffPage(el); else status(r.error);
+    });
+    el.querySelectorAll("[data-st-pw]").forEach(b => b.onclick = async () => {
+      const pw = prompt(t("staff.pw_prompt", { ten: b.dataset.stName }));
+      if (!pw) return;
+      const r = await post("/auth/staff/update", { id: b.dataset.stPw, password: pw });
+      status(r.ok ? t("staff.done") : r.error, r.ok);
+    });
+    el.querySelectorAll("[data-st-del]").forEach(b => b.onclick = async () => {
+      if (!confirm(t("staff.del_confirm", { ten: b.dataset.stName }))) return;
+      const r = await post("/auth/staff/delete", { id: b.dataset.stDel });
+      if (r.ok) renderStaffPage(el); else status(r.error);
+    });
+    document.getElementById("stCreate").onclick = async () => {
+      const role = document.getElementById("stRole").value;
+      const r = await post("/auth/staff", { name: document.getElementById("stName").value.trim(),
+        username: document.getElementById("stUser").value.trim(), password: document.getElementById("stPw").value,
+        team: team.id, role });
+      if (r.ok) renderStaffPage(el);
+      else document.getElementById("stStatus").innerHTML = WARN_ICON + " " + esc(r.error);
+    };
   }
 
   // ---- Security tab (2026-11-09, owner incident) ----

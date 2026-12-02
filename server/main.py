@@ -305,6 +305,7 @@ _REGISTRY_SHADOW_TASKS = set()
 # middleware gắn sau bọc response thành stream, đứng ngoài chúng thì không còn thấy câu trả lời nào là một cục.
 import nen_phan_hoi
 import bot_shield
+import staff_accounts
 app.add_middleware(nen_phan_hoi.NenPhanHoi)
 # CORS KHÔNG dùng '*' nữa: dashboard cùng-origin (không cần CORS). Chống trang web độc ĐỌC API qua trình duyệt;
 # phần chống GHI/CSRF ở _csrf_guard bên dưới.
@@ -330,6 +331,9 @@ if (os.getenv("JAVIS_DEV_CORS", "") or "").strip().lower() in ("1", "true", "yes
 _AUTH_PUBLIC_PREFIX = ("/static/", "/s/", "/hooks/")
 # /brand-logo: hiện trên màn đăng nhập (trước session). /tls-check: Caddy gọi (không đăng nhập được).
 _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/login", "/auth/setup",
+                      # Staff accounts (2026-12-02, staff_accounts.py): the staff page and its sign-in form. Every
+                      # other /staff/* route needs a staff cookie and is let through by the white list in _auth_guard.
+                      "/staff", "/staff/login",
                       # /robots.txt (2026-11-09): crawlers must read it with no session, see bot_shield.py.
                       "/robots.txt",
                       "/brand-logo", "/brand-theme.css", "/tls-check",
@@ -455,10 +459,17 @@ async def _auth_guard(request: Request, call_next):
                   or ((path.startswith("/ext/") or path.startswith("/.well-known/"))
                       and plugins_host.http_cong_khai(path, request.method)))
         if not public and not cfgmod.valid_session(request.cookies.get("javis_session", "")):
+            # Staff accounts (2026-12-02): a staff cookie opens ONLY the training API (white list, exact paths).
+            # Anything else answers 403, so a staff member can never reach an owner page or another brain.
+            _staff = staff_accounts.session_account(request.cookies.get(staff_accounts.COOKIE, ""))
+            if _staff is not None:
+                if not staff_accounts.path_allowed(path):
+                    return JSONResponse({"error": "Tài khoản nhân sự không mở được mục này.",
+                                         "staff_forbidden": True}, status_code=403)
             # Client ngoài trình duyệt (CLI, script, cron) không có cookie. Nhánh token là
             # đường DUY NHẤT của chúng - xem docs/dev/2026-08-cli-spec.md. Đặt SAU nhánh
             # cookie để dashboard không phải đọc file token mỗi request.
-            if not _token_ok(request, path):
+            elif not _token_ok(request, path):
                 return JSONResponse({"error": "unauthorized", "auth_required": True,
                                      "setup_required": not cfgmod.auth_enabled()},
                                     status_code=401)
@@ -13455,6 +13466,54 @@ _TEN_KY = {"today": "Hôm nay", "yesterday": "Hôm qua", "this_week": "Tuần n�
 _TEN_KY_EN = {"today": "Today", "yesterday": "Yesterday", "this_week": "This week",
               "last_week": "Last week", "this_month": "This month", "last_month": "Last month",
               "last_3_months": "Past 3 months", "this_year": "This year"}
+
+
+@app.get("/usage/by-assistant")
+async def usage_by_assistant(period: str = "this_month", provider: str = ""):
+    """Token and API-price cost per assistant (2026-12-02, owner), with each one's share of the monthly plan price."""
+    bots = {}
+    try:
+        for b in chatbot_store.list_bots():
+            a = (b.get("agent") or {}).get("slug") or ""
+            for k in (b.get("slug"), b.get("id")):
+                if k:
+                    bots[str(k)] = a
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        d = await asyncio.to_thread(usage_index.by_assistant, period, provider or None, lambda s: bots.get(s, ""))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    # Names: every brain's assistants, slug -> name (the first brain that has the slug wins).
+    names = {}
+    try:
+        lst = await asyncio.to_thread(_list_brains_sync)
+        lst = lst.get("brains") if isinstance(lst, dict) else lst
+        for br in (lst or []):
+            for a in await asyncio.to_thread(lambda _b=(br.get("path") or "brain"): agents_index(_b, kem_prompt=False)):
+                names.setdefault(str(a.get("slug") or ""), {"name": a.get("name") or a.get("slug"),
+                                                            "brain": br.get("label") or br.get("name")})
+    except Exception as e:  # noqa: BLE001
+        print(f"[usage by-assistant] names: {type(e).__name__}: {e}", file=sys.stderr)
+    gia_goi = float((cfgmod.read_settings().get("model", {}) or {}).get("gia_goi_thang_usd") or 0)
+    tong = float(d.get("total_cost") or 0)
+    for r in d["rows"]:
+        k = r["key"]
+        if k.startswith("agent:"):
+            n = names.get(k[6:]) or {}
+            r["label"], r["brain"] = n.get("name") or k[6:], n.get("brain") or ""
+        elif k.startswith("bot:"):
+            r["label"], r["brain"] = "Bot " + k[4:], ""
+        else:
+            r["label"] = {"core": localefmt.chu("Hana Core (chat chính)", "Hana Core (main chat)"),
+                          "background": localefmt.chu("Việc nền chung", "Shared background work"),
+                          "other": localefmt.chu("Chưa rõ trợ lý", "Unattributed")}.get(k, k)
+            r["brain"] = ""
+        r["share"] = round(r["cost"] / tong, 4) if tong > 0 else 0
+        r["per_day"] = round(r["cost"] / d["days"], 4) if d.get("days") else 0
+        r["plan_part"] = round(gia_goi * r["share"], 2) if gia_goi > 0 else 0
+    d["plan_price"] = gia_goi
+    return d
 
 
 @app.get("/usage/tong-quan")
@@ -32208,6 +32267,483 @@ async def chatbot_try(bot_id: str, text: str = Form(""), chat_type: str = Form("
     if res.get("code") == "no_bot":
         return JSONResponse(res, status_code=404)
     return res
+
+
+# ============================================================================
+# Staff accounts (2026-12-02, see staff_accounts.py). The owner makes accounts in Account > Nhân sự; a staff member
+# signs in at /staff and can only teach the chatbots of their one brain: the Agent's text, text documents, Google
+# links, and the Try box. The brain ALWAYS comes from the account, never from the request.
+# ============================================================================
+def _staff_of(request):
+    return staff_accounts.session_account(request.cookies.get(staff_accounts.COOKIE, ""))
+
+
+def _staff_refuse():
+    return JSONResponse({"error": "Chưa đăng nhập tài khoản nhân sự.", "staff_login": True}, status_code=401)
+
+
+def _owner_browser(request) -> bool:
+    """Owner management of staff: an owner BROWSER session only (an API token must not mint accounts)."""
+    return cfgmod.valid_session(request.cookies.get("javis_session", ""))
+
+
+def _staff_brain_label(brain: str) -> str:
+    try:
+        return brain_label.display(Path(_brain_root(brain)))
+    except Exception:  # noqa: BLE001
+        return Path(str(brain or "brain")).name
+
+
+def _staff_bot(st: dict, bot_id: str):
+    """(bot, agent_brain, agent_slug) of a bot in this staff member's brain whose Agent lives in that same brain, or
+    (None, "", "") when the bot is not theirs."""
+    b = chatbot_store.get_bot(str(bot_id or ""))
+    if not b or not brain_ident.same_brain(b.get("brain"), st.get("brain")):
+        return None, "", ""
+    tb = staff_accounts.team_bots(st)
+    if tb is not None and b.get("id") not in tb:
+        return None, "", ""   # a team member reaches only the bots the owner gave the team
+    a = b.get("agent") or {}
+    ab, slug = str(a.get("brain") or b.get("brain") or "brain"), str(a.get("slug") or "")
+    try:
+        if Path(_brain_root(ab)).resolve() != Path(_brain_root(st.get("brain"))).resolve():
+            return None, "", ""
+    except Exception:  # noqa: BLE001
+        return None, "", ""
+    return b, st.get("brain"), slug
+
+
+def _staff_no_perm():
+    return JSONResponse({"error": "Chủ Hana chưa cấp quyền này cho bạn.", "staff_perm": True}, status_code=403)
+
+
+def _staff_log(request, st: dict, event: str, detail: str = "") -> None:
+    _sec(request, event, user="nhân sự: " + str(st.get("user") or ""), detail=detail[:280])
+
+
+def _staff_cookie(resp, token: str, request=None, clear: bool = False):
+    secure = os.getenv("JAVIS_SECURE_COOKIE", "").strip().lower() in ("1", "true", "yes", "on")
+    try:
+        host = (request.headers.get("host", "") or "").split(":")[0].strip().lower() if request is not None else ""
+        custom = (cfgmod.read_settings().get("domain", {}) or {}).get("custom", "").strip().lower()
+        secure = secure or bool(custom and host == custom)
+    except Exception:  # noqa: BLE001
+        pass
+    if clear:
+        resp.delete_cookie(staff_accounts.COOKIE, path="/")
+    else:
+        resp.set_cookie(staff_accounts.COOKIE, token, httponly=True, samesite="lax", secure=secure,
+                        max_age=staff_accounts.SESSION_TTL, path="/")
+    return resp
+
+
+@app.get("/staff")
+def staff_page():
+    return FileResponse(DASHBOARD_PATH / "staff.html", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/staff/login")
+async def staff_login(request: Request, username: str = Form(...), password: str = Form(...)):
+    ip = security_log.client_ip(request)
+    if _login_locked(ip):
+        return JSONResponse({"error": "Sai quá nhiều lần, thử lại sau ít phút."}, status_code=429)
+    if not cfgmod.gate_active():
+        return JSONResponse({"error": "Chủ Hana cần đặt mật khẩu trước khi dùng tài khoản nhân sự."}, status_code=400)
+    a = await asyncio.to_thread(staff_accounts.verify, username, password)
+    if not a:
+        _login_fail(ip)
+        await asyncio.sleep(0.5)
+        _sec(request, "login_fail", user="nhân sự: " + staff_accounts.clean_user(username)[:40], detail="staff")
+        return JSONResponse({"error": "Sai tên đăng nhập hoặc mật khẩu."}, status_code=401)
+    tok = staff_accounts.new_session(a["id"])
+    staff_accounts.touch_login(a["id"])
+    _staff_log(request, a, "login_ok", "staff")
+    return _staff_cookie(JSONResponse({"ok": True}), tok, request)
+
+
+@app.post("/staff/logout")
+async def staff_logout(request: Request):
+    staff_accounts.drop_session(request.cookies.get(staff_accounts.COOKIE, ""))
+    return _staff_cookie(JSONResponse({"ok": True}), "", request, clear=True)
+
+
+@app.get("/staff/me")
+def staff_me(request: Request):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    t = staff_accounts.team_of(st) or {}
+    return {"ok": True, "user": st.get("user"), "name": st.get("name"),
+            "brain_label": _staff_brain_label(st.get("brain")),
+            "team": t.get("name") or "", "role": st.get("role") or "member", "perms": staff_accounts.perms_of(st),
+            "workspace": str(cfgmod.read_settings().get("workspace_name") or "Hana")}
+
+
+@app.get("/staff/bots")
+def staff_bots(request: Request):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    out = []
+    for b in chatbot_store.list_bots():
+        bot, _br, slug = _staff_bot(st, b.get("id"))
+        if not bot:
+            continue
+        out.append({"id": bot["id"], "name": bot.get("name"), "enabled": bool(bot.get("enabled")),
+                    "has_agent": bool(slug and _agent_md_path(st.get("brain"), slug))})
+    return {"ok": True, "bots": out}
+
+
+@app.get("/staff/agent")
+def staff_agent_get(request: Request, bot_id: str = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, slug = _staff_bot(st, bot_id)
+    f = _agent_md_path(brain, slug) if bot and slug else None
+    if not f:
+        return JSONResponse({"error": "Bot này chưa có bộ não (Agent). Nhờ chủ Hana gắn Agent cho bot."}, status_code=404)
+    meta, body = _read_md(f)
+    kho = agent_assets.doc(meta)
+    return {"ok": True, "bot": bot.get("name"), "agent": meta.get("name", slug), "prompt": body,
+            "links": [{"id": l.get("id"), "url": l.get("url"), "label": l.get("label") or ""} for l in kho["links"]]}
+
+
+@app.post("/staff/agent")
+async def staff_agent_save(request: Request, bot_id: str = Form(...), prompt: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, slug = _staff_bot(st, bot_id)
+    if not bot or not slug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    text = str(prompt or "").replace("\r\n", "\n").strip()
+    if not text:
+        return JSONResponse({"error": "Lời dặn không được để trống."}, status_code=400)
+    if len(text) > 60_000:
+        return JSONResponse({"error": "Lời dặn quá dài (tối đa 60.000 ký tự)."}, status_code=400)
+
+    def _ghi():
+        with _AGENT_META_LOCK:
+            f = _agent_md_path(brain, slug)
+            if not f:
+                return False
+            meta, _old = _read_md(f)
+            try:
+                bk = Path(f).parent / ".backup"
+                bk.mkdir(exist_ok=True)
+                shutil.copy2(f, bk / f"{Path(f).stem}.{time.strftime('%Y%m%d-%H%M%S')}.md")
+            except Exception:  # noqa: BLE001
+                pass
+            _write_md(f, meta, text)
+            return True
+    if not await asyncio.to_thread(_ghi):
+        return JSONResponse({"error": "Bot này chưa có bộ não (Agent)."}, status_code=404)
+    _staff_log(request, st, "staff_agent_saved", f"{bot.get('name')} ({len(text)} ký tự)")
+    return {"ok": True}
+
+
+def _staff_docs_of(brain: str, slug: str) -> list:
+    f = _agent_md_path(brain, slug)
+    if not f:
+        return []
+    meta, _b = _read_md(f)
+    root = Path(_brain_root(brain)).resolve()
+    out = []
+    for x in agent_assets.doc(meta)["files"]:
+        p = str(x.get("path") or "")
+        name = p.rsplit("/", 1)[-1]
+        if not name.endswith(".md"):
+            continue
+        rel = staff_accounts.doc_rel(name[:-3])
+        if not rel or not p.replace("\\", "/").endswith(rel):
+            continue
+        fp = root / rel
+        if not fp.is_file():
+            continue
+        out.append({"slug": name[:-3], "title": x.get("name") or name[:-3], "file_id": x.get("id"),
+                    "updated": fp.stat().st_mtime})
+    return out
+
+
+@app.get("/staff/docs")
+def staff_docs(request: Request, bot_id: str = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, slug = _staff_bot(st, bot_id)
+    if not bot or not slug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    return {"ok": True, "docs": _staff_docs_of(brain, slug)}
+
+
+@app.get("/staff/doc")
+def staff_doc_get(request: Request, bot_id: str = Query(...), slug: str = Query(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    d = next((x for x in _staff_docs_of(brain, aslug) if x["slug"] == slug), None)
+    if not d:
+        return JSONResponse({"error": "Không tìm thấy tài liệu."}, status_code=404)
+    fp = Path(_brain_root(brain)).resolve() / staff_accounts.doc_rel(slug)
+    return {"ok": True, "slug": slug, "title": d["title"], "content": fp.read_text(encoding="utf-8")}
+
+
+@app.post("/staff/doc")
+async def staff_doc_save(request: Request, bot_id: str = Form(...), title: str = Form(...),
+                         content: str = Form(...), slug: str = Form("")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug or not _agent_md_path(brain, aslug):
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    title = str(title or "").strip()[:120]
+    text = str(content or "").replace("\r\n", "\n").strip()
+    if not title or not text:
+        return JSONResponse({"error": "Cần có tên và nội dung tài liệu."}, status_code=400)
+    if len(text) > 100_000:
+        return JSONResponse({"error": "Tài liệu quá dài (tối đa 100.000 ký tự)."}, status_code=400)
+    cu = {x["slug"] for x in _staff_docs_of(brain, aslug)}
+    if slug:
+        if slug not in cu:
+            return JSONResponse({"error": "Không tìm thấy tài liệu."}, status_code=404)
+        s = slug
+    else:
+        base = staff_accounts.doc_slug(title)
+        root = Path(_brain_root(brain)).resolve()
+        s, n = base, 2
+        while (root / staff_accounts.doc_rel(s)).exists():
+            s, n = f"{base[:55]}-{n}", n + 1
+    rel = staff_accounts.doc_rel(s)
+    root = Path(_brain_root(brain)).resolve()
+    fp = root / rel
+
+    def _ghi():
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write_text(fp, f"# {title}\n\n{text}\n")
+        try:
+            stored = str(fp.resolve().relative_to(Path(_files_root(brain)).resolve())).replace("\\", "/")
+        except Exception:  # noqa: BLE001
+            stored = rel
+        return _agent_assets_sua(brain, aslug, lambda m: agent_assets.them_file(m, stored, title))
+    _r, loi = await asyncio.to_thread(_ghi)
+    if loi:
+        return loi
+    _staff_log(request, st, "staff_doc_saved", f"{bot.get('name')}: {title}")
+    return {"ok": True, "slug": s}
+
+
+@app.post("/staff/doc/delete")
+async def staff_doc_delete(request: Request, bot_id: str = Form(...), slug: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    d = next((x for x in _staff_docs_of(brain, aslug) if x["slug"] == slug), None)
+    if not d:
+        return JSONResponse({"error": "Không tìm thấy tài liệu."}, status_code=404)
+
+    def _xoa():
+        _agent_assets_sua(brain, aslug, lambda m: agent_assets.go_file(m, d["file_id"]))
+        fp = Path(_brain_root(brain)).resolve() / staff_accounts.doc_rel(slug)
+        try:
+            bk = fp.parent / ".backup"
+            bk.mkdir(exist_ok=True)
+            os.replace(fp, bk / f"{slug}.{time.strftime('%Y%m%d-%H%M%S')}.md")
+        except OSError:
+            pass
+    await asyncio.to_thread(_xoa)
+    _staff_log(request, st, "staff_doc_deleted", f"{bot.get('name')}: {d['title']}")
+    return {"ok": True}
+
+
+@app.post("/staff/links")
+async def staff_link_add(request: Request, bot_id: str = Form(...), url: str = Form(...), label: str = Form("")):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    u = str(url or "").strip()
+    if not re.match(r"^https://(docs\.google\.com|drive\.google\.com)/", u, re.I):
+        return JSONResponse({"error": "Chỉ nhận link Google Docs hoặc Google Sheets (https://docs.google.com/...)."},
+                            status_code=400)
+    lid, loi = await asyncio.to_thread(_agent_assets_sua, brain, aslug,
+                                       lambda m: agent_assets.them_link(m, u, str(label or "")[:80]))
+    if loi:
+        return loi
+    _staff_log(request, st, "staff_link_added", f"{bot.get('name')}: {u[:120]}")
+    return {"ok": True, "id": lid}
+
+
+@app.post("/staff/links/delete")
+async def staff_link_delete(request: Request, bot_id: str = Form(...), link_id: str = Form(...)):
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    if not staff_accounts.has_perm(st, "teach"):
+        return _staff_no_perm()
+    bot, brain, aslug = _staff_bot(st, bot_id)
+    if not bot or not aslug:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    ok, loi = await asyncio.to_thread(_agent_assets_sua, brain, aslug, lambda m: agent_assets.go_link(m, link_id))
+    if loi:
+        return loi
+    _staff_log(request, st, "staff_link_deleted", f"{bot.get('name')}: {link_id}")
+    return {"ok": bool(ok)}
+
+
+@app.post("/staff/try")
+async def staff_try(request: Request, bot_id: str = Form(...), text: str = Form("")):
+    """The Try box: chatbot_runtime.try_message runs the Agent at read-only whatever the bot's level and sends
+    nothing out (see its docstring)."""
+    st = _staff_of(request)
+    if not st:
+        return _staff_refuse()
+    bot, _brain, _slug = _staff_bot(st, bot_id)
+    if not bot:
+        return JSONResponse({"error": "Không tìm thấy bot."}, status_code=404)
+    res = await chatbot_runtime.try_message(bot["id"], text, chat_type="private", mentioned=False,
+                                            user_name=str(st.get("name") or ""))
+    keep = ("ok", "would_reply", "stage", "code", "reason", "text", "error")
+    return {k: res.get(k) for k in keep if k in res}
+
+
+# ---- owner side: Account > Nhân sự ----
+@app.get("/auth/staff")
+async def auth_staff_list(request: Request, brain: str = ""):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    brains = await asyncio.to_thread(_list_brains_sync)
+    if isinstance(brains, dict):
+        brains = brains.get("brains") or []
+    items = staff_accounts.list_accounts()
+    for a in items:
+        a["brain_label"] = _staff_brain_label(a.get("brain"))
+    teams = staff_accounts.list_teams()
+    held = {b: t["id"] for t in teams for b in (t.get("bots") or [])}
+    bots = []
+    for b in chatbot_store.list_bots():
+        bots.append({"id": b.get("id"), "name": b.get("name"), "brain": b.get("brain"),
+                     "channel": b.get("channel") or "", "team": held.get(b.get("id"), ""),
+                     "agent": (b.get("agent") or {}).get("slug") or ""})
+    if brain:   # the Staff page shows one brain: the one picked at the top of the dashboard
+        teams = [t for t in teams if brain_ident.same_brain(t.get("brain"), brain)]
+        bots = [b for b in bots if brain_ident.same_brain(b.get("brain"), brain)]
+        tids = {t["id"] for t in teams}
+        items = [a for a in items if a.get("team") in tids]
+    return {"ok": True, "accounts": items, "gate": cfgmod.gate_active(), "teams": teams, "bots": bots,
+            "brain_label": _staff_brain_label(brain) if brain else "", "all_teams": staff_accounts.list_teams(),
+            "perms": list(staff_accounts.PERMS),
+            "brains": [{"path": b.get("path"), "label": b.get("label") or b.get("name")} for b in (brains or [])
+                       if isinstance(b, dict)]}
+
+
+@app.post("/auth/staff")
+async def auth_staff_create(request: Request, username: str = Form(...), password: str = Form(...),
+                            brain: str = Form(""), name: str = Form(""), team: str = Form(""),
+                            role: str = Form("member"), perms: str = Form(None)):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    a, loi = await asyncio.to_thread(staff_accounts.create_account, username, password, brain, name, team, role,
+                                     perms)
+    if loi:
+        return JSONResponse({"error": loi}, status_code=400)
+    _sec(request, "staff_created", user=a["user"], detail=_staff_brain_label(a["brain"]))
+    return {"ok": True, "account": a}
+
+
+@app.post("/auth/staff/update")
+async def auth_staff_update(request: Request, id: str = Form(...), password: str = Form(""),
+                            disabled: str = Form(""), brain: str = Form(""), name: str = Form(""),
+                            team: str = Form(None), role: str = Form(None), perms: str = Form(None)):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    dis = None if disabled == "" else _env_like_true(disabled)
+    a, loi = await asyncio.to_thread(staff_accounts.update_account, id, password=password or None, disabled=dis,
+                                     brain=brain or None, name=name or None, team=team, role=role, perms=perms)
+    if loi:
+        return JSONResponse({"error": loi}, status_code=400)
+    what = ", ".join(w for w, on in (("đổi mật khẩu", bool(password)), ("khoá" if dis else "mở khoá", dis is not None),
+                                      ("đổi bộ não", bool(brain)), ("đổi team", team is not None),
+                                      ("đổi quyền", perms is not None), ("đổi vai", role is not None)) if on) or "sửa"
+    _sec(request, "staff_changed", user=a["user"], detail=what)
+    return {"ok": True, "account": a}
+
+
+@app.post("/auth/staff/delete")
+async def auth_staff_delete(request: Request, id: str = Form(...)):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    a = staff_accounts.get_account(id)
+    if not a or not staff_accounts.delete_account(id):
+        return JSONResponse({"error": "Không tìm thấy tài khoản."}, status_code=404)
+    _sec(request, "staff_deleted", user=a.get("user"))
+    return {"ok": True}
+
+
+@app.post("/auth/staff/teams")
+async def auth_staff_team_create(request: Request, name: str = Form(...), brain: str = Form(...)):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    t, loi = await asyncio.to_thread(staff_accounts.create_team, name, brain)
+    if loi:
+        return JSONResponse({"error": loi}, status_code=400)
+    _sec(request, "staff_team_created", detail=t["name"])
+    return {"ok": True, "team": t}
+
+
+@app.post("/auth/staff/teams/update")
+async def auth_staff_team_update(request: Request, id: str = Form(...), name: str = Form(None), bots: str = Form(None)):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    t0 = staff_accounts.get_team(id)
+    if not t0:
+        return JSONResponse({"error": "Không tìm thấy team."}, status_code=404)
+    ids = None
+    if bots is not None:
+        ids = [x.strip() for x in bots.split(",") if x.strip()]
+        for bid in ids:   # only bots of the team's own brain
+            b = chatbot_store.get_bot(bid)
+            if not b or not brain_ident.same_brain(b.get("brain"), t0.get("brain")):
+                return JSONResponse({"error": "Bot này không thuộc bộ não của team."}, status_code=400)
+    t, loi = await asyncio.to_thread(staff_accounts.update_team, id, name=name, bots=ids)
+    if loi:
+        return JSONResponse({"error": loi}, status_code=400)
+    _sec(request, "staff_team_changed", detail=t["name"])
+    return {"ok": True, "team": t}
+
+
+@app.post("/auth/staff/teams/delete")
+async def auth_staff_team_delete(request: Request, id: str = Form(...)):
+    if not _owner_browser(request):
+        return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
+    t = staff_accounts.get_team(id)
+    if not t or not await asyncio.to_thread(staff_accounts.delete_team, id):
+        return JSONResponse({"error": "Không tìm thấy team."}, status_code=404)
+    _sec(request, "staff_team_deleted", detail=t.get("name") or "")
+    return {"ok": True}
 
 
 def _env_like_true(v) -> bool:

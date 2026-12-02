@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Huấn luyện trợ lý</title>
+<link rel="icon" href="/brand-logo">
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --mute:#6b7280; --line:#e5e1d8; --pri:#5b4bc4; --pri2:#ece9fb;
+          --ok:#15803d; --bad:#b91c1c; --r:14px; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 20px; background:var(--card);
+           border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header img { width:30px; height:30px; border-radius:8px; }
+  header .t { font-weight:700; }
+  header .s { color:var(--mute); font-size:13px; }
+  header .sp { flex:1; }
+  main { max-width:920px; margin:0 auto; padding:20px 16px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; margin-bottom:16px; }
+  h2 { font-size:17px; margin:0 0 4px; }
+  .hint { color:var(--mute); font-size:13.5px; margin:0 0 12px; }
+  label { display:block; font-weight:600; font-size:13.5px; margin:10px 0 4px; }
+  input, textarea, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+          background:#fff; color:var(--ink); }
+  textarea { min-height:280px; resize:vertical; line-height:1.5; }
+  textarea.short { min-height:160px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:9px 16px; cursor:pointer;
+           background:var(--pri); color:#fff; }
+  button.ghost { background:var(--pri2); color:var(--pri); }
+  button.del { background:#fde8e8; color:var(--bad); }
+  button:disabled { opacity:.55; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .msg { font-size:13.5px; margin-top:8px; min-height:1.2em; }
+  .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .tabs button { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .tabs button[aria-selected="true"] { background:var(--pri); color:#fff; border-color:var(--pri); }
+  .list { display:flex; flex-direction:column; gap:8px; }
+  .item { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
+  .item .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item a { color:var(--pri); }
+  .empty { color:var(--mute); font-size:14px; padding:6px 0; }
+  .login { max-width:380px; margin:10vh auto; }
+  .chat { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .b { padding:10px 14px; border-radius:14px; max-width:85%; white-space:pre-wrap; }
+  .b.me { align-self:flex-end; background:var(--pri); color:#fff; }
+  .b.bot { align-self:flex-start; background:#f1efe9; }
+  .b.note { align-self:center; background:transparent; color:var(--mute); font-size:13px; text-align:center; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header id="hdr" hidden>
+  <img src="/brand-logo" alt="">
+  <div><div class="t">Huấn luyện trợ lý</div><div class="s" id="who"></div></div>
+  <div class="sp"></div>
+  <button class="ghost" id="logout">Đăng xuất</button>
+</header>
+
+<div class="card login" id="loginBox" hidden>
+  <h2>Đăng nhập nhân sự</h2>
+  <p class="hint">Dùng tài khoản chủ Hana cấp cho bạn.</p>
+  <form id="loginForm">
+    <label for="u">Tên đăng nhập</label><input id="u" autocomplete="username" autocapitalize="none" required>
+    <label for="p">Mật khẩu</label><input id="p" type="password" autocomplete="current-password" required>
+    <div class="row"><button type="submit" id="loginBtn">Đăng nhập</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <div class="card" id="botPick">
+    <h2>Chọn trợ lý</h2>
+    <p class="hint">Các trợ lý đang trực khách mà bạn được giao huấn luyện.</p>
+    <select id="bot"></select>
+    <div class="msg" id="botMsg"></div>
+  </div>
+
+  <div id="work" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="prompt" aria-selected="true">Lời dặn</button>
+      <button role="tab" data-tab="docs" aria-selected="false">Tài liệu</button>
+      <button role="tab" data-tab="links" aria-selected="false">Link Google</button>
+      <button role="tab" data-tab="try" aria-selected="false">Chat thử</button>
+    </div>
+
+    <section class="card" data-panel="prompt">
+      <h2>Lời dặn cho trợ lý</h2>
+      <p class="hint">Dặn trợ lý như dặn một nhân viên mới: xưng hô thế nào, trả lời ra sao, việc gì không được hứa, khi nào báo người thật. Bấm Lưu là trợ lý dùng ngay ở tin nhắn sau.</p>
+      <textarea id="prompt" spellcheck="false"></textarea>
+      <div class="row"><button id="savePrompt">Lưu lời dặn</button></div>
+      <div class="msg" id="promptMsg"></div>
+    </section>
+
+    <section class="card" data-panel="docs" hidden>
+      <h2>Tài liệu trợ lý đọc</h2>
+      <p class="hint">Học phí, lịch học, chương trình, câu khách hay hỏi... Mỗi chủ đề một tài liệu cho dễ sửa.</p>
+      <div class="list" id="docList"></div>
+      <div class="row"><button class="ghost" id="newDoc">+ Thêm tài liệu</button></div>
+      <div id="docEdit" hidden>
+        <label for="docTitle">Tên tài liệu</label><input id="docTitle" placeholder="Ví dụ: Học phí năm học 2026-2027">
+        <label for="docBody">Nội dung</label><textarea id="docBody" class="short"></textarea>
+        <div class="row"><button id="saveDoc">Lưu tài liệu</button><button class="ghost" id="cancelDoc">Huỷ</button></div>
+      </div>
+      <div class="msg" id="docMsg"></div>
+    </section>
+
+    <section class="card" data-panel="links" hidden>
+      <h2>Link Google Docs / Google Sheets</h2>
+      <p class="hint">File phải chia sẻ ở chế độ "Bất kỳ ai có đường liên kết - Người xem". Sửa file trên Google thì khoảng 5 phút sau trợ lý dùng bản mới.</p>
+      <div class="list" id="linkList"></div>
+      <label for="linkUrl">Dán link</label><input id="linkUrl" placeholder="https://docs.google.com/...">
+      <label for="linkLabel">Tên gợi nhớ (không bắt buộc)</label><input id="linkLabel" placeholder="Ví dụ: Bảng học phí">
+      <div class="row"><button id="addLink">Thêm link</button></div>
+      <div class="msg" id="linkMsg"></div>
+    </section>
+
+    <section class="card" data-panel="try" hidden>
+      <h2>Chat thử</h2>
+      <p class="hint">Đóng vai phụ huynh nhắn thử. Tin thử không gửi cho ai và không lưu vào hộp thư.</p>
+      <div class="chat" id="chat"></div>
+      <div class="row"><input id="tryText" placeholder="Ví dụ: Học phí lớp 5 bao nhiêu ạ?" style="flex:1"><button id="trySend">Gửi</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let BOT = "", editing = "";
+
+  async function api(path, opts) {
+    opts = opts || {};
+    let body;
+    if (opts.form) { body = new FormData(); for (const k in opts.form) body.append(k, opts.form[k]); }
+    const r = await fetch(path, { method: opts.form ? "POST" : "GET", body, credentials: "same-origin" });
+    let d = {};
+    try { d = await r.json(); } catch (e) {}
+    if (r.status === 401 && d.staff_login) { showLogin(); throw new Error("login"); }
+    if (!r.ok || d.ok === false) throw new Error(d.error || ("Lỗi " + r.status));
+    return d;
+  }
+  function say(id, text, ok) { const el = $(id); el.textContent = text || ""; el.className = "msg " + (ok ? "ok" : ok === false ? "bad" : ""); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  function showLogin() { $("hdr").hidden = true; $("app").hidden = true; $("loginBox").hidden = false; }
+
+  $("loginForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    $("loginBtn").disabled = true; say("loginMsg", "Đang đăng nhập...");
+    try {
+      await api("/staff/login", { form: { username: $("u").value, password: $("p").value } });
+      $("p").value = ""; say("loginMsg", ""); start();
+    } catch (e) { if (e.message !== "login") say("loginMsg", e.message, false); }
+    $("loginBtn").disabled = false;
+  };
+  $("logout").onclick = async () => { try { await api("/staff/logout", { form: {} }); } catch (e) {} showLogin(); };
+
+  document.querySelectorAll("[data-tab]").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+    };
+  });
+
+  async function start() {
+    let me;
+    try { me = await api("/staff/me"); } catch (e) { if (e.message !== "login") showLogin(); return; }
+    $("loginBox").hidden = true; $("hdr").hidden = false; $("app").hidden = false;
+    $("who").textContent = [me.name || me.user, me.team, me.brain_label].filter(Boolean).join(" · ")
+      + (me.role === "lead" ? " · Trưởng team" : "");
+    // Tabs follow what the owner ticked: no "teach" permission hides the three teaching tabs (the server refuses them too).
+    const teach = (me.perms || []).includes("teach");
+    ["prompt", "docs", "links"].forEach((k) => { document.querySelector(`[data-tab="${k}"]`).hidden = !teach; });
+    if (!teach) { document.querySelector('[data-tab="try"]').click(); }
+    const d = await api("/staff/bots");
+    const sel = $("bot");
+    sel.innerHTML = d.bots.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}${b.enabled ? "" : " (đang tắt)"}</option>`).join("");
+    if (!d.bots.length) { say("botMsg", me.team ? "Team của bạn chưa được giao bot nào. Nhờ chủ Hana giao bot cho team." : "Bộ não này chưa có trợ lý nào trực khách. Nhờ chủ Hana tạo bot trước.", false); $("work").hidden = true; return; }
+    sel.onchange = () => loadBot(sel.value);
+    loadBot(sel.value);
+  }
+
+  async function loadBot(id) {
+    BOT = id; say("botMsg", ""); $("chat").innerHTML = "";
+    if (document.querySelector('[data-tab="prompt"]').hidden) { $("work").hidden = false; return; }
+    try {
+      const a = await api("/staff/agent?bot_id=" + encodeURIComponent(id));
+      $("prompt").value = a.prompt || "";
+      renderLinks(a.links || []);
+      $("work").hidden = false;
+      loadDocs();
+    } catch (e) { $("work").hidden = true; if (e.message !== "login") say("botMsg", e.message, false); }
+  }
+
+  $("savePrompt").onclick = async () => {
+    $("savePrompt").disabled = true; say("promptMsg", "Đang lưu...");
+    try { await api("/staff/agent", { form: { bot_id: BOT, prompt: $("prompt").value } }); say("promptMsg", "Đã lưu. Trợ lý dùng lời dặn mới từ tin nhắn sau.", true); }
+    catch (e) { say("promptMsg", e.message, false); }
+    $("savePrompt").disabled = false;
+  };
+
+  async function loadDocs() {
+    const d = await api("/staff/docs?bot_id=" + encodeURIComponent(BOT));
+    const box = $("docList");
+    box.innerHTML = d.docs.length ? d.docs.map((x) => `<div class="item"><span class="n">${esc(x.title)}</span>
+      <button class="ghost" data-edit="${esc(x.slug)}">Sửa</button><button class="del" data-del="${esc(x.slug)}">Xoá</button></div>`).join("")
+      : `<div class="empty">Chưa có tài liệu nào.</div>`;
+    box.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => openDoc(b.dataset.edit));
+    box.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+      if (!confirm("Xoá tài liệu này? Trợ lý sẽ không dùng nó nữa.")) return;
+      try { await api("/staff/doc/delete", { form: { bot_id: BOT, slug: b.dataset.del } }); say("docMsg", "Đã xoá.", true); loadDocs(); }
+      catch (e) { say("docMsg", e.message, false); }
+    });
+  }
+  async function openDoc(slug) {
+    editing = slug || ""; say("docMsg", "");
+    $("docTitle").value = ""; $("docBody").value = ""; $("docTitle").disabled = !!slug;
+    if (slug) {
+      try { const d = await api("/staff/doc?bot_id=" + encodeURIComponent(BOT) + "&slug=" + encodeURIComponent(slug));
+        $("docTitle").value = d.title; $("docBody").value = String(d.content || "").replace(/^# .*\n+/, ""); }
+      catch (e) { say("docMsg", e.message, false); return; }
+    }
+    $("docEdit").hidden = false; (slug ? $("docBody") : $("docTitle")).focus();
+  }
+  $("newDoc").onclick = () => openDoc("");
+  $("cancelDoc").onclick = () => { $("docEdit").hidden = true; editing = ""; };
+  $("saveDoc").onclick = async () => {
+    $("saveDoc").disabled = true; say("docMsg", "Đang lưu...");
+    try {
+      await api("/staff/doc", { form: { bot_id: BOT, title: $("docTitle").value, content: $("docBody").value, slug: editing } });
+      say("docMsg", "Đã lưu. Trợ lý dùng tài liệu này từ tin nhắn sau.", true); $("docEdit").hidden = true; editing = ""; loadDocs();
+    } catch (e) { say("docMsg", e.message, false); }
+    $("saveDoc").disabled = false;
+  };
+
+  function renderLinks(links) {
+    const box = $("linkList");
+    box.innerHTML = links.length ? links.map((l) => `<div class="item"><span class="n"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || l.url)}</a></span>
+      <button class="del" data-lk="${esc(l.id)}">Gỡ</button></div>`).join("") : `<div class="empty">Chưa gắn link nào.</div>`;
+    box.querySelectorAll("[data-lk]").forEach((b) => b.onclick = async () => {
+      if (!confirm("Gỡ link này khỏi trợ lý? File trên Google vẫn còn.")) return;
+      try { await api("/staff/links/delete", { form: { bot_id: BOT, link_id: b.dataset.lk } }); reloadLinks(); say("linkMsg", "Đã gỡ.", true); }
+      catch (e) { say("linkMsg", e.message, false); }
+    });
+  }
+  async function reloadLinks() { const a = await api("/staff/agent?bot_id=" + encodeURIComponent(BOT)); renderLinks(a.links || []); }
+  $("addLink").onclick = async () => {
+    say("linkMsg", "Đang thêm...");
+    try { await api("/staff/links", { form: { bot_id: BOT, url: $("linkUrl").value.trim(), label: $("linkLabel").value.trim() } });
+      $("linkUrl").value = ""; $("linkLabel").value = ""; say("linkMsg", "Đã thêm link.", true); reloadLinks(); }
+    catch (e) { say("linkMsg", e.message, false); }
+  };
+
+  function bubble(cls, text) { const d = document.createElement("div"); d.className = "b " + cls; d.textContent = text; $("chat").appendChild(d); d.scrollIntoView({ block: "nearest" }); return d; }
+  async function sendTry() {
+    const text = $("tryText").value.trim();
+    if (!text) return;
+    $("tryText").value = ""; bubble("me", text);
+    const wait = bubble("note", "Trợ lý đang trả lời...");
+    $("trySend").disabled = true;
+    try {
+      const r = await api("/staff/try", { form: { bot_id: BOT, text } });
+      wait.remove();
+      if (r.text) bubble("bot", r.text);
+      else bubble("note", "Trợ lý sẽ im lặng với tin này" + (r.reason ? ": " + r.reason : "."));
+    } catch (e) { wait.remove(); if (e.message !== "login") bubble("note", e.message); }
+    $("trySend").disabled = false; $("tryText").focus();
+  }
+  $("trySend").onclick = sendTry;
+  $("tryText").onkeydown = (e) => { if (e.key === "Enter") sendTry(); };
+
+  start();
+})();
+</script>
+</body>
+</html>
