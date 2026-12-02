@@ -6,6 +6,10 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.1.1] - 2026-12-02
+### Cải thiện
+- **Trang nhân sự theo bố cục mới.** Cột trái có trợ lý của team (đang trực hay đang tắt) và người trong team; khung phải rộng với hàng tab Hộp thư, Chat huấn luyện, Nhóm trực, Lời dặn, Tài liệu, Lịch gửi tin, Chat thử, Lịch sử. Tab nào chưa được cấp quyền thì ẩn, tab đang làm ghi "sắp có". Lời dặn còn dính câu chat thừa ở đầu thì có dòng nhắc xoá.
+
 ## [1.1.0] - 2026-12-02
 ### Thêm mới
 - **Phân quyền nhân sự.** Nâng cao > Phân quyền nhân sự: tạo team trong từng bộ não, giao bot cho team, thêm nhân sự (trưởng team hoặc thành viên) và tích từng quyền cho từng người. Nhân sự đăng nhập ở `/staff`, chỉ thấy bot của team mình và chỉ làm được những gì chủ đã tích. Mọi trang khác bị chặn. Khoá, đổi mật khẩu, đổi team hay xoá là người đó bị đăng xuất ngay.

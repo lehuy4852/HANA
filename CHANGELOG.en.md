@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.1.1] - 2026-12-02
+### Improved
+- **Staff page uses the new layout.** Left column with the team's assistants (on or off) and teammates; a wide panel with tabs Inbox, Training chat, Groups, Instructions, Documents, Scheduled messages, Try, History. Tabs without permission are hidden, unfinished ones say "coming soon". A pasted chat preamble at the top of the instructions gets a warning.
+
 ## [1.1.0] - 2026-12-02
 ### Added
 - **Staff permissions.** Advanced > Staff permissions: create teams per brain, hand bots to a team, add staff (lead or member) and tick each person's permissions. Staff sign in at `/staff`, see only their team's bots and can do only what the owner ticked. Every other page is blocked. Locking, a new password, a team change or deleting signs them out at once.
