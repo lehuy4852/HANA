@@ -32376,6 +32376,10 @@ def staff_me(request: Request):
     return {"ok": True, "user": st.get("user"), "name": st.get("name"),
             "brain_label": _staff_brain_label(st.get("brain")),
             "team": t.get("name") or "", "role": st.get("role") or "member", "perms": staff_accounts.perms_of(st),
+            # The left column of the staff page: who else is in the team (names and roles only, nothing else).
+            "members": [{"name": a.get("name") or a.get("user"), "role": a.get("role") or "member",
+                         "you": a.get("id") == st.get("id"), "disabled": bool(a.get("disabled"))}
+                        for a in staff_accounts.list_accounts() if t and a.get("team") == t.get("id")],
             "workspace": str(cfgmod.read_settings().get("workspace_name") or "Hana")}
 
 
@@ -32390,6 +32394,7 @@ def staff_bots(request: Request):
         if not bot:
             continue
         out.append({"id": bot["id"], "name": bot.get("name"), "enabled": bool(bot.get("enabled")),
+                    "channel": str(bot.get("channel") or ""), "state": str((chatbot_runtime.status(bot["id"]) or {}).get("state") or "off"),
                     "has_agent": bool(slug and _agent_md_path(st.get("brain"), slug))})
     return {"ok": True, "bots": out}
 

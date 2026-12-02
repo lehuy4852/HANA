@@ -8,60 +8,70 @@
 <link rel="icon" href="/brand-logo">
 <style>
   :root { --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --mute:#6b7280; --line:#e5e1d8; --pri:#5b4bc4; --pri2:#ece9fb;
-          --ok:#15803d; --bad:#b91c1c; --r:14px; }
+          --ok:#15803d; --bad:#b91c1c; --warm:#fbf3ea; --warmline:#e9c9a6; --r:14px; }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-         background:var(--bg); color:var(--ink); }
-  header { display:flex; align-items:center; gap:12px; padding:14px 20px; background:var(--card);
-           border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
-  header img { width:30px; height:30px; border-radius:8px; }
-  header .t { font-weight:700; }
-  header .s { color:var(--mute); font-size:13px; }
-  header .sp { flex:1; }
-  main { max-width:920px; margin:0 auto; padding:20px 16px 60px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; margin-bottom:16px; }
-  h2 { font-size:17px; margin:0 0 4px; }
-  .hint { color:var(--mute); font-size:13.5px; margin:0 0 12px; }
-  label { display:block; font-weight:600; font-size:13.5px; margin:10px 0 4px; }
-  input, textarea, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
-          background:#fff; color:var(--ink); }
-  textarea { min-height:280px; resize:vertical; line-height:1.5; }
-  textarea.short { min-height:160px; }
-  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:9px 16px; cursor:pointer;
-           background:var(--pri); color:#fff; }
-  button.ghost { background:var(--pri2); color:var(--pri); }
-  button.del { background:#fde8e8; color:var(--bad); }
-  button:disabled { opacity:.55; cursor:default; }
+  body { margin:0; font:14px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  [hidden] { display:none !important; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header img { width:32px; height:32px; border-radius:9px; }
+  .t { font-weight:700; font-size:15px; } .s { color:var(--mute); font-size:12.5px; }
+  .badge { background:var(--pri2); color:var(--pri); border-radius:99px; padding:3px 10px; font-weight:600; font-size:12px; }
+  .sp { flex:1; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:8px 14px; cursor:pointer; background:var(--pri); color:#fff; }
+  button.ghost { background:var(--pri2); color:var(--pri); } button.del { background:#fde8e8; color:var(--bad); }
+  button.sm { padding:5px 10px; font-size:12.5px; } button:disabled { opacity:.55; cursor:default; }
+  input, textarea, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  textarea { min-height:340px; resize:vertical; line-height:1.55; } textarea.short { min-height:180px; }
+  label { display:block; font-weight:600; font-size:13px; margin:12px 0 4px; }
+
+  .wrap { display:grid; grid-template-columns:270px 1fr; gap:16px; padding:16px; max-width:1320px; margin:0 auto; align-items:start; }
+  @media (max-width:860px) { .wrap { grid-template-columns:1fr; } }
+  .side { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:12px; position:sticky; top:72px; }
+  .side h4 { margin:6px 6px 8px; font-size:11.5px; color:var(--mute); letter-spacing:.4px; text-transform:uppercase; }
+  .as { display:flex; gap:10px; align-items:center; padding:10px; border-radius:10px; border:1px solid transparent; margin-bottom:6px; cursor:pointer; width:100%; background:none; color:var(--ink); text-align:left; font-weight:400; }
+  .as:hover { background:#faf8f4; } .as.on { background:var(--warm); border-color:var(--warmline); }
+  .av { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:17px; background:#fff4d6; flex:none; font-weight:700; }
+  .av.p { background:var(--pri2); color:var(--pri); font-size:15px; }
+  .as .n { font-weight:600; font-size:13.5px; line-height:1.3; } .as .m { font-size:12px; color:var(--mute); }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; background:#9ca3af; }
+  .dot.on { background:var(--ok); } .dot.err { background:var(--bad); }
+
+  .main { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; min-height:560px; }
+  .tabs { display:flex; gap:4px; padding:10px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .tabs button { background:none; color:#444; padding:7px 10px; border-radius:9px; font-size:13.5px; }
+  .tabs button[aria-selected="true"] { background:var(--pri); color:#fff; }
+  .tabs .soon { font-size:10.5px; font-weight:700; background:#f3f4f6; color:#6b7280; border-radius:99px; padding:0 6px; margin-left:4px; }
+  .tabs button[aria-selected="true"] .soon { background:rgba(255,255,255,.25); color:#fff; }
+  .panel { padding:18px 22px; }
+  .panel h2 { margin:0 0 4px; font-size:17px; } .hint { color:var(--mute); font-size:13.5px; margin:0 0 14px; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
-  .msg { font-size:13.5px; margin-top:8px; min-height:1.2em; }
-  .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
-  .tabs button { background:var(--card); color:var(--ink); border:1px solid var(--line); }
-  .tabs button[aria-selected="true"] { background:var(--pri); color:#fff; border-color:var(--pri); }
+  .msg { font-size:13.5px; margin-top:8px; min-height:1.2em; } .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
   .list { display:flex; flex-direction:column; gap:8px; }
   .item { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
-  .item .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .item a { color:var(--pri); }
+  .item .n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .item a { color:var(--pri); }
   .empty { color:var(--mute); font-size:14px; padding:6px 0; }
-  .login { max-width:380px; margin:10vh auto; }
-  .chat { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
-  .b { padding:10px 14px; border-radius:14px; max-width:85%; white-space:pre-wrap; }
-  .b.me { align-self:flex-end; background:var(--pri); color:#fff; }
-  .b.bot { align-self:flex-start; background:#f1efe9; }
+  .sub { margin-top:26px; padding-top:18px; border-top:1px dashed var(--line); }
+  .soonbox { margin:40px auto; max-width:460px; text-align:center; color:var(--mute); }
+  .soonbox .ic { font-size:34px; } .soonbox b { color:var(--ink); display:block; margin:8px 0 4px; font-size:15px; }
+  .chat { display:flex; flex-direction:column; gap:10px; min-height:280px; padding:6px 0; }
+  .b { padding:10px 14px; border-radius:14px; max-width:78%; white-space:pre-wrap; }
+  .b.me { align-self:flex-end; background:var(--pri); color:#fff; } .b.bot { align-self:flex-start; background:#f3f1ec; }
   .b.note { align-self:center; background:transparent; color:var(--mute); font-size:13px; text-align:center; }
-  [hidden] { display:none !important; }
+  .warnbar { background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:14px; }
+  .login { max-width:380px; margin:10vh auto; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:22px; }
 </style>
 </head>
 <body>
 <header id="hdr" hidden>
   <img src="/brand-logo" alt="">
   <div><div class="t">Huấn luyện trợ lý</div><div class="s" id="who"></div></div>
+  <span class="badge" id="role" hidden>Trưởng team</span>
   <div class="sp"></div>
   <button class="ghost" id="logout">Đăng xuất</button>
 </header>
 
-<div class="card login" id="loginBox" hidden>
-  <h2>Đăng nhập nhân sự</h2>
+<div class="login" id="loginBox" hidden>
+  <h2 style="margin:0 0 4px">Đăng nhập nhân sự</h2>
   <p class="hint">Dùng tài khoản chủ Hana cấp cho bạn.</p>
   <form id="loginForm">
     <label for="u">Tên đăng nhập</label><input id="u" autocomplete="username" autocapitalize="none" required>
@@ -71,31 +81,43 @@
   </form>
 </div>
 
-<main id="app" hidden>
-  <div class="card" id="botPick">
-    <h2>Chọn trợ lý</h2>
-    <p class="hint">Các trợ lý đang trực khách mà bạn được giao huấn luyện.</p>
-    <select id="bot"></select>
+<div class="wrap" id="app" hidden>
+  <aside class="side">
+    <h4 id="botsHead">Trợ lý của team</h4>
+    <div id="botList"></div>
     <div class="msg" id="botMsg"></div>
-  </div>
+    <h4 id="teamHead" style="margin-top:16px">Team</h4>
+    <div id="memberList"></div>
+  </aside>
 
-  <div id="work" hidden>
+  <section class="main" id="work" hidden>
     <div class="tabs" role="tablist">
-      <button role="tab" data-tab="prompt" aria-selected="true">Lời dặn</button>
-      <button role="tab" data-tab="docs" aria-selected="false">Tài liệu</button>
-      <button role="tab" data-tab="links" aria-selected="false">Link Google</button>
-      <button role="tab" data-tab="try" aria-selected="false">Chat thử</button>
+      <button role="tab" data-tab="inbox" data-perm="inbox">Hộp thư<span class="soon">sắp có</span></button>
+      <button role="tab" data-tab="train" data-perm="chat_train">Chat huấn luyện<span class="soon">sắp có</span></button>
+      <button role="tab" data-tab="groups" data-perm="groups">Nhóm trực<span class="soon">sắp có</span></button>
+      <button role="tab" data-tab="prompt" data-perm="teach">Lời dặn</button>
+      <button role="tab" data-tab="docs" data-perm="teach">Tài liệu</button>
+      <button role="tab" data-tab="schedule" data-perm="schedule|send_now">Lịch gửi tin<span class="soon">sắp có</span></button>
+      <button role="tab" data-tab="try">Chat thử</button>
+      <button role="tab" data-tab="history" data-lead="1">Lịch sử<span class="soon">sắp có</span></button>
     </div>
 
-    <section class="card" data-panel="prompt">
-      <h2>Lời dặn cho trợ lý</h2>
+    <section class="panel" data-panel="inbox" hidden><div class="soonbox"><div class="ic">📥</div><b>Hộp thư</b>Xem phụ huynh nhắn gì, AI đã trả lời ra sao, chấm Đúng hoặc Sửa và dạy lại, trả lời thay AI. Phần này đang được làm, có ở bản cập nhật tới.</div></section>
+    <section class="panel" data-panel="train" hidden><div class="soonbox"><div class="ic">💬</div><b>Chat huấn luyện</b>Dạy trợ lý bằng lời, ví dụ "Từ tháng 1 học phí lớp 5 là 1,3 triệu". Phần này đang được làm, có ở bản cập nhật tới.</div></section>
+    <section class="panel" data-panel="groups" hidden><div class="soonbox"><div class="ic">👥</div><b>Nhóm trực</b>Tự bật nhóm Zalo và khách cho trợ lý trực, chọn kiểu trả lời cho từng nhóm. Phần này đang được làm, có ở bản cập nhật tới.</div></section>
+    <section class="panel" data-panel="schedule" hidden><div class="soonbox"><div class="ic">📅</div><b>Lịch gửi tin</b>Hẹn trợ lý gửi thông báo, link học vào nhóm theo giờ hoặc hằng tuần. Phần này đang được làm, có ở bản cập nhật tới.</div></section>
+    <section class="panel" data-panel="history" hidden><div class="soonbox"><div class="ic">🕘</div><b>Lịch sử</b>Ai trong team đã sửa gì, lúc nào, khôi phục bản cũ. Phần này đang được làm, có ở bản cập nhật tới.</div></section>
+
+    <section class="panel" data-panel="prompt" hidden>
+      <h2 id="promptHead">Lời dặn cho trợ lý</h2>
       <p class="hint">Dặn trợ lý như dặn một nhân viên mới: xưng hô thế nào, trả lời ra sao, việc gì không được hứa, khi nào báo người thật. Bấm Lưu là trợ lý dùng ngay ở tin nhắn sau.</p>
+      <div class="warnbar" id="promptWarn" hidden></div>
       <textarea id="prompt" spellcheck="false"></textarea>
       <div class="row"><button id="savePrompt">Lưu lời dặn</button></div>
       <div class="msg" id="promptMsg"></div>
     </section>
 
-    <section class="card" data-panel="docs" hidden>
+    <section class="panel" data-panel="docs" hidden>
       <h2>Tài liệu trợ lý đọc</h2>
       <p class="hint">Học phí, lịch học, chương trình, câu khách hay hỏi... Mỗi chủ đề một tài liệu cho dễ sửa.</p>
       <div class="list" id="docList"></div>
@@ -106,31 +128,32 @@
         <div class="row"><button id="saveDoc">Lưu tài liệu</button><button class="ghost" id="cancelDoc">Huỷ</button></div>
       </div>
       <div class="msg" id="docMsg"></div>
+      <div class="sub">
+        <h2>Link Google Docs / Google Sheets</h2>
+        <p class="hint">File phải chia sẻ ở chế độ "Bất kỳ ai có đường liên kết - Người xem". Sửa file trên Google thì khoảng 5 phút sau trợ lý dùng bản mới.</p>
+        <div class="list" id="linkList"></div>
+        <div class="row" style="align-items:flex-end">
+          <div style="flex:2;min-width:220px"><label for="linkUrl">Dán link</label><input id="linkUrl" placeholder="https://docs.google.com/..."></div>
+          <div style="flex:1;min-width:160px"><label for="linkLabel">Tên gợi nhớ</label><input id="linkLabel" placeholder="Ví dụ: Bảng học phí"></div>
+          <button id="addLink">Thêm link</button>
+        </div>
+        <div class="msg" id="linkMsg"></div>
+      </div>
     </section>
 
-    <section class="card" data-panel="links" hidden>
-      <h2>Link Google Docs / Google Sheets</h2>
-      <p class="hint">File phải chia sẻ ở chế độ "Bất kỳ ai có đường liên kết - Người xem". Sửa file trên Google thì khoảng 5 phút sau trợ lý dùng bản mới.</p>
-      <div class="list" id="linkList"></div>
-      <label for="linkUrl">Dán link</label><input id="linkUrl" placeholder="https://docs.google.com/...">
-      <label for="linkLabel">Tên gợi nhớ (không bắt buộc)</label><input id="linkLabel" placeholder="Ví dụ: Bảng học phí">
-      <div class="row"><button id="addLink">Thêm link</button></div>
-      <div class="msg" id="linkMsg"></div>
-    </section>
-
-    <section class="card" data-panel="try" hidden>
+    <section class="panel" data-panel="try" hidden>
       <h2>Chat thử</h2>
       <p class="hint">Đóng vai phụ huynh nhắn thử. Tin thử không gửi cho ai và không lưu vào hộp thư.</p>
       <div class="chat" id="chat"></div>
       <div class="row"><input id="tryText" placeholder="Ví dụ: Học phí lớp 5 bao nhiêu ạ?" style="flex:1"><button id="trySend">Gửi</button></div>
     </section>
-  </div>
-</main>
+  </section>
+</div>
 
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  let BOT = "", editing = "";
+  let BOT = "", editing = "", ME = null, BOTS = [];
 
   async function api(path, opts) {
     opts = opts || {};
@@ -145,60 +168,85 @@
   }
   function say(id, text, ok) { const el = $(id); el.textContent = text || ""; el.className = "msg " + (ok ? "ok" : ok === false ? "bad" : ""); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  const CH = { zalo: "Zalo", zalo_personal: "Zalo", zalo_oa: "Zalo OA", messenger: "Fanpage", telegram: "Telegram" };
 
   function showLogin() { $("hdr").hidden = true; $("app").hidden = true; $("loginBox").hidden = false; }
-
   $("loginForm").onsubmit = async (ev) => {
     ev.preventDefault();
     $("loginBtn").disabled = true; say("loginMsg", "Đang đăng nhập...");
-    try {
-      await api("/staff/login", { form: { username: $("u").value, password: $("p").value } });
-      $("p").value = ""; say("loginMsg", ""); start();
-    } catch (e) { if (e.message !== "login") say("loginMsg", e.message, false); }
+    try { await api("/staff/login", { form: { username: $("u").value, password: $("p").value } }); $("p").value = ""; say("loginMsg", ""); start(); }
+    catch (e) { if (e.message !== "login") say("loginMsg", e.message, false); }
     $("loginBtn").disabled = false;
   };
   $("logout").onclick = async () => { try { await api("/staff/logout", { form: {} }); } catch (e) {} showLogin(); };
 
-  document.querySelectorAll("[data-tab]").forEach((b) => {
-    b.onclick = () => {
-      document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-      document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
-    };
-  });
+  function openTab(key) {
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === key)));
+    document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== key; });
+  }
+  document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
 
   async function start() {
-    let me;
-    try { me = await api("/staff/me"); } catch (e) { if (e.message !== "login") showLogin(); return; }
+    try { ME = await api("/staff/me"); } catch (e) { if (e.message !== "login") showLogin(); return; }
     $("loginBox").hidden = true; $("hdr").hidden = false; $("app").hidden = false;
-    $("who").textContent = [me.name || me.user, me.team, me.brain_label].filter(Boolean).join(" · ")
-      + (me.role === "lead" ? " · Trưởng team" : "");
-    // Tabs follow what the owner ticked: no "teach" permission hides the three teaching tabs (the server refuses them too).
-    const teach = (me.perms || []).includes("teach");
-    ["prompt", "docs", "links"].forEach((k) => { document.querySelector(`[data-tab="${k}"]`).hidden = !teach; });
-    if (!teach) { document.querySelector('[data-tab="try"]').click(); }
+    $("who").textContent = [ME.name || ME.user, ME.team, ME.brain_label ? "Bộ não " + ME.brain_label : ""].filter(Boolean).join(" · ");
+    $("role").hidden = ME.role !== "lead";
+    // Tabs follow what the owner ticked (the server refuses the same things on its side).
+    const perms = new Set(ME.perms || []);
+    document.querySelectorAll("[data-tab]").forEach((b) => {
+      const need = b.dataset.perm, lead = b.dataset.lead;
+      b.hidden = (need && !need.split("|").some((p) => perms.has(p))) || (lead && ME.role !== "lead");
+    });
+    $("botsHead").textContent = ME.team ? "Trợ lý của " + ME.team : "Trợ lý";
+    $("teamHead").textContent = ME.team || "Team";
+    $("teamHead").hidden = !ME.team;
+    $("memberList").innerHTML = (ME.members || []).map((m) => `<div class="as" style="cursor:default">
+        <div class="av p">${esc((m.name || "?").trim().charAt(0).toUpperCase())}</div>
+        <div><div class="n">${esc(m.name)}${m.you ? " (bạn)" : ""}</div><div class="m">${m.disabled ? "đang khoá" : (m.role === "lead" ? "Trưởng team" : "Thành viên")}</div></div></div>`).join("");
     const d = await api("/staff/bots");
-    const sel = $("bot");
-    sel.innerHTML = d.bots.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}${b.enabled ? "" : " (đang tắt)"}</option>`).join("");
-    if (!d.bots.length) { say("botMsg", me.team ? "Team của bạn chưa được giao bot nào. Nhờ chủ Hana giao bot cho team." : "Bộ não này chưa có trợ lý nào trực khách. Nhờ chủ Hana tạo bot trước.", false); $("work").hidden = true; return; }
-    sel.onchange = () => loadBot(sel.value);
-    loadBot(sel.value);
+    BOTS = d.bots || [];
+    if (!BOTS.length) { say("botMsg", ME.team ? "Team chưa được giao bot nào. Nhờ chủ Hana giao bot cho team." : "Chưa có trợ lý nào.", false); $("work").hidden = true; renderBots(); return; }
+    renderBots();
+    loadBot(BOTS[0].id);
+  }
+
+  function renderBots() {
+    $("botList").innerHTML = BOTS.map((b) => {
+      const st = !b.enabled ? ["", "Đang tắt"] : b.state === "error" ? ["err", "Lỗi kết nối"] : ["on", "Đang trực " + (CH[b.channel] || b.channel || "")];
+      return `<button class="as ${b.id === BOT ? "on" : ""}" data-bot="${esc(b.id)}"><div class="av">🌼</div>
+        <div><div class="n">${esc(b.name)}</div><div class="m"><span class="dot ${st[0]}"></span>${esc(st[1])}</div></div></button>`;
+    }).join("");
+    document.querySelectorAll("[data-bot]").forEach((x) => x.onclick = () => loadBot(x.dataset.bot));
   }
 
   async function loadBot(id) {
-    BOT = id; say("botMsg", ""); $("chat").innerHTML = "";
-    if (document.querySelector('[data-tab="prompt"]').hidden) { $("work").hidden = false; return; }
+    BOT = id; renderBots(); say("botMsg", ""); $("chat").innerHTML = ""; $("docEdit").hidden = true;
+    $("work").hidden = false;
+    const first = [...document.querySelectorAll("[data-tab]")].find((b) => !b.hidden && !b.querySelector(".soon"));
+    const cur = document.querySelector('[data-tab][aria-selected="true"]');
+    openTab(cur && !cur.hidden ? cur.dataset.tab : (first ? first.dataset.tab : "try"));
+    if (!(ME.perms || []).includes("teach")) return;
     try {
       const a = await api("/staff/agent?bot_id=" + encodeURIComponent(id));
       $("prompt").value = a.prompt || "";
+      checkPrompt();
       renderLinks(a.links || []);
-      $("work").hidden = false;
       loadDocs();
-    } catch (e) { $("work").hidden = true; if (e.message !== "login") say("botMsg", e.message, false); }
+    } catch (e) { if (e.message !== "login") say("botMsg", e.message, false); }
   }
+
+  // A pasted chat preamble ("em viết bản đầy đủ... anh copy hết dán vào") is read by the bot as an instruction.
+  function checkPrompt() {
+    const head = $("prompt").value.slice(0, 400).toLowerCase();
+    const bad = /(anh|chị|bạn) (xem|copy|dán)|em viết bản|dưới đây là|copy hết|dán vào ô/.test(head);
+    $("promptWarn").hidden = !bad;
+    if (bad) $("promptWarn").textContent = "⚠️ Đầu lời dặn có vẻ còn dính câu chat thừa (ví dụ \"em viết bản đầy đủ... anh copy hết dán vào\"). Trợ lý sẽ đọc cả câu đó như lời dặn. Nên xoá phần thừa ở đầu rồi bấm Lưu.";
+  }
+  $("prompt").addEventListener("input", checkPrompt);
 
   $("savePrompt").onclick = async () => {
     $("savePrompt").disabled = true; say("promptMsg", "Đang lưu...");
-    try { await api("/staff/agent", { form: { bot_id: BOT, prompt: $("prompt").value } }); say("promptMsg", "Đã lưu. Trợ lý dùng lời dặn mới từ tin nhắn sau.", true); }
+    try { await api("/staff/agent", { form: { bot_id: BOT, prompt: $("prompt").value } }); say("promptMsg", "Đã lưu. Trợ lý dùng lời dặn mới từ tin nhắn sau.", true); checkPrompt(); }
     catch (e) { say("promptMsg", e.message, false); }
     $("savePrompt").disabled = false;
   };
@@ -206,8 +254,8 @@
   async function loadDocs() {
     const d = await api("/staff/docs?bot_id=" + encodeURIComponent(BOT));
     const box = $("docList");
-    box.innerHTML = d.docs.length ? d.docs.map((x) => `<div class="item"><span class="n">${esc(x.title)}</span>
-      <button class="ghost" data-edit="${esc(x.slug)}">Sửa</button><button class="del" data-del="${esc(x.slug)}">Xoá</button></div>`).join("")
+    box.innerHTML = d.docs.length ? d.docs.map((x) => `<div class="item"><span class="n">📄 ${esc(x.title)}</span>
+      <button class="ghost sm" data-edit="${esc(x.slug)}">Sửa</button><button class="del sm" data-del="${esc(x.slug)}">Xoá</button></div>`).join("")
       : `<div class="empty">Chưa có tài liệu nào.</div>`;
     box.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => openDoc(b.dataset.edit));
     box.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
@@ -239,8 +287,8 @@
 
   function renderLinks(links) {
     const box = $("linkList");
-    box.innerHTML = links.length ? links.map((l) => `<div class="item"><span class="n"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || l.url)}</a></span>
-      <button class="del" data-lk="${esc(l.id)}">Gỡ</button></div>`).join("") : `<div class="empty">Chưa gắn link nào.</div>`;
+    box.innerHTML = links.length ? links.map((l) => `<div class="item"><span class="n">🔗 <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || l.url)}</a></span>
+      <button class="del sm" data-lk="${esc(l.id)}">Gỡ</button></div>`).join("") : `<div class="empty">Chưa gắn link nào.</div>`;
     box.querySelectorAll("[data-lk]").forEach((b) => b.onclick = async () => {
       if (!confirm("Gỡ link này khỏi trợ lý? File trên Google vẫn còn.")) return;
       try { await api("/staff/links/delete", { form: { bot_id: BOT, link_id: b.dataset.lk } }); reloadLinks(); say("linkMsg", "Đã gỡ.", true); }
