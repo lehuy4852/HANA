@@ -6,6 +6,16 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.4.0] - 2026-12-04
+### Added
+- **Salon accounts.** In staff permissions, tie a staff account to a salon: that person signs in at `/salon` and sees only their own salon (no owner pages, no other salons).
+- **Salon overview:** today's bookings, upcoming clients, web bookings nobody has confirmed yet, and where bookings came from over 7 days.
+- **Bookings** inside the salon account in Hana's colours; out-of-shift cells and stylists' days off are shaded.
+- **Page + Zalo inbox:** the salon's conversations in one place, manual replies, and "hand to a person" / "back to the assistant".
+- **Salon website editing, live on save:** upload photos/videos (photos are shrunk automatically), pick cover, about and gallery images; opening hours per day; each stylist's shift (morning/afternoon/off); one-off days off; service prices; hotline, Zalo, Facebook and a promo line. A phone preview shows the result. After a shift change Hana lists booked clients who now fall outside working hours so the salon can call them.
+- **Settings:** booking-alert voice and domain.
+- Staff with a salon account who open Hana's home page are sent to their salon page.
+
 ## [1.3.1] - 2026-12-04
 ### Fixed
 - **Scheduled jobs always run on the brain that made them.** A job that fired while the dashboard had another brain open used that brain instead: it reported a file "outside the working brain" and lost the original brain's Zalo tools. Every reminder, background task and goal now carries its own brain (files, tools, Zalo connection) whatever brain is on screen.
