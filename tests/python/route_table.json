@@ -9126,5 +9126,106 @@
    "POST"
   ],
   "trong": null
+ },
+ {
+  "order": 916,
+  "type": "APIRoute",
+  "path": "/w/{slug}",
+  "name": "_w_root",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 917,
+  "type": "APIRoute",
+  "path": "/w/{slug}/{rel:path}",
+  "name": "_w",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 918,
+  "type": "APIRoute",
+  "path": "/lich-hen",
+  "name": "_bookings_page",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 919,
+  "type": "APIRoute",
+  "path": "/salon/api/ds",
+  "name": "_list_salons",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 920,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/lich",
+  "name": "_view",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 921,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/lich",
+  "name": "_add",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 922,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/lich/{bid}",
+  "name": "_edit",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 923,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/da-nghe-het",
+  "name": "_heard_all",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 924,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/cai-dat",
+  "name": "_settings",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 925,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/doc",
+  "name": "_speak",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
  }
 ]

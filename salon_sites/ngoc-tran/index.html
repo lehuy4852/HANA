@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngọc Trần Hair | Salon tóc cao cấp tại 76 Sài Đồng, Long Biên</title>
+<meta name="description" content="Ngọc Trần Hair – salon tóc cao cấp tại 76 Sài Đồng, Long Biên, Hà Nội. Cắt, nhuộm, uốn, phục hồi tóc theo phong cách riêng của bạn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f1f0ec; --gray:#adadad; --dark:#232323; --nav:#1f1f1f; --black:#000;
+  --teal:#36b3a8; --text:#232323;
+  --serif:"EB Garamond", Georgia, serif; --sans:"Montserrat", Arial, sans-serif;
+  --pad:48px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--text);background:var(--cream)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;text-transform:none}
+.wrap{padding:0 var(--pad);max-width:1440px;margin:0 auto}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:4px 24px;
+  font-family:var(--sans);font-size:16px;border:1px solid var(--dark);background:var(--teal);color:#000;cursor:pointer;transition:filter .2s, background .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn.outline{background:transparent;border-color:#fff;color:#fff}
+.btn.outline:hover{background:rgba(255,255,255,.12)}
+.btn.white{background:#fff;color:var(--dark);border-color:#fff}
+
+/* Top bar */
+.topbar{background:var(--gray);color:#fff;text-align:center;padding:8px 16px;font-size:16px;line-height:26px}
+.topbar a{background:var(--dark);color:#fff;padding:2px 8px;margin-left:6px}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;background:var(--nav);height:110px;display:flex;align-items:center;padding:0 18px}
+.nav .logo img{width:80px;height:80px;object-fit:cover}
+.nav ul{list-style:none;display:flex;align-items:center;gap:40px;margin-left:auto;margin-right:34px}
+.nav li{position:relative}
+.nav li>a{color:rgba(255,255,255,.86);font-size:16px;display:inline-flex;align-items:center;gap:6px;padding:8px 0}
+.nav li>a.active{color:#fff;border-bottom:1px solid #fff;padding-bottom:4px}
+.nav li>a:hover{color:#fff}
+.caret{width:10px;height:10px;display:inline-block}
+.nav .sub{position:absolute;top:100%;left:-16px;background:#fff;min-width:190px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;padding:6px 0}
+.nav li:hover .sub{display:block}
+.nav .sub a{display:block;padding:10px 16px;color:var(--dark);font-size:15px}
+.nav .sub a:hover{background:var(--cream)}
+.nav .shop>a{background:var(--teal);color:#000;border:1px solid var(--dark);height:42px;padding:4px 18px}
+.nav .book{margin-right:22px}
+.burger{display:none;margin-left:auto;background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+
+/* Hero */
+.hero{position:relative;height:720px;background:#000 url(images/tocdai.jpg) center 22%/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.25) 30%,rgba(0,0,0,.25) 70%,rgba(0,0,0,.72) 100%),rgba(0,0,0,.18)}
+.hero>*{position:relative}
+.hero h1{font-size:64px;line-height:1.1;margin-bottom:10px}
+.hero p{font-style:italic;margin-bottom:22px}
+
+/* Section shells */
+section{padding:72px 0}
+.center{text-align:center}
+.h2{font-size:34px;line-height:1.2;color:var(--dark)}
+.h-big{font-size:48px;line-height:1.05;color:var(--dark)}
+.eyebrow{font-size:16px;margin-bottom:10px}
+.intro{max-width:700px;margin:18px auto 0;color:#000}
+
+/* Services */
+.services{background:var(--cream);padding-top:80px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 20px;margin-top:70px}
+.card .ph{position:relative;height:400px;background:var(--gray);box-shadow:0 10px 20px rgba(0,0,0,.3);overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card .desc{position:absolute;inset:0;background:rgba(80,80,80,.82);color:#fff;padding:32px;opacity:0;transition:opacity .35s;display:flex;align-items:flex-start}
+.card:hover .desc{opacity:1}
+.card:hover .ph img{transform:scale(1.04)}
+.card .title{display:flex;justify-content:space-between;align-items:center;padding:6px 0 0}
+.card .title span{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.3}
+.card .title svg{width:14px;height:12px}
+.services .more{margin-top:56px;text-align:center}
+
+/* About */
+.about{background:var(--gray)}
+.about .row{display:grid;grid-template-columns:1fr 1.03fr;gap:40px;align-items:start}
+.about p{margin-bottom:12px;color:var(--dark)}
+.about .h-big{margin-bottom:14px}
+.slider{position:relative;height:702px;overflow:hidden;background:#999}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.slider img.on{opacity:1}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(35,35,35,.85);color:#fff;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.arrow svg{width:14px;height:14px}
+.arrow.l{left:14px}.arrow.r{right:14px}
+
+/* Reviews */
+.reviews{background:var(--dark);color:#fff;text-align:center;padding:80px 0 50px}
+.reviews .h2{color:#fff;margin-bottom:40px}
+.rv-box{position:relative;max-width:1328px;margin:0 auto;min-height:250px}
+.rv{display:none;max-width:830px;margin:0 auto;font-size:15px;line-height:1.55}
+.rv.on{display:block}
+.rv .more{display:block;margin:12px 0}
+.stars{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0 16px}
+.stars svg{width:20px;height:20px;fill:#fff}
+.stars small{margin-left:10px;font-size:15px}
+.reviews .arrow{background:transparent}
+.reviews .arrow.l{left:0}.reviews .arrow.r{right:0}
+.reviews .arrow span{display:flex;width:34px;height:34px;border-radius:50%;background:#000;align-items:center;justify-content:center}
+.reviews .submit{margin-top:60px}
+
+/* Team */
+.team{background:var(--cream);padding:72px 0}
+.team .row{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:40px;align-items:start}
+.team .h-big{font-size:44px;margin-bottom:14px}
+.team p{margin-bottom:22px;color:var(--dark)}
+.tarrows{display:flex;gap:18px;margin-top:40px}
+.tarrows svg{width:18px;height:18px;cursor:pointer}
+.tcards{display:flex;gap:20px;overflow:hidden}
+.tcard{flex:0 0 320px;height:400px;position:relative;background:var(--gray);box-shadow:0 10px 20px rgba(0,0,0,.2);overflow:hidden}
+.tcard img{width:100%;height:122%;object-fit:cover;object-position:center top}
+.tcard .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff}
+.tcard .cap h3{font-size:30px;font-weight:500;line-height:1.1}
+.tcard .cap small{font-size:14px;opacity:.85}
+
+/* Instagram strip */
+.insta{background:#4a4a4a;padding:0}
+.insta .bar{display:flex;align-items:center;justify-content:center;gap:28px;padding:16px 0;color:#fff}
+.insta .acc{display:flex;align-items:center;gap:10px}
+.insta .acc img{width:46px;height:46px;border-radius:50%;border:2px solid #e1306c;object-fit:cover}
+.insta .acc b{display:block;font-size:15px}.insta .acc small{font-size:12px;opacity:.8}
+.insta .follow{height:34px;font-size:14px;padding:4px 14px}
+.igrid{display:grid;grid-template-columns:repeat(4,1fr)}
+.igrid a{aspect-ratio:1/1;overflow:hidden}
+.igrid img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.igrid a:hover img{transform:scale(1.05)}
+
+/* Location */
+.loc{background:var(--cream);padding:72px 0}
+.loc .row{display:grid;grid-template-columns:1fr 1.98fr;gap:40px}
+.loc .pic{height:702px;overflow:hidden}
+.loc .pic img{width:100%;height:100%;object-fit:cover}
+.loc .h-big{font-size:46px;margin-bottom:14px}
+.loc p{margin-bottom:22px}
+.addr{margin-top:110px}
+.addr h3{font-size:24px;font-weight:500;line-height:1.3;margin-bottom:22px}
+.addr div{margin-bottom:14px;line-height:1.6}
+.hours{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--dark);border-radius:20px;padding:3px 12px;font-size:15px;position:relative;cursor:pointer;background:transparent}
+.hours b{font-weight:700}
+.hours .list{position:absolute;top:110%;left:0;background:#fff;border:1px solid #ccc;border-radius:8px;padding:8px 14px;display:none;min-width:250px;z-index:5;text-align:left}
+.hours.open .list{display:block}
+.hours .list div{display:flex;justify-content:space-between;margin:2px 0;font-size:14px}
+
+/* Brands */
+.brands{background:var(--gray);padding:40px 0 70px;min-height:365px}
+.brands .h2{font-size:34px;margin-bottom:60px}
+.brandrow{display:flex;gap:80px;align-items:center;justify-content:center;flex-wrap:wrap}
+.brandrow span{font-family:var(--sans);letter-spacing:.35em;font-size:30px;color:#fff;font-weight:600}
+
+/* Footer */
+footer{background:#000;color:#fff;padding:60px 0 30px;font-size:14px}
+.news{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.4)}
+.news h4{font-size:24px;font-weight:500;line-height:1.2;margin-bottom:12px}
+.nform{display:flex;border:1px solid #fff;border-radius:16px;overflow:hidden;height:34px}
+.nform input{background:#000;color:#fff;border:0;padding:8px;width:184px;font-family:var(--sans);font-size:15px;outline:none}
+.nform button{background:#000;border:0;border-left:1px solid #fff;color:#fff;width:52px;cursor:pointer}
+.fcols{display:grid;grid-template-columns:265px 415px 1fr auto;gap:0;margin-top:40px}
+.fcols h4{font-size:24px;font-weight:500;margin-bottom:14px}
+.fcols .menu{display:flex;gap:28px}
+.fcols ul{list-style:none;line-height:1.75}
+.fcols ul.svc li{padding-left:6px}
+.fcols ul.svc li:first-child{padding-left:0}
+.fcols u a{text-decoration:underline}
+.social{display:flex;gap:16px;align-self:start;margin-top:84px}
+.social svg{width:20px;height:20px;fill:#fff}
+.flogo{display:flex;justify-content:flex-end;margin-top:30px}
+.flogo img{width:80px;height:80px;object-fit:cover}
+.powered{text-align:center;margin-top:60px;font-size:18px}
+
+/* ===== ĐỘI NGŨ (thẻ có mô tả) ===== */
+.tcards{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:none}
+.tcards::-webkit-scrollbar{display:none}
+.tcard2{flex:0 0 320px;scroll-snap-align:start;background:#fff;box-shadow:0 10px 20px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.tcard2 .tph{position:relative;height:400px;overflow:hidden;background:#cfcfcf}
+.tcard2 .tph img{width:100%;height:122%;object-fit:cover;object-position:center top}
+.tcard2 .tph .noimg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#666;font-size:14px;text-align:center;gap:8px;padding:20px}
+.tcard2 .tph .noimg svg{width:70px;height:70px;fill:#9a9a9a}
+.tcard2 .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff}
+.tcard2 .cap h3{font-size:30px;font-weight:500;line-height:1.1}
+.tcard2 .cap small{font-size:13px;opacity:.9}
+.tcard2 .tbody{padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.tcard2 .tbody p{font-size:14px;line-height:1.55;margin:0;color:#333}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;border:1px solid #cfcfcf;padding:2px 8px;border-radius:20px;color:#444}
+.tcard2 .btn{margin-top:auto;width:100%;height:46px}
+
+/* ===== THANH ĐẶT LỊCH CỐ ĐỊNH (điện thoại) ===== */
+.mbar{display:none}
+@media (max-width:960px){
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.15);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px}
+  .mbar a{flex:1;height:50px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;border:1px solid var(--dark)}
+  .mbar .call{flex:0 0 50px;background:#fff}
+  .mbar .go{background:var(--teal);color:#000}
+  body{padding-bottom:74px}
+  .tcards{margin:0 calc(var(--pad) * -1);padding-left:var(--pad);padding-right:var(--pad);scroll-padding-left:var(--pad)}
+  .tcard2{flex:0 0 82%}
+  .tcard2 .tph{height:380px}
+}
+
+/* ===== KHUNG ĐẶT LỊCH (giao diện salon cao cấp) ===== */
+.bk{position:fixed;inset:0;z-index:100;display:none;font-family:var(--sans);color:var(--dark)}
+.bk.open{display:block}
+.bk .ov{position:absolute;inset:0;background:rgba(20,20,20,.55);backdrop-filter:blur(2px)}
+.bk .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(540px,94vw);height:min(760px,92vh);background:#faf9f6;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.bk .top{padding:16px 22px 0}
+.bk .bar{display:flex;align-items:center;justify-content:space-between;height:40px}
+.bk .bar .brand{font-size:12px;letter-spacing:.02em;color:#8a877f}
+.bk .ic{width:38px;height:38px;border:1px solid #dedad1;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dark)}
+.bk .ic:hover{border-color:var(--dark)}
+.bk .ic svg{width:14px;height:14px}
+.bk .ic.hide{visibility:hidden}
+.bk .crumbs{display:flex;gap:18px;margin:16px 0 0;border-bottom:1px solid #e8e5dd;overflow-x:auto;scrollbar-width:none}
+.bk .crumbs::-webkit-scrollbar{display:none}
+.bk .crumbs span{font-size:13px;color:#a9a69e;padding:0 0 10px;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.bk .crumbs span.done{color:#5d5a53}
+.bk .crumbs span.on{color:var(--dark);border-bottom-color:var(--dark);font-weight:500}
+.bk h4.ttl{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.1;margin:20px 0 4px}
+.bk .sub{font-size:14px;color:#77746c;margin-bottom:6px}
+.bk .body{padding:8px 22px 24px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.bk .foot{display:flex;align-items:center;gap:14px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e8e5dd}
+.bk .foot .sum{flex:1;min-width:0}
+.bk .foot .sum b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .foot .sum small{display:block;font-size:12.5px;color:#8a877f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .cta{height:50px;min-width:150px;padding:0 26px;background:var(--dark);color:#fff;border:0;font-family:var(--sans);font-size:15px;font-weight:500;cursor:pointer;transition:background .2s}
+.bk .cta:hover{background:#000}
+.bk .cta[disabled]{background:#d6d3cb;cursor:not-allowed}
+/* hàng chọn (dịch vụ, thợ) */
+.bkrow{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e8e5dd;padding:18px 0;cursor:pointer;font-family:var(--sans);color:var(--dark)}
+.bkrow:hover .nm{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.bkrow .tx{flex:1;min-width:0}
+.bkrow .nm{display:block;font-family:var(--serif);font-size:21px;line-height:1.2}
+.bkrow .mt{display:block;font-size:13px;color:#8a877f;margin-top:3px}
+.bkrow .ea{display:block;font-size:12.5px;color:#1f8a7e;margin-top:4px}
+.bkrow .pr{font-size:14px;color:#5d5a53;white-space:nowrap}
+.bkrow .rd{flex:0 0 22px;height:22px;border:1px solid #c9c5bb;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.bkrow.sel .rd{background:var(--dark);border-color:var(--dark)}
+.bkrow.sel .rd::after{content:"";width:8px;height:5px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:rotate(-45deg) translate(1px,-1px)}
+.bkrow .av{flex:0 0 58px;height:58px;border-radius:50%;object-fit:cover;object-position:center top;background:#e4e1d9;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;color:#8a877f}
+/* thẻ tóm tắt đã chọn */
+.pick{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e8e5dd;padding:12px 14px;margin:14px 0 6px}
+.pick img,.pick .av{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center top;background:#e4e1d9;display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:#8a877f;flex:0 0 40px}
+.pick .tx{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.pick .tx small{color:#8a877f;font-size:12.5px}
+.pick a{font-size:13px;color:var(--dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* lịch ngày */
+.mon{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.mon b{font-family:var(--serif);font-weight:400;font-size:20px}
+.mon .ar{display:flex;gap:8px}
+.mon .ar .ic{width:32px;height:32px}
+.days{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 calc((100% - 24px)/7);min-width:46px;scroll-snap-align:start;height:76px;border:0;background:transparent;border-radius:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:var(--sans);color:var(--dark)}
+.day small{font-size:11.5px;color:#8a877f}
+.day b{font-size:19px;font-weight:500;line-height:1.2}
+.day i{width:4px;height:4px;border-radius:50%;background:var(--teal)}
+.day.full b{color:#bdb9af}.day.full i{background:transparent}
+.day.off{cursor:not-allowed}.day.off b{color:#d0ccc2;text-decoration:line-through;text-decoration-thickness:1px}.day.off i{background:transparent}
+.day:not(.sel):not(.off):hover{background:#efede7}
+.day.sel{background:var(--dark)}.day.sel small,.day.sel b{color:#fff}.day.sel i{background:#fff}
+/* khung giờ */
+.grp{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
+.grp b{font-family:var(--serif);font-weight:400;font-size:18px}
+.grp small{font-size:12.5px;color:#8a877f}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{height:44px;border:1px solid #dedad1;background:#fff;border-radius:40px;font-family:var(--sans);font-size:14.5px;cursor:pointer;color:var(--dark);transition:border-color .15s}
+.slot:hover{border-color:var(--dark)}
+.slot.busy{background:transparent;border-color:#efece5;color:#c8c4ba;text-decoration:line-through;text-decoration-thickness:1px;cursor:not-allowed}
+.slot.sel{background:var(--dark);border-color:var(--dark);color:#fff}
+.upd{font-size:12px;color:#a9a69e;margin-top:20px}
+.empty{padding:34px 20px;text-align:center;border-top:1px solid #e8e5dd;border-bottom:1px solid #e8e5dd;margin-top:18px}
+.empty b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;margin-bottom:6px}
+.empty span{font-size:14px;color:#77746c}
+.empty a{color:var(--dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* xác nhận */
+.recap{margin:14px 0 22px;border-top:1px solid #e8e5dd}
+.recap div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #e8e5dd;font-size:14px}
+.recap div span:first-child{color:#8a877f}
+.recap div span:last-child{text-align:right;font-weight:500}
+.fld{display:block;margin-bottom:16px}
+.fld span{display:block;font-size:12.5px;margin-bottom:6px;color:#5d5a53}
+.fld input,.fld textarea{width:100%;height:50px;border:1px solid #dedad1;background:#fff;padding:0 14px;font-family:var(--sans);font-size:16px;color:var(--dark);border-radius:0}
+.fld textarea{height:84px;padding:12px 14px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:0;border-color:var(--dark)}
+.note{font-size:12.5px;color:#8a877f;line-height:1.55}
+.err{color:#b23b2e;font-size:13.5px;min-height:18px;margin-bottom:6px}
+/* hoàn tất */
+.done{text-align:center;padding:26px 0 8px}
+.done .ok{width:58px;height:58px;border-radius:50%;border:1px solid var(--dark);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.done .ok::after{content:"";width:18px;height:10px;border:solid var(--dark);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(2px,-2px)}
+.done h4{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.1;margin-bottom:8px}
+.done p{font-size:14px;color:#77746c}
+.done .code{display:inline-block;margin:14px 0 6px;font-size:13px;letter-spacing:.08em;border:1px solid #dedad1;padding:6px 14px}
+.done .recap{text-align:left}
+@media (max-width:640px){
+  .bk .sheet{left:0;right:0;bottom:0;top:auto;transform:none;width:100%;height:94vh;border-radius:14px 14px 0 0;overflow:hidden;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+  .bk .top{padding:12px 18px 0}.bk .body{padding:6px 18px 22px}.bk .foot{padding-left:18px;padding-right:18px}
+  .bk h4.ttl{font-size:28px;margin-top:16px}
+  .slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bk .cta{min-width:128px;padding:0 20px}
+}
+@media (prefers-reduced-motion:reduce){.bk .sheet{animation:none}}
+
+/* Floating book (mobile) */
+@media (max-width:1100px){
+  .nav ul{gap:22px;margin-right:16px}
+}
+@media (max-width:960px){
+  :root{--pad:20px}
+  .nav{height:80px}.nav .logo img{width:60px;height:60px}
+  .nav ul,.nav .book{display:none}
+  .burger{display:block}
+  .nav.open ul{display:flex;flex-direction:column;align-items:flex-start;position:absolute;top:80px;left:0;right:0;background:var(--nav);padding:16px 20px 24px;gap:6px;margin:0}
+  .nav.open .sub{position:static;display:block;background:none;box-shadow:none;padding:0 0 0 12px}
+  .nav.open .sub a{color:rgba(255,255,255,.8);padding:4px 0}
+  .hero{height:560px}.hero h1{font-size:46px}
+  .grid3{grid-template-columns:1fr;margin-top:40px}
+  .card .desc{opacity:1;background:linear-gradient(transparent 40%,rgba(0,0,0,.65));align-items:flex-end;font-size:14px;padding:20px}
+  .about .row,.team .row,.loc .row{grid-template-columns:minmax(0,1fr)}
+  .slider{height:460px}
+  .h-big{font-size:36px}
+  .tcards{overflow-x:auto}
+  .igrid{grid-template-columns:repeat(2,1fr)}
+  .loc .pic{height:460px}.addr{margin-top:30px}
+  .news{flex-direction:column;align-items:flex-start;gap:16px}
+  .fcols{grid-template-columns:1fr;gap:30px}
+  .social{margin-top:0}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar" role="banner">Đặt lịch online ngay <a href="#dat-lich">Đặt lịch</a></div>
+
+<nav class="nav" id="nav">
+  <a class="logo" href="#" aria-label="Về trang chủ"><img src="images/logo-sq.png" alt="Logo Ngọc Trần Hair"></a>
+  <ul>
+    <li><a class="active" href="#">Trang chủ</a></li>
+    <li><a href="#dich-vu">Dịch vụ <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      <div class="sub"><a href="#dich-vu">Cắt &amp; tạo kiểu</a><a href="#dich-vu">Nhuộm màu</a><a href="#dich-vu">Uốn tóc</a><a href="#dich-vu">Phục hồi tóc</a></div></li>
+    <li><a href="#gioi-thieu">Giới thiệu <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      <div class="sub"><a href="#gioi-thieu">Về chúng tôi</a><a href="#dich-vu">Tóc cô dâu</a><a href="#lien-he">Chính sách</a></div></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#doi-ngu">Đội ngũ <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      <div class="sub"><a href="#doi-ngu">Gặp gỡ đội ngũ</a><a href="#lien-he">Tuyển dụng</a></div></li>
+    <li><a href="#lien-he">Liên hệ</a></li>
+    <li class="shop"><a href="#">Sản phẩm <svg class="caret" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+      <div class="sub"><a href="#">Thẻ quà tặng</a><a href="#">Mua sản phẩm</a></div></li>
+  </ul>
+  <a class="btn book" href="#dat-lich">Đặt lịch</a>
+  <button class="burger" aria-label="Mở menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Ngọc Trần Hair</h1>
+    <p>Salon tóc cao cấp tại 76 Sài Đồng, Long Biên</p>
+    <a class="btn outline" href="#dat-lich">Đặt lịch</a>
+  </section>
+
+  <!-- DỊCH VỤ -->
+  <section class="services" id="dich-vu">
+    <div class="wrap">
+      <div class="center">
+        <h2 class="h2">Dịch Vụ Của Chúng Tôi</h2>
+        <div class="intro">Mỗi khách hàng là một phong cách riêng. Ngọc Trần Hair thiết kế kiểu tóc dành riêng cho bạn bằng kỹ thuật cắt chính xác, nhuộm thời trang, uốn và phục hồi tóc chuyên sâu.</div>
+      </div>
+      <div class="grid3">
+        <a class="card" href="#dat-lich"><div class="ph"><img src="images/bob.jpg" alt="Cắt tóc bob" style="object-position:center 30%"><div class="desc">Từ kiểu bob gọn gàng đến layer bồng bềnh, mỗi đường kéo đều được tính toán theo khuôn mặt, chất tóc và thói quen chăm sóc hằng ngày của bạn.</div></div>
+          <div class="title"><span>Cắt &amp; Tạo Kiểu</span><svg viewBox="0 0 14 12"><path d="M0 6h12M7 1l5 5-5 5" fill="none" stroke="#232323" stroke-width="1.4"/></svg></div></a>
+        <a class="card" href="#dat-lich"><div class="ph"><img src="images/vangtay.jpg" alt="Nhuộm màu vàng tây"><div class="desc">Từ tông nâu trầm tự nhiên đến vàng tây, nâu khói thời thượng – màu nhuộm được pha riêng để lên chuẩn tông, bóng đẹp và giữ màu lâu.</div></div>
+          <div class="title"><span>Nhuộm Màu</span><svg viewBox="0 0 14 12"><path d="M0 6h12M7 1l5 5-5 5" fill="none" stroke="#232323" stroke-width="1.4"/></svg></div></a>
+        <a class="card" href="#dat-lich"><div class="ph"><img src="images/doruou.jpg" alt="Uốn sóng tóc màu đỏ rượu"><div class="desc">Sóng xoăn mềm mại, tự nhiên như vừa sấy xong. Kết hợp cùng các tông màu nổi bật như đỏ rượu vang để mái tóc thêm cuốn hút.</div></div>
+          <div class="title"><span>Uốn &amp; Màu Thời Trang</span><svg viewBox="0 0 14 12"><path d="M0 6h12M7 1l5 5-5 5" fill="none" stroke="#232323" stroke-width="1.4"/></svg></div></a>
+        <a class="card" href="#dat-lich"><div class="ph"><img src="images/ngan.jpg" alt="Tóc ngắn tỉa layer"><div class="desc">Tóc ngắn cá tính, thanh lịch, dễ chăm sóc. Kỹ thuật cắt tạo khối giúp tóc vào nếp đẹp mà không cần tạo kiểu cầu kỳ.</div></div>
+          <div class="title"><span>Tóc Ngắn</span><svg viewBox="0 0 14 12"><path d="M0 6h12M7 1l5 5-5 5" fill="none" stroke="#232323" stroke-width="1.4"/></svg></div></a>
+        <a class="card" href="#dat-lich"><div class="ph"><img src="images/tocdai.jpg" alt="Tóc dài phục hồi óng mượt" style="object-position:center 20%"><div class="desc">Liệu trình phục hồi chuyên sâu giúp tóc mềm, chắc khỏe và bóng mượt trở lại sau nhuộm, uốn hoặc tác động nhiệt.</div></div>
+          <div class="title"><span>Phục Hồi Tóc</span><svg viewBox="0 0 14 12"><path d="M0 6h12M7 1l5 5-5 5" fill="none" stroke="#232323" stroke-width="1.4"/></svg></div></a>
+        <a class="card" href="#dat-lich"><div class="ph"><img src="images/aodai.jpg" alt="Làm tóc sự kiện, chụp ảnh áo dài" style="object-position:center 20%"><div class="desc">Làm tóc cho cô dâu, chụp ảnh áo dài, dự tiệc và sự kiện quan trọng – để bạn tự tin và rạng rỡ trong mọi khoảnh khắc.</div></div>
+          <div class="title"><span>Tóc Cô Dâu &amp; Sự Kiện</span><svg viewBox="0 0 14 12"><path d="M0 6h12M7 1l5 5-5 5" fill="none" stroke="#232323" stroke-width="1.4"/></svg></div></a>
+      </div>
+      <div class="more"><a class="btn" href="#dat-lich">Xem thêm</a></div>
+    </div>
+  </section>
+
+  <!-- GIỚI THIỆU -->
+  <section class="about" id="gioi-thieu">
+    <div class="wrap row">
+      <div>
+        <div class="eyebrow">Về chúng tôi</div>
+        <h2 class="h-big">Vẻ Đẹp Được Chăm Chút, Lấy Bạn Làm Trung Tâm</h2>
+        <p>Ngọc Trần Hair là salon tóc tại 76 Sài Đồng, Long Biên, Hà Nội – nơi tay nghề tỉ mỉ và sự thấu hiểu khách hàng được đặt lên hàng đầu. Từ cắt tạo kiểu, nhuộm màu thời trang đến uốn và phục hồi tóc, mỗi dịch vụ đều được thiết kế riêng cho bạn – không rập khuôn.</p>
+        <p>Salon được dẫn dắt bởi Ngọc Trần – Milbon Vietnam Educator, cùng đội ngũ stylist trẻ, nhiệt huyết. Dù bạn muốn đổi màu tóc hoàn toàn, một kiểu tóc gọn gàng đi làm hay làm tóc cho ngày trọng đại, chúng tôi luôn làm với cùng một sự chính xác và tận tâm.</p>
+        <a class="btn" href="#doi-ngu" style="margin-top:4px">Tìm hiểu thêm</a>
+      </div>
+      <div class="slider" id="slider">
+        <img class="on" src="images/salon.jpg" alt="Không gian salon Ngọc Trần Hair">
+        <img src="images/ngoctran.jpg" alt="Ngọc Trần – Milbon Vietnam Educator" style="object-position:center top">
+        <img src="images/aodai.jpg" alt="Tác phẩm của Ngọc Trần Hair">
+        <button class="arrow l" aria-label="Ảnh trước" onclick="slide(-1)"><svg viewBox="0 0 14 14"><path d="M13 7H2M6 2L1 7l5 5" fill="none" stroke="#fff" stroke-width="1.6"/></svg></button>
+        <button class="arrow r" aria-label="Ảnh sau" onclick="slide(1)"><svg viewBox="0 0 14 14"><path d="M1 7h11M8 2l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ĐÁNH GIÁ -->
+  <section class="reviews">
+    <div class="wrap">
+      <h2 class="h2">Khách Hàng Nói Về Chúng Tôi</h2>
+      <div class="rv-box">
+        <!-- ĐÁNH GIÁ MẪU: thay bằng đánh giá thật của khách trước khi đăng web -->
+        <div class="rv on">[Đánh giá mẫu – thay bằng đánh giá thật] Mình cắt bob ở đây và cực kỳ hài lòng. Anh stylist hỏi rất kỹ về thói quen chăm tóc, khuôn mặt rồi mới tư vấn kiểu. Tóc vào nếp đẹp, về nhà tự sấy vẫn giữ được form như lúc ở salon.
+          <span class="more">Xem thêm</span>
+          <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><small>5 / 5 sao</small></div>
+          <div>Tên khách hàng</div></div>
+        <div class="rv">[Đánh giá mẫu – thay bằng đánh giá thật] Lần đầu nhuộm vàng tây mà không hề bị cháy tóc. Màu lên đúng như ảnh mẫu, tóc vẫn mềm và bóng. Không gian salon sạch sẽ, sáng sủa, nhân viên dễ thương.
+          <span class="more">Xem thêm</span>
+          <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.8 5.5 21l2-7.5L2 9h7z"/></svg><small>5 / 5 sao</small></div>
+          <div>Tên khách hàng</div></div>
+        <button class="arrow l" aria-label="Đánh giá trước" onclick="rv(-1)"><span><svg viewBox="0 0 14 14"><path d="M13 7H2M6 2L1 7l5 5" fill="none" stroke="#fff" stroke-width="1.6"/></svg></span></button>
+        <button class="arrow r" aria-label="Đánh giá sau" onclick="rv(1)"><span><svg viewBox="0 0 14 14"><path d="M1 7h11M8 2l5 5-5 5" fill="none" stroke="#fff" stroke-width="1.6"/></svg></span></button>
+      </div>
+      <a class="btn white submit" href="#lien-he">Gửi đánh giá</a>
+    </div>
+  </section>
+
+  <!-- ĐỘI NGŨ -->
+  <section class="team" id="doi-ngu">
+    <div class="wrap row">
+      <div>
+        <div class="eyebrow">Đội ngũ</div>
+        <h2 class="h-big">Tóc Riêng Cho Bạn, Trải Nghiệm Nâng Tầm</h2>
+        <p>Đội ngũ stylist và chuyên viên màu của Ngọc Trần Hair mang đến tay nghề tỉ mỉ cùng sự tận tâm trên từng chiếc ghế, tạo nên kết quả riêng cho từng khách hàng.</p>
+        <a class="btn" href="#dat-lich">Đặt lịch với thợ</a>
+        <div class="tarrows"><svg onclick="document.getElementById('tcards').scrollBy({left:-340,behavior:'smooth'})" viewBox="0 0 18 18"><path d="M17 9H2M7 3L1 9l6 6" fill="none" stroke="#232323" stroke-width="1.6"/></svg><svg onclick="document.getElementById('tcards').scrollBy({left:340,behavior:'smooth'})" viewBox="0 0 18 18"><path d="M1 9h15M11 3l6 6-6 6" fill="none" stroke="#232323" stroke-width="1.6"/></svg></div>
+      </div>
+      <div class="tcards" id="tcards"><!-- thẻ nhân sự được tạo tự động từ danh sách THO ở cuối file --></div>
+    </div>
+  </section>
+
+  <!-- INSTAGRAM -->
+  <section class="insta">
+    <div class="bar">
+      <div class="acc"><img src="images/logo-sq.png" alt=""><div><b>Ngọc Trần Hair</b><small>@ngoctranhair</small></div></div>
+      <a class="btn follow" href="#">◎ Theo dõi</a>
+    </div>
+    <div class="igrid">
+      <a href="#"><img src="images/doruou.jpg" alt=""></a>
+      <a href="#"><img src="images/bob.jpg" alt=""></a>
+      <a href="#"><img src="images/salon.jpg" alt=""></a>
+      <a href="#"><img src="images/vangtay.jpg" alt=""></a>
+      <a href="#"><img src="images/tocdai.jpg" alt="" style="object-position:center 20%"></a>
+      <a href="#"><img src="images/ngan.jpg" alt=""></a>
+      <a href="#"><img src="images/aodai.jpg" alt="" style="object-position:center 25%"></a>
+      <a href="#"><img src="images/ngoctran.jpg" alt="" style="object-position:center top"></a>
+    </div>
+  </section>
+
+  <!-- ĐỊA CHỈ -->
+  <section class="loc" id="lien-he">
+    <div class="wrap row">
+      <div class="pic"><img src="images/salon.jpg" alt="Salon Ngọc Trần Hair tại 76 Sài Đồng" style="object-position:62% center"></div>
+      <div>
+        <div class="eyebrow">Địa chỉ</div>
+        <h2 class="h-big">Nghệ Thuật Làm Tóc Giữa Lòng Long Biên</h2>
+        <p>Ngọc Trần Hair đón khách khắp Hà Nội tại 76 Sài Đồng, với đầy đủ dịch vụ cắt, nhuộm, uốn, phục hồi và làm tóc sự kiện trong một không gian hiện đại, ấm cúng. Mỗi dịch vụ đều được thực hiện với cùng một sự tỉ mỉ và chuyên nghiệp.</p>
+        <a class="btn" href="#dat-lich" id="dat-lich">Liên hệ</a>
+        <div class="addr">
+          <h3>76 Sài Đồng,<br>Long Biên, Hà Nội</h3>
+          <div>76 Sài Đồng<br>Phường Sài Đồng, Quận Long Biên<br>Hà Nội</div>
+          <div>Hotline: [số điện thoại]<br>Zalo / Facebook: [đang cập nhật]</div>
+          <button class="hours" id="hours" onclick="this.classList.toggle('open')"><span id="today"><b>Hôm nay</b> [giờ mở cửa]</span>
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="#232323" stroke-width="1.6"/></svg>
+            <div class="list">
+              <div><span>Thứ 2 – Chủ nhật</span><span>[giờ mở cửa]</span></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THƯƠNG HIỆU -->
+  <section class="brands">
+    <div class="wrap">
+      <h2 class="h2">Thương Hiệu Chúng Tôi Sử Dụng</h2>
+      <div class="brandrow"><span>MILBON</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="news">
+      <div><h4>Đăng Ký Nhận Tin</h4><div>Nhận ưu đãi và xu hướng tóc mới nhất</div></div>
+      <form class="nform" onsubmit="event.preventDefault();this.querySelector('input').value='';this.querySelector('input').placeholder='Cảm ơn bạn!'">
+        <input type="email" placeholder="Email của bạn" required><button aria-label="Gửi">➤</button>
+      </form>
+    </div>
+    <div class="fcols">
+      <div><h4>Liên hệ</h4><ul><li>76 Sài Đồng, Long Biên,<br>Hà Nội</li><li style="margin-top:8px">[số điện thoại]</li></ul></div>
+      <div><h4>Menu</h4>
+        <div class="menu">
+          <ul><li><b>Trang chủ</b></li><li><a href="#gioi-thieu">Về chúng tôi</a></li><li><a href="#dich-vu">Tóc cô dâu</a></li><li><a href="#lien-he">Chính sách</a></li><li><a href="#">Blog</a></li><li><a href="#doi-ngu">Đội ngũ</a></li><li><a href="#lien-he">Tuyển dụng</a></li><li><a href="#lien-he">Liên hệ</a></li><li><a href="#">Thẻ quà tặng</a></li><li><a href="#dat-lich">Đặt lịch</a></li></ul>
+          <ul class="svc"><li>Dịch vụ</li><li><a href="#dich-vu">Cắt &amp; tạo kiểu</a></li><li><a href="#dich-vu">Nhuộm màu</a></li><li><a href="#dich-vu">Uốn &amp; màu thời trang</a></li><li><a href="#dich-vu">Tóc ngắn</a></li><li><a href="#dich-vu">Phục hồi tóc</a></li><li><a href="#dich-vu">Tóc cô dâu &amp; sự kiện</a></li></ul>
+        </div></div>
+      <div><h4>Thông tin</h4><ul><li>©2026 Ngọc Trần Hair. Bảo lưu mọi quyền.</li><li><u><a href="#">Chính sách bảo mật</a></u></li></ul></div>
+      <div class="social">
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2A3.2 3.2 0 1112 8.8a3.2 3.2 0 010 6.4zM17.3 5.5a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.2 2.2 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.1 3.6 2.2 5.7 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.1 5.7-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.1-3.6-2.2-5.7-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.7.1 3.9 1.4 4 4 .1 1 .1 1.4.1 4s0 3-.1 4c-.1 2.6-1.3 3.9-4 4-1 .1-1.4.1-4 .1s-3 0-4-.1c-2.7-.1-3.9-1.4-4-4-.1-1-.1-1.4-.1-4s0-3 .1-4c.1-2.6 1.3-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M22 2H2v20h10.7v-7.7H10v-3h2.7V9c0-2.6 1.6-4 3.9-4 1.1 0 2.1.1 2.3.1v2.7h-1.6c-1.3 0-1.5.6-1.5 1.5v1.9h3l-.4 3h-2.6V22H22z"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 11-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 105.3 6.2V8.7a8 8 0 004.7 1.5V6.9a4.7 4.7 0 01-4.7-4.9z"/></svg></a>
+      </div>
+    </div>
+    <div class="flogo"><img src="images/logo-sq.png" alt="Ngọc Trần Hair"></div>
+  </div>
+</footer>
+
+<!-- THANH ĐẶT LỊCH CỐ ĐỊNH TRÊN ĐIỆN THOẠI -->
+<div class="mbar">
+  <a class="call" href="tel:" aria-label="Gọi salon">📞</a>
+  <a class="go" href="#dat-lich">Đặt lịch ngay</a>
+</div>
+
+<!-- KHUNG ĐẶT LỊCH -->
+<div class="bk" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="ov" onclick="BK.close()"></div>
+  <div class="sheet">
+    <div class="top">
+      <div class="bar">
+        <button class="ic hide" id="bkBack" aria-label="Quay lại" onclick="BK.back()"><svg viewBox="0 0 14 14"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <span class="brand">Ngọc Trần Hair · 76 Sài Đồng</span>
+        <button class="ic" aria-label="Đóng" onclick="BK.close()"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      </div>
+      <div class="crumbs" id="bkCrumbs"></div>
+    </div>
+    <div class="body" id="bkBody"></div>
+    <div class="foot" id="bkFoot"><div class="sum" id="bkSum"></div><button class="cta" id="bkNext" onclick="BK.next()">Tiếp tục</button></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   PHẦN SALON CẦN ĐIỀN (chủ salon gửi thông tin → sửa ở đây là xong)
+   ===================================================================== */
+const SALON = {
+  moCua: '09:00',          // giờ mở cửa  [chờ chủ salon xác nhận]
+  dongCua: '20:00',        // giờ đóng cửa [chờ chủ salon xác nhận]
+  buocPhut: 30,            // khách chọn giờ theo bước 30 phút
+  soNgayHienThi: 14,       // cho đặt trước tối đa 14 ngày
+  hotline: ''              // [số điện thoại]
+};
+
+// Danh sách dịch vụ: thời lượng (phút) dùng để tính giờ trống. Giá để trống = "Giá tại salon".
+const DICH_VU = [
+  { id:'cat',    ten:'Cắt & tạo kiểu',        phut:60,  gia:'' },
+  { id:'nhuom',  ten:'Nhuộm màu',             phut:150, gia:'' },
+  { id:'uon',    ten:'Uốn tóc',               phut:180, gia:'' },
+  { id:'phuchoi',ten:'Phục hồi tóc',          phut:90,  gia:'' },
+  { id:'goi',    ten:'Gội & sấy tạo kiểu',    phut:45,  gia:'' },
+  { id:'sukien', ten:'Tóc cô dâu & sự kiện',  phut:120, gia:'' }
+];
+
+// Danh sách thợ. ngayNghi: 0=CN,1=T2..6=T7. lam: các dịch vụ thợ làm được.
+const THO = [
+  /* ẢNH, MÔ TẢ, NGÀY NGHỈ đang để tạm – chủ salon gửi thì thay.  ngayNghi: 0=CN, 1=T2 ... 6=T7 */
+  { id:'ngoctran', ten:'Ngọc Trần', chucDanh:'Chủ salon · Milbon Vietnam Educator', anh:'images/ngoctran.jpg',
+    moTa:'Người sáng lập Ngọc Trần Hair, giảng viên đào tạo của Milbon Việt Nam. Thế mạnh nhuộm màu thời trang và cắt tạo khối theo khuôn mặt.',
+    tags:['Nhuộm màu','Cắt tạo khối','Phục hồi'], lam:['cat','nhuom','uon','phuchoi','goi','sukien'], ngayNghi:[] },
+  { id:'duonghieu', ten:'Dương Hiếu', chucDanh:'Thợ chính', anh:'',
+    moTa:'Thợ chính của salon, làm trọn các dịch vụ từ cắt, nhuộm đến uốn. Tư vấn kiểu tóc hợp khuôn mặt và phong cách của từng khách.',
+    tags:['Cắt','Nhuộm','Uốn'], lam:['cat','nhuom','uon','phuchoi','goi','sukien'], ngayNghi:[1] },
+  { id:'thang', ten:'Thắng', chucDanh:'Chuyên nhuộm', anh:'',
+    moTa:'Chuyên về màu tóc: nhuộm thời trang, nhuộm phủ bạc, tẩy và nâng tone. Chú trọng giữ tóc mềm, bền màu sau khi nhuộm.',
+    tags:['Nhuộm thời trang','Tẩy & nâng tone','Phủ bạc'], lam:['nhuom','phuchoi','goi'], ngayNghi:[2] },
+  { id:'anh', ten:'Ánh', chucDanh:'Chuyên uốn', anh:'',
+    moTa:'Chuyên uốn tóc: uốn sóng, uốn cụp, uốn phồng chân tóc. Chọn độ xoăn theo chất tóc để lọn đẹp tự nhiên và giữ nếp lâu.',
+    tags:['Uốn sóng','Uốn cụp','Phục hồi'], lam:['uon','phuchoi','goi'], ngayNghi:[3] },
+  { id:'hien', ten:'Hiền', chucDanh:'Chuyên uốn', anh:'',
+    moTa:'Chuyên uốn tóc và phục hồi tóc hư tổn. Tỉ mỉ từng lọn, ưu tiên các kiểu uốn nhẹ nhàng, dễ chăm sóc tại nhà.',
+    tags:['Uốn tóc','Phục hồi hư tổn'], lam:['uon','phuchoi','goi'], ngayNghi:[4] },
+  { id:'beu', ten:'Ngọc (Bều)', chucDanh:'Chuyên cắt', anh:'',
+    moTa:'Chuyên cắt và tạo kiểu: bob, layer, tóc ngắn cá tính. Cắt theo dáng mặt để tóc vào nếp đẹp mà không cần sấy cầu kỳ.',
+    tags:['Cắt bob','Layer','Tạo kiểu'], lam:['cat','goi','sukien'], ngayNghi:[5] },
+  { id:'hieu', ten:'Hiếu', chucDanh:'Thợ phụ', anh:'',
+    moTa:'Hỗ trợ các thợ chính, phụ trách gội, sấy tạo kiểu và hấp phục hồi. Nhẹ tay, chu đáo, giúp khách thư giãn trong lúc làm tóc.',
+    tags:['Gội & sấy','Hấp phục hồi'], lam:['goi','phuchoi'], ngayNghi:[6] }
+];
+
+/* =====================================================================
+   NGUỒN DỮ LIỆU LỊCH
+   - CHE_DO 'demo': lịch bận giả lập để xem thử (lưu tạm trên máy người xem).
+   - CHE_DO 'that': lấy/ghi lịch thật từ máy chủ (VD: Google Sheet + Apps Script)
+     chỉ cần dán link vào URL_API.
+   ===================================================================== */
+const DU_LIEU = {
+  CHE_DO: 'demo',
+  URL_API: '',
+  async layLichBan(thoId, ngay){           // trả về [{bd:'10:00', kt:'11:30'}, ...]
+    if (this.CHE_DO === 'that') {
+      const r = await fetch(`${this.URL_API}?hanh_dong=lich_ban&tho=${encodeURIComponent(thoId)}&ngay=${ngay}`);
+      return (await r.json()).ban || [];
+    }
+    return demoBan(thoId, ngay).concat(demoDaDat(thoId, ngay));
+  },
+  async datLich(don){                       // trả về {ok:true} hoặc {ok:false, lyDo}
+    if (this.CHE_DO === 'that') {
+      const r = await fetch(this.URL_API, {method:'POST', body: JSON.stringify({hanh_dong:'dat_lich', ...don})});
+      return await r.json();
+    }
+    const ds = JSON.parse(localStorage.getItem('nt_dat') || '[]');
+    ds.push({tho:don.tho, ngay:don.ngay, bd:don.gio, kt:phutRaGio(gioRaPhut(don.gio)+don.phut)});
+    localStorage.setItem('nt_dat', JSON.stringify(ds));
+    return {ok:true, ma:'NT' + Date.now().toString().slice(-6)};
+  }
+};
+
+/* ---------- Tiện ích giờ ---------- */
+const gioRaPhut = g => { const [h,m] = g.split(':').map(Number); return h*60+m; };
+const phutRaGio = p => String(Math.floor(p/60)).padStart(2,'0') + ':' + String(p%60).padStart(2,'0');
+const ngayStr = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const THU = ['CN','T2','T3','T4','T5','T6','T7'];
+
+/* ---------- Lịch bận giả lập (chỉ để xem thử) ---------- */
+function hat(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%1000)/1000; }; }
+function demoBan(thoId, ngay){
+  const r = hat(thoId+ngay), mo = gioRaPhut(SALON.moCua), dong = gioRaPhut(SALON.dongCua), ban = [];
+  const so = 2 + Math.floor(r()*3);
+  for (let i=0;i<so;i++){
+    const bd = mo + Math.floor(r()*((dong-mo)/30-2))*30, dai = [60,90,120,150][Math.floor(r()*4)];
+    ban.push({bd:phutRaGio(bd), kt:phutRaGio(Math.min(dong,bd+dai))});
+  }
+  return ban;
+}
+function demoDaDat(thoId, ngay){
+  return JSON.parse(localStorage.getItem('nt_dat') || '[]').filter(x=>x.tho===thoId && x.ngay===ngay);
+}
+
+/* ---------- Tính giờ trống ---------- */
+async function gioTrongCuaTho(tho, ngay, phut){
+  const d = new Date(ngay+'T00:00:00');
+  if (tho.ngayNghi.includes(d.getDay())) return [];
+  const ban = (await DU_LIEU.layLichBan(tho.id, ngay)).map(b=>[gioRaPhut(b.bd), gioRaPhut(b.kt)]);
+  const mo = gioRaPhut(SALON.moCua), dong = gioRaPhut(SALON.dongCua), out = [];
+  const now = new Date(), homNay = ngayStr(now) === ngay, phutNay = now.getHours()*60+now.getMinutes()+30;
+  for (let s=mo; s+phut<=dong; s+=SALON.buocPhut){
+    if (homNay && s < phutNay) continue;
+    if (ban.some(([a,b]) => s < b && s+phut > a)) continue;
+    out.push(s);
+  }
+  return out;
+}
+
+/* ---------- Khung đặt lịch ---------- */
+const thoLuong = p => p>=60 ? Math.floor(p/60)+' giờ'+(p%60?' '+p%60+' phút':'') : p+' phút';
+const tenTat = t => t.ten.startsWith('[') ? 'thợ này' : t.ten;
+const chuTat = t => t.ten.replace(/\(.*?\)|[\[\]]/g,'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('');
+const anhTho = (t,cls) => t.anh ? `<img class="${cls||''}" src="${t.anh}" alt="">` : `<span class="av ${cls||''}">${chuTat(t)}</span>`;
+async function somNhat(tho, dv){                     // giờ trống sớm nhất của thợ trong các ngày tới
+  const d0=new Date();
+  for(let i=0;i<SALON.soNgayHienThi;i++){ const d=new Date(d0); d.setDate(d0.getDate()+i); const k=ngayStr(d);
+    const g=await gioTrongCuaTho(tho,k,dv.phut); if(g.length) return (i===0?'Hôm nay':i===1?'Ngày mai':fmtNgayNgan(k))+', '+phutRaGio(g[0]); }
+  return '';
+}
+const fmtNgayNgan = k => { const d=new Date(k+'T00:00:00'); return THU[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1); };
+
+const BK = {
+  st:{}, buoc:0, timer:null, capNhat:'',
+  BUOC:['Dịch vụ','Thợ','Thời gian','Xác nhận'],
+  open(preset={}){
+    this.st = {dv:null, tho:null, ngay:null, gio:null, ...preset};
+    this.buoc = !this.st.dv ? 0 : (!this.st.tho ? 1 : 2);
+    document.getElementById('bk').classList.add('open');
+    document.body.style.overflow='hidden';
+    this.render();
+    clearInterval(this.timer);
+    this.timer = setInterval(()=>{ if(this.buoc===2) this.render(true); }, 30000); // tự cập nhật giờ trống mỗi 30 giây
+  },
+  close(){ document.getElementById('bk').classList.remove('open'); document.body.style.overflow=''; clearInterval(this.timer); },
+  back(){ if(this.buoc>0 && this.buoc<4){ this.buoc--; this.render(); } },
+  den(b){ if(b<this.buoc){ this.buoc=b; this.render(); } },
+  next(){
+    if (this.buoc===3) return this.gui();
+    if (this.buoc===4) return this.close();
+    if (!this.hopLe()) return;
+    this.buoc++; this.render();
+  },
+  chon(k,v,tuDi){
+    this.st[k]=v;
+    if(k==='dv'){ this.st.gio=null; if(this.st.tho && this.st.tho!=='any' && !thoBy(this.st.tho).lam.includes(v)) this.st.tho=null; }
+    if(k==='tho' || k==='ngay') this.st.gio=null;
+    if(tuDi && this.buoc<2){ this.buoc++; return this.render(); }   // chọn dịch vụ / thợ là tự sang bước sau
+    this.render(true);
+  },
+  hopLe(){ const s=this.st; return [!!s.dv, !!s.tho, !!(s.ngay && s.gio), true, true][this.buoc]; },
+  async render(giuCuon){
+    const body=document.getElementById('bkBody'), y=body.scrollTop;
+    document.getElementById('bkBack').classList.toggle('hide', !(this.buoc>0 && this.buoc<4));
+    document.getElementById('bkCrumbs').style.display = this.buoc<4 ? '' : 'none';
+    document.getElementById('bkCrumbs').innerHTML = this.BUOC.map((t,i)=>`<span class="${i===this.buoc?'on':i<this.buoc?'done':''}" ${i<this.buoc?`onclick="BK.den(${i})" style="cursor:pointer"`:''}>${t}</span>`).join('');
+    body.innerHTML = await this['b'+this.buoc]();
+    body.scrollTop = giuCuon ? y : 0;
+    const s=this.st, nx=document.getElementById('bkNext'), sum=document.getElementById('bkSum');
+    nx.disabled=!this.hopLe();
+    nx.textContent = ['Tiếp tục','Tiếp tục','Tiếp tục','Xác nhận','Xong'][this.buoc];
+    const dv=s.dv&&dvBy(s.dv), thoTen = s.gio ? thoBy(s.gio.tho).ten : (s.tho==='any'?'Thợ bất kỳ':s.tho?thoBy(s.tho).ten:'');
+    if(this.buoc===4) sum.innerHTML='';
+    else if(s.gio) sum.innerHTML=`<b>${s.gio.gio} · ${fmtNgay(s.ngay)}</b><small>${dv.ten} · ${thoTen}</small>`;
+    else if(dv) sum.innerHTML=`<b>${dv.ten}</b><small>${thoLuong(dv.phut)}${thoTen?' · '+thoTen:''}</small>`;
+    else sum.innerHTML=`<b>Chưa chọn dịch vụ</b><small>${DICH_VU.length} dịch vụ</small>`;
+    if(this.buoc===2 && !giuCuon){ const d=body.querySelector('.day.sel'); if(d) d.scrollIntoView({inline:'nearest',block:'nearest'}); }
+  },
+  b0(){
+    return `<h4 class="ttl" id="bkTitle">Chọn dịch vụ</h4><div class="sub">Thời gian là ước tính, có thể thay đổi theo độ dài và tình trạng tóc.</div>` +
+      DICH_VU.map(d=>`<button class="bkrow ${this.st.dv===d.id?'sel':''}" onclick="BK.chon('dv','${d.id}',true)">
+        <span class="tx"><span class="nm">${d.ten}</span><span class="mt">${thoLuong(d.phut)}</span></span>
+        <span class="pr">${d.gia||'Giá tại salon'}</span><span class="rd"></span></button>`).join('');
+  },
+  async b1(){
+    const dv=dvBy(this.st.dv), ds=THO.filter(t=>t.lam.includes(dv.id));
+    const sm = await Promise.all(ds.map(t=>somNhat(t,dv)));
+    return `<h4 class="ttl" id="bkTitle">Chọn thợ</h4><div class="sub">${dv.ten} · ${thoLuong(dv.phut)}</div>
+      <button class="bkrow ${this.st.tho==='any'?'sel':''}" onclick="BK.chon('tho','any',true)"><img class="av" src="images/logo-sq.png" alt="">
+        <span class="tx"><span class="nm">Thợ nào cũng được</span><span class="mt">Salon xếp thợ phù hợp, nhiều giờ trống nhất</span></span><span class="rd"></span></button>` +
+      ds.map((t,i)=>`<button class="bkrow ${this.st.tho===t.id?'sel':''}" onclick="BK.chon('tho','${t.id}',true)">${anhTho(t,'av')}
+        <span class="tx"><span class="nm">${t.ten}</span><span class="mt">${t.chucDanh}</span>${sm[i]?`<span class="ea">Trống sớm nhất: ${sm[i]}</span>`:'<span class="mt">Đã kín lịch 2 tuần tới</span>'}</span><span class="rd"></span></button>`).join('');
+  },
+  async b2(){
+    const s=this.st, dv=dvBy(s.dv), dsTho = s.tho==='any' ? THO.filter(t=>t.lam.includes(dv.id)) : [thoBy(s.tho)];
+    const days=[], today=new Date();
+    for(let i=0;i<SALON.soNgayHienThi;i++){ const d=new Date(today); d.setDate(today.getDate()+i); days.push(ngayStr(d)); }
+    // giờ trống từng ngày (gộp các thợ) → để đánh dấu ngày còn chỗ
+    const trong = {};
+    for(const k of days){ const m=new Map(); for(const t of dsTho){ for(const g of await gioTrongCuaTho(t,k,dv.phut)) if(!m.has(g)) m.set(g,t.id); } trong[k]=m; }
+    const nghi = k => dsTho.every(t=>t.ngayNghi.includes(new Date(k+'T00:00:00').getDay()));
+    if(!s.ngay || !days.includes(s.ngay)) s.ngay = days.find(k=>trong[k].size) || days[0];
+    const cur=new Date(s.ngay+'T00:00:00');
+    const daysHtml = days.map((k,i)=>{ const d=new Date(k+'T00:00:00'), off=nghi(k), full=!off&&!trong[k].size;
+      return `<button class="day ${k===s.ngay?'sel':''} ${off?'off':''} ${full?'full':''}" ${off?'disabled':''} onclick="BK.chon('ngay','${k}')" aria-label="${fmtNgay(k)}${off?', nghỉ':full?', kín lịch':''}">
+        <small>${i===0?'Nay':THU[d.getDay()]}</small><b>${d.getDate()}</b><i></i></button>`; }).join('');
+    const map=trong[s.ngay], mo=gioRaPhut(SALON.moCua), dong=gioRaPhut(SALON.dongCua);
+    const now=new Date(), homNay=ngayStr(now)===s.ngay, pn=now.getHours()*60+now.getMinutes()+30;
+    const tat=[]; for(let x=mo;x+dv.phut<=dong;x+=SALON.buocPhut){ if(homNay && x<pn) continue; tat.push(x); }
+    let slots = [['Buổi sáng',0,720],['Buổi chiều',720,1020],['Buổi tối',1020,1440]].map(([ten,a,b])=>{
+      const ss=tat.filter(x=>x>=a&&x<b); if(!ss.length) return ''; const con=ss.filter(x=>map.has(x)).length;
+      return `<div class="grp"><b>${ten}</b><small>${con?con+' giờ trống':'Đã kín'}</small></div><div class="slots">`+ss.map(x=>{ const g=phutRaGio(x), free=map.has(x), sel=s.gio&&s.gio.gio===g;
+        return `<button class="slot ${free?'':'busy'} ${sel?'sel':''}" ${free?'':`disabled aria-label="${g} đã kín"`} onclick='BK.chon("gio",{gio:"${g}",tho:"${map.get(x)}"})'>${g}</button>`; }).join('')+'</div>'; }).join('');
+    if(!map.size){
+      const tiep = days.find(k=>k>s.ngay && trong[k].size);
+      slots = `<div class="empty"><b>${homNay&&!tat.length?'Hôm nay salon đã hết giờ nhận khách':'Ngày này đã kín lịch'}</b>
+        <span>${tiep?`Ngày trống gần nhất: <a onclick="BK.chon('ngay','${tiep}')">${fmtNgay(tiep)}</a>`:'Bạn vui lòng gọi hotline để được xếp lịch.'}${s.tho!=='any'?` · hoặc <a onclick="BK.st.tho='any';BK.render()">chọn thợ khác</a>`:''}</span></div>`;
+    }
+    this.capNhat = phutRaGio(now.getHours()*60+now.getMinutes());
+    const t = s.tho==='any' ? null : thoBy(s.tho);
+    return `<h4 class="ttl" id="bkTitle">Chọn thời gian</h4>
+      <div class="pick">${t?anhTho(t):'<img src="images/logo-sq.png" alt="">'}<div class="tx">${dv.ten} · ${thoLuong(dv.phut)}<br><small>${t?'với '+t.ten:'Thợ bất kỳ, salon sẽ xếp'}</small></div><a onclick="BK.den(1)">Đổi</a></div>
+      <div class="mon"><b>Tháng ${cur.getMonth()+1}, ${cur.getFullYear()}</b><div class="ar">
+        <button class="ic" aria-label="Tuần trước" onclick="document.getElementById('bkDays').scrollBy({left:-300,behavior:'smooth'})"><svg viewBox="0 0 14 14"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <button class="ic" aria-label="Tuần sau" onclick="document.getElementById('bkDays').scrollBy({left:300,behavior:'smooth'})"><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div>
+      <div class="days" id="bkDays">${daysHtml}</div>${slots}
+      <div class="upd">Giờ trống theo lịch thực tế của thợ · cập nhật lúc ${this.capNhat}</div>`;
+  },
+  b3(){
+    const s=this.st, dv=dvBy(s.dv), tho=thoBy(s.gio.tho);
+    return `<h4 class="ttl" id="bkTitle">Xác nhận lịch hẹn</h4>
+      <div class="recap"><div><span>Dịch vụ</span><span>${dv.ten}</span></div><div><span>Thợ</span><span>${tho.ten}${s.tho==='any'?' (salon xếp)':''}</span></div>
+        <div><span>Thời gian</span><span>${s.gio.gio} – ${phutRaGio(gioRaPhut(s.gio.gio)+dv.phut)}, ${fmtNgay(s.ngay)}</span></div><div><span>Địa chỉ</span><span>76 Sài Đồng, Long Biên</span></div></div>
+      <label class="fld"><span>Họ và tên</span><input id="fTen" autocomplete="name" value="${s.ten||''}" oninput="BK.st.ten=this.value"></label>
+      <label class="fld"><span>Số điện thoại</span><input id="fSdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" value="${s.sdt||''}" oninput="BK.st.sdt=this.value"></label>
+      <label class="fld"><span>Ghi chú cho thợ (không bắt buộc)</span><textarea id="fNote" placeholder="VD: muốn nhuộm nâu khói, tóc từng tẩy" oninput="BK.st.note=this.value">${s.note||''}</textarea></label>
+      <div class="err" id="fErr"></div>
+      <p class="note">Salon sẽ gọi hoặc nhắn Zalo để xác nhận. Cần đổi hoặc hủy lịch, vui lòng báo trước qua hotline.</p>`;
+  },
+  b4(){
+    const s=this.st, dv=dvBy(s.dv);
+    return `<div class="done"><div class="ok"></div><h4>Hẹn gặp bạn tại salon</h4><p>Lịch hẹn đã được ghi nhận.</p><span class="code">MÃ ${s.ma}</span>
+      <div class="recap"><div><span>Dịch vụ</span><span>${dv.ten}</span></div><div><span>Thợ</span><span>${thoBy(s.gio.tho).ten}</span></div>
+        <div><span>Thời gian</span><span>${s.gio.gio}, ${fmtNgay(s.ngay)}</span></div><div><span>Địa chỉ</span><span>76 Sài Đồng, Long Biên</span></div></div>
+      <p class="note">Salon sẽ liên hệ xác nhận qua số ${s.sdtHien||''}.</p></div>`;
+  },
+  async gui(){
+    const s=this.st, err=document.getElementById('fErr');
+    const sdt=(s.sdt||'').replace(/\D/g,'');
+    if(!(s.ten||'').trim()){ err.textContent='Vui lòng nhập họ tên.'; return document.getElementById('fTen').focus(); }
+    if(!/^0\d{9}$/.test(sdt)){ err.textContent='Số điện thoại gồm 10 số, bắt đầu bằng 0.'; return document.getElementById('fSdt').focus(); }
+    const nx=document.getElementById('bkNext'); nx.disabled=true; nx.textContent='Đang giữ chỗ…';
+    const dv=dvBy(s.dv), con=await gioTrongCuaTho(thoBy(s.gio.tho), s.ngay, dv.phut);
+    if(!con.includes(gioRaPhut(s.gio.gio))){ s.gio=null; this.buoc=2; await this.render();
+      document.getElementById('bkBody').insertAdjacentHTML('afterbegin','<div class="err" style="margin-top:14px">Giờ bạn chọn vừa có khách khác đặt. Vui lòng chọn giờ khác.</div>'); return; }
+    const kq=await DU_LIEU.datLich({tho:s.gio.tho, dichVu:dv.ten, phut:dv.phut, ngay:s.ngay, gio:s.gio.gio, ten:s.ten.trim(), sdt, ghiChu:s.note||''});
+    if(!kq.ok){ err.textContent=kq.lyDo||'Có lỗi, vui lòng thử lại hoặc gọi hotline.'; nx.disabled=false; nx.textContent='Xác nhận'; return; }
+    s.ma=kq.ma||''; s.sdtHien=sdt.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3'); this.buoc=4; this.render();
+  }
+};
+const dvBy=id=>DICH_VU.find(d=>d.id===id), thoBy=id=>THO.find(t=>t.id===id);
+const fmtNgay=k=>{ const d=new Date(k+'T00:00:00'); return (d.getDay()?'Thứ '+(d.getDay()+1):'Chủ nhật')+', '+d.getDate()+'/'+(d.getMonth()+1); };
+
+/* ---------- Thẻ đội ngũ ---------- */
+document.getElementById('tcards').innerHTML = THO.map(t=>`
+  <div class="tcard2">
+    <div class="tph">${t.anh?`<img src="${t.anh}" alt="${t.ten}">`:`<div class="noimg"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5z"/></svg>Ảnh chân dung thợ<br>(chủ salon gửi)</div>`}
+      <div class="cap"><h3>${t.ten}</h3><small>${t.chucDanh}</small></div></div>
+    <div class="tbody"><p>${t.moTa}</p><div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join('')}</div>
+      <button class="btn" onclick="BK.open({tho:'${t.id}'})">Đặt lịch với ${t.ten.startsWith('[')?'thợ này':t.ten}</button></div>
+  </div>`).join('');
+
+/* ---------- Mọi nút "Đặt lịch" đều mở khung đặt lịch ---------- */
+document.addEventListener('click', e=>{
+  const a=e.target.closest('a[href="#dat-lich"]'); if(!a) return;
+  e.preventDefault(); BK.open();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') BK.close(); });
+if(SALON.hotline) document.querySelectorAll('a[href="tel:"]').forEach(a=>a.href='tel:'+SALON.hotline);
+
+let si=0;const sl=document.querySelectorAll('#slider img');
+function slide(d){sl[si].classList.remove('on');si=(si+d+sl.length)%sl.length;sl[si].classList.add('on')}
+setInterval(()=>slide(1),5000);
+let ri=0;const rs=document.querySelectorAll('.rv');
+function rv(d){rs[ri].classList.remove('on');ri=(ri+d+rs.length)%rs.length;rs[ri].classList.add('on')}
+</script>
+</body>
+</html>

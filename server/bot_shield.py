@@ -173,6 +173,18 @@ def _is_direct_local(scope, headers: dict) -> bool:
     return not any(headers.get(h) for h in FORWARD_HEADERS)
 
 
+# A host serving a PUBLIC website through Hana (salon_booking.py: a salon's own domain). Such a site is meant to be found
+# on search engines, so BotShield neither tags nor blocks it. None = no such site; set once at startup.
+public_site_host = None
+
+
+def _public_site(host: str) -> bool:
+    try:
+        return bool(public_site_host and public_site_host(host))
+    except Exception:  # noqa: BLE001 - an unreadable answer keeps the protection on
+        return False
+
+
 class BotShield:
     """ASGI middleware: adds X-Robots-Tag to every HTTP answer and answers declared bots 403.
 
@@ -190,6 +202,9 @@ class BotShield:
             return
         path = scope.get("path") or ""
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers") or []}
+        if _public_site((headers.get("host") or "").split(":")[0].strip().lower()):
+            await self.app(scope, receive, send)
+            return
         if (not exempt(path) and self._enabled()
                 and classify(headers.get("user-agent", ""), headers.get("signature-agent", ""))
                 and not _is_direct_local(scope, headers)):

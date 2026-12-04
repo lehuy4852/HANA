@@ -1,0 +1,27 @@
+{
+ "ten": "Ngọc Trần Hair",
+ "domains": ["ngoctranhair.vn", "www.ngoctranhair.vn"],
+ "mo_cua": "09:00",
+ "dong_cua": "20:00",
+ "buoc": 30,
+ "so_ngay": 14,
+ "giong": "vi-VN-HoaiMyNeural",
+ "cho_google": false,
+ "tho": [
+  {"id": "ngoctran", "ten": "Ngọc Trần", "ngay_nghi": []},
+  {"id": "duonghieu", "ten": "Dương Hiếu", "ngay_nghi": [1]},
+  {"id": "thang", "ten": "Thắng", "ngay_nghi": [2]},
+  {"id": "anh", "ten": "Ánh", "ngay_nghi": [3]},
+  {"id": "hien", "ten": "Hiền", "ngay_nghi": [4]},
+  {"id": "beu", "ten": "Ngọc (Bều)", "ngay_nghi": [5]},
+  {"id": "hieu", "ten": "Hiếu", "ngay_nghi": [6]}
+ ],
+ "dich_vu": [
+  {"id": "cat", "ten": "Cắt & tạo kiểu", "phut": 60},
+  {"id": "nhuom", "ten": "Nhuộm màu", "phut": 150},
+  {"id": "uon", "ten": "Uốn tóc", "phut": 180},
+  {"id": "phuchoi", "ten": "Phục hồi tóc", "phut": 90},
+  {"id": "goi", "ten": "Gội & sấy tạo kiểu", "phut": 45},
+  {"id": "sukien", "ten": "Tóc cô dâu & sự kiện", "phut": 120}
+ ]
+}

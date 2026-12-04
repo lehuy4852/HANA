@@ -328,7 +328,9 @@ if (os.getenv("JAVIS_DEV_CORS", "") or "").strip().lower() in ("1", "true", "yes
 # 2026-11-05 audit: "/static" and "/health" had no trailing slash, the same trap as "/s" above. "/health" opened
 # /health/loop (stack traces, server paths, restart history) and would open any later /health* or /static* route.
 # The probe stays public as an exact path; the static mount keeps its prefix WITH the slash.
-_AUTH_PUBLIC_PREFIX = ("/static/", "/s/", "/hooks/")
+# "/w/" (2026-12-04): the public web of a salon and its booking door (salon_booking.py). Trailing slash for the same
+# reason as "/s/". It returns busy times only (no names or phone numbers) and takes rate-limited bookings.
+_AUTH_PUBLIC_PREFIX = ("/static/", "/s/", "/hooks/", "/w/")
 # /brand-logo: hiện trên màn đăng nhập (trước session). /tls-check: Caddy gọi (không đăng nhập được).
 _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/login", "/auth/setup",
                       # Staff accounts (2026-12-02, staff_accounts.py): the staff page and its sign-in form. Every
@@ -37234,3 +37236,14 @@ async def plan_limits_get(goi: int = 0):
 async def batch_reads(request: Request):
     import read_batch
     return await read_batch.handle(app, request)
+
+
+# Salon booking book + public salon web on its own domain (2026-12-04, salon_booking.py). Registered at the end so the
+# route table only grows at the end, and so its host middleware is the outermost one (runs before _auth_guard).
+import salon_booking  # noqa: E402
+salon_booking.register(app, salon_booking.SalonDeps(
+    notify=lambda text: _bo_vao_hom_thu("", text, kind="system", source="salon",
+                                        label=localefmt.chu("Lịch hẹn", "Bookings"), level="urgent"),
+    tts=_tts_edge,
+    page_path=DASHBOARD_PATH / "lich-hen.html",
+    client_ip=security_log.client_ip))
