@@ -1761,7 +1761,13 @@ def _warm_bundle() -> None:
 
 
 @app.get("/")
-async def root():
+async def root(request: Request):
+    # 2026-12-04: a staff browser opening the Hana address lands on its own page, not the owner dashboard (whose every
+    # request would answer 403). A salon account goes to /salon, any other staff account to /staff.
+    if not cfgmod.valid_session(request.cookies.get("javis_session", "")):
+        _st = _staff_of(request)
+        if _st is not None:
+            return RedirectResponse("/salon" if staff_accounts.clean_salon(_st.get("salon")) else "/staff", status_code=302)
     html = (DASHBOARD_PATH / "index.html").read_text(encoding="utf-8")
     # Ép khoá cache của MỌI file .js/.css theo phiên bản app. Trước đây mỗi file có ?v=NN
     # gõ tay, và suốt hàng chục bản không ai nhớ tăng console.js?v=72 nên trình duyệt cứ
@@ -33309,8 +33315,18 @@ async def auth_staff_list(request: Request, brain: str = ""):
     return {"ok": True, "accounts": items, "gate": cfgmod.gate_active(), "teams": teams, "bots": bots,
             "brain_label": _staff_brain_label(brain) if brain else "", "all_teams": staff_accounts.list_teams(),
             "perms": list(staff_accounts.PERMS),
+            # Salons on this Hana (salon_booking.py): an account tied to one opens /salon for that salon only.
+            "salons": _salon_choices(),
             "brains": [{"path": b.get("path"), "label": b.get("label") or b.get("name")} for b in (brains or [])
                        if isinstance(b, dict)]}
+
+
+def _salon_choices() -> list:
+    try:
+        import salon_booking as _sb
+        return [{"slug": x, "ten": (_sb._load(x) or {}).get("ten") or x} for x in _sb._slugs()]
+    except Exception:  # noqa: BLE001
+        return []
 
 
 @app.post("/auth/staff")
@@ -37258,4 +37274,7 @@ salon_booking.register(app, salon_booking.SalonDeps(
                                         label=localefmt.chu("Lịch hẹn", "Bookings"), level="urgent"),
     tts=_tts_edge,
     page_path=DASHBOARD_PATH / "lich-hen.html",
-    client_ip=security_log.client_ip))
+    client_ip=security_log.client_ip,
+    staff_of=_staff_of,                                    # salon accounts: a staff account tied to one salon
+    owner_ok=_owner_browser,
+    account_page=DASHBOARD_PATH / "salon.html"))

@@ -124,6 +124,7 @@ section{padding:72px 0}
 
 /* Instagram strip */
 .insta{background:#4a4a4a;padding:0}
+.igrid video{width:100%;height:100%;object-fit:cover;display:block}
 .insta .bar{display:flex;align-items:center;justify-content:center;gap:28px;padding:16px 0;color:#fff}
 .insta .acc{display:flex;align-items:center;gap:10px}
 .insta .acc img{width:46px;height:46px;border-radius:50%;border:2px solid #e1306c;object-fit:cover}
@@ -597,6 +598,38 @@ const THO = [
 ];
 
 /* =====================================================================
+   DỮ LIỆU TỪ HANA (salon tự sửa trong tài khoản salon → web đổi theo)
+   Hana chèn window.HANA_SALON trước script này. Mục nào để trống thì web giữ chữ có sẵn ở trên.
+   ===================================================================== */
+(function apDungHana(){
+  const H = window.HANA_SALON; if (!H) return;
+  if (H.mo_cua) SALON.moCua = H.mo_cua;
+  if (H.dong_cua) SALON.dongCua = H.dong_cua;
+  if (H.buoc) SALON.buocPhut = H.buoc;
+  if (H.so_ngay) SALON.soNgayHienThi = H.so_ngay;
+  if (H.hotline) SALON.hotline = H.hotline.replace(/\s+/g,'');
+  SALON.lichTuan = H.lich_tuan || null;
+  if (Array.isArray(H.dich_vu) && H.dich_vu.length){
+    const cu = new Set(DICH_VU.map(d=>d.id));
+    SALON.dvMoi = H.dich_vu.filter(d=>!cu.has(d.id)).map(d=>d.id);
+    DICH_VU.splice(0, DICH_VU.length, ...H.dich_vu.map(d=>({id:d.id, ten:d.ten, phut:d.phut, gia:d.gia||''})));
+  }
+  if (Array.isArray(H.tho) && H.tho.length){
+    const tatCa = DICH_VU.map(d=>d.id), cu = Object.fromEntries(THO.map(t=>[t.id,t]));
+    const moi = H.tho.map(h=>{
+      const w = cu[h.id] || {};
+      return { id:h.id, ten:h.ten||w.ten, chucDanh:h.chucDanh||w.chucDanh||'', anh:h.anh||w.anh||'',
+        moTa:h.moTa||w.moTa||'', tags:(h.tags&&h.tags.length?h.tags:w.tags)||[],
+        lam:(h.lam&&h.lam.length?h.lam:(w.lam?w.lam.concat(SALON.dvMoi||[]):tatCa)).filter(x=>tatCa.includes(x)),
+        ngayNghi:h.ngayNghi||w.ngayNghi||[] };
+    });
+    THO.splice(0, THO.length, ...moi);
+  }
+  window.HANA_ANH = H.anh || {};
+  window.HANA_THONG_TIN = H;
+})();
+
+/* =====================================================================
    NGUỒN DỮ LIỆU LỊCH
    - CHE_DO 'demo': lịch bận giả lập để xem thử (lưu tạm trên máy người xem).
    - CHE_DO 'that': lấy/ghi lịch thật từ máy chủ (VD: Google Sheet + Apps Script)
@@ -820,6 +853,38 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') BK.close(); });
 if(SALON.hotline) document.querySelectorAll('a[href="tel:"]').forEach(a=>a.href='tel:'+SALON.hotline);
+
+/* ---------- Chữ & ảnh từ Hana ---------- */
+(function chuVaAnhTuHana(){
+  const H = window.HANA_THONG_TIN; if (!H) return;
+  const esc = v => String(v||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if (H.khuyen_mai) { const tb=document.querySelector('.topbar'); if(tb) tb.innerHTML = esc(H.khuyen_mai)+' <a href="#dat-lich">Đặt lịch</a>'; }
+  const addr = document.querySelector('.addr');
+  if (addr) {
+    const lien = addr.children[2];
+    const sdt = H.hotline ? H.hotline.replace(/(\d{4})(\d{3})(\d{3,4})/,'$1 $2 $3') : '';
+    if (lien) lien.innerHTML = 'Hotline: '+(sdt?`<a href="tel:${esc(H.hotline.replace(/\s+/g,''))}">${esc(sdt)}</a>`:'[số điện thoại]')+'<br>'
+      +'Zalo / Facebook: '+([H.zalo&&`<a href="${esc(H.zalo)}" target="_blank" rel="noopener">Zalo</a>`, H.facebook&&`<a href="${esc(H.facebook)}" target="_blank" rel="noopener">Facebook</a>`].filter(Boolean).join(' · ')||'[đang cập nhật]');
+  }
+  if (Array.isArray(H.lich_tuan)) {
+    const ten=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'], gio=w=>w.nghi?'Nghỉ':w.mo+' – '+w.dong;
+    const thu=[1,2,3,4,5,6,0], nhom=[];
+    for (const i of thu){ const g=gio(H.lich_tuan[i]); const cuoi=nhom[nhom.length-1]; if(cuoi && cuoi.g===g){cuoi.den=i;} else nhom.push({tu:i,den:i,g}); }
+    const list=document.querySelector('#hours .list');
+    if (list) list.innerHTML = nhom.map(n=>`<div><span>${ten[n.tu]}${n.den!==n.tu?' – '+ten[n.den]:''}</span><span>${n.g}</span></div>`).join('');
+    const td=document.getElementById('today'); if (td) td.innerHTML = '<b>Hôm nay</b> '+gio(H.lich_tuan[new Date().getDay()]);
+  }
+  const A = window.HANA_ANH || {};
+  const anh1 = (A.bia||[]).find(x=>x.loai==='anh');
+  if (anh1) { const hero=document.querySelector('.hero'); if (hero) hero.style.backgroundImage = `url(${anh1.url})`; }
+  const vidBia = (A.bia||[]).find(x=>x.loai==='video');
+  if (vidBia) { const hero=document.querySelector('.hero'); if (hero && !hero.querySelector('video')) { hero.style.position='relative'; hero.insertAdjacentHTML('afterbegin', `<video src="${vidBia.url}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0"></video>`); [...hero.children].forEach((c,i)=>{ if(i) c.style.position='relative', c.style.zIndex='1'; }); } }
+  const gt = (A.gioi_thieu||[]).filter(x=>x.loai==='anh');
+  if (gt.length) { const sld=document.getElementById('slider'); if (sld) sld.innerHTML = gt.map((x,i)=>`<img class="${i?'':'on'}" src="${x.url}" alt="${esc(H.ten)}">`).join(''); }
+  const tv = (A.thu_vien||[]);
+  if (tv.length) { const box=document.querySelector('.insta .igrid');
+    if (box) box.innerHTML = tv.slice(0,12).map(x=> x.loai==='video' ? `<a href="${x.url}" target="_blank" rel="noopener"><video src="${x.url}" muted playsinline preload="metadata"></video></a>` : `<a href="${x.url}" target="_blank" rel="noopener"><img src="${x.url}" alt=""></a>`).join(''); }
+})();
 
 let si=0;const sl=document.querySelectorAll('#slider img');
 function slide(d){sl[si].classList.remove('on');si=(si+d+sl.length)%sl.length;sl[si].classList.add('on')}

@@ -7798,6 +7798,8 @@
   "stp.role": "Vai trong team",
   "stp.role_lead": "Trưởng team",
   "stp.role_member": "Thành viên",
+  "stp.salon": "Tài khoản salon",
+  "stp.salon_none": "Không gắn salon",
   "stp.make_lead": "Lên trưởng team",
   "stp.make_member": "Về thành viên",
   "stp.add_person": "+ Thêm nhân sự vào team",

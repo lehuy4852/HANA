@@ -9227,5 +9227,75 @@
    "GET"
   ],
   "trong": null
+ },
+ {
+  "order": 926,
+  "type": "APIRoute",
+  "path": "/salon",
+  "name": "_account_page",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 927,
+  "type": "APIRoute",
+  "path": "/salon/me",
+  "name": "_me",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 928,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/tong-quan",
+  "name": "_overview_route",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 929,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/web",
+  "name": "_web_get",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 930,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/web",
+  "name": "_web_save",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 931,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/anh",
+  "name": "_media_upload",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 932,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/anh/{mid}/xoa",
+  "name": "_media_delete",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
  }
 ]

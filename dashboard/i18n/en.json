@@ -7798,6 +7798,8 @@
   "stp.role": "Role",
   "stp.role_lead": "Team lead",
   "stp.role_member": "Member",
+  "stp.salon": "Salon account",
+  "stp.salon_none": "No salon",
   "stp.make_lead": "Make lead",
   "stp.make_member": "Make member",
   "stp.add_person": "+ Add staff to team",

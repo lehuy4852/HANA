@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản lý salon · Hana</title>
+<link rel="icon" href="/brand-logo">
+<link rel="stylesheet" href="/static/fonts/fonts.css?v=1">
+<style>
+/* Salon account (2026-12-04). Same look as the Hana dashboard (light theme of style.css): Be Vietnam Pro, white side
+   menu, indigo accent, the picked item on a pale indigo wash. Kept self-contained: a salon account never loads the
+   owner dashboard's scripts. */
+:root{--bg:#fafafd;--card:#fff;--bg3:#f3f2fa;--line:#e4e2f0;--ink:#1c1a24;--ink2:#55505f;--mute:#6e6878;
+  --pri:#534ab7;--pri-ink:#3c3489;--wash:rgba(83,74,183,.08);--wash2:rgba(83,74,183,.14);--pline:rgba(83,74,183,.34);
+  --ok:#15803d;--okbg:#e8f5ec;--bad:#d11f1f;--badbg:#fdecec;--warn:#96590a;--warnbg:#fdf3e1;--teal:#0f8b7f;--r:14px;
+  --font:'Be Vietnam Pro','Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:14.5px/1.55 var(--font);background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--pline)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{background:#463ea3}
+.btn.sm{padding:5px 10px;font-size:13px}.btn.del{color:var(--bad)}.btn:disabled{opacity:.55;cursor:default}
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:20px}
+.login form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;width:100%;max-width:380px;box-shadow:0 8px 24px rgba(28,26,36,.06)}
+.login h1{margin:8px 0 4px;font-size:21px}.login p{margin:0 0 16px;color:var(--mute);font-size:13.5px}
+.login label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+.login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.login input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(83,74,183,.13)}
+.login .btn{width:100%;justify-content:center;margin-top:18px;padding:11px}
+.err{color:var(--bad);font-size:13px;min-height:1.2em;margin-top:8px}
+
+/* shell */
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.brand img{width:38px;height:38px;border-radius:11px;object-fit:cover}
+.brand b{display:block;font-size:15px;font-weight:700;line-height:1.25}.brand small{color:var(--mute);font-size:12px}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:11px;cursor:pointer;color:var(--ink2);font-weight:500;border:1px solid transparent;user-select:none}
+.nav:hover{background:var(--bg3)}
+.nav.on{background:var(--wash2);color:var(--pri-ink);font-weight:600}
+.nav .bd{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+.nav.soon{opacity:.55;cursor:default}.nav.soon:hover{background:none}
+.nav .soon-t{margin-left:auto;font-size:10.5px;background:var(--bg3);border-radius:99px;padding:1px 7px;color:var(--mute)}
+.cap{font-size:12px;font-weight:600;color:var(--mute);padding:14px 12px 4px;display:flex;gap:10px;align-items:center}
+.who{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.who b{color:var(--ink);display:block}
+.who select{width:100%;margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:#fff}
+main{padding:22px 28px 60px;min-width:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{margin:0;font-size:23px;font-weight:700}.top p{margin:3px 0 0;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.card h3{margin:0 0 12px;font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.5fr 1fr}
+.kpi .n{font-size:28px;font-weight:700;line-height:1.2}.kpi .l{color:var(--mute);font-size:13px}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}
+.t-pri{background:var(--wash2);color:var(--pri-ink)}.t-gray{background:var(--bg3);color:var(--mute)}.t-teal{background:rgba(15,139,127,.1);color:var(--teal)}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
+.alert{border-left:4px solid var(--bad);background:var(--badbg);border-radius:10px;padding:11px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.alert.w{border-color:#f59e0b;background:var(--warnbg)}.alert.i{border-color:var(--pri);background:var(--wash)}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.page{display:none}.page.on{display:block}
+.frame{width:100%;border:1px solid var(--line);border-radius:var(--r);background:#fff;height:calc(100vh - 140px);min-height:520px}
+
+/* inbox */
+.chat{display:grid;grid-template-columns:320px 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;height:calc(100vh - 170px);min-height:480px}
+.cl{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.cl .bots{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;background:#fff;cursor:pointer;font-weight:500}
+.chip.on{background:var(--wash2);border-color:var(--pline);color:var(--pri-ink)}
+.cl input{margin:10px;padding:8px 11px;border:1px solid var(--line);border-radius:10px}
+.clist{overflow:auto;flex:1}
+.ci{padding:11px 14px;border-bottom:1px solid #f0eff6;cursor:pointer}.ci:hover{background:var(--bg3)}.ci.on{background:var(--wash)}
+.ci b{font-size:13.5px;font-weight:600}.ci p{margin:3px 0 0;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv{display:flex;flex-direction:column;min-height:0}
+.ch{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fbfbfe}
+.m{max-width:72%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.m.c{background:#fff;border:1px solid var(--line);align-self:flex-start}.m.a{background:var(--wash2);align-self:flex-end}
+.m.h{background:#e6f4f2;align-self:flex-end}.m small{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.inp{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.inp textarea{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;resize:none;height:44px}
+
+/* web salon */
+.wweb{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer;font-weight:600;color:var(--ink2)}
+.tab:hover{background:var(--bg3)}.tab.on{background:var(--wash2);border-color:var(--pline);color:var(--pri-ink)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.field label{font-size:13px;color:var(--ink2);font-weight:600}
+.field input,.field select,.field textarea,td input,td select{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff;width:100%}
+.field input:focus,td input:focus,td select:focus{outline:none;border-color:var(--pri)}
+.hint{font-size:12.5px;color:var(--mute)}
+.drop{display:block;border:2px dashed var(--pline);border-radius:14px;padding:22px;text-align:center;background:var(--wash);cursor:pointer;color:var(--pri-ink)}
+.drop.over{background:var(--wash2)}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.pic{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.pic .th{aspect-ratio:4/3;background:var(--bg3);display:block;width:100%;object-fit:cover}
+.pic .b{padding:8px;display:flex;flex-direction:column;gap:6px}.pic select{padding:5px 7px;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.pic.off .th{opacity:.35}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
+.sw input{appearance:none;width:36px;height:20px;border-radius:99px;background:#cfccdc;position:relative;cursor:pointer;margin:0;transition:.15s}
+.sw input:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked{background:var(--ok)}.sw input:checked:after{left:18px}
+.shift{display:flex;gap:4px}.shift button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 7px;font-size:12px;cursor:pointer}
+.shift button.on{background:var(--wash2);border-color:var(--pline);color:var(--pri-ink);font-weight:600}
+.shift button.on.off{background:var(--badbg);border-color:#f3b4b4;color:var(--bad)}
+.ptbl td{padding:7px 6px}.ptbl th{padding:7px 6px}
+.phone{position:sticky;top:16px;border:10px solid #1c1a24;border-radius:34px;overflow:hidden;height:680px;background:#fff;box-shadow:0 16px 40px rgba(28,26,36,.18)}
+.phone iframe{width:100%;height:100%;border:0}
+.savebar{position:sticky;bottom:0;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 -4px 16px rgba(28,26,36,.05)}
+.dirty{color:var(--warn);font-weight:600}
+.callist{margin-top:10px}
+
+@media (max-width:1100px){.wweb{grid-template-columns:1fr}.phone{display:none}.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+@media (max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}
+  .brand,.cap,.nav.soon,.who{display:none}main{padding:16px}.chat{grid-template-columns:1fr}.cv{display:none}.chat.open .cl{display:none}.chat.open .cv{display:flex}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="loginForm" autocomplete="on">
+    <img src="/brand-logo" alt="" style="width:46px;height:46px;border-radius:13px">
+    <h1>Đăng nhập quản lý salon</h1>
+    <p>Dùng tài khoản anh Huy cấp cho salon.</p>
+    <label for="lu">Tên đăng nhập</label><input id="lu" name="username" autocapitalize="none" autocomplete="username" required>
+    <label for="lp">Mật khẩu</label><input id="lp" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn p" type="submit">Đăng nhập</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+<aside>
+  <div class="brand"><img src="/brand-logo" alt=""><div><b id="sName">Salon</b><small>Quản lý salon · Hana</small></div></div>
+  <div class="nav on" data-p="tongquan"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Tổng quan</div>
+  <div class="nav" data-p="lich"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>Lịch hẹn<span class="bd" id="bdLich" hidden></span></div>
+  <div class="nav" data-p="hopthu"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Hộp thư<span class="bd" id="bdHop" hidden></span></div>
+  <div class="nav" data-p="web"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Web salon</div>
+  <div class="nav" data-p="caidat"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</div>
+  <div class="cap"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Đợt sau</div>
+  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Khách hàng<span class="soon-t">Sắp có</span></div>
+  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Chăm khách tự động<span class="soon-t">Sắp có</span></div>
+  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/></svg>Gửi tin Zalo<span class="soon-t">Sắp có</span></div>
+  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Đăng bài<span class="soon-t">Sắp có</span></div>
+  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo<span class="soon-t">Sắp có</span></div>
+  <div class="who"><b id="whoName"></b><span id="whoRole"></span>
+    <select id="salonPick" hidden></select>
+    <div class="row" style="margin-top:8px"><a href="#" id="logout">Đăng xuất</a></div></div>
+</aside>
+
+<main>
+<!-- TỔNG QUAN -->
+<section class="page on" id="tongquan">
+  <div class="top"><div><h1 id="hello">Xin chào</h1><p id="today"></p></div>
+    <div class="row"><a class="btn" id="openWeb" target="_blank" rel="noopener">Mở web salon ↗</a><button class="btn p" data-go="lich">＋ Thêm lịch</button></div></div>
+  <div id="ovAlerts"></div>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Lịch hẹn hôm nay</div><div class="n" id="kHom">–</div><div class="mute" id="kHomSub"></div></div>
+    <div class="card kpi"><div class="l">Khách đã đến hôm nay</div><div class="n" id="kDen">–</div></div>
+    <div class="card kpi"><div class="l">Lịch đã hẹn các ngày tới</div><div class="n" id="kToi">–</div></div>
+    <div class="card kpi"><div class="l">Lịch trong tháng này</div><div class="n" id="kThang">–</div><div class="mute" id="kThangSub"></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Khách sắp đến hôm nay</h3><div id="ovNext"></div></div>
+    <div class="card"><h3>Khách đặt lịch 7 ngày qua</h3><div id="ovSrc"></div>
+      <h3 style="margin-top:18px">Tin nhắn chờ người trả lời</h3><div id="ovMsg" class="mute">Đang xem…</div></div>
+  </div>
+</section>
+
+<!-- LỊCH HẸN -->
+<section class="page" id="lich">
+  <div class="top"><div><h1>Lịch hẹn</h1><p>Đây chính là lịch khách thấy trên web đặt lịch. Thêm hay huỷ ở đây, web đổi theo ngay.</p></div></div>
+  <iframe class="frame" id="lichFrame" title="Lịch hẹn"></iframe>
+</section>
+
+<!-- HỘP THƯ -->
+<section class="page" id="hopthu">
+  <div class="top"><div><h1>Hộp thư</h1><p>Tin nhắn Page và Zalo của salon ở một chỗ. Trợ lý trả lời trước, cuộc nào cần người thì chị trả lời ở đây.</p></div></div>
+  <div id="ibNote"></div>
+  <div class="chat" id="chat">
+    <div class="cl"><div class="bots" id="ibBots"></div><input id="ibQ" placeholder="Tìm tên khách hoặc nội dung…"><div class="clist" id="ibList"></div></div>
+    <div class="cv" id="ibConv"><div class="empty">Chọn một cuộc trò chuyện bên trái.</div></div>
+  </div>
+</section>
+
+<!-- WEB SALON -->
+<section class="page" id="web">
+  <div class="top"><div><h1>Web salon</h1><p>Sửa ở đây, bấm Lưu là web đổi ngay. Bên phải là web khách đang thấy trên điện thoại.</p></div>
+    <a class="btn" id="openWeb2" target="_blank" rel="noopener">Mở web ↗</a></div>
+  <div class="wweb">
+    <div>
+      <div class="tabs" id="wTabs">
+        <button class="tab on" data-w="anh">Ảnh & video</button>
+        <button class="tab" data-w="gio">Giờ làm & ngày nghỉ</button>
+        <button class="tab" data-w="dv">Dịch vụ & bảng giá</button>
+        <button class="tab" data-w="tt">Thông tin chung</button>
+      </div>
+      <div class="card" data-wp="anh">
+        <h3>Ảnh & video trên web</h3>
+        <label class="drop" id="drop"><input type="file" id="fileIn" accept="image/jpeg,image/png,image/webp,video/mp4" multiple hidden>
+          <b>Bấm để chọn ảnh hoặc kéo thả vào đây</b><br><span class="hint">Ảnh tự thu nhỏ cho web nhẹ. Video ngắn tối đa khoảng 1 phút (MP4). Video dài hơn: đăng lên Page hoặc YouTube rồi gửi link cho anh Huy.</span></label>
+        <div class="row" style="margin-top:10px"><span class="hint">Ảnh mới đặt vào:</span>
+          <select id="upPos" style="padding:6px 9px;border:1px solid var(--line);border-radius:9px"><option value="thu_vien">Thư viện mẫu tóc</option><option value="gioi_thieu">Ảnh giới thiệu salon</option><option value="bia">Ảnh bìa đầu trang</option></select>
+          <span id="upMsg" class="hint"></span></div>
+        <div class="pics" id="pics"></div>
+      </div>
+      <div class="card" data-wp="gio" hidden>
+        <h3>Giờ mở cửa trong tuần</h3>
+        <table class="ptbl"><thead><tr><th>Ngày</th><th>Mở cửa</th><th>Giờ mở</th><th>Giờ đóng</th></tr></thead><tbody id="weekRows"></tbody></table>
+        <h3 style="margin-top:20px">Ca làm của từng thợ</h3>
+        <p class="hint" style="margin-top:-6px">Bấm để đổi: Cả ngày → Sáng → Chiều → Nghỉ. Ca sáng làm tới <input id="midT" type="time" style="width:110px;padding:3px 6px;border:1px solid var(--line);border-radius:8px">, ca chiều làm từ giờ đó.</p>
+        <div style="overflow:auto"><table class="ptbl"><thead id="shiftHead"></thead><tbody id="shiftRows"></tbody></table></div>
+        <h3 style="margin-top:20px">Nghỉ đột xuất (lễ, Tết, thợ xin nghỉ)</h3>
+        <div class="row"><input type="date" id="offDay" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px">
+          <select id="offWho" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px"></select>
+          <input id="offWhy" placeholder="Lý do (VD: nghỉ Tết)" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px">
+          <button class="btn" id="offAdd">＋ Thêm ngày nghỉ</button></div>
+        <div id="offList" style="margin-top:10px"></div>
+      </div>
+      <div class="card" data-wp="dv" hidden>
+        <h3>Dịch vụ & bảng giá</h3>
+        <p class="hint" style="margin-top:-6px">Thời gian làm dùng để tính giờ trống cho khách đặt. Giá để trống thì web ghi "Giá tại salon".</p>
+        <table class="ptbl"><thead><tr><th>Tên dịch vụ</th><th style="width:110px">Thời gian (phút)</th><th style="width:170px">Giá hiện trên web</th><th style="width:70px">Hiện</th><th style="width:40px"></th></tr></thead><tbody id="svcRows"></tbody></table>
+        <button class="btn" id="svcAdd" style="margin-top:10px">＋ Thêm dịch vụ</button>
+        <h3 style="margin-top:22px">Thợ trên web</h3>
+        <table class="ptbl"><thead><tr><th>Tên thợ</th><th>Chức danh</th><th style="width:150px">Ảnh chân dung</th><th style="width:70px">Hiện</th></tr></thead><tbody id="staffRows"></tbody></table>
+        <button class="btn" id="staffAdd" style="margin-top:10px">＋ Thêm thợ</button>
+      </div>
+      <div class="card" data-wp="tt" hidden>
+        <h3>Thông tin chung</h3>
+        <div class="field"><label>Hotline</label><input id="iPhone" inputmode="tel" placeholder="09xx xxx xxx"></div>
+        <div class="field"><label>Địa chỉ</label><input id="iAddr"></div>
+        <div class="field"><label>Link Zalo</label><input id="iZalo" placeholder="https://zalo.me/..."></div>
+        <div class="field"><label>Link Fanpage</label><input id="iFb" placeholder="https://facebook.com/..."></div>
+        <div class="field"><label>Dòng chữ đầu trang (ưu đãi)</label><input id="iPromo" placeholder="VD: Giảm 20% nhuộm cho khách mới tháng 12"></div>
+        <label class="sw"><input type="checkbox" id="iPromoOn"> Hiện dòng ưu đãi trên web</label>
+      </div>
+      <div class="savebar"><span id="saveMsg" class="hint">Chưa có thay đổi.</span><span class="sp"></span>
+        <button class="btn" id="undo">Bỏ thay đổi</button><button class="btn p" id="save">Lưu & cập nhật web</button></div>
+      <div id="callNote"></div>
+    </div>
+    <div class="phone"><iframe id="preview" title="Web salon trên điện thoại"></iframe></div>
+  </div>
+</section>
+
+<!-- CÀI ĐẶT -->
+<section class="page" id="caidat">
+  <div class="top"><div><h1>Cài đặt</h1><p>Phần salon tự chỉnh được. Phần có 🔒 do anh Huy cài.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Giọng đọc báo lịch mới</h3>
+      <div class="field"><label>Giọng</label><select id="cVoice"><option value="vi-VN-HoaiMyNeural">Nữ miền Bắc (Hoài My)</option><option value="vi-VN-NamMinhNeural">Nam miền Bắc (Nam Minh)</option></select></div>
+      <div class="row"><button class="btn" id="cTry">▶ Nghe thử</button><button class="btn p" id="cSave">Lưu</button><span id="cMsg" class="hint"></span></div>
+      <p class="hint">Máy quầy mở trang Lịch hẹn và bấm "Bật giọng đọc" một lần mỗi khi mở trang. Có lịch mới, máy kêu chuông rồi đọc tên khách, dịch vụ, giờ, thợ.</p>
+    </div>
+    <div class="card"><h3>Web & tài khoản</h3>
+      <table>
+        <tr><td class="mute">Tên miền</td><td id="cDomain"></td></tr>
+        <tr><td class="mute">Hiện trên Google</td><td id="cGoogle"></td></tr>
+        <tr><td class="mute">Tài khoản</td><td id="cUser"></td></tr>
+        <tr><td class="mute">Đổi mật khẩu</td><td>🔒 Nhắn anh Huy để đổi</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ME = {slug:'', owner:false, perms:[]};
+const DOW = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const ORDER = [1,2,3,4,5,6,0];
+async function api(url, opt = {}) {
+  const init = {headers:{}};
+  if (opt.json !== undefined) { init.method = 'POST'; init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opt.json); }
+  if (opt.form) { init.method = 'POST'; const fd = new FormData(); Object.entries(opt.form).forEach(([k,v]) => fd.append(k, v)); init.body = fd; }
+  if (opt.raw) { init.method = 'POST'; init.headers['Content-Type'] = opt.type; init.body = opt.raw; }
+  const r = await fetch(url, init);
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && (j.staff_login || j.auth_required)) { showLogin(); throw new Error('Phiên đăng nhập đã hết.'); }
+  if (!r.ok || j.ok === false) throw new Error(j.error || ('Lỗi ' + r.status));
+  return j;
+}
+const sapi = p => `/salon/api/${ME.slug}/${p}`;
+
+/* ---------- đăng nhập ---------- */
+function showLogin(){ $('app').hidden = true; $('login').hidden = false; }
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); $('lerr').textContent = '';
+  const fd = new FormData(); fd.append('username', $('lu').value.trim()); fd.append('password', $('lp').value);
+  const r = await fetch('/staff/login', {method:'POST', body:fd}); let j = {}; try { j = await r.json(); } catch (x) {}
+  if (!r.ok || !j.ok) { $('lerr').textContent = j.error || 'Không đăng nhập được.'; return; }
+  location.reload();
+};
+$('logout').onclick = async e => { e.preventDefault(); if (ME.owner) { location.href = '/'; return; } await fetch('/staff/logout', {method:'POST'}); location.reload(); };
+
+/* ---------- menu ---------- */
+let current = 'tongquan';
+function go(p){
+  current = p;
+  document.querySelectorAll('.nav[data-p]').forEach(n => n.classList.toggle('on', n.dataset.p === p));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === p));
+  history.replaceState(null, '', '#' + p);
+  if (p === 'tongquan') loadOverview();
+  if (p === 'hopthu') loadBots();
+  if (p === 'web') loadWeb();
+  if (p === 'caidat') loadSettings();
+}
+document.querySelectorAll('.nav[data-p]').forEach(n => n.onclick = () => go(n.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || typeof e.data.hanaLichChuaNghe !== 'number') return;
+  const n = e.data.hanaLichChuaNghe; $('bdLich').hidden = !n; $('bdLich').textContent = n;
+});
+
+/* ---------- tổng quan ---------- */
+const SRC = {web:['Web','t-pri'], quay:['Đến thẳng','t-teal'], dien_thoai:['Gọi điện','t-teal'], page:['Page','t-warn'], zalo:['Zalo','t-ok']};
+async function loadOverview(){
+  const now = new Date(), h = now.getHours();
+  $('hello').textContent = (h < 11 ? 'Chào buổi sáng' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối') + (ME.owner ? '' : ', ' + ME.name) + ' 👋';
+  let d; try { d = await api(sapi('tong-quan')); } catch (e) { $('ovAlerts').innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
+  $('today').textContent = `${DOW[now.getDay()]}, ${now.getDate()}/${now.getMonth()+1} · hôm nay salon có ${d.hom_nay} lịch hẹn`;
+  $('kHom').textContent = d.hom_nay; $('kHomSub').textContent = d.con_lai.length ? d.con_lai.length + ' khách sắp đến' : '';
+  $('kDen').textContent = d.da_den; $('kToi').textContent = d.sap_toi; $('kThang').textContent = d.thang;
+  $('kThangSub').textContent = d.khong_den_thang ? d.khong_den_thang + ' khách không đến' : '';
+  $('bdLich').hidden = !d.chua_nghe; $('bdLich').textContent = d.chua_nghe;
+  $('ovAlerts').innerHTML = d.chua_nghe ? `<div class="alert w"><b>🔔 ${d.chua_nghe} lịch mới khách tự đặt trên web chưa ai xác nhận.</b><span class="sp"></span><button class="btn sm p" data-go2="lich">Xem lịch</button></div>` : '';
+  $('ovNext').innerHTML = d.con_lai.length ? `<table><tr><th>Giờ</th><th>Khách</th><th>Dịch vụ</th><th>Thợ</th><th>Nguồn</th></tr>${d.con_lai.map(b =>
+    `<tr><td><b>${esc(b.gio)}</b></td><td>${esc(b.ten)}</td><td>${esc(b.dich_vu)}</td><td>${esc(b.tho)}</td><td><span class="tag ${(SRC[b.nguon]||SRC.quay)[1]}">${(SRC[b.nguon]||SRC.quay)[0]}</span></td></tr>`).join('')}</table>`
+    : '<div class="empty">Không còn khách nào sắp đến hôm nay.</div>';
+  const src = Object.entries(d.tuan_theo_nguon || {}), total = src.reduce((a, [, n]) => a + n, 0);
+  $('ovSrc').innerHTML = total ? src.sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="row" style="margin:6px 0"><span class="tag ${(SRC[k]||SRC.quay)[1]}" style="min-width:86px;text-align:center">${(SRC[k]||SRC.quay)[0]}</span>
+      <div style="flex:1;height:8px;border-radius:99px;background:var(--bg3);overflow:hidden"><i style="display:block;height:100%;width:${Math.round(n/total*100)}%;background:var(--pri)"></i></div><b style="min-width:28px;text-align:right">${n}</b></div>`).join('')
+    : '<div class="empty">Chưa có lịch nào trong 7 ngày qua.</div>';
+  document.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => go(b.dataset.go2));
+  loadWaiting();
+}
+
+/* ---------- hộp thư (dùng chung API hộp thư nhân sự) ---------- */
+const IB = {bots:[], bot:'', conv:0, timer:null};
+const chanName = c => /zalo/i.test(c) ? 'Zalo' : /fb|face|page|messenger|meta/i.test(c) ? 'Page' : (c || 'Kênh');
+async function fetchBots(){
+  if (ME.owner) return [];
+  try { IB.bots = (await api('/staff/bots')).bots || []; } catch (e) { IB.bots = []; }
+  return IB.bots;
+}
+async function loadWaiting(){
+  if (ME.owner) { $('ovMsg').innerHTML = 'Chủ Hana xem tin nhắn ở trang Hộp thư chính của Hana.'; return; }
+  if (!ME.perms.includes('inbox')) { $('ovMsg').textContent = 'Tài khoản chưa được mở Hộp thư.'; return; }
+  const bots = IB.bots.length ? IB.bots : await fetchBots();
+  let waiting = [];
+  for (const b of bots) {
+    try { const d = await api('/staff/inbox?bot_id=' + encodeURIComponent(b.id));
+      waiting = waiting.concat((d.conversations || []).filter(c => c.mode === 'human' || (c.unread && c.last_by === 'customer')).map(c => ({...c, ch: chanName(b.channel), bot: b.id}))); } catch (e) {}
+  }
+  $('bdHop').hidden = !waiting.length; $('bdHop').textContent = waiting.length;
+  $('ovMsg').innerHTML = waiting.length ? waiting.slice(0, 5).map(c => `<div class="row" style="margin:6px 0;cursor:pointer" data-open="${esc(c.bot)}|${c.id}">
+      <span class="tag ${c.ch === 'Zalo' ? 't-ok' : 't-warn'}">${c.ch}</span><b>${esc(c.title)}</b><span class="mute" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1">${esc(c.last)}</span></div>`).join('')
+    : (bots.length ? 'Không có tin nào đang chờ. Trợ lý đang trả lời khách.' : 'Chưa gắn trợ lý Page/Zalo nào cho tài khoản này.');
+  document.querySelectorAll('[data-open]').forEach(el => el.onclick = () => { const [b, c] = el.dataset.open.split('|'); IB.bot = b; go('hopthu'); setTimeout(() => openConv(Number(c)), 300); });
+}
+async function loadBots(){
+  if (ME.owner) { $('ibNote').innerHTML = '<div class="alert i">Đây là tài khoản chủ Hana. Hộp thư của salon xem ở trang Hộp thư chính của Hana; tài khoản salon sẽ thấy tin Page và Zalo của salon tại đây.</div>'; $('chat').hidden = true; return; }
+  if (!ME.perms.includes('inbox')) { $('ibNote').innerHTML = '<div class="alert w">Tài khoản này chưa được mở quyền xem hộp thư. Nhắn anh Huy để bật.</div>'; $('chat').hidden = true; return; }
+  const bots = await fetchBots();
+  if (!bots.length) { $('ibNote').innerHTML = '<div class="alert w">Chưa có trợ lý Page/Zalo nào được giao cho salon. Nhắn anh Huy để gắn.</div>'; $('chat').hidden = true; return; }
+  $('ibNote').innerHTML = ''; $('chat').hidden = false;
+  if (!bots.find(b => b.id === IB.bot)) IB.bot = bots[0].id;
+  $('ibBots').innerHTML = bots.map(b => `<button class="chip ${b.id === IB.bot ? 'on' : ''}" data-bot="${esc(b.id)}">${chanName(b.channel)} · ${esc(b.name)}${b.state === 'on' || b.state === 'running' ? '' : ' <span class="mute">(tắt)</span>'}</button>`).join('');
+  document.querySelectorAll('[data-bot]').forEach(c => c.onclick = () => { IB.bot = c.dataset.bot; IB.conv = 0; loadBots(); });
+  await loadInbox();
+  clearInterval(IB.timer); IB.timer = setInterval(() => { if (current === 'hopthu') { loadInbox(); if (IB.conv) openConv(IB.conv, true); } }, 10000);
+}
+async function loadInbox(){
+  let d; try { d = await api('/staff/inbox?bot_id=' + encodeURIComponent(IB.bot) + '&q=' + encodeURIComponent($('ibQ').value.trim())); }
+  catch (e) { $('ibList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const items = (d.conversations || []).sort((a, b) => (b.mode === 'human') - (a.mode === 'human') || b.at - a.at);
+  $('ibList').innerHTML = items.length ? items.map(c => `<div class="ci ${c.id === IB.conv ? 'on' : ''}" data-c="${c.id}">
+      <div class="row"><b>${esc(c.title)}</b><span class="sp"></span>${c.mode === 'human' ? '<span class="tag t-bad">Cần người</span>' : ''}${c.unread ? `<span class="tag t-pri">${c.unread}</span>` : ''}</div>
+      <p>${c.last_by === 'customer' ? '' : 'Salon: '}${esc(c.last)}</p></div>`).join('') : '<div class="empty">Chưa có tin nhắn.</div>';
+  document.querySelectorAll('[data-c]').forEach(el => el.onclick = () => openConv(Number(el.dataset.c)));
+}
+$('ibQ').oninput = () => { clearTimeout(IB.qt); IB.qt = setTimeout(loadInbox, 300); };
+async function openConv(id, quiet){
+  IB.conv = id; $('chat').classList.add('open');
+  document.querySelectorAll('.ci').forEach(el => el.classList.toggle('on', Number(el.dataset.c) === id));
+  let d; try { d = await api(`/staff/inbox/messages?bot_id=${encodeURIComponent(IB.bot)}&conv_id=${id}`); } catch (e) { if (!quiet) $('ibConv').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const c = d.conversation, canReply = ME.perms.includes('reply');
+  const box = $('ibConv'), keep = box.querySelector('textarea')?.value || '';
+  box.innerHTML = `<div class="ch"><button class="btn sm" id="ibBack" style="display:none">‹</button><b>${esc(c.title)}</b>
+      ${c.mode === 'human' ? '<span class="tag t-bad">Người đang trả lời</span>' : '<span class="tag t-ok">Trợ lý đang trả lời</span>'}<span class="sp"></span>
+      ${canReply ? (c.mode === 'human' ? '<button class="btn sm" id="ibAi">Giao lại cho trợ lý</button>' : '<button class="btn sm" id="ibHu">Để người trả lời</button>') : ''}</div>
+    <div class="msgs" id="ibMsgs">${(d.messages || []).map(m => {
+      const who = m.who === 'customer' ? 'c' : (m.who === 'bot' || m.who === 'ai' || m.who === 'assistant') ? 'a' : 'h';
+      const dt = m.at ? new Date(m.at * (m.at > 1e12 ? 1 : 1000)) : null, p2 = n => String(n).padStart(2, '0');
+      const t = dt ? `${p2(dt.getHours())}:${p2(dt.getMinutes())}, ${dt.getDate()}/${dt.getMonth() + 1}` : '';
+      return `<div class="m ${who}">${esc(m.text || (m.type !== 'text' ? '[' + m.type + ']' : ''))}<small>${who === 'c' ? esc(m.name || 'Khách') : who === 'a' ? 'Trợ lý' : esc(m.name || 'Salon')} · ${t}</small></div>`; }).join('')}</div>
+    ${canReply ? '<div class="err" id="ibErr" style="padding:0 14px;margin:0"></div><div class="inp"><textarea id="ibText" placeholder="Nhập tin trả lời khách… (Enter để gửi)"></textarea><button class="btn p" id="ibSend">Gửi</button></div>' : ''}`;
+  const msgs = $('ibMsgs'); msgs.scrollTop = msgs.scrollHeight;
+  if (window.matchMedia('(max-width:820px)').matches) { $('ibBack').style.display = ''; $('ibBack').onclick = () => $('chat').classList.remove('open'); }
+  const setMode = mode => async () => { try { await api('/staff/inbox/mode', {form:{bot_id:IB.bot, conv_id:id, mode}}); openConv(id); loadInbox(); }
+    catch (e) { if ($('ibErr')) $('ibErr').textContent = e.message; } };
+  if ($('ibAi')) $('ibAi').onclick = setMode('ai');
+  if ($('ibHu')) $('ibHu').onclick = setMode('human');
+  const ta = $('ibText');
+  if (ta) { ta.value = keep; if (!quiet) ta.focus();
+    const send = async () => { const text = ta.value.trim(); if (!text) return; $('ibSend').disabled = true;
+      $('ibErr').textContent = '';
+      try { await api('/staff/inbox/reply', {form:{bot_id:IB.bot, conv_id:id, text}}); ta.value = ''; await openConv(id); loadInbox(); }
+      catch (e) { if ($('ibErr')) $('ibErr').textContent = 'Chưa gửi được: ' + e.message + '. Tin vẫn giữ trong ô, thử lại sau.'; }
+      finally { if ($('ibSend')) $('ibSend').disabled = false; } };
+    $('ibSend').onclick = send; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }; }
+}
+
+/* ---------- web salon ---------- */
+const W = {data:null, orig:'', tab:'anh'};
+const SHIFT = {'': 'Cả ngày', sang: 'Sáng', chieu: 'Chiều', nghi: 'Nghỉ'};
+const NEXT = {'': 'sang', sang: 'chieu', chieu: 'nghi', nghi: ''};
+function markDirty(){
+  const dirty = JSON.stringify(W.data) !== W.orig;
+  $('saveMsg').innerHTML = dirty ? '<span class="dirty">● Có thay đổi chưa lưu</span>' : 'Chưa có thay đổi.';
+  $('save').disabled = !dirty; $('undo').disabled = !dirty;
+}
+async function loadWeb(force){
+  if (W.data && !force) { renderWeb(); return; }
+  try { W.data = (await api(sapi('web'))).web; } catch (e) { $('saveMsg').textContent = e.message; return; }
+  W.orig = JSON.stringify(W.data); renderWeb();
+  $('preview').src = ME.webPath + '?t=' + Date.now();
+}
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { W.tab = b.dataset.w;
+  document.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-wp]').forEach(p => p.hidden = p.dataset.wp !== W.tab); });
+const POS = {bia:'Ảnh bìa đầu trang', gioi_thieu:'Ảnh giới thiệu salon', thu_vien:'Thư viện mẫu tóc'};
+function renderWeb(){
+  const d = W.data; if (!d) return;
+  const media = u => ME.webPath + u;
+  // ảnh
+  $('pics').innerHTML = d.anh.length ? d.anh.map((p, i) => `<div class="pic ${p.an ? 'off' : ''}">
+      ${p.loai === 'video' ? `<video class="th" src="${esc(media(p.url))}" muted preload="metadata"></video>` : `<img class="th" src="${esc(media(p.url))}" alt="" loading="lazy">`}
+      <div class="b"><select data-pos="${i}">${Object.entries(POS).map(([k, v]) => `<option value="${k}" ${p.vi_tri === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <div class="row"><label class="sw"><input type="checkbox" data-show="${i}" ${p.an ? '' : 'checked'}> Hiện</label><span class="sp"></span>
+      <button class="btn sm del" data-delpic="${esc(p.id)}">Xoá</button></div></div></div>`).join('')
+    : '<div class="empty" style="grid-column:1/-1">Chưa có ảnh nào tải lên. Web đang dùng ảnh mẫu có sẵn.</div>';
+  document.querySelectorAll('[data-pos]').forEach(s => s.onchange = () => { d.anh[s.dataset.pos].vi_tri = s.value; markDirty(); });
+  document.querySelectorAll('[data-show]').forEach(s => s.onchange = () => { d.anh[s.dataset.show].an = !s.checked; renderWeb(); markDirty(); });
+  document.querySelectorAll('[data-delpic]').forEach(b => b.onclick = async () => {
+    if (!confirm('Xoá hẳn ảnh/video này khỏi web?')) return;
+    try { await api(sapi('anh/' + b.dataset.delpic + '/xoa'), {json:{}}); d.anh = d.anh.filter(x => x.id !== b.dataset.delpic);
+      const o = JSON.parse(W.orig); o.anh = o.anh.filter(x => x.id !== b.dataset.delpic); W.orig = JSON.stringify(o); renderWeb(); markDirty(); reloadPreview(); }
+    catch (e) { alert(e.message); } });
+  // giờ trong tuần
+  $('weekRows').innerHTML = ORDER.map(i => { const w = d.lich_tuan[i]; return `<tr><td><b>${DOW[i]}</b></td>
+      <td><label class="sw"><input type="checkbox" data-wopen="${i}" ${w.nghi ? '' : 'checked'}> ${w.nghi ? 'Nghỉ' : 'Mở'}</label></td>
+      <td><input type="time" data-wmo="${i}" value="${w.mo}" ${w.nghi ? 'disabled' : ''}></td><td><input type="time" data-wdong="${i}" value="${w.dong}" ${w.nghi ? 'disabled' : ''}></td></tr>`; }).join('');
+  document.querySelectorAll('[data-wopen]').forEach(c => c.onchange = () => { d.lich_tuan[c.dataset.wopen].nghi = !c.checked; renderWeb(); markDirty(); });
+  document.querySelectorAll('[data-wmo]').forEach(c => c.onchange = () => { d.lich_tuan[c.dataset.wmo].mo = c.value; markDirty(); });
+  document.querySelectorAll('[data-wdong]').forEach(c => c.onchange = () => { d.lich_tuan[c.dataset.wdong].dong = c.value; markDirty(); });
+  $('midT').value = d.gio_giua || '14:00'; $('midT').onchange = () => { d.gio_giua = $('midT').value; markDirty(); };
+  // ca thợ
+  $('shiftHead').innerHTML = `<tr><th>Thợ</th>${ORDER.map(i => `<th>${DOW[i].replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}</th>`).join('')}</tr>`;
+  $('shiftRows').innerHTML = d.tho.filter(t => !t.an).map(t => { const ti = d.tho.indexOf(t); return `<tr><td><b>${esc(t.ten)}</b></td>${ORDER.map(i => {
+      const closed = d.lich_tuan[i].nghi, off = (t.ngay_nghi || []).includes(i), s = off ? 'nghi' : ((t.ca || {})[i] || '');
+      return `<td>${closed ? '<span class="mute">Salon nghỉ</span>' : `<div class="shift"><button class="on ${s === 'nghi' ? 'off' : ''}" data-shift="${ti}|${i}">${SHIFT[s]}</button></div>`}</td>`; }).join('')}</tr>`; }).join('');
+  document.querySelectorAll('[data-shift]').forEach(b => b.onclick = () => { const [ti, i] = b.dataset.shift.split('|').map(Number); const t = d.tho[ti];
+    t.ca = t.ca || {}; const off = (t.ngay_nghi || []).includes(i), cur = off ? 'nghi' : (t.ca[i] || ''), nx = NEXT[cur];
+    t.ngay_nghi = (t.ngay_nghi || []).filter(x => x !== i); delete t.ca[i];
+    if (nx === 'nghi') t.ngay_nghi.push(i); else if (nx) t.ca[i] = nx;
+    renderWeb(); markDirty(); });
+  // nghỉ đột xuất
+  $('offWho').innerHTML = '<option value="">Cả salon nghỉ</option>' + d.tho.filter(t => !t.an).map(t => `<option value="${esc(t.id)}">${esc(t.ten)} nghỉ</option>`).join('');
+  if (!$('offDay').value) $('offDay').value = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  $('offList').innerHTML = d.nghi_dot_xuat.length ? `<table>${d.nghi_dot_xuat.map((o, i) => { const dt = new Date(o.ngay + 'T00:00:00');
+      return `<tr><td><b>${DOW[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}</b></td><td>${o.tho ? esc((d.tho.find(t => t.id === o.tho) || {}).ten || o.tho) + ' nghỉ' : '<span class="tag t-bad">Cả salon nghỉ</span>'}</td><td class="mute">${esc(o.ly_do)}</td>
+      <td style="text-align:right"><button class="btn sm del" data-deloff="${i}">Bỏ</button></td></tr>`; }).join('')}</table>` : '<div class="hint">Chưa có ngày nghỉ đột xuất nào.</div>';
+  document.querySelectorAll('[data-deloff]').forEach(b => b.onclick = () => { d.nghi_dot_xuat.splice(Number(b.dataset.deloff), 1); renderWeb(); markDirty(); });
+  // dịch vụ
+  $('svcRows').innerHTML = d.dich_vu.map((s, i) => `<tr><td><input data-sv="${i}|ten" value="${esc(s.ten)}"></td><td><input type="number" min="10" max="600" step="5" data-sv="${i}|phut" value="${s.phut}"></td>
+      <td><input data-sv="${i}|gia" value="${esc(s.gia)}" placeholder="Giá tại salon"></td><td><label class="sw"><input type="checkbox" data-svshow="${i}" ${s.an ? '' : 'checked'}></label></td>
+      <td><button class="btn sm del" data-svdel="${i}" title="Xoá">✕</button></td></tr>`).join('');
+  document.querySelectorAll('[data-sv]').forEach(el => el.oninput = () => { const [i, k] = el.dataset.sv.split('|'); d.dich_vu[i][k] = k === 'phut' ? Number(el.value) : el.value; markDirty(); });
+  document.querySelectorAll('[data-svshow]').forEach(el => el.onchange = () => { d.dich_vu[el.dataset.svshow].an = !el.checked; markDirty(); });
+  document.querySelectorAll('[data-svdel]').forEach(b => b.onclick = () => { if (d.dich_vu.length < 2) return alert('Cần ít nhất một dịch vụ.'); if (!confirm('Xoá dịch vụ "' + d.dich_vu[b.dataset.svdel].ten + '"?')) return; d.dich_vu.splice(Number(b.dataset.svdel), 1); renderWeb(); markDirty(); });
+  // thợ
+  const photos = d.anh.filter(p => p.loai === 'anh');
+  $('staffRows').innerHTML = d.tho.map((t, i) => `<tr><td><input data-st="${i}|ten" value="${esc(t.ten)}"></td><td><input data-st="${i}|chuc_danh" value="${esc(t.chuc_danh)}" placeholder="VD: Chuyên nhuộm"></td>
+      <td><select data-stpic="${i}"><option value="">${t.anh && !t.anh.startsWith('media/') ? 'Ảnh có sẵn trên web' : 'Chưa có ảnh'}</option>${photos.map((p, k) => `<option value="${esc(p.url)}" ${t.anh === p.url ? 'selected' : ''}>Ảnh tải lên ${k + 1}</option>`).join('')}</select></td>
+      <td><label class="sw"><input type="checkbox" data-stshow="${i}" ${t.an ? '' : 'checked'}></label></td></tr>`).join('');
+  document.querySelectorAll('[data-st]').forEach(el => el.oninput = () => { const [i, k] = el.dataset.st.split('|'); d.tho[i][k] = el.value; markDirty(); });
+  document.querySelectorAll('[data-stpic]').forEach(el => el.onchange = () => { const t = d.tho[el.dataset.stpic]; t.anh = el.value || (t.anh && !t.anh.startsWith('media/') ? t.anh : ''); markDirty(); });
+  document.querySelectorAll('[data-stshow]').forEach(el => el.onchange = () => { d.tho[el.dataset.stshow].an = !el.checked; renderWeb(); markDirty(); });
+  // thông tin
+  $('iPhone').value = d.hotline; $('iAddr').value = d.dia_chi; $('iZalo').value = d.zalo; $('iFb').value = d.facebook;
+  $('iPromo').value = d.khuyen_mai.chu; $('iPromoOn').checked = d.khuyen_mai.hien;
+  markDirty();
+}
+[['iPhone', 'hotline'], ['iAddr', 'dia_chi'], ['iZalo', 'zalo'], ['iFb', 'facebook']].forEach(([id, k]) => $(id).oninput = () => { W.data[k] = $(id).value; markDirty(); });
+$('iPromo').oninput = () => { W.data.khuyen_mai.chu = $('iPromo').value; markDirty(); };
+$('iPromoOn').onchange = () => { W.data.khuyen_mai.hien = $('iPromoOn').checked; markDirty(); };
+$('offAdd').onclick = () => { const day = $('offDay').value; if (!day) return;
+  const who = $('offWho').value; if (W.data.nghi_dot_xuat.some(o => o.ngay === day && o.tho === who)) return alert('Ngày nghỉ này đã có.');
+  W.data.nghi_dot_xuat.push({ngay:day, tho:who, ly_do:$('offWhy').value.trim()}); W.data.nghi_dot_xuat.sort((a, b) => a.ngay.localeCompare(b.ngay)); $('offWhy').value = ''; renderWeb(); markDirty(); };
+$('svcAdd').onclick = () => { W.data.dich_vu.push({id:'', ten:'Dịch vụ mới', phut:60, gia:'', an:false}); renderWeb(); markDirty(); };
+$('staffAdd').onclick = () => { W.data.tho.push({id:'', ten:'Thợ mới', chuc_danh:'', anh:'', ngay_nghi:[], ca:{}, an:false}); renderWeb(); markDirty(); };
+$('undo').onclick = () => { W.data = JSON.parse(W.orig); renderWeb(); };
+function reloadPreview(){ $('preview').src = ME.webPath + '?t=' + Date.now(); }
+$('save').onclick = async () => {
+  const d = W.data; $('save').disabled = true; $('saveMsg').textContent = 'Đang lưu…'; $('callNote').innerHTML = '';
+  try {
+    const r = await api(sapi('web'), {json:{thong_tin:{hotline:d.hotline, dia_chi:d.dia_chi, zalo:d.zalo, facebook:d.facebook, khuyen_mai:d.khuyen_mai},
+      lich_tuan:d.lich_tuan, gio_giua:d.gio_giua, tho:d.tho, dich_vu:d.dich_vu, nghi_dot_xuat:d.nghi_dot_xuat, anh:d.anh}});
+    W.data = r.web; W.orig = JSON.stringify(W.data); renderWeb();
+    $('saveMsg').innerHTML = '<span style="color:var(--ok);font-weight:600">✓ Đã lưu. Web đã cập nhật.</span>';
+    if ((r.can_goi || []).length) $('callNote').innerHTML = `<div class="alert w" style="margin-top:12px;display:block"><b>Có ${r.can_goi.length} lịch đã hẹn rơi vào giờ/ngày nghỉ mới. Lễ tân gọi báo khách đổi lịch:</b>
+      <table class="callist">${r.can_goi.map(b => `<tr><td>${esc(b.gio)} ${esc(b.ngay.split('-').reverse().join('/'))}</td><td><b>${esc(b.ten)}</b></td><td><a href="tel:${esc(b.sdt)}">${esc(b.sdt)}</a></td><td>${esc(b.dich_vu)} · ${esc(b.tho)}</td></tr>`).join('')}</table></div>`;
+    reloadPreview();
+  } catch (e) { $('saveMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; $('save').disabled = false; }
+};
+// tải ảnh: thu nhỏ trong trình duyệt (cạnh dài 1600px, JPEG 82%) rồi gửi thẳng
+function shrink(file){
+  return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); c.toBlob(b => b ? ok(b) : bad(new Error('Không đọc được ảnh')), 'image/jpeg', 0.82); };
+    img.onerror = () => bad(new Error('Không đọc được ảnh ' + file.name)); img.src = url; });
+}
+async function upload(files){
+  for (const f of files) {
+    $('upMsg').textContent = 'Đang tải ' + f.name + '…';
+    try {
+      let body = f, type = f.type;
+      if (f.type.startsWith('image/')) { body = await shrink(f); type = 'image/jpeg'; }
+      else if (f.type !== 'video/mp4') throw new Error(f.name + ': chỉ nhận ảnh hoặc video MP4.');
+      else if (f.size > 80 * 1024 * 1024) throw new Error(f.name + ' quá lớn (tối đa 80 MB, khoảng 1 phút).');
+      const r = await api(sapi('anh?vi_tri=' + $('upPos').value), {raw:body, type});
+      W.data.anh.push(r.anh); const o = JSON.parse(W.orig); o.anh.push(r.anh); W.orig = JSON.stringify(o);
+      renderWeb(); $('upMsg').textContent = '✓ Đã tải ' + f.name; reloadPreview();
+    } catch (e) { $('upMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+  }
+}
+$('fileIn').onchange = () => { upload([...$('fileIn').files]); $('fileIn').value = ''; };
+['dragenter', 'dragover'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => upload([...e.dataTransfer.files]));
+window.addEventListener('beforeunload', e => { if (W.data && JSON.stringify(W.data) !== W.orig) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- cài đặt ---------- */
+async function loadSettings(){
+  try { const j = await api(sapi('lich')); const cd = j.cai_dat; $('cVoice').value = cd.giong || 'vi-VN-HoaiMyNeural';
+    $('cDomain').innerHTML = (cd.domains || []).map(x => `<a href="https://${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join('<br>') || '<span class="mute">Chưa gắn</span>';
+    $('cGoogle').innerHTML = cd.cho_google ? '<span class="tag t-ok">Đang hiện</span>' : '<span class="tag t-gray">Đang ẩn (web nháp)</span> 🔒 anh Huy bật khi web chốt';
+  } catch (e) { $('cMsg').textContent = e.message; }
+  $('cUser').textContent = ME.owner ? 'Chủ Hana' : ME.name;
+}
+$('cTry').onclick = async () => { $('cMsg').textContent = 'Đang tạo giọng…';
+  try { const r = await fetch(sapi('doc') + '?text=' + encodeURIComponent('Có lịch hẹn mới. Chị Lan, nhuộm màu, 3 giờ chiều nay, thợ Ngọc Trần.') + '&giong=' + $('cVoice').value);
+    if (!r.ok) throw new Error(); new Audio(URL.createObjectURL(await r.blob())).play(); $('cMsg').textContent = ''; }
+  catch (e) { $('cMsg').textContent = 'Chưa tạo được giọng, thử lại sau ít giây.'; } };
+$('cSave').onclick = async () => { try { await api(sapi('cai-dat'), {json:{giong:$('cVoice').value}}); $('cMsg').innerHTML = '<span style="color:var(--ok)">✓ Đã lưu</span>'; } catch (e) { $('cMsg').textContent = e.message; } };
+
+/* ---------- khởi động ---------- */
+(async function start(){
+  const q = new URLSearchParams(location.search);
+  let me;
+  try { const r = await fetch('/salon/me' + (q.get('s') ? '?s=' + encodeURIComponent(q.get('s')) : '')); me = await r.json();
+    if (r.status === 401) return showLogin();
+    if (!r.ok) { document.body.innerHTML = `<div class="login"><div class="card" style="max-width:420px"><h3>${esc(me.error || 'Không mở được trang salon.')}</h3><p class="mute">Nhắn anh Huy để gắn tài khoản với salon.</p><button class="btn" onclick="fetch('/staff/logout',{method:'POST'}).then(()=>location.reload())">Đăng xuất</button></div></div>`; return; }
+  } catch (e) { return showLogin(); }
+  Object.assign(ME, me); ME.webPath = `/w/${ME.slug}/`;
+  $('login').hidden = true; $('app').hidden = false;
+  $('sName').textContent = me.ten_salon; document.title = 'Quản lý ' + me.ten_salon + ' · Hana';
+  $('whoName').textContent = me.owner ? 'Chủ Hana (xem thử)' : me.name; $('whoRole').textContent = me.owner ? '' : 'Tài khoản salon';
+  if (me.owner && me.salons.length > 1) { $('salonPick').hidden = false; $('salonPick').innerHTML = me.salons.map(s => `<option value="${esc(s.slug)}" ${s.slug === me.slug ? 'selected' : ''}>${esc(s.ten)}</option>`).join('');
+    $('salonPick').onchange = () => location.href = '/salon?s=' + encodeURIComponent($('salonPick').value); }
+  if (me.owner) $('logout').textContent = '← Về Hana';
+  $('openWeb').href = $('openWeb2').href = me.web;
+  $('lichFrame').src = '/lich-hen?s=' + encodeURIComponent(ME.slug) + '&nhung=1';
+  const start = (location.hash || '#tongquan').slice(1);
+  go(document.getElementById(start) ? start : 'tongquan');
+  if (!me.owner) fetchBots().then(loadWaiting);
+  setInterval(() => { if (current === 'tongquan') loadOverview(); }, 30000);
+  window.addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== current && document.getElementById(p)?.classList.contains('page')) go(p); });
+})();
+</script>
+</body>
+</html>

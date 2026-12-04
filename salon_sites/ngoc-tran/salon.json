@@ -1,6 +1,9 @@
 {
  "ten": "Ngọc Trần Hair",
- "domains": ["ngoctranhair.vn", "www.ngoctranhair.vn"],
+ "domains": [
+  "ngoctranhair.vn",
+  "www.ngoctranhair.vn"
+ ],
  "mo_cua": "09:00",
  "dong_cua": "20:00",
  "buoc": 30,
@@ -8,20 +11,101 @@
  "giong": "vi-VN-HoaiMyNeural",
  "cho_google": false,
  "tho": [
-  {"id": "ngoctran", "ten": "Ngọc Trần", "ngay_nghi": []},
-  {"id": "duonghieu", "ten": "Dương Hiếu", "ngay_nghi": [1]},
-  {"id": "thang", "ten": "Thắng", "ngay_nghi": [2]},
-  {"id": "anh", "ten": "Ánh", "ngay_nghi": [3]},
-  {"id": "hien", "ten": "Hiền", "ngay_nghi": [4]},
-  {"id": "beu", "ten": "Ngọc (Bều)", "ngay_nghi": [5]},
-  {"id": "hieu", "ten": "Hiếu", "ngay_nghi": [6]}
+  {
+   "id": "ngoctran",
+   "ten": "Ngọc Trần",
+   "ngay_nghi": [],
+   "chuc_danh": "Chủ salon · Milbon Vietnam Educator",
+   "anh": "images/ngoctran.jpg"
+  },
+  {
+   "id": "duonghieu",
+   "ten": "Dương Hiếu",
+   "ngay_nghi": [
+    1
+   ],
+   "chuc_danh": "Thợ chính"
+  },
+  {
+   "id": "thang",
+   "ten": "Thắng",
+   "ngay_nghi": [
+    2
+   ],
+   "chuc_danh": "Chuyên nhuộm"
+  },
+  {
+   "id": "anh",
+   "ten": "Ánh",
+   "ngay_nghi": [
+    3
+   ],
+   "chuc_danh": "Chuyên uốn"
+  },
+  {
+   "id": "hien",
+   "ten": "Hiền",
+   "ngay_nghi": [
+    4
+   ],
+   "chuc_danh": "Chuyên uốn"
+  },
+  {
+   "id": "beu",
+   "ten": "Ngọc (Bều)",
+   "ngay_nghi": [
+    5
+   ],
+   "chuc_danh": "Chuyên cắt"
+  },
+  {
+   "id": "hieu",
+   "ten": "Hiếu",
+   "ngay_nghi": [
+    6
+   ],
+   "chuc_danh": "Thợ phụ"
+  }
  ],
  "dich_vu": [
-  {"id": "cat", "ten": "Cắt & tạo kiểu", "phut": 60},
-  {"id": "nhuom", "ten": "Nhuộm màu", "phut": 150},
-  {"id": "uon", "ten": "Uốn tóc", "phut": 180},
-  {"id": "phuchoi", "ten": "Phục hồi tóc", "phut": 90},
-  {"id": "goi", "ten": "Gội & sấy tạo kiểu", "phut": 45},
-  {"id": "sukien", "ten": "Tóc cô dâu & sự kiện", "phut": 120}
- ]
+  {
+   "id": "cat",
+   "ten": "Cắt & tạo kiểu",
+   "phut": 60,
+   "gia": ""
+  },
+  {
+   "id": "nhuom",
+   "ten": "Nhuộm màu",
+   "phut": 150,
+   "gia": ""
+  },
+  {
+   "id": "uon",
+   "ten": "Uốn tóc",
+   "phut": 180,
+   "gia": ""
+  },
+  {
+   "id": "phuchoi",
+   "ten": "Phục hồi tóc",
+   "phut": 90,
+   "gia": ""
+  },
+  {
+   "id": "goi",
+   "ten": "Gội & sấy tạo kiểu",
+   "phut": 45,
+   "gia": ""
+  },
+  {
+   "id": "sukien",
+   "ten": "Tóc cô dâu & sự kiện",
+   "phut": 120,
+   "gia": ""
+  }
+ ],
+ "hotline": "",
+ "dia_chi": "76 Sài Đồng, Long Biên, Hà Nội",
+ "gio_giua": "14:00"
 }

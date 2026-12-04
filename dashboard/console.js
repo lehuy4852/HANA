@@ -7887,6 +7887,9 @@
       }).join("") || `<div class="gcard-meta">${esc(t("stp.no_bots"))}</div>`;
       const rows = people.map(a => `<tr class="${a.disabled ? "stp-off" : ""}">
           <td><b>${esc(a.name || a.user)}</b> <span class="stp-role ${a.role === "lead" ? "lead" : ""}">${esc(t(a.role === "lead" ? "stp.role_lead" : "stp.role_member"))}</span>
+            ${(d.salons || []).length ? `<div class="gcard-meta">${esc(t("stp.salon"))}: <select class="js-input stp-salon" data-st-salon="${esc(a.id)}" style="width:auto;display:inline-block;padding:2px 6px">
+              <option value="">${esc(t("stp.salon_none"))}</option>${(d.salons || []).map(s => `<option value="${esc(s.slug)}" ${a.salon === s.slug ? "selected" : ""}>${esc(s.ten)}</option>`).join("")}</select>
+              ${a.salon ? `<a href="${esc(location.origin + "/salon")}" target="_blank" rel="noopener">${esc(location.origin + "/salon")}</a>` : ""}</div>` : ""}
             <div class="gcard-meta">${esc(a.user)} · ${a.disabled ? `<b class="stp-red">${esc(t("staff.locked"))}</b>` : (a.last_login ? esc(t("staff.last")) + " " + esc(secWhen(a.last_login)) : esc(t("staff.never")))}</div></td>
           ${STAFF_PERMS.map(pm => `<td>${cb((a.perms || []).includes(pm), `data-stp-perm="${pm}" data-stp-acc="${esc(a.id)}"`)}</td>`).join("")}
           <td class="stp-acts">
@@ -7909,6 +7912,7 @@
             <label class="js-lbl">${esc(t("staff.name"))}</label><input class="js-input" id="stName">
             <label class="js-lbl">${esc(t("staff.user"))}</label><input class="js-input" id="stUser" autocapitalize="none" autocomplete="off">
             <label class="js-lbl">${esc(t("staff.pw"))}</label><input class="js-input" id="stPw" type="password" autocomplete="new-password">
+            ${(d.salons || []).length ? `<label class="js-lbl">${esc(t("stp.salon"))}</label><select class="js-input" id="stSalon"><option value="">${esc(t("stp.salon_none"))}</option>${(d.salons || []).map(s => `<option value="${esc(s.slug)}">${esc(s.ten)}</option>`).join("")}</select>` : ""}
             <label class="js-lbl">${esc(t("stp.role"))}</label><select class="js-input" id="stRole"><option value="member">${esc(t("stp.role_member"))}</option><option value="lead">${esc(t("stp.role_lead"))}</option></select>
             <div class="js-actions"><button type="button" class="gcard-btn" id="stCreate">${esc(t("staff.create"))}</button></div>
             <div class="gcard-meta" id="stStatus"></div>
@@ -7963,6 +7967,10 @@
       const r = await post("/auth/staff/update", { id: acc, perms: perms.join(",") });
       if (r.ok) status(t("staff.done"), true); else { status(r.error); c.checked = !c.checked; }
     });
+    el.querySelectorAll("[data-st-salon]").forEach(sel => sel.onchange = async () => {
+      const r = await post("/auth/staff/update", { id: sel.dataset.stSalon, salon: sel.value });
+      if (r.ok) renderStaffPage(el); else status(r.error);
+    });
     el.querySelectorAll("[data-stp-role]").forEach(b => b.onclick = async () => {
       const r = await post("/auth/staff/update", { id: b.dataset.stpRole, role: b.dataset.to });
       if (r.ok) renderStaffPage(el); else status(r.error);
@@ -7986,7 +7994,7 @@
       const role = document.getElementById("stRole").value;
       const r = await post("/auth/staff", { name: document.getElementById("stName").value.trim(),
         username: document.getElementById("stUser").value.trim(), password: document.getElementById("stPw").value,
-        team: team.id, role });
+        team: team.id, role, salon: (document.getElementById("stSalon") || {}).value || "" });
       if (r.ok) renderStaffPage(el);
       else document.getElementById("stStatus").innerHTML = WARN_ICON + " " + esc(r.error);
     };

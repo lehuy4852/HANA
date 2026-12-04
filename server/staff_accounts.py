@@ -33,6 +33,7 @@ SESSION_TTL = 30 * 86400
 _LOCK = threading.RLock()
 MAX_ACCOUNTS = 50
 _USER_RE = re.compile(r"^[a-z0-9._-]{3,32}$")
+_SALON_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 
 # What the owner can tick for each staff member (2026-12-02, owner: "tôi sẽ là người phân quyền"). A staff member never
 # grants anything: only the owner's routes write these.
@@ -92,6 +93,7 @@ def _accounts() -> List[dict]:
 
 def _public(a: dict) -> dict:
     out = {k: a.get(k) for k in ("id", "user", "name", "brain", "team", "role", "disabled", "created", "last_login")}
+    out["salon"] = str(a.get("salon") or "")
     out["perms"] = perms_of(a)
     return out
 
@@ -194,6 +196,12 @@ def team_bots(a: dict) -> Optional[List[str]]:
     return list(t.get("bots") or [])
 
 
+def clean_salon(s: Any) -> str:
+    """A salon slug (salon_booking.py), or "" for an ordinary staff account."""
+    s = str(s or "").strip().lower()
+    return s if _SALON_RE.match(s) else ""
+
+
 def clean_user(u: Any) -> str:
     return str(u or "").strip().lower()
 
@@ -211,7 +219,7 @@ def get_account(aid: str) -> Optional[dict]:
 
 
 def create_account(user: str, password: str, brain: str = "", name: str = "", team: str = "", role: str = "member",
-                   perms: Any = None) -> Tuple[Optional[dict], str]:
+                   perms: Any = None, salon: str = "") -> Tuple[Optional[dict], str]:
     user = clean_user(user)
     pw = cfgmod.clean_password(password)
     brain = str(brain or "").strip()
@@ -242,7 +250,7 @@ def create_account(user: str, password: str, brain: str = "", name: str = "", te
             return None, f"Tối đa {MAX_ACCOUNTS} tài khoản nhân sự."
         h, salt = cfgmod.hash_password(pw)
         a = {"id": "st_" + secrets.token_hex(6), "user": user, "name": str(name or "").strip()[:60] or user,
-             "brain": brain, "team": team, "role": role, "perms": perms,
+             "brain": brain, "team": team, "role": role, "perms": perms, "salon": clean_salon(salon),
              "hash": h, "salt": salt, "disabled": False, "created": time.time(), "last_login": 0}
         items.append(a)
         _write(_store_path(), items)
@@ -251,7 +259,8 @@ def create_account(user: str, password: str, brain: str = "", name: str = "", te
 
 def update_account(aid: str, *, password: Optional[str] = None, disabled: Optional[bool] = None,
                    brain: Optional[str] = None, name: Optional[str] = None, team: Optional[str] = None,
-                   role: Optional[str] = None, perms: Any = None) -> Tuple[Optional[dict], str]:
+                   role: Optional[str] = None, perms: Any = None,
+                   salon: Optional[str] = None) -> Tuple[Optional[dict], str]:
     with _LOCK:
         items = _accounts()
         a = next((x for x in items if x.get("id") == aid), None)
@@ -284,6 +293,9 @@ def update_account(aid: str, *, password: Optional[str] = None, disabled: Option
             a["role"] = role
         if perms is not None:
             a["perms"] = clean_perms(perms)   # takes effect on the next request: every staff route reads it fresh
+        if salon is not None and clean_salon(salon) != str(a.get("salon") or ""):
+            a["salon"] = clean_salon(salon)
+            end_sessions = True
         _write(_store_path(), items)
     if end_sessions:
         drop_sessions_of(aid)
@@ -371,8 +383,16 @@ def drop_sessions_of(aid: str) -> None:
             _write(_sess_path(), rest)
 
 
-def path_allowed(path: str) -> bool:
-    return str(path or "") in STAFF_PATHS
+def path_allowed(path: str, account: Optional[dict] = None) -> bool:
+    """Exact white list, plus (salon account only) the salon page data and the booking API of ITS OWN salon.
+    The salon slug comes from the account, so a salon account can never open another salon's book."""
+    path = str(path or "")
+    if path in STAFF_PATHS:
+        return True
+    salon = clean_salon((account or {}).get("salon"))
+    if not salon:
+        return False
+    return path in ("/salon/me", "/lich-hen") or (path.startswith(f"/salon/api/{salon}/") and ".." not in path)
 
 
 # ---- documents a staff member writes ----

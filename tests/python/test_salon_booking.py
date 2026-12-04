@@ -129,5 +129,89 @@ owner.post(f"/salon/api/ngoc-tran/lich/{huy}", json={"trang_thai": "huy"}, heade
 check("a cancelled booking frees the time", {"bd": "13:00", "kt": "14:00"} not in
       anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho=ngoctran&ngay={mai}").json()["ban"])
 
+# 5. salon accounts (2026-12-04): a staff account tied to ONE salon opens /salon and that salon's book only
+other = os.path.join(os.environ["JAVIS_STATE_DIR"], "salon", "khac.json")
+with open(other, "w", encoding="utf-8") as f:
+    json.dump({"ten": "Salon khác", "tho": [{"id": "a", "ten": "A", "ngay_nghi": []}],
+               "dich_vu": [{"id": "cat", "ten": "Cắt", "phut": 60}], "lich": []}, f)
+r = owner.post("/auth/staff", data={"username": "ngoctran", "password": "salon12345", "brain": "brain",
+                                    "name": "Chị Ngọc", "salon": "ngoc-tran", "role": "lead"}, headers=H)
+check("owner makes a salon account", r.status_code == 200 and r.json()["account"]["salon"] == "ngoc-tran")
+r = owner.post("/auth/staff", data={"username": "nhanvien", "password": "staff12345", "brain": "brain"}, headers=H)
+check("and a plain staff account", r.status_code == 200 and r.json()["account"]["salon"] == "")
+check("the owner's staff list offers the salons", any(x["slug"] == "ngoc-tran" for x in owner.get("/auth/staff").json()["salons"]))
+check("the /salon page itself is public (it shows the sign-in)", anon.get("/salon").status_code == 200)
+check("/salon/me without sign-in asks to sign in", anon.get("/salon/me").status_code == 401)
+
+salon = TestClient(main.app, base_url="http://localhost:7777")
+check("salon account signs in", salon.post("/staff/login", data={"username": "ngoctran", "password": "salon12345"},
+                                          headers=H).status_code == 200)
+me = salon.get("/salon/me").json()
+check("/salon/me names its own salon", me.get("slug") == "ngoc-tran" and me.get("owner") is False)
+check("salon reads its own book", salon.get(f"/salon/api/ngoc-tran/lich?tu={mai}&den={mai}").status_code == 200)
+check("salon opens the embedded booking page", salon.get("/lich-hen").status_code == 200)
+check("the Hana address sends a salon account to /salon", salon.get("/", follow_redirects=False).headers.get("location") == "/salon")
+check("salon cannot read another salon's book", salon.get("/salon/api/khac/lich").status_code == 403)
+check("salon cannot edit another salon's web", salon.post("/salon/api/khac/web", json={}, headers=H).status_code == 403)
+check("salon cannot list every salon", salon.get("/salon/api/ds").status_code == 403)
+check("salon cannot reach owner pages", salon.get("/auth/staff").status_code in (401, 403))
+check("salon still reaches its inbox API (Page/Zalo)", salon.get("/staff/bots").status_code == 200)
+plain = TestClient(main.app, base_url="http://localhost:7777")
+plain.post("/staff/login", data={"username": "nhanvien", "password": "staff12345"}, headers=H)
+check("a plain staff account cannot open a salon", plain.get("/salon/me").status_code == 403
+      and plain.get("/salon/api/ngoc-tran/lich").status_code == 403)
+check("owner previews any salon", owner.get("/salon/me?s=khac").json().get("slug") == "khac")
+
+ov = salon.get("/salon/api/ngoc-tran/tong-quan").json()
+check("overview counts this month", ov.get("ok") and ov["thang"] >= 2 and "tuan_theo_nguon" in ov)
+
+# Web salon edits reach the public web at once.
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+check("web editor reads the salon", len(w["tho"]) == 7 and len(w["lich_tuan"]) == 7)
+for x in w["dich_vu"]:
+    if x["id"] == "cat":
+        x["gia"] = "350.000đ"
+dow = (sb._now().date() + timedelta(days=1)).isoweekday() % 7
+for t in w["tho"]:
+    if t["id"] == "ngoctran":
+        t["ca"] = {str(dow): "chieu"}
+salon.post("/salon/api/ngoc-tran/lich", json={"ten": "Chị Thu", "sdt": "0933444555", "dich_vu": "Gội", "tho": "ngoctran",
+                                             "ngay": mai, "gio": "09:00", "phut": 45, "nguon": "dien_thoai"}, headers=H)
+r = salon.post("/salon/api/ngoc-tran/web", json={"dich_vu": w["dich_vu"], "tho": w["tho"],
+               "thong_tin": {"hotline": "0912 000 111", "khuyen_mai": {"chu": "Giảm 20% tháng 12", "hien": True}}}, headers=H)
+check("salon saves prices, shifts, hotline", r.status_code == 200)
+check("bookings now outside the shift are listed to call", any(b["ten"] == "Chị Thu" for b in r.json()["can_goi"]))
+check("a customer who already arrived is not listed", not any(b["ten"] == "Chị Lan" for b in r.json()["can_goi"]))
+home = anon.get("/w/ngoc-tran/").text
+check("the web carries the new price", "350.000đ" in home and "window.HANA_SALON" in home)
+check("the web carries hotline and promo", "0912 000 111" in home and "Giảm 20% tháng 12" in home)
+check("the web data has no customer", "Chị Lan" not in home and "0912345678" not in home)
+sb._BOOKINGS_BY_IP.clear()   # the door allows 6 tries per hour per address; this test is one address
+ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho=ngoctran&ngay={mai}").json()["ban"]
+check("afternoon shift: the morning is shown busy", {"bd": "09:00", "kt": "14:00"} in ban)
+check("afternoon shift: a morning booking is refused", dat(anon, gio="09:00", sdt="0977000111", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
+check("afternoon shift: an afternoon booking is taken", dat(anon, gio="17:00", sdt="0977000111", dichVu="Gội & sấy tạo kiểu").get("ok") is True)
+r = salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": [{"ngay": mai, "tho": "", "ly_do": "nghỉ lễ"}]}, headers=H)
+check("a one-off salon day off saves", r.status_code == 200 and r.json()["web"]["nghi_dot_xuat"][0]["ngay"] == mai)
+check("on a day off every hour is busy", {"bd": "09:00", "kt": "20:00"} in
+      anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho=duonghieu&ngay={mai}").json()["ban"])
+check("on a day off the web refuses bookings", dat(anon, tho="thang", gio="18:00", sdt="0977000222", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
+salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": []}, headers=H)
+check("bad hours refused", salon.post("/salon/api/ngoc-tran/web", json={"lich_tuan": [{"mo": "20:00", "dong": "09:00"}] * 7},
+                                      headers=H).status_code == 400)
+
+# Pictures: sent as the raw body (the browser shrinks them first), served under /w/<slug>/media/.
+jpg = b"\xff\xd8\xff\xe0" + b"0" * 400
+r = salon.post("/salon/api/ngoc-tran/anh?vi_tri=bia", content=jpg, headers={**H, "content-type": "image/jpeg"})
+check("salon uploads a picture", r.status_code == 200 and r.json()["anh"]["vi_tri"] == "bia")
+pic = r.json()["anh"]
+check("the picture is public on the web", anon.get("/w/ngoc-tran/" + pic["url"]).content == jpg)
+check("the web shows it as the cover", pic["url"] in anon.get("/w/ngoc-tran/").text)
+check("other file types refused", salon.post("/salon/api/ngoc-tran/anh", content=b"x" * 400,
+                                             headers={**H, "content-type": "text/html"}).status_code == 400)
+check("media names cannot climb out", anon.get("/w/ngoc-tran/media/..%2Fngoc-tran.json").status_code == 404)
+r = salon.post(f"/salon/api/ngoc-tran/anh/{pic['id']}/xoa", json={}, headers=H)
+check("salon deletes the picture", r.status_code == 200 and anon.get("/w/ngoc-tran/" + pic["url"]).status_code == 404)
+
 print(f"\n{len(_fails)} lỗi" if _fails else "\nTẤT CẢ OK")
 sys.exit(1 if _fails else 0)
