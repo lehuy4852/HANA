@@ -6,6 +6,12 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.3.0] - 2026-12-04
+### Thêm mới
+- **Sổ lịch hẹn salon (trang /lich-hen).** Lịch xếp theo từng thợ, theo ngày. Lễ tân thêm lịch khách gọi điện hay đến thẳng, bấm Đã đến / Đã làm xong / Không đến / Huỷ, dời giờ hoặc đổi thợ. Hana không cho xếp trùng giờ của một thợ.
+- **Web đặt lịch của salon chạy ngay trên Hana.** Web nằm ở /w/<salon>/ và trên tên miền riêng của salon (ngoctranhair.vn). Giờ trống lấy thẳng từ sổ lịch hẹn: khách đặt trên web thì lịch vào Hana ngay, lễ tân ghi lịch trong Hana thì web tự báo giờ đó đã kín. Tên miền salon chỉ mở được web salon, không vào được trang quản trị. Web nháp tạm ẩn khỏi Google cho tới khi salon chốt web (bật "cho_google").
+- **Giọng đọc AI báo lịch mới.** Khách đặt trên web thì máy quầy kêu chuông rồi đọc thành lời tên khách, dịch vụ, giờ, thợ, và nhắc lại mỗi 2 phút cho tới khi lễ tân bấm "Đã nghe". Chuông Hana và thông báo đẩy lên điện thoại cũng báo cùng lúc.
+
 ## [1.2.0] - 2026-12-02
 ### Thêm mới
 - **Trang nhân sự đủ 8 tab chạy thật.** Hộp thư (xem khách nhắn gì và AI trả lời ra sao, trả lời thay AI, trả lại cho AI, "Sửa câu này & dạy lại"), Nhóm trực (đúng phần "Bot trả lời ai" của khung Sửa bot), Lịch gửi tin (hằng tuần hoặc một lần, gửi ngay, bỏ một lần, nhật ký đã gửi; gửi đúng nguyên văn, tối đa 10 nơi mỗi lịch), Thông báo tạm thời có ngày hết hạn (hết hạn tự gỡ khỏi trợ lý), Chat huấn luyện (AI chỉ đề xuất, bấm Áp dụng mới lưu) và Lịch sử thay đổi của team cho trưởng team. Mỗi tab theo đúng ô quyền chủ đã tích.

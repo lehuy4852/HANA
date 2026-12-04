@@ -6,6 +6,12 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.3.0] - 2026-12-04
+### Added
+- **Salon booking book (the /lich-hen page).** Bookings laid out per stylist, per day. Reception adds phone and walk-in bookings, marks Arrived / Done / No-show / Cancelled, moves a time or a stylist. Hana refuses to double-book a stylist.
+- **The salon's booking web runs on Hana.** It lives at /w/<salon>/ and on the salon's own domain (ngoctranhair.vn). Free times come straight from the booking book: a web booking lands in Hana at once, and a booking reception writes in Hana shows as taken on the web. The salon domain opens the salon web only, never the admin pages. A draft web stays hidden from search engines until the salon turns "cho_google" on.
+- **Spoken alerts for new bookings.** A web booking makes the reception computer chime and read out the customer, service, time and stylist, repeating every 2 minutes until someone presses "Heard". The Hana bell and phone push notify at the same time.
+
 ## [1.2.0] - 2026-12-02
 ### Added
 - **All eight staff tabs work.** Inbox (see what customers wrote and how the AI answered, reply instead of the AI, hand back to the AI, "fix this answer and teach"), Groups (the "who the bot answers" part of the bot form), Scheduled messages (weekly or once, send now, skip once, sent log; exact text, at most 10 chats per schedule), Temporary notices with an end date (taken off the assistant when they expire), Training chat (the AI only proposes, nothing is saved until Apply) and the team's change history for team leads. Each tab follows the permissions the owner ticked.
