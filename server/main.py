@@ -463,6 +463,13 @@ async def _auth_guard(request: Request, call_next):
                   # khi đúng tiền tố, để request thường không phải đi tra danh sách plugin.
                   or ((path.startswith("/ext/") or path.startswith("/.well-known/"))
                       and plugins_host.http_cong_khai(path, request.method)))
+        # 2026-12-04: a staff browser opening the Hana address lands on its own page, not the owner dashboard (whose
+        # every request would answer 403). A salon account goes to /salon, any other staff account to /staff.
+        if path == "/" and request.method == "GET" and not cfgmod.valid_session(request.cookies.get("javis_session", "")):
+            _home_staff = staff_accounts.session_account(request.cookies.get(staff_accounts.COOKIE, ""))
+            if _home_staff is not None:
+                return RedirectResponse("/salon" if staff_accounts.clean_salon(_home_staff.get("salon")) else "/staff",
+                                        status_code=302)
         if not public and not cfgmod.valid_session(request.cookies.get("javis_session", "")):
             # Staff accounts (2026-12-02): a staff cookie opens ONLY the training API (white list, exact paths).
             # Anything else answers 403, so a staff member can never reach an owner page or another brain.
@@ -1761,13 +1768,7 @@ def _warm_bundle() -> None:
 
 
 @app.get("/")
-async def root(request: Request):
-    # 2026-12-04: a staff browser opening the Hana address lands on its own page, not the owner dashboard (whose every
-    # request would answer 403). A salon account goes to /salon, any other staff account to /staff.
-    if not cfgmod.valid_session(request.cookies.get("javis_session", "")):
-        _st = _staff_of(request)
-        if _st is not None:
-            return RedirectResponse("/salon" if staff_accounts.clean_salon(_st.get("salon")) else "/staff", status_code=302)
+async def root():
     html = (DASHBOARD_PATH / "index.html").read_text(encoding="utf-8")
     # Ép khoá cache của MỌI file .js/.css theo phiên bản app. Trước đây mỗi file có ?v=NN
     # gõ tay, và suốt hàng chục bản không ai nhớ tăng console.js?v=72 nên trình duyệt cứ
