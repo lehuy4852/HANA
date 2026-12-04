@@ -6,6 +6,20 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.5.1] - 2026-12-04
+### Security
+- Escape stylist names, services and other text on the salon web to block script injection.
+- Zalo and Fanpage links must use https://.
+- Uploads are checked by real file type with stricter size limits.
+- Salon accounts can no longer enable Google indexing or change the owner's opening hours.
+### Fixed
+- Two devices editing the salon web no longer overwrite each other.
+- Stylist picker for one-off leave keeps its selection.
+- Deleted stylist portraits no longer come back.
+- Weekly days off now show on the customer booking calendar.
+- "Today's stylists" board counts finished bookings correctly; better default busy-until time.
+- Logout shown on phones; call button hidden when there is no hotline.
+
 ## [1.5.0] - 2026-12-04
 ### Added
 - **Custom shift hours.** Tap a shift cell to pick All day, Morning, Afternoon, Off or Custom hours (e.g. 10:00-18:00) with an optional break. The web only offers times inside them.

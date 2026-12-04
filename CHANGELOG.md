@@ -6,6 +6,20 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.5.1] - 2026-12-04
+### Bảo mật
+- Chặn việc chèn mã độc qua tên thợ, tên dịch vụ và các ô chữ trên web salon.
+- Link Zalo và Fanpage phải bắt đầu bằng https://.
+- Ảnh và video tải lên được kiểm tra đúng loại file thật, giới hạn dung lượng chặt hơn.
+- Tài khoản salon không còn tự bật được việc đưa web lên Google hay đổi giờ mở cửa của chủ.
+### Sửa lỗi
+- Hai máy cùng sửa web salon không còn ghi đè lên nhau (báo cần tải lại).
+- Ô chọn thợ khi báo nghỉ đột xuất không còn tự nhảy về thợ đầu.
+- Xoá ảnh chân dung thợ thì ảnh không tự hiện lại.
+- Ngày nghỉ cố định trong tuần của thợ hiện đúng trên lịch đặt của khách.
+- Bảng "Thợ hôm nay" tính đúng thợ rảnh khi lịch đã xong, giờ "Bận đến" mặc định hợp lý hơn.
+- Nút đăng xuất hiện cả trên điện thoại; ẩn nút gọi khi salon chưa có số hotline.
+
 ## [1.5.0] - 2026-12-04
 ### Thêm mới
 - **Giờ riêng cho ca thợ.** Bấm vào một ô ca làm để chọn Cả ngày, Sáng, Chiều, Nghỉ hoặc Giờ riêng (VD 10:00-18:00), có thể thêm giờ nghỉ giữa ca. Web chỉ cho khách đặt trong giờ thợ làm.
