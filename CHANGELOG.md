@@ -6,6 +6,10 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.3.1] - 2026-12-04
+### Sửa lỗi
+- **Lịch tự động luôn chạy đúng bộ não đã tạo ra nó.** Trước đây, nếu tới giờ chạy mà màn hình đang mở bộ não khác, lịch sẽ lấy nhầm bộ não đó: báo "nằm ngoài bộ não đang làm việc" và mất công cụ Zalo của bộ não gốc. Giờ mỗi lịch, việc nền và mục tiêu luôn mang theo bộ não của nó (đủ file, công cụ, kết nối Zalo), dù màn hình đang mở bộ não nào.
+
 ## [1.3.0] - 2026-12-04
 ### Thêm mới
 - **Sổ lịch hẹn salon (trang /lich-hen).** Lịch xếp theo từng thợ, theo ngày. Lễ tân thêm lịch khách gọi điện hay đến thẳng, bấm Đã đến / Đã làm xong / Không đến / Huỷ, dời giờ hoặc đổi thợ. Hana không cho xếp trùng giờ của một thợ.

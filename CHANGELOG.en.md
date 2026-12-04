@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.3.1] - 2026-12-04
+### Fixed
+- **Scheduled jobs always run on the brain that made them.** A job that fired while the dashboard had another brain open used that brain instead: it reported a file "outside the working brain" and lost the original brain's Zalo tools. Every reminder, background task and goal now carries its own brain (files, tools, Zalo connection) whatever brain is on screen.
+
 ## [1.3.0] - 2026-12-04
 ### Added
 - **Salon booking book (the /lich-hen page).** Bookings laid out per stylist, per day. Reception adds phone and walk-in bookings, marks Arrived / Done / No-show / Cancelled, moves a time or a stylist. Hana refuses to double-book a stylist.
