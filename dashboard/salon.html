@@ -264,7 +264,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
         <button class="btn" id="undo">Bỏ thay đổi</button><button class="btn p" id="save">Lưu & cập nhật web</button></div>
       <div id="callNote"></div>
     </div>
-    <div class="phone"><iframe id="preview" title="Web salon trên điện thoại"></iframe></div>
+    <div class="phone"><iframe id="preview" title="Web salon trên điện thoại" sandbox="allow-scripts"></iframe></div>
   </div>
 </section>
 
@@ -281,7 +281,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
       <table>
         <tr><td class="mute">Tên miền</td><td id="cDomain"></td></tr>
         <tr><td class="mute">Hiện trên Google</td><td id="cGoogle"></td></tr>
-        <tr><td class="mute">Tài khoản</td><td id="cUser"></td></tr>
+        <tr><td class="mute">Tài khoản</td><td><span id="cUser"></span> <a href="#" id="logout2" style="margin-left:10px">Đăng xuất</a></td></tr>
         <tr><td class="mute">Đổi mật khẩu</td><td>🔒 Nhắn anh Huy để đổi</td></tr>
       </table>
     </div>
@@ -318,7 +318,7 @@ $('loginForm').onsubmit = async e => {
   if (!r.ok || !j.ok) { $('lerr').textContent = j.error || 'Không đăng nhập được.'; return; }
   location.reload();
 };
-$('logout').onclick = async e => { e.preventDefault(); if (ME.owner) { location.href = '/'; return; } await fetch('/staff/logout', {method:'POST'}); location.reload(); };
+$('logout').onclick = $('logout2').onclick = async e => { e.preventDefault(); if (ME.owner) { location.href = '/'; return; } await fetch('/staff/logout', {method:'POST'}); location.reload(); };
 
 /* ---------- menu ---------- */
 let current = 'tongquan';
@@ -330,7 +330,7 @@ function go(p){
   if (p === 'tongquan') loadOverview();
   if (p === 'lich') loadBoard();
   if (p === 'hopthu') loadBots();
-  if (p === 'web') loadWeb();
+  if (p === 'web') loadWeb(!W.data || JSON.stringify(W.data) === W.orig);
   if (p === 'caidat') loadSettings();
 }
 document.querySelectorAll('.nav[data-p]').forEach(n => n.onclick = () => go(n.dataset.p));
@@ -380,7 +380,9 @@ async function loadBoard(){ try { const d = await api(sapi('tong-quan')); render
 function openMatePop(btn, id){
   closeShiftPop();
   const r = BOARD.find(x => x.id === id); if (!r) return;
-  const later = new Date(Date.now() + 2 * 3600e3), dflt = String(later.getHours()).padStart(2, '0') + ':00';
+  const pad = n => String(n).padStart(2, '0'), now = new Date(), nowS = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  let dflt = now.getHours() >= 22 ? '23:59' : pad(now.getHours() + 2) + ':00';
+  if (r.khung && dflt > r.khung[1] && r.khung[1] > nowS) dflt = r.khung[1];
   const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'shiftPop';
   pop.innerHTML = `<div style="font-weight:600;margin-bottom:8px">${esc(r.ten)}</div><div class="qb">
       <button class="btn sm" data-q="phut" data-v="30">⏱ Bận 30 phút</button>
@@ -412,7 +414,9 @@ async function fetchBots(){
   try { IB.bots = (await api('/staff/bots')).bots || []; } catch (e) { IB.bots = []; }
   return IB.bots;
 }
-async function loadWaiting(){
+let waitingRun = null;
+function loadWaiting(){ return waitingRun || (waitingRun = loadWaitingNow().finally(() => { waitingRun = null; })); }
+async function loadWaitingNow(){
   if (ME.owner) { $('ovMsg').innerHTML = 'Chủ Hana xem tin nhắn ở trang Hộp thư chính của Hana.'; return; }
   if (!ME.perms.includes('inbox')) { $('ovMsg').textContent = 'Tài khoản chưa được mở Hộp thư.'; return; }
   const bots = IB.bots.length ? IB.bots : await fetchBots();
@@ -516,8 +520,9 @@ function renderWeb(){
   document.querySelectorAll('[data-show]').forEach(s => s.onchange = () => { d.anh[s.dataset.show].an = !s.checked; renderWeb(); markDirty(); });
   document.querySelectorAll('[data-delpic]').forEach(b => b.onclick = async () => {
     if (!confirm('Xoá hẳn ảnh/video này khỏi web?')) return;
-    try { await api(sapi('anh/' + b.dataset.delpic + '/xoa'), {json:{}}); d.anh = d.anh.filter(x => x.id !== b.dataset.delpic);
-      const o = JSON.parse(W.orig); o.anh = o.anh.filter(x => x.id !== b.dataset.delpic); W.orig = JSON.stringify(o); renderWeb(); markDirty(); reloadPreview(); }
+    try { await api(sapi('anh/' + b.dataset.delpic + '/xoa'), {json:{}}); const gone = (d.anh.find(x => x.id === b.dataset.delpic) || {}).url;
+      const unpin = list => (list || []).forEach(t => { if (gone && t.anh === gone) t.anh = ''; }); unpin(d.tho); d.anh = d.anh.filter(x => x.id !== b.dataset.delpic);
+      const o = JSON.parse(W.orig); o.anh = o.anh.filter(x => x.id !== b.dataset.delpic); unpin(o.tho); W.orig = JSON.stringify(o); renderWeb(); markDirty(); reloadPreview(); }
     catch (e) { alert(e.message); } });
   // giờ trong tuần
   $('weekRows').innerHTML = ORDER.map(i => { const w = d.lich_tuan[i]; return `<tr><td><b>${DOW[i]}</b></td>
@@ -534,7 +539,9 @@ function renderWeb(){
       return `<td>${closed ? '<span class="mute">Salon nghỉ</span>' : `<div class="shift"><button class="on ${s === 'nghi' ? 'off' : ''} ${typeof s === 'object' ? 'cus' : ''}" data-shift="${ti}|${i}">${shiftLabel(s)}</button></div>`}</td>`; }).join('')}</tr>`; }).join('');
   document.querySelectorAll('[data-shift]').forEach(b => b.onclick = e => { e.stopPropagation(); const [ti, i] = b.dataset.shift.split('|').map(Number); openShiftPop(b, ti, i); });
   // nghỉ đột xuất
-  $('offWho').innerHTML = '<option value="">Cả salon nghỉ</option>' + d.tho.filter(t => !t.an).map(t => `<option value="${esc(t.id)}">${esc(t.ten)} nghỉ</option>`).join('');
+  const keepWho = $('offWho').value;
+  $('offWho').innerHTML = '<option value="">Cả salon nghỉ</option>' + d.tho.filter(t => !t.an && t.id).map(t => `<option value="${esc(t.id)}">${esc(t.ten)}</option>`).join('');
+  if ([...$('offWho').options].some(o => o.value === keepWho)) $('offWho').value = keepWho;
   if (!$('offDay').value) $('offDay').value = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
   $('offList').innerHTML = d.nghi_dot_xuat.length ? `<table>${d.nghi_dot_xuat.map((o, i) => { const dt = new Date(o.ngay + 'T00:00:00');
       return `<tr><td><b>${DOW[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}</b></td><td>${o.tho ? esc((d.tho.find(t => t.id === o.tho) || {}).ten || o.tho) + (o.tu ? ` bận <b>${o.tu}–${o.den}</b>` : ' nghỉ cả ngày') : (o.tu ? `<span class="tag t-bad">Cả salon nghỉ ${o.tu}–${o.den}</span>` : '<span class="tag t-bad">Cả salon nghỉ</span>')}</td><td class="mute">${esc(o.ly_do)}</td>
@@ -596,8 +603,9 @@ function openShiftPop(btn, ti, i){
   pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + 'px';
   const below = r.bottom + 6, h = pop.offsetHeight;
   pop.style.top = (below + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 6) : below) + 'px';
-  const set = v => { t.ngay_nghi = (t.ngay_nghi || []).filter(x => x !== i); delete t.ca[i];
-    if (v === 'nghi') t.ngay_nghi.push(i); else if (v) t.ca[i] = v;
+  const set = v => { t.ngay_nghi = (t.ngay_nghi || []).filter(x => x !== i); const ca = {...t.ca}; delete ca[i];
+    if (v === 'nghi') t.ngay_nghi = [...t.ngay_nghi, i].sort((a, b) => a - b); else if (v) ca[i] = v;
+    t.ca = Object.fromEntries(Object.keys(ca).sort().map(k => [k, ca[k]]));
     closeShiftPop(); renderWeb(); markDirty(); };
   pop.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
     if (b.dataset.pick !== 'cus') return set(b.dataset.pick);
@@ -611,13 +619,13 @@ function openShiftPop(btn, ti, i){
 }
 $('svcAdd').onclick = () => { W.data.dich_vu.push({id:'', ten:'Dịch vụ mới', phut:60, gia:'', an:false}); renderWeb(); markDirty(); };
 $('staffAdd').onclick = () => { W.data.tho.push({id:'', ten:'Thợ mới', chuc_danh:'', anh:'', ngay_nghi:[], ca:{}, an:false}); renderWeb(); markDirty(); };
-$('undo').onclick = () => { W.data = JSON.parse(W.orig); renderWeb(); };
+$('undo').onclick = () => loadWeb(true);
 function reloadPreview(){ $('preview').src = ME.webPath + '?t=' + Date.now(); }
 $('save').onclick = async () => {
   const d = W.data; $('save').disabled = true; $('saveMsg').textContent = 'Đang lưu…'; $('callNote').innerHTML = '';
   try {
     const r = await api(sapi('web'), {json:{thong_tin:{hotline:d.hotline, dia_chi:d.dia_chi, zalo:d.zalo, facebook:d.facebook, khuyen_mai:d.khuyen_mai},
-      lich_tuan:d.lich_tuan, gio_giua:d.gio_giua, tho:d.tho, dich_vu:d.dich_vu, nghi_dot_xuat:d.nghi_dot_xuat, anh:d.anh}});
+      lich_tuan:d.lich_tuan, gio_giua:d.gio_giua, tho:d.tho, dich_vu:d.dich_vu, nghi_dot_xuat:d.nghi_dot_xuat, anh:d.anh, phien:d.phien}});
     W.data = r.web; W.orig = JSON.stringify(W.data); renderWeb();
     $('saveMsg').innerHTML = '<span style="color:var(--ok);font-weight:600">✓ Đã lưu. Web đã cập nhật.</span>';
     if ((r.can_goi || []).length) $('callNote').innerHTML = `<div class="alert w" style="margin-top:12px;display:block"><b>Có ${r.can_goi.length} lịch đã hẹn rơi vào giờ/ngày nghỉ mới. Lễ tân gọi báo khách đổi lịch:</b>
@@ -681,7 +689,7 @@ $('cSave').onclick = async () => { try { await api(sapi('cai-dat'), {json:{giong
   $('whoName').textContent = me.owner ? 'Chủ Hana (xem thử)' : me.name; $('whoRole').textContent = me.owner ? '' : 'Tài khoản salon';
   if (me.owner && me.salons.length > 1) { $('salonPick').hidden = false; $('salonPick').innerHTML = me.salons.map(s => `<option value="${esc(s.slug)}" ${s.slug === me.slug ? 'selected' : ''}>${esc(s.ten)}</option>`).join('');
     $('salonPick').onchange = () => location.href = '/salon?s=' + encodeURIComponent($('salonPick').value); }
-  if (me.owner) $('logout').textContent = '← Về Hana';
+  if (me.owner) $('logout').textContent = $('logout2').textContent = '← Về Hana';
   $('openWeb').href = $('openWeb2').href = me.web;
   $('lichFrame').src = '/lich-hen?s=' + encodeURIComponent(ME.slug) + '&nhung=1';
   const start = (location.hash || '#tongquan').slice(1);

@@ -351,7 +351,15 @@ def _check_slot(d: dict, stylist: str, day: str, at: str, length: int, *, public
 
 
 def _clean(v: Any, n: int) -> str:
-    return re.sub(r"[\x00-\x1f<>]", " ", str(v or "")).strip()[:n]
+    # 2026-12-04: quotes and backticks go too. Salon text lands in the public web's templates, served on the owner's
+    # origin; a quote is the way out of an HTML attribute or a JS string there.
+    return re.sub(r"[\x00-\x1f<>\"'`]", " ", str(v or "")).strip()[:n]
+
+
+def _https(v: Any) -> str:
+    """A link the web may put in href: https:// only (no javascript: or data:)."""
+    url = _clean(v, 200)
+    return url if re.match(r"^https://[^\s]+$", url) else ""
 
 
 def _new_code(d: dict) -> str:
@@ -446,7 +454,9 @@ def _web_config(d: dict) -> dict:
         "lich_tuan": week,
         "tho": [{"id": t.get("id"), "ten": t.get("ten") or "", "chucDanh": t.get("chuc_danh") or "",
                  "moTa": t.get("mo_ta") or "", "anh": t.get("anh") or "", "tags": t.get("tags") or [],
-                 "lam": t.get("lam"), "ngayNghi": sorted(set((t.get("ngay_nghi") or []) + closed))}
+                 "lam": t.get("lam"),
+                 "ngayNghi": sorted(set((t.get("ngay_nghi") or []) + closed
+                                        + [int(k) for k, v in (t.get("ca") or {}).items() if v == "nghi"]))}
                 for t in d.get("tho") or [] if not t.get("an")],
         "dich_vu": [{"id": x.get("id"), "ten": x.get("ten") or "", "phut": int(x.get("phut") or 60),
                      "gia": x.get("gia") or ""} for x in d.get("dich_vu") or [] if not x.get("an")],
@@ -548,7 +558,7 @@ async def _serve_web(request: Request, slug: str, rel: str = ""):
         m = _media_file(slug, rel[len("media/"):])
         if m is None:
             return Response(status_code=404)
-        return FileResponse(m, headers={"Cache-Control": "public, max-age=604800"})
+        return FileResponse(m, headers={"Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff"})
     p = _site_file(slug, rel)
     if p is None:
         return HTMLResponse("<h3>Không tìm thấy trang.</h3>", status_code=404)
@@ -595,8 +605,12 @@ def _edit_booking(d: dict, bid: str, body: dict) -> tuple:
 
 
 async def _json_body(request: Request) -> dict:
+    """The JSON object of a salon page request; anything over 512 KB or not an object reads as {}."""
     try:
-        body = await request.json()
+        raw = await request.body()
+        if len(raw) > 512 * 1024:
+            return {}
+        body = json.loads(raw.decode("utf-8") or "{}")
     except Exception:  # noqa: BLE001
         return {}
     return body if isinstance(body, dict) else {}
@@ -632,6 +646,9 @@ def _actor(request: Request) -> str:
 
 _MEDIA_TYPES = {"image/jpeg": ("jpg", "anh", 6 << 20), "image/png": ("png", "anh", 6 << 20),
                 "image/webp": ("webp", "anh", 6 << 20), "video/mp4": ("mp4", "video", 80 << 20)}
+# First bytes of each accepted file kind: the browser's content-type is only a claim.
+_MEDIA_MAGIC = {"jpg": lambda h: h[:3] == b"\xff\xd8\xff", "png": lambda h: h[:8] == b"\x89PNG\r\n\x1a\n",
+                "webp": lambda h: h[:4] == b"RIFF" and h[8:12] == b"WEBP", "mp4": lambda h: h[4:8] == b"ftyp"}
 _MEDIA_NAME = re.compile(r"^[a-f0-9]{12}\.(jpg|png|webp|mp4)$")
 _POSITIONS = ("bia", "gioi_thieu", "thu_vien")
 MAX_MEDIA = 120
@@ -662,7 +679,7 @@ def _admin_web(d: dict) -> dict:
                          "gia": x.get("gia") or "", "an": bool(x.get("an"))} for x in d.get("dich_vu") or []],
             "nghi_dot_xuat": sorted(d.get("nghi_dot_xuat") or [], key=lambda x: x.get("ngay") or ""),
             "anh": d.get("anh") or [], "cho_google": bool(d.get("cho_google")),
-            "domains": d.get("domains") or [], "slug": d.get("slug")}
+            "domains": d.get("domains") or [], "slug": d.get("slug"), "phien": int(d.get("web_phien") or 0)}
 
 
 _ID_RE = re.compile(r"^[a-z0-9_-]{1,30}$")
@@ -684,8 +701,11 @@ def _apply_web(d: dict, body: dict) -> str:
         x = body["thong_tin"] if isinstance(body["thong_tin"], dict) else {}
         phone = re.sub(r"[^\d+ ]", "", str(x.get("hotline") or ""))[:16].strip()
         d["hotline"] = phone
-        for k, n in (("dia_chi", 160), ("zalo", 200), ("facebook", 200)):
-            d[k] = _clean(x.get(k), n)
+        d["dia_chi"] = _clean(x.get("dia_chi"), 160)
+        for k in ("zalo", "facebook"):
+            if x.get(k) and not _https(x.get(k)):
+                return "Link Zalo / Fanpage phải bắt đầu bằng https://"
+            d[k] = _https(x.get(k))
         promo = x.get("khuyen_mai") if isinstance(x.get("khuyen_mai"), dict) else {}
         d["khuyen_mai"] = {"chu": _clean(promo.get("chu"), 160), "hien": bool(promo.get("hien"))}
     if "lich_tuan" in body:
@@ -725,7 +745,9 @@ def _apply_web(d: dict, body: dict) -> str:
             t["ten"] = _clean(x.get("ten"), 60)
             t["chuc_danh"] = _clean(x.get("chuc_danh"), 80)
             photo = str(x.get("anh") or "")
-            t["anh"] = photo if (not photo or re.match(r"^(media/[a-f0-9]{12}\.(jpg|png|webp)|images/[\w.-]+)$", photo)) else ""
+            uploaded = {x.get("url") for x in d.get("anh") or []}
+            t["anh"] = photo if (not photo or re.match(r"^images/[\w.-]+$", photo)
+                                 or (re.match(r"^media/[a-f0-9]{12}\.(jpg|png|webp)$", photo) and photo in uploaded)) else ""
             t["ngay_nghi"] = sorted({int(v) for v in (x.get("ngay_nghi") or []) if str(v).isdigit() and 0 <= int(v) <= 6})
             ca = x.get("ca") if isinstance(x.get("ca"), dict) else {}
             t["ca"] = {}
@@ -779,7 +801,8 @@ def _apply_web(d: dict, body: dict) -> str:
                 return "Không tìm thấy thợ của ngày nghỉ."
             if x["ngay"] < today:
                 continue                      # past days off are dropped, the list stays short
-            item = {"id": str(x.get("id") or secrets.token_hex(4))[:12], "ngay": x["ngay"], "tho": who,
+            oid = str(x.get("id") or "")
+            item = {"id": oid if _ID_RE.match(oid) else secrets.token_hex(4), "ngay": x["ngay"], "tho": who,
                     "ly_do": _clean(x.get("ly_do"), 120)}
             if x.get("tu") or x.get("den"):
                 if not _partial(x):
@@ -788,7 +811,7 @@ def _apply_web(d: dict, body: dict) -> str:
             out.append(item)
         d["nghi_dot_xuat"] = out
     if "anh" in body:
-        items = body["anh"] if isinstance(body["anh"], list) else []
+        items = body["anh"][:MAX_MEDIA * 2] if isinstance(body["anh"], list) else []
         old = {x.get("id"): x for x in d.get("anh") or []}
         out = []
         for x in items:
@@ -839,7 +862,7 @@ def _affected(d: dict) -> List[dict]:
                 or any(start < gb and end > ga for ga, gb in _gaps(d, b["ngay"], b["tho"])):
             st = _stylist(d, b["tho"]) or {}
             out.append({"id": b["id"], "ngay": b["ngay"], "gio": b["gio"], "ten": b.get("ten"), "sdt": b.get("sdt"),
-                        "tho": st.get("ten") or b["tho"], "dich_vu": b.get("dich_vu")})
+                        "tho": st.get("ten") or b["tho"], "tho_id": b["tho"], "dich_vu": b.get("dich_vu")})
     return sorted(out, key=lambda x: (x["ngay"], x["gio"]))
 
 
@@ -857,10 +880,14 @@ def _today_board(d: dict) -> List[dict]:
         row = {"id": sid, "ten": t.get("ten"), "khung": [_hhmm(w[0]), _hhmm(w[1])] if w else None,
                "nhanh": any(o.get("tho") == sid and o.get("ngay") == today
                             and (not _partial(o) or _minutes(o["den"]) > m) for o in d.get("ban_nhanh") or [])}
-        gaps, jobs = sorted(_gaps(d, today, sid)), sorted(_busy(d, sid, today))
+        gaps = sorted(_gaps(d, today, sid))
+        jobs = sorted((_minutes(b["gio"]), _minutes(b["gio"]) + int(b.get("phut") or 60)) for b in d.get("lich") or []
+                      if b.get("tho") == sid and b.get("ngay") == today
+                      and b.get("trang_thai") not in FREEING_STATES + ("xong",))
 
-        def until(ranges):
-            hit = next(((a, b) for a, b in ranges if a <= m < b), None)
+        def until(ranges, at=None):
+            at = m if at is None else at
+            hit = next(((a, b) for a, b in ranges if a <= at < b), None)
             if not hit:
                 return None
             end = hit[1]
@@ -871,7 +898,11 @@ def _today_board(d: dict) -> List[dict]:
         if w is None:
             row["trang_thai"] = "nghi"
         elif m < w[0]:
-            row.update(trang_thai="chua_vao", den=_hhmm(w[0]))
+            g = until(gaps, w[0])               # busy from before the shift: say until when, not "starts at"
+            if g is not None and g > w[0]:
+                row.update(trang_thai="ban", den=_hhmm(min(g, w[1])))
+            else:
+                row.update(trang_thai="chua_vao", den=_hhmm(w[0]))
         elif m >= w[1]:
             row["trang_thai"] = "het_ca"
         elif (g := until(gaps)) is not None:
@@ -914,6 +945,8 @@ def _quick_busy(d: dict, body: dict) -> str:
             if not 5 <= minutes <= 720:
                 return "Số phút bận không hợp lệ."
             end = _hhmm(min(now.hour * 60 + now.minute + minutes, 23 * 60 + 59))
+            if end <= clock:
+                return "Đã hết ngày, không báo bận thêm được."
         else:
             end = str(body.get("den") or "")
             if not _TIME_RE.match(end) or end <= clock:
@@ -1071,11 +1104,14 @@ def register(app, deps: SalonDeps):
                 return _no_salon()
             if body.get("giong") in VOICES:
                 d["giong"] = body["giong"]
-            if isinstance(body.get("cho_google"), bool):
+            # Showing the web to Google, and the raw opening hours, stay with Hana's owner (the salon page says so).
+            # No salon-account cookie means the auth guard already let the owner (browser, token or no-login mode) in.
+            owner = (deps.staff_of(request) if deps.staff_of else None) is None or bool(deps.owner_ok and deps.owner_ok(request))
+            if isinstance(body.get("cho_google"), bool) and owner:
                 d["cho_google"] = body["cho_google"]
                 _HOST_CACHE["ts"] = 0.0
             for k in ("mo_cua", "dong_cua"):
-                if _TIME_RE.match(str(body.get(k) or "")):
+                if owner and _TIME_RE.match(str(body.get(k) or "")):
                     d[k] = body[k]
             _save(slug, d)
         return {"ok": True, "cai_dat": _public_settings(d)}
@@ -1147,11 +1183,14 @@ def register(app, deps: SalonDeps):
             d = _load(slug)
             if d is None:
                 return _no_salon()
+            before = {x["id"] for x in _affected(d)}
             err = _quick_busy(d, body)
             if err:
                 return JSONResponse({"error": err}, status_code=400)
             _save(slug, d)
-        return {"ok": True, "tho_hom_nay": _today_board(d), "can_goi": _affected(d)}
+        sid = str(body.get("tho") or "")
+        return {"ok": True, "tho_hom_nay": _today_board(d),
+                "can_goi": [x for x in _affected(d) if x["id"] not in before and x["tho_id"] == sid]}
 
     @app.get("/salon/api/{slug}/web")
     def _web_get(request: Request, slug: str):
@@ -1169,13 +1208,19 @@ def register(app, deps: SalonDeps):
             d = _load(slug)
             if d is None:
                 return _no_salon()
+            # Two devices editing at once: a page loaded before someone else's save must reload, not overwrite it.
+            if "phien" in body and str(body.get("phien")) != str(int(d.get("web_phien") or 0)):
+                return JSONResponse({"error": "Trang Web salon vừa được sửa ở máy khác. Bấm \"Bỏ thay đổi\" để tải bản mới rồi sửa lại.",
+                                     "het_phien": True}, status_code=409)
+            before = {x["id"] for x in _affected(d)}
             err = _apply_web(d, body)
             if err:
                 return JSONResponse({"error": err}, status_code=400)
             d["web_sua_luc"] = int(time.time())
             d["web_sua_boi"] = _actor(request)
+            d["web_phien"] = int(d.get("web_phien") or 0) + 1
             _save(slug, d)
-        return {"ok": True, "web": _admin_web(d), "can_goi": _affected(d)}
+        return {"ok": True, "web": _admin_web(d), "can_goi": [x for x in _affected(d) if x["id"] not in before]}
 
     @app.post("/salon/api/{slug}/anh")
     async def _media_upload(request: Request, slug: str, position: str = Query("thu_vien", alias="vi_tri")):
@@ -1186,38 +1231,50 @@ def register(app, deps: SalonDeps):
         if kind not in _MEDIA_TYPES:
             return JSONResponse({"error": "Chỉ nhận ảnh JPG, PNG, WEBP hoặc video MP4."}, status_code=400)
         ext, media, cap = _MEDIA_TYPES[kind]
-        if _load(slug) is None:
+        too_big = JSONResponse({"error": "Video quá lớn (tối đa 80 MB, khoảng 1 phút). Video dài hãy đăng lên "
+                                         "Page hoặc YouTube." if media == "video" else "Ảnh quá lớn."}, status_code=413)
+        try:
+            if int(request.headers.get("content-length") or 0) > cap:
+                return too_big
+        except ValueError:
+            return JSONResponse({"error": "Yêu cầu không hợp lệ."}, status_code=400)
+        d = _load(slug)
+        if d is None:
             return _no_salon()
-        if len(_load(slug).get("anh") or []) >= MAX_MEDIA:
+        if len(d.get("anh") or []) >= MAX_MEDIA:
             return JSONResponse({"error": f"Tối đa {MAX_MEDIA} ảnh/video. Xoá bớt ảnh cũ trước."}, status_code=400)
         folder = _media_dir(slug)
         folder.mkdir(parents=True, exist_ok=True)
         name = f"{secrets.token_hex(6)}.{ext}"
-        tmp, size = folder / (name + ".part"), 0
+        tmp, size, kept = folder / (name + ".part"), 0, False
         try:
             with open(tmp, "wb") as f:
                 async for chunk in request.stream():
                     size += len(chunk)
                     if size > cap:
-                        raise ValueError("too big")
+                        return too_big
                     f.write(chunk)
-        except ValueError:
-            tmp.unlink(missing_ok=True)
-            return JSONResponse({"error": "Video quá lớn (tối đa 80 MB, khoảng 1 phút). Video dài hãy đăng lên "
-                                          "Page hoặc YouTube." if media == "video" else "Ảnh quá lớn."},
-                                status_code=413)
-        if size < 100:
-            tmp.unlink(missing_ok=True)
-            return JSONResponse({"error": "File trống."}, status_code=400)
-        os.replace(tmp, folder / name)
-        item = {"id": name.split(".")[0], "url": f"media/{name}", "loai": media,
-                "vi_tri": position if position in _POSITIONS else "thu_vien", "an": False,
-                "luc": int(time.time()), "boi": _actor(request)}
-        with _LOCK:
-            d = _load(slug)
-            d.setdefault("anh", []).append(item)
-            _save(slug, d)
-        return {"ok": True, "anh": item}
+            if size < 100:
+                return JSONResponse({"error": "File trống."}, status_code=400)
+            with open(tmp, "rb") as f:
+                head = f.read(12)
+            if not _MEDIA_MAGIC[ext](head):
+                return JSONResponse({"error": "File không đúng là ảnh JPG/PNG/WEBP hoặc video MP4."}, status_code=400)
+            item = {"id": name.split(".")[0], "url": f"media/{name}", "loai": media,
+                    "vi_tri": position if position in _POSITIONS else "thu_vien", "an": False,
+                    "luc": int(time.time()), "boi": _actor(request)}
+            with _LOCK:
+                d = _load(slug)
+                if len(d.get("anh") or []) >= MAX_MEDIA:   # parallel uploads cannot pass the cap
+                    return JSONResponse({"error": f"Tối đa {MAX_MEDIA} ảnh/video. Xoá bớt ảnh cũ trước."}, status_code=400)
+                os.replace(tmp, folder / name)
+                kept = True
+                d.setdefault("anh", []).append(item)
+                _save(slug, d)
+            return {"ok": True, "anh": item}
+        finally:
+            if not kept:
+                tmp.unlink(missing_ok=True)       # an aborted or refused upload leaves nothing on disk
 
     @app.post("/salon/api/{slug}/anh/{mid}/xoa")
     def _media_delete(request: Request, slug: str, mid: str):

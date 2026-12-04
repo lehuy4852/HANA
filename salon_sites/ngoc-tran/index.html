@@ -697,7 +697,10 @@ async function gioTrongCuaTho(tho, ngay, phut){
 const thoLuong = p => p>=60 ? Math.floor(p/60)+' giờ'+(p%60?' '+p%60+' phút':'') : p+' phút';
 const tenTat = t => t.ten.startsWith('[') ? 'thợ này' : t.ten;
 const chuTat = t => t.ten.replace(/\(.*?\)|[\[\]]/g,'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('');
-const anhTho = (t,cls) => t.anh ? `<img class="${cls||''}" src="${t.anh}" alt="">` : `<span class="av ${cls||''}">${chuTat(t)}</span>`;
+// Every text that can come from Hana (stylists, services, prices) or from the visitor goes through E() before it
+// reaches innerHTML: names are edited by the salon, and this page also opens on the Hana address.
+const E = v => String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+const anhTho = (t,cls) => t.anh ? `<img class="${cls||''}" src="${E(t.anh)}" alt="">` : `<span class="av ${cls||''}">${E(chuTat(t))}</span>`;
 async function somNhat(tho, dv){                     // giờ trống sớm nhất của thợ trong các ngày tới
   const d0=new Date();
   for(let i=0;i<SALON.soNgayHienThi;i++){ const d=new Date(d0); d.setDate(d0.getDate()+i); const k=ngayStr(d);
@@ -747,25 +750,25 @@ const BK = {
     nx.textContent = ['Tiếp tục','Tiếp tục','Tiếp tục','Xác nhận','Xong'][this.buoc];
     const dv=s.dv&&dvBy(s.dv), thoTen = s.gio ? thoBy(s.gio.tho).ten : (s.tho==='any'?'Thợ bất kỳ':s.tho?thoBy(s.tho).ten:'');
     if(this.buoc===4) sum.innerHTML='';
-    else if(s.gio) sum.innerHTML=`<b>${s.gio.gio} · ${fmtNgay(s.ngay)}</b><small>${dv.ten} · ${thoTen}</small>`;
-    else if(dv) sum.innerHTML=`<b>${dv.ten}</b><small>${thoLuong(dv.phut)}${thoTen?' · '+thoTen:''}</small>`;
+    else if(s.gio) sum.innerHTML=`<b>${s.gio.gio} · ${fmtNgay(s.ngay)}</b><small>${E(dv.ten)} · ${E(thoTen)}</small>`;
+    else if(dv) sum.innerHTML=`<b>${E(dv.ten)}</b><small>${thoLuong(dv.phut)}${thoTen?' · '+E(thoTen):''}</small>`;
     else sum.innerHTML=`<b>Chưa chọn dịch vụ</b><small>${DICH_VU.length} dịch vụ</small>`;
     if(this.buoc===2 && !giuCuon){ const d=body.querySelector('.day.sel'); if(d) d.scrollIntoView({inline:'nearest',block:'nearest'}); }
   },
   b0(){
     return `<h4 class="ttl" id="bkTitle">Chọn dịch vụ</h4><div class="sub">Thời gian là ước tính, có thể thay đổi theo độ dài và tình trạng tóc.</div>` +
-      DICH_VU.map(d=>`<button class="bkrow ${this.st.dv===d.id?'sel':''}" onclick="BK.chon('dv','${d.id}',true)">
-        <span class="tx"><span class="nm">${d.ten}</span><span class="mt">${thoLuong(d.phut)}</span></span>
-        <span class="pr">${d.gia||'Giá tại salon'}</span><span class="rd"></span></button>`).join('');
+      DICH_VU.map(d=>`<button class="bkrow ${this.st.dv===d.id?'sel':''}" onclick="BK.chon('dv','${E(d.id)}',true)">
+        <span class="tx"><span class="nm">${E(d.ten)}</span><span class="mt">${thoLuong(d.phut)}</span></span>
+        <span class="pr">${E(d.gia||'Giá tại salon')}</span><span class="rd"></span></button>`).join('');
   },
   async b1(){
     const dv=dvBy(this.st.dv), ds=THO.filter(t=>t.lam.includes(dv.id));
     const sm = await Promise.all(ds.map(t=>somNhat(t,dv)));
-    return `<h4 class="ttl" id="bkTitle">Chọn thợ</h4><div class="sub">${dv.ten} · ${thoLuong(dv.phut)}</div>
+    return `<h4 class="ttl" id="bkTitle">Chọn thợ</h4><div class="sub">${E(dv.ten)} · ${thoLuong(dv.phut)}</div>
       <button class="bkrow ${this.st.tho==='any'?'sel':''}" onclick="BK.chon('tho','any',true)"><img class="av" src="images/logo-sq.png" alt="">
         <span class="tx"><span class="nm">Thợ nào cũng được</span><span class="mt">Salon xếp thợ phù hợp, nhiều giờ trống nhất</span></span><span class="rd"></span></button>` +
-      ds.map((t,i)=>`<button class="bkrow ${this.st.tho===t.id?'sel':''}" onclick="BK.chon('tho','${t.id}',true)">${anhTho(t,'av')}
-        <span class="tx"><span class="nm">${t.ten}</span><span class="mt">${t.chucDanh}</span>${sm[i]?`<span class="ea">Trống sớm nhất: ${sm[i]}</span>`:'<span class="mt">Đã kín lịch 2 tuần tới</span>'}</span><span class="rd"></span></button>`).join('');
+      ds.map((t,i)=>`<button class="bkrow ${this.st.tho===t.id?'sel':''}" onclick="BK.chon('tho','${E(t.id)}',true)">${anhTho(t,'av')}
+        <span class="tx"><span class="nm">${E(t.ten)}</span><span class="mt">${E(t.chucDanh)}</span>${sm[i]?`<span class="ea">Trống sớm nhất: ${sm[i]}</span>`:'<span class="mt">Đã kín lịch 2 tuần tới</span>'}</span><span class="rd"></span></button>`).join('');
   },
   async b2(){
     const s=this.st, dv=dvBy(s.dv), dsTho = s.tho==='any' ? THO.filter(t=>t.lam.includes(dv.id)) : [thoBy(s.tho)];
@@ -786,7 +789,7 @@ const BK = {
     let slots = [['Buổi sáng',0,720],['Buổi chiều',720,1020],['Buổi tối',1020,1440]].map(([ten,a,b])=>{
       const ss=tat.filter(x=>x>=a&&x<b); if(!ss.length) return ''; const con=ss.filter(x=>map.has(x)).length;
       return `<div class="grp"><b>${ten}</b><small>${con?con+' giờ trống':'Đã kín'}</small></div><div class="slots">`+ss.map(x=>{ const g=phutRaGio(x), free=map.has(x), sel=s.gio&&s.gio.gio===g;
-        return `<button class="slot ${free?'':'busy'} ${sel?'sel':''}" ${free?'':`disabled aria-label="${g} đã kín"`} onclick='BK.chon("gio",{gio:"${g}",tho:"${map.get(x)}"})'>${g}</button>`; }).join('')+'</div>'; }).join('');
+        return `<button class="slot ${free?'':'busy'} ${sel?'sel':''}" ${free?'':`disabled aria-label="${g} đã kín"`} onclick='BK.chon("gio",{gio:"${g}",tho:"${E(map.get(x))}"})'>${g}</button>`; }).join('')+'</div>'; }).join('');
     if(!map.size){
       const tiep = days.find(k=>k>s.ngay && trong[k].size);
       slots = `<div class="empty"><b>${homNay&&!tat.length?'Hôm nay salon đã hết giờ nhận khách':'Ngày này đã kín lịch'}</b>
@@ -795,7 +798,7 @@ const BK = {
     this.capNhat = phutRaGio(now.getHours()*60+now.getMinutes());
     const t = s.tho==='any' ? null : thoBy(s.tho);
     return `<h4 class="ttl" id="bkTitle">Chọn thời gian</h4>
-      <div class="pick">${t?anhTho(t):'<img src="images/logo-sq.png" alt="">'}<div class="tx">${dv.ten} · ${thoLuong(dv.phut)}<br><small>${t?'với '+t.ten:'Thợ bất kỳ, salon sẽ xếp'}</small></div><a onclick="BK.den(1)">Đổi</a></div>
+      <div class="pick">${t?anhTho(t):'<img src="images/logo-sq.png" alt="">'}<div class="tx">${E(dv.ten)} · ${thoLuong(dv.phut)}<br><small>${t?'với '+E(t.ten):'Thợ bất kỳ, salon sẽ xếp'}</small></div><a onclick="BK.den(1)">Đổi</a></div>
       <div class="mon"><b>Tháng ${cur.getMonth()+1}, ${cur.getFullYear()}</b><div class="ar">
         <button class="ic" aria-label="Tuần trước" onclick="document.getElementById('bkDays').scrollBy({left:-300,behavior:'smooth'})"><svg viewBox="0 0 14 14"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
         <button class="ic" aria-label="Tuần sau" onclick="document.getElementById('bkDays').scrollBy({left:300,behavior:'smooth'})"><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div>
@@ -805,20 +808,20 @@ const BK = {
   b3(){
     const s=this.st, dv=dvBy(s.dv), tho=thoBy(s.gio.tho);
     return `<h4 class="ttl" id="bkTitle">Xác nhận lịch hẹn</h4>
-      <div class="recap"><div><span>Dịch vụ</span><span>${dv.ten}</span></div><div><span>Thợ</span><span>${tho.ten}${s.tho==='any'?' (salon xếp)':''}</span></div>
+      <div class="recap"><div><span>Dịch vụ</span><span>${E(dv.ten)}</span></div><div><span>Thợ</span><span>${E(tho.ten)}${s.tho==='any'?' (salon xếp)':''}</span></div>
         <div><span>Thời gian</span><span>${s.gio.gio} – ${phutRaGio(gioRaPhut(s.gio.gio)+dv.phut)}, ${fmtNgay(s.ngay)}</span></div><div><span>Địa chỉ</span><span>76 Sài Đồng, Long Biên</span></div></div>
-      <label class="fld"><span>Họ và tên</span><input id="fTen" autocomplete="name" value="${s.ten||''}" oninput="BK.st.ten=this.value"></label>
-      <label class="fld"><span>Số điện thoại</span><input id="fSdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" value="${s.sdt||''}" oninput="BK.st.sdt=this.value"></label>
-      <label class="fld"><span>Ghi chú cho thợ (không bắt buộc)</span><textarea id="fNote" placeholder="VD: muốn nhuộm nâu khói, tóc từng tẩy" oninput="BK.st.note=this.value">${s.note||''}</textarea></label>
+      <label class="fld"><span>Họ và tên</span><input id="fTen" autocomplete="name" value="${E(s.ten)}" oninput="BK.st.ten=this.value"></label>
+      <label class="fld"><span>Số điện thoại</span><input id="fSdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" value="${E(s.sdt)}" oninput="BK.st.sdt=this.value"></label>
+      <label class="fld"><span>Ghi chú cho thợ (không bắt buộc)</span><textarea id="fNote" placeholder="VD: muốn nhuộm nâu khói, tóc từng tẩy" oninput="BK.st.note=this.value">${E(s.note)}</textarea></label>
       <div class="err" id="fErr"></div>
       <p class="note">Salon sẽ gọi hoặc nhắn Zalo để xác nhận. Cần đổi hoặc hủy lịch, vui lòng báo trước qua hotline.</p>`;
   },
   b4(){
     const s=this.st, dv=dvBy(s.dv);
-    return `<div class="done"><div class="ok"></div><h4>Hẹn gặp bạn tại salon</h4><p>Lịch hẹn đã được ghi nhận.</p><span class="code">MÃ ${s.ma}</span>
-      <div class="recap"><div><span>Dịch vụ</span><span>${dv.ten}</span></div><div><span>Thợ</span><span>${thoBy(s.gio.tho).ten}</span></div>
+    return `<div class="done"><div class="ok"></div><h4>Hẹn gặp bạn tại salon</h4><p>Lịch hẹn đã được ghi nhận.</p><span class="code">MÃ ${E(s.ma)}</span>
+      <div class="recap"><div><span>Dịch vụ</span><span>${E(dv.ten)}</span></div><div><span>Thợ</span><span>${E(thoBy(s.gio.tho).ten)}</span></div>
         <div><span>Thời gian</span><span>${s.gio.gio}, ${fmtNgay(s.ngay)}</span></div><div><span>Địa chỉ</span><span>76 Sài Đồng, Long Biên</span></div></div>
-      <p class="note">Salon sẽ liên hệ xác nhận qua số ${s.sdtHien||''}.</p></div>`;
+      <p class="note">Salon sẽ liên hệ xác nhận qua số ${E(s.sdtHien)}.</p></div>`;
   },
   async gui(){
     const s=this.st, err=document.getElementById('fErr');
@@ -840,10 +843,10 @@ const fmtNgay=k=>{ const d=new Date(k+'T00:00:00'); return (d.getDay()?'Thứ '+
 /* ---------- Thẻ đội ngũ ---------- */
 document.getElementById('tcards').innerHTML = THO.map(t=>`
   <div class="tcard2">
-    <div class="tph">${t.anh?`<img src="${t.anh}" alt="${t.ten}">`:`<div class="noimg"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5z"/></svg>Ảnh chân dung thợ<br>(chủ salon gửi)</div>`}
-      <div class="cap"><h3>${t.ten}</h3><small>${t.chucDanh}</small></div></div>
-    <div class="tbody"><p>${t.moTa}</p><div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join('')}</div>
-      <button class="btn" onclick="BK.open({tho:'${t.id}'})">Đặt lịch với ${t.ten.startsWith('[')?'thợ này':t.ten}</button></div>
+    <div class="tph">${t.anh?`<img src="${E(t.anh)}" alt="${E(t.ten)}">`:`<div class="noimg"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5z"/></svg>Ảnh chân dung thợ<br>(chủ salon gửi)</div>`}
+      <div class="cap"><h3>${E(t.ten)}</h3><small>${E(t.chucDanh)}</small></div></div>
+    <div class="tbody"><p>${E(t.moTa)}</p><div class="tags">${(t.tags||[]).map(x=>`<span>${E(x)}</span>`).join('')}</div>
+      <button class="btn" onclick="BK.open({tho:'${E(t.id)}'})">Đặt lịch với ${t.ten.startsWith('[')?'thợ này':E(t.ten)}</button></div>
   </div>`).join('');
 
 /* ---------- Mọi nút "Đặt lịch" đều mở khung đặt lịch ---------- */
@@ -853,6 +856,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') BK.close(); });
 if(SALON.hotline) document.querySelectorAll('a[href="tel:"]').forEach(a=>a.href='tel:'+SALON.hotline);
+else document.querySelectorAll('a.call[href="tel:"]').forEach(a=>a.style.display='none');   // a call button that dials nobody
 
 /* ---------- Chữ & ảnh từ Hana ---------- */
 (function chuVaAnhTuHana(){
@@ -876,14 +880,14 @@ if(SALON.hotline) document.querySelectorAll('a[href="tel:"]').forEach(a=>a.href=
   }
   const A = window.HANA_ANH || {};
   const anh1 = (A.bia||[]).find(x=>x.loai==='anh');
-  if (anh1) { const hero=document.querySelector('.hero'); if (hero) hero.style.backgroundImage = `url(${anh1.url})`; }
+  if (anh1) { const hero=document.querySelector('.hero'); if (hero) hero.style.backgroundImage = `url("${encodeURI(anh1.url)}")`; }
   const vidBia = (A.bia||[]).find(x=>x.loai==='video');
-  if (vidBia) { const hero=document.querySelector('.hero'); if (hero && !hero.querySelector('video')) { hero.style.position='relative'; hero.insertAdjacentHTML('afterbegin', `<video src="${vidBia.url}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0"></video>`); [...hero.children].forEach((c,i)=>{ if(i) c.style.position='relative', c.style.zIndex='1'; }); } }
+  if (vidBia) { const hero=document.querySelector('.hero'); if (hero && !hero.querySelector('video')) { hero.style.position='relative'; hero.insertAdjacentHTML('afterbegin', `<video src="${E(vidBia.url)}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0"></video>`); [...hero.children].forEach((c,i)=>{ if(i) c.style.position='relative', c.style.zIndex='1'; }); } }
   const gt = (A.gioi_thieu||[]).filter(x=>x.loai==='anh');
   if (gt.length) { const sld=document.getElementById('slider'); if (sld) sld.innerHTML = gt.map((x,i)=>`<img class="${i?'':'on'}" src="${x.url}" alt="${esc(H.ten)}">`).join(''); }
   const tv = (A.thu_vien||[]);
   if (tv.length) { const box=document.querySelector('.insta .igrid');
-    if (box) box.innerHTML = tv.slice(0,12).map(x=> x.loai==='video' ? `<a href="${x.url}" target="_blank" rel="noopener"><video src="${x.url}" muted playsinline preload="metadata"></video></a>` : `<a href="${x.url}" target="_blank" rel="noopener"><img src="${x.url}" alt=""></a>`).join(''); }
+    if (box) box.innerHTML = tv.slice(0,12).map(x=> x.loai==='video' ? `<a href="${E(x.url)}" target="_blank" rel="noopener"><video src="${E(x.url)}" muted playsinline preload="metadata"></video></a>` : `<a href="${E(x.url)}" target="_blank" rel="noopener"><img src="${E(x.url)}" alt=""></a>`).join(''); }
 })();
 
 let si=0;const sl=document.querySelectorAll('#slider img');

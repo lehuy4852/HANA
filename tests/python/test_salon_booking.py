@@ -262,6 +262,74 @@ check("another salon's quick tap is refused", salon.post("/salon/api/khac/ban", 
                                                           headers=H).status_code == 403)
 sb._now = real_now
 
+# Review fixes (2026-12-04): what a salon account types can never break out of the public web's templates.
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+evil = [dict(t) for t in w["tho"]]
+evil[0]["ten"] = 'A" onload="alert(1)'
+r = salon.post("/salon/api/ngoc-tran/web", json={"tho": evil, "phien": w["phien"]}, headers=H)
+saved = next(t for t in r.json()["web"]["tho"] if t["id"] == evil[0]["id"])["ten"]
+check("quotes are stripped from salon text", r.status_code == 200 and '"' not in saved and "'" not in saved)
+check("the public web carries no quote from it", 'A" onload' not in anon.get("/w/ngoc-tran/").text)
+check("a javascript: link is refused", salon.post("/salon/api/ngoc-tran/web", json={"thong_tin": {"zalo": "javascript:alert(1)"}},
+                                                  headers=H).status_code == 400)
+r = salon.post("/salon/api/ngoc-tran/web", json={"thong_tin": {"zalo": "https://zalo.me/0912000111"}}, headers=H)
+check("an https link is kept", r.status_code == 200 and r.json()["web"]["zalo"] == "https://zalo.me/0912000111")
+check("an old page version is refused (two devices)", salon.post("/salon/api/ngoc-tran/web", json={"tho": evil, "phien": w["phien"]},
+                                                                  headers=H).status_code == 409)
+owner.post("/salon/api/ngoc-tran/cai-dat", json={"cho_google": False}, headers=H)
+r = salon.post("/salon/api/ngoc-tran/cai-dat", json={"cho_google": True, "mo_cua": "05:00"}, headers=H)
+check("a salon account cannot switch Google on or move the raw hours", r.status_code == 200
+      and r.json()["cai_dat"].get("cho_google") is not True and sb._load("ngoc-tran").get("mo_cua") != "05:00")
+check("the owner still can", owner.post("/salon/api/ngoc-tran/cai-dat", json={"cho_google": False}, headers=H).status_code == 200)
+check("a fake picture (html sent as jpeg) is refused", salon.post("/salon/api/ngoc-tran/anh", content=b"<html>" + b"x" * 400,
+      headers={**H, "content-type": "image/jpeg"}).status_code == 400)
+check("a refused upload leaves no .part file", not list(sb._media_dir("ngoc-tran").glob("*.part")))
+check("a declared size over the cap is refused up front", salon.post("/salon/api/ngoc-tran/anh", content=b"\xff\xd8\xff" + b"0" * 200,
+      headers={**H, "content-type": "image/jpeg", "content-length": str(50 << 20)}).status_code == 413)
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+ghost = [dict(t) for t in w["tho"]]
+ghost[0]["anh"] = "media/0123456789ab.jpg"
+r = salon.post("/salon/api/ngoc-tran/web", json={"tho": ghost}, headers=H)
+check("a portrait pointing at a deleted upload is dropped", next(t for t in r.json()["web"]["tho"] if t["id"] == ghost[0]["id"])["anh"] == "")
+# A stylist whose weekly shift is "nghi" reads as a day off on the web (not "full").
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+for t in w["tho"]:
+    if t["id"] == "hieu":
+        t["ca"] = {**{k: v for k, v in (t.get("ca") or {}).items()}, "3": "nghi"}
+salon.post("/salon/api/ngoc-tran/web", json={"tho": w["tho"]}, headers=H)
+check("a weekly 'nghi' shift is a day off on the web", 3 in next(t for t in sb._web_config(sb._load("ngoc-tran"))["tho"]
+                                                                if t["id"] == "hieu")["ngayNghi"])
+
+# Quick taps: only the bookings this tap affects are listed; finished bookings free the stylist; 23:59.
+real_now = sb._now
+sb._now = lambda: datetime(2027, 3, 1, 10, 0, tzinfo=sb.TZ)
+q2 = next(t["id"] for t in w["tho"] if 1 not in (t.get("ngay_nghi") or []) and t["id"] not in ("ngoctran", "hieu") and not t.get("an"))
+other = next(t["id"] for t in w["tho"] if t["id"] not in (q2, "hieu") and 1 not in (t.get("ngay_nghi") or []) and not t.get("an"))
+with sb._LOCK:
+    d = sb._load("ngoc-tran")
+    d["lich"].append({"id": "x-early", "tho": other, "ngay": "2027-03-01", "gio": "07:30", "phut": 60, "trang_thai": "moi",
+                      "ten": "Cô dâu", "sdt": "0911000222", "dich_vu": "Tóc cô dâu", "nguon": "quay", "da_nghe": True})
+    d["lich"].append({"id": "x-done", "tho": q2, "ngay": "2027-03-01", "gio": "09:30", "phut": 60, "trang_thai": "xong",
+                      "ten": "Chị Xong", "sdt": "0911000333", "dich_vu": "Gội", "nguon": "quay", "da_nghe": True})
+    d["lich"].append({"id": "x-soon", "tho": q2, "ngay": "2027-03-01", "gio": "10:15", "phut": 30, "trang_thai": "moi",
+                      "ten": "Chị Sắp", "sdt": "0911000444", "dich_vu": "Gội", "nguon": "quay", "da_nghe": True})
+    sb._save("ngoc-tran", d)
+row2 = lambda res: next(x for x in res["tho_hom_nay"] if x["id"] == q2)
+check("a finished booking frees the stylist", row2(salon.get("/salon/api/ngoc-tran/tong-quan").json())["trang_thai"] == "ranh")
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q2, "kieu": "phut", "phut": 30}, headers=H).json()
+check("busy 30 min lists only this stylist's newly hit booking", [x["ten"] for x in r["can_goi"]] == ["Chị Sắp"])
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q2, "kieu": "ranh"}, headers=H).json()
+check("free again lists nobody", r["can_goi"] == [])
+sb._now = lambda: datetime(2027, 3, 1, 23, 59, tzinfo=sb.TZ)
+check("a tap at 23:59 is refused, not turned into a whole-day off",
+      salon.post("/salon/api/ngoc-tran/ban", json={"tho": q2, "kieu": "phut", "phut": 30}, headers=H).status_code == 400)
+sb._now = lambda: datetime(2027, 3, 1, 8, 0, tzinfo=sb.TZ)
+salon.post("/salon/api/ngoc-tran/ban", json={"tho": q2, "kieu": "den", "den": "10:00"}, headers=H)
+r = salon.get("/salon/api/ngoc-tran/tong-quan").json()
+check("busy from before the shift reads busy until 10:00", row2(r)["trang_thai"] == "ban" and row2(r)["den"] == "10:00")
+salon.post("/salon/api/ngoc-tran/ban", json={"tho": q2, "kieu": "ranh"}, headers=H)
+sb._now = real_now
+
 # Pictures: sent as the raw body (the browser shrinks them first), served under /w/<slug>/media/.
 jpg = b"\xff\xd8\xff\xe0" + b"0" * 400
 r = salon.post("/salon/api/ngoc-tran/anh?vi_tri=bia", content=jpg, headers={**H, "content-type": "image/jpeg"})
