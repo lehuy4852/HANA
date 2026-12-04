@@ -1,6 +1,6 @@
 ---
 bump: minor
-title: Salon account — run the salon and its website from one login
+title: Salon account: run the salon and its website from one login
 ---
 ## vi
 ### Mới
@@ -8,7 +8,7 @@ title: Salon account — run the salon and its website from one login
 - **Tổng quan salon:** lịch hôm nay, khách sắp đến, lịch mới khách tự đặt trên web chưa ai xác nhận, khách đặt từ đâu trong 7 ngày.
 - **Lịch hẹn** nằm ngay trong tài khoản salon, cùng màu với Hana; ô ngoài ca làm của thợ và ngày thợ nghỉ được tô sọc.
 - **Hộp thư Page + Zalo:** xem tin nhắn của salon ở một chỗ, trả lời tay, bấm "Để người trả lời" hoặc "Giao lại cho trợ lý".
-- **Web salon — sửa là web đổi ngay:** tải ảnh/video (ảnh tự thu nhỏ), chọn ảnh bìa, ảnh giới thiệu, thư viện; giờ mở cửa từng ngày; ca làm từng thợ (sáng/chiều/nghỉ); ngày nghỉ đột xuất; giá dịch vụ; hotline, Zalo, Facebook, dòng khuyến mãi. Có khung điện thoại xem trước. Đổi ca xong, Hana liệt kê những khách đã đặt rơi ra ngoài giờ làm để gọi báo.
+- **Web salon: sửa là web đổi ngay:** tải ảnh/video (ảnh tự thu nhỏ), chọn ảnh bìa, ảnh giới thiệu, thư viện; giờ mở cửa từng ngày; ca làm từng thợ (sáng/chiều/nghỉ); ngày nghỉ đột xuất; giá dịch vụ; hotline, Zalo, Facebook, dòng khuyến mãi. Có khung điện thoại xem trước. Đổi ca xong, Hana liệt kê những khách đã đặt rơi ra ngoài giờ làm để gọi báo.
 - **Cài đặt:** chọn giọng đọc báo lịch, xem tên miền.
 - Nhân viên có tài khoản salon mở trang chủ Hana sẽ tự được đưa về trang salon.
 
