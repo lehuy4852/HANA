@@ -3,7 +3,7 @@ bump: minor
 title: Salon account: run the salon and its website from one login
 ---
 ## vi
-### Mới
+### Thêm mới
 - **Tài khoản salon.** Trong Phân quyền nhân sự, chọn "Tài khoản salon" cho một tài khoản nhân viên: người đó đăng nhập ở `/salon` và chỉ thấy đúng salon của mình (không vào được Hana của chủ, không xem được salon khác).
 - **Tổng quan salon:** lịch hôm nay, khách sắp đến, lịch mới khách tự đặt trên web chưa ai xác nhận, khách đặt từ đâu trong 7 ngày.
 - **Lịch hẹn** nằm ngay trong tài khoản salon, cùng màu với Hana; ô ngoài ca làm của thợ và ngày thợ nghỉ được tô sọc.
@@ -13,7 +13,7 @@ title: Salon account: run the salon and its website from one login
 - Nhân viên có tài khoản salon mở trang chủ Hana sẽ tự được đưa về trang salon.
 
 ## en
-### New
+### Added
 - **Salon accounts.** In staff permissions, tie a staff account to a salon: that person signs in at `/salon` and sees only their own salon (no owner pages, no other salons).
 - **Salon overview:** today's bookings, upcoming clients, web bookings nobody has confirmed yet, and where bookings came from over 7 days.
 - **Bookings** inside the salon account in Hana's colours; out-of-shift cells and stylists' days off are shaded.
