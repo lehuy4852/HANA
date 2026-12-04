@@ -30,6 +30,7 @@ main{padding:14px 16px 60px}
 .cot{position:relative;border-right:1px solid var(--line)}
 .o{height:var(--h);border-top:1px dashed #efedf6;cursor:copy}.o:hover{background:rgba(83,74,183,.06)}
 .o.ngoai{background:repeating-linear-gradient(45deg,#f8f7fb,#f8f7fb 6px,#f0eff6 6px,#f0eff6 12px)}
+.o.banx{background:repeating-linear-gradient(45deg,#fdf6ea,#fdf6ea 6px,#f8ead2 6px,#f8ead2 12px)}
 .cot.nghi .o{background:repeating-linear-gradient(45deg,#f5f4f9,#f5f4f9 6px,#ecebf3 6px,#ecebf3 12px);cursor:default}
 .lh{position:absolute;left:4px;right:4px;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3;color:#fff;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .lh b{display:block;font-size:13px}.lh.web{background:var(--web)}.lh.quay,.lh.dien_thoai,.lh.page,.lh.zalo{background:var(--quay)}
@@ -183,7 +184,7 @@ function thuGiong(){ if(!S.amBat) batAm(); S.hang.push('Xin chào, đây là gi�
 /* ---------------- dữ liệu ---------------- */
 async function tai(){
   const j = await api(`/salon/api/${S.slug}/lich?tu=${S.ngay}&den=${S.ngay}`);
-  S.cd = j.cai_dat; S.lich = j.lich; S.chuaNghe = j.chua_nghe; S.khung = j.khung || null;
+  S.cd = j.cai_dat; S.lich = j.lich; S.chuaNghe = j.chua_nghe; S.khung = j.khung || null; S.ban = j.ban || {};
   if (window.parent !== window) window.parent.postMessage({hanaLichChuaNghe: S.chuaNghe.length}, location.origin);
   $('tenSalon').textContent = 'Lịch hẹn · ' + (S.cd.ten||S.slug); document.title = 'Lịch hẹn · ' + (S.cd.ten||'');
   ve(); veBao();
@@ -214,10 +215,11 @@ function ve(){
     const k = S.khung ? S.khung[t.id] : undefined;
     const nghi = k === undefined ? (t.ngay_nghi||[]).includes(thu) : k === null;
     const k0 = k ? ph(k[0]) : mo, k1 = k ? ph(k[1]) : dg;
-    const ca = k && (k0 > mo || k1 < dg) ? `Làm ${k[0]}–${k[1]} · ` : '';
+    const gaps = (S.ban && S.ban[t.id]) || [], inGap = p => gaps.some(([a, b]) => p >= ph(a) && p < ph(b));
+    const ca = (k && (k0 > mo || k1 < dg) ? `Làm ${k[0]}–${k[1]} · ` : '') + gaps.map(([a, b]) => `Bận ${a}–${b} · `).join('');
     const ds = S.lich.filter(b=>b.tho===t.id);
     h += `<div class="cot ${nghi?'nghi':''}"><div class="dau">${esc(t.ten)}<small>${nghi?'Nghỉ hôm nay':ca+ds.filter(b=>!['huy','khong_den'].includes(b.trang_thai)).length+' lịch'}</small></div>
-      <div style="position:relative">${hang.map(p=>`<div class="o ${!nghi&&(p<k0||p>=k1)?'ngoai':''}" ${nghi?'':`onclick="moThem('${t.id}','${gp(p)}')"`}></div>`).join('')}
+      <div style="position:relative">${hang.map(p=>`<div class="o ${!nghi&&(p<k0||p>=k1)?'ngoai':!nghi&&inGap(p)?'banx':''}" ${nghi?'':`onclick="moThem('${t.id}','${gp(p)}')"`}></div>`).join('')}
       ${ds.map(b=>{ const top=(ph(b.gio)-mo)*PPM, hh=Math.max(26,b.phut*PPM-3);
         const lop = ['xong','da_den','huy','khong_den'].includes(b.trang_thai) ? b.trang_thai : b.nguon;
         return `<div class="lh ${lop} ${b.da_nghe?'':'chua'}" style="top:${top}px;height:${hh}px" onclick="event.stopPropagation();chiTiet('${b.id}')">
@@ -292,6 +294,8 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ dong('nenCT'); d
   await tai();
   $('mo-am').style.display = 'flex';
   setInterval(()=>tai().catch(()=>{}), 8000);
+  // The salon page asks for a fresh grid right after reception marks a stylist busy / free.
+  window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.hanaTaiLai) tai().catch(()=>{}); });
 })();
 </script>
 </body>

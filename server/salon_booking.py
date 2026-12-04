@@ -254,8 +254,8 @@ def _day_window(d: dict, day: str, stylist: str) -> Optional[tuple]:
     w = _week(d)[dow]
     if w["nghi"] or dow in (st.get("ngay_nghi") or []):
         return None
-    for off in d.get("nghi_dot_xuat") or []:
-        if off.get("ngay") == day and off.get("tho") in ("", None, stylist):
+    for off in _offs(d):
+        if off.get("ngay") == day and off.get("tho") in ("", None, stylist) and not _partial(off):
             return None
     start, end = _minutes(w["mo"]), _minutes(w["dong"])
     mid = _minutes(d.get("gio_giua")) if _TIME_RE.match(str(d.get("gio_giua") or "")) else 14 * 60
@@ -266,7 +266,40 @@ def _day_window(d: dict, day: str, stylist: str) -> Optional[tuple]:
         end = min(end, mid)
     elif shift == "chieu":
         start = max(start, mid)
+    elif isinstance(shift, dict) and _TIME_RE.match(str(shift.get("tu") or "")) \
+            and _TIME_RE.match(str(shift.get("den") or "")):
+        start, end = max(start, _minutes(shift["tu"])), min(end, _minutes(shift["den"]))
     return (start, end) if end > start else None
+
+
+def _offs(d: dict) -> List[dict]:
+    """One-off absences: those planned on the Web salon page, plus reception's quick "busy now" taps ("ban_nhanh").
+    The quick ones live in their own list so saving the Web salon page (which sends its whole list) never wipes a tap
+    made meanwhile."""
+    return list(d.get("nghi_dot_xuat") or []) + list(d.get("ban_nhanh") or [])
+
+
+def _partial(off: dict) -> bool:
+    """A one-off absence with a from/to time (busy 10:00-12:00) rather than the whole day."""
+    return bool(_TIME_RE.match(str(off.get("tu") or "")) and _TIME_RE.match(str(off.get("den") or ""))
+                and off["den"] > off["tu"])
+
+
+def _gaps(d: dict, day: str, stylist: str) -> List[tuple]:
+    """Busy stretches inside the stylist's working window that are not bookings: the weekly break of a custom shift,
+    and one-off "busy from-to" entries (planned ahead, or a quick "busy 30 minutes" from reception)."""
+    st = _stylist(d, stylist)
+    if not st:
+        return []
+    out = []
+    shift = (st.get("ca") or {}).get(str(_js_dow(day)))
+    if isinstance(shift, dict) and _TIME_RE.match(str(shift.get("nghi_tu") or "")) \
+            and _TIME_RE.match(str(shift.get("nghi_den") or "")) and shift["nghi_den"] > shift["nghi_tu"]:
+        out.append((_minutes(shift["nghi_tu"]), _minutes(shift["nghi_den"])))
+    for off in _offs(d):
+        if off.get("ngay") == day and off.get("tho") in ("", None, stylist) and _partial(off):
+            out.append((_minutes(off["tu"]), _minutes(off["den"])))
+    return out
 
 
 def _blocked(d: dict, stylist: str, day: str) -> List[tuple]:
@@ -277,6 +310,7 @@ def _blocked(d: dict, stylist: str, day: str) -> List[tuple]:
     if window is None:
         out.append((lo, hi))
     else:
+        out += _gaps(d, day, stylist)
         if window[0] > lo:
             out.append((lo, window[0]))
         if window[1] < hi:
@@ -307,6 +341,8 @@ def _check_slot(d: dict, stylist: str, day: str, at: str, length: int, *, public
             return "Thợ nghỉ ngày này, vui lòng chọn ngày khác."
         if start < window[0] or start + length > window[1]:
             return "Giờ này salon chưa mở cửa hoặc thợ không làm giờ này."
+        if any(start < b and start + length > a for a, b in _gaps(d, day, stylist)):
+            return "Thợ đang bận giờ này, vui lòng chọn giờ khác."
         if when == now.date() and start < now.hour * 60 + now.minute + 30:
             return "Giờ này đã qua, vui lòng chọn giờ khác."
     if any(start < b and start + length > a for a, b in _busy(d, stylist, day, skip_id)):
@@ -692,8 +728,17 @@ def _apply_web(d: dict, body: dict) -> str:
             t["anh"] = photo if (not photo or re.match(r"^(media/[a-f0-9]{12}\.(jpg|png|webp)|images/[\w.-]+)$", photo)) else ""
             t["ngay_nghi"] = sorted({int(v) for v in (x.get("ngay_nghi") or []) if str(v).isdigit() and 0 <= int(v) <= 6})
             ca = x.get("ca") if isinstance(x.get("ca"), dict) else {}
-            t["ca"] = {str(k): v for k, v in ca.items() if str(k) in "0123456" and len(str(k)) == 1
-                       and v in ("sang", "chieu", "nghi")}
+            t["ca"] = {}
+            for k, v in ca.items():
+                if str(k) not in ("0", "1", "2", "3", "4", "5", "6"):
+                    continue
+                if v in ("sang", "chieu", "nghi"):
+                    t["ca"][str(k)] = v
+                elif isinstance(v, dict):
+                    err = _custom_shift(v)
+                    if isinstance(err, str):
+                        return f"{t['ten']}: {err}"
+                    t["ca"][str(k)] = err
             t["an"] = bool(x.get("an"))
             out.append(t)
         d["tho"] = out
@@ -734,8 +779,13 @@ def _apply_web(d: dict, body: dict) -> str:
                 return "Không tìm thấy thợ của ngày nghỉ."
             if x["ngay"] < today:
                 continue                      # past days off are dropped, the list stays short
-            out.append({"id": str(x.get("id") or secrets.token_hex(4))[:12], "ngay": x["ngay"], "tho": who,
-                        "ly_do": _clean(x.get("ly_do"), 120)})
+            item = {"id": str(x.get("id") or secrets.token_hex(4))[:12], "ngay": x["ngay"], "tho": who,
+                    "ly_do": _clean(x.get("ly_do"), 120)}
+            if x.get("tu") or x.get("den"):
+                if not _partial(x):
+                    return "Giờ bận: giờ bắt đầu phải sớm hơn giờ kết thúc."
+                item.update({"tu": x["tu"], "den": x["den"]})
+            out.append(item)
         d["nghi_dot_xuat"] = out
     if "anh" in body:
         items = body["anh"] if isinstance(body["anh"], list) else []
@@ -755,6 +805,20 @@ def _apply_web(d: dict, body: dict) -> str:
     return ""
 
 
+def _custom_shift(v: dict):
+    """A custom shift {tu, den[, nghi_tu, nghi_den]} cleaned, or the reason it is wrong (a sentence)."""
+    begin, finish = str(v.get("tu") or ""), str(v.get("den") or "")
+    if not _TIME_RE.match(begin) or not _TIME_RE.match(finish) or finish <= begin:
+        return "giờ bắt đầu ca phải sớm hơn giờ kết thúc."
+    out = {"tu": begin, "den": finish}
+    a, b = str(v.get("nghi_tu") or ""), str(v.get("nghi_den") or "")
+    if a or b:
+        if not _TIME_RE.match(a) or not _TIME_RE.match(b) or b <= a or a < begin or b > finish:
+            return "giờ nghỉ giữa ca phải nằm trong ca và giờ bắt đầu sớm hơn giờ kết thúc."
+        out.update({"nghi_tu": a, "nghi_den": b})
+    return out
+
+
 def _affected(d: dict) -> List[dict]:
     """Upcoming bookings that now fall on a day off or outside the stylist's hours: reception must call them."""
     now = _now()
@@ -770,11 +834,95 @@ def _affected(d: dict) -> List[dict]:
         except (KeyError, ValueError):
             continue
         start = _minutes(b["gio"])
-        if w is None or start < w[0] or start + int(b.get("phut") or 60) > w[1]:
+        end = start + int(b.get("phut") or 60)
+        if w is None or start < w[0] or end > w[1] \
+                or any(start < gb and end > ga for ga, gb in _gaps(d, b["ngay"], b["tho"])):
             st = _stylist(d, b["tho"]) or {}
             out.append({"id": b["id"], "ngay": b["ngay"], "gio": b["gio"], "ten": b.get("ten"), "sdt": b.get("sdt"),
                         "tho": st.get("ten") or b["tho"], "dich_vu": b.get("dich_vu")})
     return sorted(out, key=lambda x: (x["ngay"], x["gio"]))
+
+
+def _today_board(d: dict) -> List[dict]:
+    """Where every stylist stands right now, for reception's "Stylists today" strip: off today, not in yet, done for
+    the day, busy (a break or a quick "busy" tap) until when, with a client until when, or free."""
+    now = _now()
+    today, m = now.date().isoformat(), now.hour * 60 + now.minute
+    out = []
+    for t in d.get("tho") or []:
+        if t.get("an"):
+            continue
+        sid = t.get("id")
+        w = _day_window(d, today, sid)
+        row = {"id": sid, "ten": t.get("ten"), "khung": [_hhmm(w[0]), _hhmm(w[1])] if w else None,
+               "nhanh": any(o.get("tho") == sid and o.get("ngay") == today
+                            and (not _partial(o) or _minutes(o["den"]) > m) for o in d.get("ban_nhanh") or [])}
+        gaps, jobs = sorted(_gaps(d, today, sid)), sorted(_busy(d, sid, today))
+
+        def until(ranges):
+            hit = next(((a, b) for a, b in ranges if a <= m < b), None)
+            if not hit:
+                return None
+            end = hit[1]
+            for a, b in ranges:               # back-to-back stretches read as one
+                if a <= end < b:
+                    end = b
+            return end
+        if w is None:
+            row["trang_thai"] = "nghi"
+        elif m < w[0]:
+            row.update(trang_thai="chua_vao", den=_hhmm(w[0]))
+        elif m >= w[1]:
+            row["trang_thai"] = "het_ca"
+        elif (g := until(gaps)) is not None:
+            row.update(trang_thai="ban", den=_hhmm(min(g, w[1])))
+        elif (j := until(jobs)) is not None:
+            row.update(trang_thai="co_khach", den=_hhmm(min(j, w[1])))
+        else:
+            row["trang_thai"] = "ranh"
+        out.append(row)
+    return out
+
+
+def _quick_busy(d: dict, body: dict) -> str:
+    """Reception's one-tap change for today: busy N minutes, busy until a time, off today, or free again."""
+    sid = str(body.get("tho") or "")
+    if not _stylist(d, sid):
+        return "Không tìm thấy thợ này."
+    now = _now()
+    today, clock = now.date().isoformat(), now.strftime("%H:%M")
+    items = [o for o in d.get("ban_nhanh") or [] if o.get("ngay", "") >= today]
+    kind = body.get("kieu")
+    if kind == "ranh":
+        kept = []
+        for o in items:
+            if o.get("tho") != sid or o.get("ngay") != today:
+                kept.append(o)
+            elif _partial(o) and o["tu"] < clock < o["den"]:
+                kept.append({**o, "den": clock})          # the part already spent stays, the rest is freed
+            elif _partial(o) and o["den"] <= clock:
+                kept.append(o)
+        items = kept
+    elif kind == "ca_ngay":
+        items.append({"id": secrets.token_hex(4), "ngay": today, "tho": sid})
+    elif kind in ("phut", "den"):
+        if kind == "phut":
+            try:
+                minutes = int(body.get("phut") or 0)
+            except (TypeError, ValueError):
+                minutes = 0
+            if not 5 <= minutes <= 720:
+                return "Số phút bận không hợp lệ."
+            end = _hhmm(min(now.hour * 60 + now.minute + minutes, 23 * 60 + 59))
+        else:
+            end = str(body.get("den") or "")
+            if not _TIME_RE.match(end) or end <= clock:
+                return "Giờ bận phải muộn hơn bây giờ."
+        items.append({"id": secrets.token_hex(4), "ngay": today, "tho": sid, "tu": clock, "den": end})
+    else:
+        return "Yêu cầu không hợp lệ."
+    d["ban_nhanh"] = items
+    return ""
 
 
 def _overview(d: dict) -> dict:
@@ -803,6 +951,7 @@ def _overview(d: dict) -> dict:
                                and str(b.get("ngay") or "").startswith(month)),
         "sap_toi": sum(1 for b in live if b.get("ngay", "") > today and b.get("trang_thai") == "moi"),
         "bay_gio": now.strftime("%Y-%m-%d %H:%M"),
+        "tho_hom_nay": _today_board(d),
     }
 
 
@@ -845,14 +994,19 @@ def register(app, deps: SalonDeps):
         items = [b for b in d.get("lich") or [] if start <= b.get("ngay", "") <= end]
         unheard = [b for b in d.get("lich") or [] if not b.get("da_nghe")]
         # Each stylist's working window on the first day shown (shift, weekly or one-off day off), for the grid.
-        windows = {}
+        windows, gaps = {}, {}
         for t in d.get("tho") or []:
             try:
                 w = _day_window(d, start, t.get("id"))
             except ValueError:
                 w = None
             windows[t.get("id")] = [_hhmm(w[0]), _hhmm(w[1])] if w else None
-        return {"cai_dat": _public_settings(d), "lich": items, "chua_nghe": unheard, "khung": windows,
+            try:
+                gaps[t.get("id")] = [[_hhmm(a), _hhmm(b)] for a, b in sorted(_gaps(d, start, t.get("id")))] if w else []
+            except ValueError:
+                gaps[t.get("id")] = []
+        return {"cai_dat": _public_settings(d), "lich": items, "chua_nghe": unheard, "khung": windows, "ban": gaps,
+                "tho_hom_nay": _today_board(d),
                 "bay_gio": _now().strftime("%Y-%m-%d %H:%M")}
 
     @app.post("/salon/api/{slug}/lich")
@@ -983,6 +1137,21 @@ def register(app, deps: SalonDeps):
             return r
         d = _load(slug)
         return _no_salon() if d is None else {"ok": True, **_overview(d)}
+
+    @app.post("/salon/api/{slug}/ban")
+    async def _quick_busy_route(request: Request, slug: str):
+        if (r := _refused(request, slug)):
+            return r
+        body = await _json_body(request)
+        with _LOCK:
+            d = _load(slug)
+            if d is None:
+                return _no_salon()
+            err = _quick_busy(d, body)
+            if err:
+                return JSONResponse({"error": err}, status_code=400)
+            _save(slug, d)
+        return {"ok": True, "tho_hom_nay": _today_board(d), "can_goi": _affected(d)}
 
     @app.get("/salon/api/{slug}/web")
     def _web_get(request: Request, slug: str):

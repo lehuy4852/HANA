@@ -113,6 +113,17 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 .shift{display:flex;gap:4px}.shift button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 7px;font-size:12px;cursor:pointer}
 .shift button.on{background:var(--wash2);border-color:var(--pline);color:var(--pri-ink);font-weight:600}
 .shift button.on.off{background:var(--badbg);border-color:#f3b4b4;color:var(--bad)}
+.shift button.on.cus{background:#fff;border-color:var(--pri);color:var(--pri-ink);line-height:1.25}
+.shift button small{display:block;font-weight:400;color:var(--mute);font-size:10.5px}
+.pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(28,26,36,.14);padding:12px;width:300px}
+.pop .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pop .row{gap:6px;margin-top:6px;font-size:13px;flex-wrap:nowrap}.pop input[type=time]{padding:4px 6px;border:1px solid var(--line);border-radius:8px;width:96px}
+.pop h4{margin:10px 0 2px;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mate{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mate:hover{border-color:var(--pline)}.mate b{display:block;font-size:14px;margin-bottom:5px}.mate .sub{display:block;font-size:12px;color:var(--mute);margin-top:5px}
+.mate.s-ranh{border-left:4px solid var(--ok)}.mate.s-ban,.mate.s-co_khach{border-left:4px solid var(--warn)}.mate.s-nghi,.mate.s-het_ca,.mate.s-chua_vao{border-left:4px solid var(--line);background:var(--bg)}
+.pop .qb{display:flex;flex-direction:column;gap:6px}.pop .qb .btn{justify-content:flex-start}
 .ptbl td{padding:7px 6px}.ptbl th{padding:7px 6px}
 .phone{position:sticky;top:16px;border:10px solid #1c1a24;border-radius:34px;overflow:hidden;height:680px;background:#fff;box-shadow:0 16px 40px rgba(28,26,36,.18)}
 .phone iframe{width:100%;height:100%;border:0}
@@ -170,6 +181,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
     <div class="card kpi"><div class="l">Lịch đã hẹn các ngày tới</div><div class="n" id="kToi">–</div></div>
     <div class="card kpi"><div class="l">Lịch trong tháng này</div><div class="n" id="kThang">–</div><div class="mute" id="kThangSub"></div></div>
   </div>
+  <div class="card" style="margin-bottom:14px"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Thợ hôm nay</h3><span class="hint">Bấm vào thợ khi thợ bận đột xuất hoặc xin nghỉ: web khoá giờ đó ngay, hết giờ tự mở lại.</span></div><div class="board" data-board></div></div>
   <div class="grid g2">
     <div class="card"><h3>Khách sắp đến hôm nay</h3><div id="ovNext"></div></div>
     <div class="card"><h3>Khách đặt lịch 7 ngày qua</h3><div id="ovSrc"></div>
@@ -180,6 +192,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 <!-- LỊCH HẸN -->
 <section class="page" id="lich">
   <div class="top"><div><h1>Lịch hẹn</h1><p>Đây chính là lịch khách thấy trên web đặt lịch. Thêm hay huỷ ở đây, web đổi theo ngay.</p></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Thợ hôm nay</h3><span class="hint">Bấm vào thợ khi thợ bận đột xuất hoặc xin nghỉ: web khoá giờ đó ngay, hết giờ tự mở lại.</span></div><div class="board" data-board></div></div>
   <iframe class="frame" id="lichFrame" title="Lịch hẹn"></iframe>
 </section>
 
@@ -218,13 +231,15 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
         <h3>Giờ mở cửa trong tuần</h3>
         <table class="ptbl"><thead><tr><th>Ngày</th><th>Mở cửa</th><th>Giờ mở</th><th>Giờ đóng</th></tr></thead><tbody id="weekRows"></tbody></table>
         <h3 style="margin-top:20px">Ca làm của từng thợ</h3>
-        <p class="hint" style="margin-top:-6px">Bấm để đổi: Cả ngày → Sáng → Chiều → Nghỉ. Ca sáng làm tới <input id="midT" type="time" style="width:110px;padding:3px 6px;border:1px solid var(--line);border-radius:8px">, ca chiều làm từ giờ đó.</p>
+        <p class="hint" style="margin-top:-6px">Bấm vào một ô để chọn: Cả ngày, Sáng, Chiều, Nghỉ hoặc <b>Giờ riêng</b> (VD 10:00–18:00, có thể thêm giờ nghỉ giữa ca). Ca sáng làm tới <input id="midT" type="time" style="width:110px;padding:3px 6px;border:1px solid var(--line);border-radius:8px">, ca chiều làm từ giờ đó. Web chỉ cho khách đặt trong giờ thợ làm.</p>
         <div style="overflow:auto"><table class="ptbl"><thead id="shiftHead"></thead><tbody id="shiftRows"></tbody></table></div>
-        <h3 style="margin-top:20px">Nghỉ đột xuất (lễ, Tết, thợ xin nghỉ)</h3>
+        <h3 style="margin-top:20px">Nghỉ / bận đột xuất (lễ, Tết, thợ xin nghỉ, bận vài tiếng)</h3>
         <div class="row"><input type="date" id="offDay" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px">
           <select id="offWho" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px"></select>
-          <input id="offWhy" placeholder="Lý do (VD: nghỉ Tết)" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px">
-          <button class="btn" id="offAdd">＋ Thêm ngày nghỉ</button></div>
+          <select id="offKind" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px"><option value="">Cả ngày</option><option value="gio">Theo giờ</option></select>
+          <span id="offHours" class="row" hidden style="gap:6px">từ <input type="time" id="offFrom" value="10:00" style="padding:6px 8px;border:1px solid var(--line);border-radius:9px"> đến <input type="time" id="offTo" value="12:00" style="padding:6px 8px;border:1px solid var(--line);border-radius:9px"></span>
+          <input id="offWhy" placeholder="Lý do (VD: nghỉ Tết, đi khám)" style="padding:7px 9px;border:1px solid var(--line);border-radius:9px;flex:1;min-width:160px">
+          <button class="btn" id="offAdd">＋ Thêm</button></div>
         <div id="offList" style="margin-top:10px"></div>
       </div>
       <div class="card" data-wp="dv" hidden>
@@ -313,6 +328,7 @@ function go(p){
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === p));
   history.replaceState(null, '', '#' + p);
   if (p === 'tongquan') loadOverview();
+  if (p === 'lich') loadBoard();
   if (p === 'hopthu') loadBots();
   if (p === 'web') loadWeb();
   if (p === 'caidat') loadSettings();
@@ -344,7 +360,48 @@ async function loadOverview(){
       <div style="flex:1;height:8px;border-radius:99px;background:var(--bg3);overflow:hidden"><i style="display:block;height:100%;width:${Math.round(n/total*100)}%;background:var(--pri)"></i></div><b style="min-width:28px;text-align:right">${n}</b></div>`).join('')
     : '<div class="empty">Chưa có lịch nào trong 7 ngày qua.</div>';
   document.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => go(b.dataset.go2));
+  renderBoard(d.tho_hom_nay || []);
   loadWaiting();
+}
+
+/* ---------- thợ hôm nay: lễ tân bấm "bận / nghỉ / rảnh lại", web khoá giờ đó ngay ---------- */
+const MATE = {ranh:['Đang rảnh','t-ok'], ban:['Đang bận','t-warn'], co_khach:['Đang làm khách','t-warn'], nghi:['Nghỉ hôm nay','t-gray'], chua_vao:['Chưa vào ca','t-gray'], het_ca:['Hết ca','t-gray']};
+let BOARD = [];
+function renderBoard(rows){
+  BOARD = rows;
+  const html = rows.length ? rows.map(r => { const [lab, cls] = MATE[r.trang_thai] || MATE.ranh;
+      const sub = r.trang_thai === 'ban' || r.trang_thai === 'co_khach' ? 'tới ' + r.den : r.trang_thai === 'chua_vao' ? 'vào ca lúc ' + r.den : r.khung ? 'ca ' + r.khung[0] + '–' + r.khung[1] : '';
+      return `<button class="mate s-${r.trang_thai}" data-mate="${esc(r.id)}"><b>${esc(r.ten)}</b><span class="tag ${cls}">${lab}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</button>`; }).join('')
+    : '<div class="empty">Chưa có thợ nào.</div>';
+  document.querySelectorAll('[data-board]').forEach(el => { el.innerHTML = html; });
+  document.querySelectorAll('[data-mate]').forEach(b => b.onclick = e => { e.stopPropagation(); openMatePop(b, b.dataset.mate); });
+}
+async function loadBoard(){ try { const d = await api(sapi('tong-quan')); renderBoard(d.tho_hom_nay || []); } catch (e) { /* để nguyên */ } }
+function openMatePop(btn, id){
+  closeShiftPop();
+  const r = BOARD.find(x => x.id === id); if (!r) return;
+  const later = new Date(Date.now() + 2 * 3600e3), dflt = String(later.getHours()).padStart(2, '0') + ':00';
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'shiftPop';
+  pop.innerHTML = `<div style="font-weight:600;margin-bottom:8px">${esc(r.ten)}</div><div class="qb">
+      <button class="btn sm" data-q="phut" data-v="30">⏱ Bận 30 phút</button>
+      <button class="btn sm" data-q="phut" data-v="60">⏱ Bận 1 tiếng</button>
+      <div class="row" style="margin:0">Bận đến <input type="time" id="qDen" value="${dflt}"><button class="btn sm" data-q="den">OK</button></div>
+      <button class="btn sm del" data-q="ca_ngay">Nghỉ hôm nay</button>
+      ${r.nhanh ? '<button class="btn sm p" data-q="ranh">✓ Rảnh lại, nhận khách</button>' : ''}
+    </div><div class="hint" id="qErr" style="color:var(--bad);margin-top:6px"></div>`;
+  document.body.appendChild(pop);
+  const b = btn.getBoundingClientRect(), pw = 300, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, b.left)) + 'px';
+  pop.style.top = (b.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, b.top - h - 6) : b.bottom + 6) + 'px';
+  pop.querySelectorAll('[data-q]').forEach(x => x.onclick = async () => {
+    const body = {tho:id, kieu:x.dataset.q};
+    if (x.dataset.q === 'phut') body.phut = Number(x.dataset.v);
+    if (x.dataset.q === 'den') body.den = pop.querySelector('#qDen').value;
+    if (x.dataset.q === 'ca_ngay' && !confirm(r.ten + ' nghỉ cả hôm nay? Web sẽ không nhận khách đặt thợ này hôm nay.')) return;
+    try { const res = await api(sapi('ban'), {json:body}); closeShiftPop(); renderBoard(res.tho_hom_nay || []);
+      try { $('lichFrame').contentWindow.postMessage({hanaTaiLai:1}, location.origin); } catch (e2) {}
+      if ((res.can_goi || []).length) alert('Lưu ý: những khách này đã đặt vào giờ thợ bận, nên gọi báo đổi lịch:\n\n' + res.can_goi.map(c => `• ${c.gio} ${c.ten} (${c.sdt || ''}) · ${c.tho}`).join('\n'));
+    } catch (e) { pop.querySelector('#qErr').textContent = e.message; } });
 }
 
 /* ---------- hộp thư (dùng chung API hộp thư nhân sự) ---------- */
@@ -426,7 +483,10 @@ async function openConv(id, quiet){
 /* ---------- web salon ---------- */
 const W = {data:null, orig:'', tab:'anh'};
 const SHIFT = {'': 'Cả ngày', sang: 'Sáng', chieu: 'Chiều', nghi: 'Nghỉ'};
-const NEXT = {'': 'sang', sang: 'chieu', chieu: 'nghi', nghi: ''};
+function shiftLabel(s){
+  if (s && typeof s === 'object') return `${s.tu}–${s.den}${s.nghi_tu ? `<small>nghỉ ${s.nghi_tu}–${s.nghi_den}</small>` : ''}`;
+  return SHIFT[s] || 'Cả ngày';
+}
 function markDirty(){
   const dirty = JSON.stringify(W.data) !== W.orig;
   $('saveMsg').innerHTML = dirty ? '<span class="dirty">● Có thay đổi chưa lưu</span>' : 'Chưa có thay đổi.';
@@ -471,17 +531,13 @@ function renderWeb(){
   $('shiftHead').innerHTML = `<tr><th>Thợ</th>${ORDER.map(i => `<th>${DOW[i].replace('Thứ ', 'T').replace('Chủ nhật', 'CN')}</th>`).join('')}</tr>`;
   $('shiftRows').innerHTML = d.tho.filter(t => !t.an).map(t => { const ti = d.tho.indexOf(t); return `<tr><td><b>${esc(t.ten)}</b></td>${ORDER.map(i => {
       const closed = d.lich_tuan[i].nghi, off = (t.ngay_nghi || []).includes(i), s = off ? 'nghi' : ((t.ca || {})[i] || '');
-      return `<td>${closed ? '<span class="mute">Salon nghỉ</span>' : `<div class="shift"><button class="on ${s === 'nghi' ? 'off' : ''}" data-shift="${ti}|${i}">${SHIFT[s]}</button></div>`}</td>`; }).join('')}</tr>`; }).join('');
-  document.querySelectorAll('[data-shift]').forEach(b => b.onclick = () => { const [ti, i] = b.dataset.shift.split('|').map(Number); const t = d.tho[ti];
-    t.ca = t.ca || {}; const off = (t.ngay_nghi || []).includes(i), cur = off ? 'nghi' : (t.ca[i] || ''), nx = NEXT[cur];
-    t.ngay_nghi = (t.ngay_nghi || []).filter(x => x !== i); delete t.ca[i];
-    if (nx === 'nghi') t.ngay_nghi.push(i); else if (nx) t.ca[i] = nx;
-    renderWeb(); markDirty(); });
+      return `<td>${closed ? '<span class="mute">Salon nghỉ</span>' : `<div class="shift"><button class="on ${s === 'nghi' ? 'off' : ''} ${typeof s === 'object' ? 'cus' : ''}" data-shift="${ti}|${i}">${shiftLabel(s)}</button></div>`}</td>`; }).join('')}</tr>`; }).join('');
+  document.querySelectorAll('[data-shift]').forEach(b => b.onclick = e => { e.stopPropagation(); const [ti, i] = b.dataset.shift.split('|').map(Number); openShiftPop(b, ti, i); });
   // nghỉ đột xuất
   $('offWho').innerHTML = '<option value="">Cả salon nghỉ</option>' + d.tho.filter(t => !t.an).map(t => `<option value="${esc(t.id)}">${esc(t.ten)} nghỉ</option>`).join('');
   if (!$('offDay').value) $('offDay').value = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
   $('offList').innerHTML = d.nghi_dot_xuat.length ? `<table>${d.nghi_dot_xuat.map((o, i) => { const dt = new Date(o.ngay + 'T00:00:00');
-      return `<tr><td><b>${DOW[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}</b></td><td>${o.tho ? esc((d.tho.find(t => t.id === o.tho) || {}).ten || o.tho) + ' nghỉ' : '<span class="tag t-bad">Cả salon nghỉ</span>'}</td><td class="mute">${esc(o.ly_do)}</td>
+      return `<tr><td><b>${DOW[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1}/${dt.getFullYear()}</b></td><td>${o.tho ? esc((d.tho.find(t => t.id === o.tho) || {}).ten || o.tho) + (o.tu ? ` bận <b>${o.tu}–${o.den}</b>` : ' nghỉ cả ngày') : (o.tu ? `<span class="tag t-bad">Cả salon nghỉ ${o.tu}–${o.den}</span>` : '<span class="tag t-bad">Cả salon nghỉ</span>')}</td><td class="mute">${esc(o.ly_do)}</td>
       <td style="text-align:right"><button class="btn sm del" data-deloff="${i}">Bỏ</button></td></tr>`; }).join('')}</table>` : '<div class="hint">Chưa có ngày nghỉ đột xuất nào.</div>';
   document.querySelectorAll('[data-deloff]').forEach(b => b.onclick = () => { d.nghi_dot_xuat.splice(Number(b.dataset.deloff), 1); renderWeb(); markDirty(); });
   // dịch vụ
@@ -507,9 +563,52 @@ function renderWeb(){
 [['iPhone', 'hotline'], ['iAddr', 'dia_chi'], ['iZalo', 'zalo'], ['iFb', 'facebook']].forEach(([id, k]) => $(id).oninput = () => { W.data[k] = $(id).value; markDirty(); });
 $('iPromo').oninput = () => { W.data.khuyen_mai.chu = $('iPromo').value; markDirty(); };
 $('iPromoOn').onchange = () => { W.data.khuyen_mai.hien = $('iPromoOn').checked; markDirty(); };
-$('offAdd').onclick = () => { const day = $('offDay').value; if (!day) return;
-  const who = $('offWho').value; if (W.data.nghi_dot_xuat.some(o => o.ngay === day && o.tho === who)) return alert('Ngày nghỉ này đã có.');
-  W.data.nghi_dot_xuat.push({ngay:day, tho:who, ly_do:$('offWhy').value.trim()}); W.data.nghi_dot_xuat.sort((a, b) => a.ngay.localeCompare(b.ngay)); $('offWhy').value = ''; renderWeb(); markDirty(); };
+$('offKind').onchange = () => { $('offHours').hidden = $('offKind').value !== 'gio'; };
+$('offAdd').onclick = () => { const day = $('offDay').value; if (!day) return alert('Chọn ngày trước đã.');
+  const who = $('offWho').value, byHour = $('offKind').value === 'gio', item = {ngay:day, tho:who, ly_do:$('offWhy').value.trim()};
+  if (byHour) { const a = $('offFrom').value, b = $('offTo').value;
+    if (!a || !b || b <= a) return alert('Giờ bắt đầu phải sớm hơn giờ kết thúc.');
+    item.tu = a; item.den = b; }
+  if (!byHour && W.data.nghi_dot_xuat.some(o => o.ngay === day && o.tho === who && !o.tu)) return alert('Ngày nghỉ này đã có.');
+  W.data.nghi_dot_xuat.push(item); W.data.nghi_dot_xuat.sort((a, b) => (a.ngay + (a.tu || '')).localeCompare(b.ngay + (b.tu || ''))); $('offWhy').value = ''; renderWeb(); markDirty(); };
+
+/* bảng chọn ca của một ô: Cả ngày / Sáng / Chiều / Nghỉ / Giờ riêng (+ nghỉ giữa ca) */
+function closeShiftPop(){ document.getElementById('shiftPop')?.remove(); }
+document.addEventListener('click', e => { if (!e.target.closest('#shiftPop')) closeShiftPop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShiftPop(); });
+function openShiftPop(btn, ti, i){
+  closeShiftPop();
+  const d = W.data, t = d.tho[ti]; t.ca = t.ca || {};
+  const off = (t.ngay_nghi || []).includes(i), cur = off ? 'nghi' : (t.ca[i] || '');
+  const w = d.lich_tuan[i], custom = typeof cur === 'object' ? cur : null;
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'shiftPop';
+  pop.innerHTML = `<div style="font-weight:600;margin-bottom:8px">${esc(t.ten)} · ${DOW[i]}</div>
+    <div class="opts">${Object.entries(SHIFT).map(([k, v]) => `<button class="chip ${!custom && cur === k ? 'on' : ''}" data-pick="${k}">${v}</button>`).join('')}
+      <button class="chip ${custom ? 'on' : ''}" data-pick="cus">Giờ riêng</button></div>
+    <div id="cusBox" ${custom ? '' : 'hidden'}>
+      <div class="row">Làm từ <input type="time" id="cTu" value="${custom ? custom.tu : w.mo}"> đến <input type="time" id="cDen" value="${custom ? custom.den : w.dong}"></div>
+      <h4>Nghỉ giữa ca (không bắt buộc)</h4>
+      <div class="row">từ <input type="time" id="cNtu" value="${custom?.nghi_tu || ''}"> đến <input type="time" id="cNden" value="${custom?.nghi_den || ''}"></div>
+      <div class="row" style="margin-top:10px"><span class="hint" id="cErr" style="color:var(--bad)"></span><span class="sp"></span><button class="btn p sm" id="cOk">Xong</button></div>
+    </div>`;
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect(), pw = 300;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + 'px';
+  const below = r.bottom + 6, h = pop.offsetHeight;
+  pop.style.top = (below + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 6) : below) + 'px';
+  const set = v => { t.ngay_nghi = (t.ngay_nghi || []).filter(x => x !== i); delete t.ca[i];
+    if (v === 'nghi') t.ngay_nghi.push(i); else if (v) t.ca[i] = v;
+    closeShiftPop(); renderWeb(); markDirty(); };
+  pop.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    if (b.dataset.pick !== 'cus') return set(b.dataset.pick);
+    pop.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x === b)); pop.querySelector('#cusBox').hidden = false;
+    const h2 = pop.offsetHeight, top = parseFloat(pop.style.top); if (top + h2 > window.innerHeight - 8) pop.style.top = Math.max(8, window.innerHeight - h2 - 8) + 'px'; });
+  pop.querySelector('#cOk').onclick = () => {
+    const tu = pop.querySelector('#cTu').value, den = pop.querySelector('#cDen').value, a = pop.querySelector('#cNtu').value, b = pop.querySelector('#cNden').value, err = pop.querySelector('#cErr');
+    if (!tu || !den || den <= tu) return err.textContent = 'Giờ vào phải sớm hơn giờ về.';
+    if ((a || b) && (!a || !b || b <= a || a < tu || b > den)) return err.textContent = 'Giờ nghỉ phải nằm trong ca.';
+    set(a && b ? {tu, den, nghi_tu:a, nghi_den:b} : {tu, den}); };
+}
 $('svcAdd').onclick = () => { W.data.dich_vu.push({id:'', ten:'Dịch vụ mới', phut:60, gia:'', an:false}); renderWeb(); markDirty(); };
 $('staffAdd').onclick = () => { W.data.tho.push({id:'', ten:'Thợ mới', chuc_danh:'', anh:'', ngay_nghi:[], ca:{}, an:false}); renderWeb(); markDirty(); };
 $('undo').onclick = () => { W.data = JSON.parse(W.orig); renderWeb(); };
@@ -588,7 +687,7 @@ $('cSave').onclick = async () => { try { await api(sapi('cai-dat'), {json:{giong
   const start = (location.hash || '#tongquan').slice(1);
   go(document.getElementById(start) ? start : 'tongquan');
   if (!me.owner) fetchBots().then(loadWaiting);
-  setInterval(() => { if (current === 'tongquan') loadOverview(); }, 30000);
+  setInterval(() => { if (current === 'tongquan') loadOverview(); else if (current === 'lich') loadBoard(); }, 30000);
   window.addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== current && document.getElementById(p)?.classList.contains('page')) go(p); });
 })();
 </script>

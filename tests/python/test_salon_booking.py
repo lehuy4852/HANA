@@ -14,7 +14,7 @@ import json
 import os
 import sys
 import tempfile
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 os.environ["JAVIS_STATE_DIR"] = tempfile.mkdtemp(prefix="javis-salon-test-")
 os.environ["JAVIS_REQUIRE_LOGIN"] = "1"
@@ -199,6 +199,68 @@ check("on a day off the web refuses bookings", dat(anon, tho="thang", gio="18:00
 salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": []}, headers=H)
 check("bad hours refused", salon.post("/salon/api/ngoc-tran/web", json={"lich_tuan": [{"mo": "20:00", "dong": "09:00"}] * 7},
                                       headers=H).status_code == 400)
+
+# Custom hours with a break, and "busy from-to" planned ahead: the web hides exactly those stretches.
+sb._BOOKINGS_BY_IP.clear()
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+free = [t for t in w["tho"] if t["id"] != "ngoctran" and dow not in (t.get("ngay_nghi") or [])]
+a, b = free[0]["id"], free[1]["id"]
+for t in w["tho"]:
+    if t["id"] == a:
+        t["ca"] = {str(dow): {"tu": "10:00", "den": "18:00", "nghi_tu": "12:00", "nghi_den": "13:00"}}
+r = salon.post("/salon/api/ngoc-tran/web", json={"tho": w["tho"]}, headers=H)
+check("a custom shift with a break saves", r.status_code == 200
+      and next(t for t in r.json()["web"]["tho"] if t["id"] == a)["ca"][str(dow)]["nghi_tu"] == "12:00")
+ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho={a}&ngay={mai}").json()["ban"]
+check("custom shift: before, break and after are busy",
+      all(x in ban for x in ({"bd": "09:00", "kt": "10:00"}, {"bd": "12:00", "kt": "13:00"}, {"bd": "18:00", "kt": "20:00"})))
+check("custom shift: a booking in the break is refused", dat(anon, tho=a, gio="12:00", sdt="0977000333", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
+check("custom shift: a booking after the break is taken", dat(anon, tho=a, gio="13:00", sdt="0977000333", dichVu="Gội & sấy tạo kiểu").get("ok") is True)
+bad = [dict(t) for t in w["tho"]]
+bad[0] = {**bad[0], "ca": {"1": {"tu": "18:00", "den": "10:00"}}}
+check("a shift ending before it starts is refused", salon.post("/salon/api/ngoc-tran/web", json={"tho": bad}, headers=H).status_code == 400)
+bad[0] = {**bad[0], "ca": {"1": {"tu": "10:00", "den": "18:00", "nghi_tu": "09:00", "nghi_den": "11:00"}}}
+check("a break outside the shift is refused", salon.post("/salon/api/ngoc-tran/web", json={"tho": bad}, headers=H).status_code == 400)
+r = salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": [{"ngay": mai, "tho": b, "tu": "15:00", "den": "17:00", "ly_do": "đi khám"}]}, headers=H)
+check("busy from-to on one day saves", r.status_code == 200 and r.json()["web"]["nghi_dot_xuat"][0]["tu"] == "15:00")
+ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho={b}&ngay={mai}").json()["ban"]
+check("busy from-to: only that stretch is busy, not the whole day",
+      {"bd": "15:00", "kt": "17:00"} in ban and {"bd": "09:00", "kt": "20:00"} not in ban)
+check("busy from-to: a booking inside is refused", dat(anon, tho=b, gio="15:30", sdt="0977000444", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
+check("busy from-to: a booking before is taken", dat(anon, tho=b, gio="10:00", sdt="0977000444", dichVu="Gội & sấy tạo kiểu").get("ok") is True)
+check("busy from-to ending before it starts is refused", salon.post("/salon/api/ngoc-tran/web",
+      json={"nghi_dot_xuat": [{"ngay": mai, "tho": b, "tu": "17:00", "den": "15:00"}]}, headers=H).status_code == 400)
+salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": []}, headers=H)
+
+# Reception's quick taps on "Stylists today": busy N minutes, until a time, off today, free again.
+real_now = sb._now
+sb._now = lambda: datetime(2027, 3, 1, 10, 0, tzinfo=sb.TZ)       # a Monday, 10:00
+q = next(t["id"] for t in w["tho"] if 1 not in (t.get("ngay_nghi") or []) and t["id"] not in ("ngoctran", a) and not t.get("an"))
+row = lambda res: next(x for x in res["tho_hom_nay"] if x["id"] == q)
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "phut", "phut": 30}, headers=H)
+check("busy 30 minutes: the stylist reads busy until 10:30", r.status_code == 200 and row(r.json())["trang_thai"] == "ban"
+      and row(r.json())["den"] == "10:30")
+check("busy 30 minutes: the web hides 10:00-10:30",
+      {"bd": "10:00", "kt": "10:30"} in anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho={q}&ngay=2027-03-01").json()["ban"])
+salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": []}, headers=H)
+check("saving the Web salon page keeps reception's quick taps",
+      row(salon.get("/salon/api/ngoc-tran/tong-quan").json())["trang_thai"] == "ban")
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "ranh"}, headers=H)
+check("free again: the stylist reads free", row(r.json())["trang_thai"] == "ranh")
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "den", "den": "13:00"}, headers=H)
+check("busy until 13:00", row(r.json())["trang_thai"] == "ban" and row(r.json())["den"] == "13:00")
+check("busy until a past time is refused", salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "den", "den": "09:00"},
+                                                       headers=H).status_code == 400)
+salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "ranh"}, headers=H)
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "ca_ngay"}, headers=H)
+check("off today: the stylist reads off", row(r.json())["trang_thai"] == "nghi")
+r = salon.post("/salon/api/ngoc-tran/ban", json={"tho": q, "kieu": "ranh"}, headers=H)
+check("free again after off today", row(r.json())["trang_thai"] == "ranh")
+check("an unknown stylist is refused", salon.post("/salon/api/ngoc-tran/ban", json={"tho": "ai-do", "kieu": "ca_ngay"},
+                                                   headers=H).status_code == 400)
+check("another salon's quick tap is refused", salon.post("/salon/api/khac/ban", json={"tho": q, "kieu": "ca_ngay"},
+                                                          headers=H).status_code == 403)
+sb._now = real_now
 
 # Pictures: sent as the raw body (the browser shrinks them first), served under /w/<slug>/media/.
 jpg = b"\xff\xd8\xff\xe0" + b"0" * 400

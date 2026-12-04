@@ -9261,6 +9261,16 @@
  {
   "order": 929,
   "type": "APIRoute",
+  "path": "/salon/api/{slug}/ban",
+  "name": "_quick_busy_route",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 930,
+  "type": "APIRoute",
   "path": "/salon/api/{slug}/web",
   "name": "_web_get",
   "methods": [
@@ -9269,7 +9279,7 @@
   "trong": null
  },
  {
-  "order": 930,
+  "order": 931,
   "type": "APIRoute",
   "path": "/salon/api/{slug}/web",
   "name": "_web_save",
@@ -9279,7 +9289,7 @@
   "trong": null
  },
  {
-  "order": 931,
+  "order": 932,
   "type": "APIRoute",
   "path": "/salon/api/{slug}/anh",
   "name": "_media_upload",
@@ -9289,7 +9299,7 @@
   "trong": null
  },
  {
-  "order": 932,
+  "order": 933,
   "type": "APIRoute",
   "path": "/salon/api/{slug}/anh/{mid}/xoa",
   "name": "_media_delete",
