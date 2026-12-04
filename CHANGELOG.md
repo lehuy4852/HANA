@@ -6,6 +6,13 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.5.0] - 2026-12-04
+### Thêm mới
+- **Giờ riêng cho ca thợ.** Bấm vào một ô ca làm để chọn Cả ngày, Sáng, Chiều, Nghỉ hoặc Giờ riêng (VD 10:00-18:00), có thể thêm giờ nghỉ giữa ca. Web chỉ cho khách đặt trong giờ thợ làm.
+- **Bận theo giờ.** Mục nghỉ đột xuất giờ chọn được "Theo giờ" (VD thứ 5 Hiếu bận 10:00-12:00): web khoá đúng khung đó, các giờ khác vẫn nhận khách.
+- **Thợ hôm nay.** Ở Tổng quan và Lịch hẹn có dải thợ cho biết ai đang rảnh, đang làm khách, đang bận tới mấy giờ. Lễ tân bấm vào thợ để chọn Bận 30 phút, Bận 1 tiếng, Bận đến giờ, Nghỉ hôm nay hoặc Rảnh lại: web khoá giờ đó ngay, hết giờ tự mở lại. Nếu đã có khách đặt vào giờ bận, Hana báo tên để gọi đổi lịch.
+- Sổ lịch hẹn tô sọc màu cam khung thợ bận.
+
 ## [1.4.0] - 2026-12-04
 ### Thêm mới
 - **Tài khoản salon.** Trong Phân quyền nhân sự, chọn "Tài khoản salon" cho một tài khoản nhân viên: người đó đăng nhập ở `/salon` và chỉ thấy đúng salon của mình (không vào được Hana của chủ, không xem được salon khác).

@@ -6,6 +6,13 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.5.0] - 2026-12-04
+### Added
+- **Custom shift hours.** Tap a shift cell to pick All day, Morning, Afternoon, Off or Custom hours (e.g. 10:00-18:00) with an optional break. The web only offers times inside them.
+- **Busy from-to.** One-off absences can now cover a time range (e.g. busy 10:00-12:00 on Thursday): the web blocks that stretch and keeps the rest of the day bookable.
+- **Stylists today.** Overview and Bookings show who is free, with a client, or busy until when. Reception taps a stylist for Busy 30 min, Busy 1 hour, Busy until, Off today or Free again: the web blocks it at once and reopens on its own. Clients already booked into that time are listed to call.
+- The booking grid shades a stylist's busy stretches.
+
 ## [1.4.0] - 2026-12-04
 ### Added
 - **Salon accounts.** In staff permissions, tie a staff account to a salon: that person signs in at `/salon` and sees only their own salon (no owner pages, no other salons).
