@@ -336,6 +336,9 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # Staff accounts (2026-12-02, staff_accounts.py): the staff page and its sign-in form. Every
                       # other /staff/* route needs a staff cookie and is let through by the white list in _auth_guard.
                       "/staff", "/staff/login",
+                      # Salon account page (2026-12-04, salon_booking.py): the page only; its data needs a staff
+                      # cookie whose account is tied to that salon, or the owner session.
+                      "/salon",
                       # /robots.txt (2026-11-09): crawlers must read it with no session, see bot_shield.py.
                       "/robots.txt",
                       "/brand-logo", "/brand-theme.css", "/tls-check",
@@ -465,7 +468,7 @@ async def _auth_guard(request: Request, call_next):
             # Anything else answers 403, so a staff member can never reach an owner page or another brain.
             _staff = staff_accounts.session_account(request.cookies.get(staff_accounts.COOKIE, ""))
             if _staff is not None:
-                if not staff_accounts.path_allowed(path):
+                if not staff_accounts.path_allowed(path, _staff):
                     return JSONResponse({"error": "Tài khoản nhân sự không mở được mục này.",
                                          "staff_forbidden": True}, status_code=403)
             # Client ngoài trình duyệt (CLI, script, cron) không có cookie. Nhánh token là
@@ -6221,7 +6224,13 @@ def _apply_mcp(cli, mode="full", brain=None):
         # đúng ở đường chat; nay chat đã chạy cwd=brain, nhưng đặt rõ thì đúng ở MỌI chỗ dựng engine.
         cli.javis_vault = _brain_root(brain) if brain else None
         if _hub_enabled():
-            cli.mcp_config = mcp_hub.claude_config_path(mode)
+            # 2026-12-04 (owner's bug report): the hub config ALWAYS names the brain this run belongs to. Without the
+            # X-Javis-Vault header the hub guessed "the brain of the latest chat", so a schedule made in brain TCT that
+            # fired while the dashboard had brain LÊ HUY open read the wrong vault ("nằm ngoài bộ não đang làm việc")
+            # and lost the Zalo tools of TCT. Naming the brain adds no tool: the hub grants the same file tools to a
+            # guessed brain, it only stops guessing. The file is per brain (hashed suffix), so parallel runs of two
+            # brains never read each other's header.
+            cli.mcp_config = mcp_hub.claude_config_path(mode, vault_root=cli.javis_vault)
             # `strict` = chỉ dùng MCP của Hana, bỏ qua config MCP sẵn có của máy. Ở mức FULL
             # thì cờ này bị bỏ qua, cố ý: connector ambient của tài khoản Claude (Gmail, Google
             # Drive, Lịch) nằm ngoài registry của Hana và chỉ gọi được bằng tool native, nên
@@ -33307,11 +33316,11 @@ async def auth_staff_list(request: Request, brain: str = ""):
 @app.post("/auth/staff")
 async def auth_staff_create(request: Request, username: str = Form(...), password: str = Form(...),
                             brain: str = Form(""), name: str = Form(""), team: str = Form(""),
-                            role: str = Form("member"), perms: str = Form(None)):
+                            role: str = Form("member"), perms: str = Form(None), salon: str = Form("")):
     if not _owner_browser(request):
         return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
     a, loi = await asyncio.to_thread(staff_accounts.create_account, username, password, brain, name, team, role,
-                                     perms)
+                                     perms, salon)
     if loi:
         return JSONResponse({"error": loi}, status_code=400)
     _sec(request, "staff_created", user=a["user"], detail=_staff_brain_label(a["brain"]))
@@ -33321,17 +33330,20 @@ async def auth_staff_create(request: Request, username: str = Form(...), passwor
 @app.post("/auth/staff/update")
 async def auth_staff_update(request: Request, id: str = Form(...), password: str = Form(""),
                             disabled: str = Form(""), brain: str = Form(""), name: str = Form(""),
-                            team: str = Form(None), role: str = Form(None), perms: str = Form(None)):
+                            team: str = Form(None), role: str = Form(None), perms: str = Form(None),
+                            salon: str = Form(None)):
     if not _owner_browser(request):
         return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
     dis = None if disabled == "" else _env_like_true(disabled)
     a, loi = await asyncio.to_thread(staff_accounts.update_account, id, password=password or None, disabled=dis,
-                                     brain=brain or None, name=name or None, team=team, role=role, perms=perms)
+                                     brain=brain or None, name=name or None, team=team, role=role, perms=perms,
+                                     salon=salon)
     if loi:
         return JSONResponse({"error": loi}, status_code=400)
     what = ", ".join(w for w, on in (("đổi mật khẩu", bool(password)), ("khoá" if dis else "mở khoá", dis is not None),
                                       ("đổi bộ não", bool(brain)), ("đổi team", team is not None),
-                                      ("đổi quyền", perms is not None), ("đổi vai", role is not None)) if on) or "sửa"
+                                      ("đổi quyền", perms is not None), ("đổi vai", role is not None),
+                                      ("đổi salon", salon is not None)) if on) or "sửa"
     _sec(request, "staff_changed", user=a["user"], detail=what)
     return {"ok": True, "account": a}
 
