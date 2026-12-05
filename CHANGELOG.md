@@ -6,6 +6,11 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.7.0] - 2026-12-05
+### Thêm mới
+- Trang Khách hàng của tài khoản salon có nút Nhập danh sách khách: tải file Excel (.xlsx), CSV hoặc dán thẳng từ Excel/Google Sheet. Cột: tên, số điện thoại, ngày sinh, ngày đến gần nhất. Hana tự đoán cột, cho xem trước, báo dòng lỗi, tự sửa số điện thoại bị Excel mất số 0, gộp khách trùng số.
+- Khách nhập vào được Chăm khách tự động nhận ra luôn: chúc sinh nhật đúng ngày, mời quay lại khi quá số ngày kể từ lần cuối đến.
+
 ## [1.6.1] - 2026-12-05
 ### Sửa lỗi
 - Trang Đăng bài của tài khoản salon: nút chọn "Đăng ngay / Hẹn giờ" không còn đè lên chữ.

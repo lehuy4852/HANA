@@ -6,6 +6,11 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.7.0] - 2026-12-05
+### Added
+- Salon account Customers page: import the salon's own customer list from an Excel file (.xlsx), a CSV, or rows pasted from Excel/Google Sheets. Columns: name, phone, date of birth, last visit. Columns are guessed, a preview shows bad rows, phone numbers that lost their leading 0 in Excel are mended, and a known phone merges into the existing customer.
+- Imported customers feed automatic customer care: birthday wishes on the day and invitations back after the set number of days since the last visit.
+
 ## [1.6.1] - 2026-12-05
 ### Fixed
 - Salon account Posts page: the "Post now / Schedule" choice no longer covers its label.
