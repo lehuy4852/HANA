@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.6.1] - 2026-12-05
+### Fixed
+- Salon account Posts page: the "Post now / Schedule" choice no longer covers its label.
+
 ## [1.6.0] - 2026-12-05
 ### Added
 - Salon account Customers page: customers grouped from bookings by phone, with visits, last visit, usual service and stylist, estimated spend; notes, birthday and labels per customer.

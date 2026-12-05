@@ -6,6 +6,10 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.6.1] - 2026-12-05
+### Sửa lỗi
+- Trang Đăng bài của tài khoản salon: nút chọn "Đăng ngay / Hẹn giờ" không còn đè lên chữ.
+
 ## [1.6.0] - 2026-12-05
 ### Thêm mới
 - Tài khoản salon có trang Khách hàng: tự gom khách từ lịch hẹn theo số điện thoại, xem số lần đến, lần cuối, dịch vụ hay làm, thợ quen, ước chi; ghi chú, sinh nhật, nhãn cho từng khách.
