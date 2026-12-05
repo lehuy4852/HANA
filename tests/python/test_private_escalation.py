@@ -169,6 +169,24 @@ r = turn("Sao không ai trả lời", meta(chat="pg1", name="Chị Lan"))
 check("after hand-over the bot stays out", len(CALLS) == n and (r or {}).get("text") == "", r)
 chatbot_store.update_bot(bid, {"reply_when": "auto"})
 
+# ---- 7. the Agent sends the holding line itself instead of the marker (seen live 2026-12-06) ------
+HOLD = "Dạ salon xin lỗi chị, quản lý sẽ liên hệ ngay ạ"
+chatbot_runtime._ESC_HOOKS.clear()
+chatbot_runtime.add_escalation_hook(lambda cfg, m: m.get("chat_id") == "pg2",
+                                    lambda cfg, m, text, note, ctx: HOOK.append((text, note, ctx)) or
+                                    {"reply": HOLD, "human": True},
+                                    lambda cfg, m, reply: "PHÀN NÀN: tự gửi" if "xin lỗi" in reply else "")
+chatbot_store.update_bot(bid, {"reply_when": "mention"})
+REPLY["v"] = "Dạ salon xin lỗi chị ạ, quản lý sẽ liên hệ chị ngay"
+n = len(HOOK)
+r = turn("Tóc không lên màu", meta(chat="pg2", name="Chị Ly"))
+check("holding line written by the Agent: still escalated", len(HOOK) == n + 1 and HOOK[-1][1] == "PHÀN NÀN: tự gửi", HOOK)
+check("...the customer gets the salon's line once", (r or {}).get("text") == HOLD, r)
+REPLY["v"] = "Dạ chị muốn đặt lúc mấy giờ ạ"
+r = turn("Mai chị qua", meta(chat="pg3", name="Chị Ly"))
+check("ordinary answer outside scope untouched", (r or {}).get("text") == "Dạ chị muốn đặt lúc mấy giờ ạ", r)
+chatbot_store.update_bot(bid, {"reply_when": "auto"})
+
 if _fails:
     print(f"\n{len(_fails)} FAIL")
     sys.exit(1)

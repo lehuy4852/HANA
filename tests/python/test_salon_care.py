@@ -310,5 +310,17 @@ salon.post("/salon/api/ngoc-tran/canh-bao/cai-dat", json={"bat": False}, headers
 check("flow off: Page no longer in scope", not sc.complaint_scope({}, {"account_id": aid, "chat_type": "private"}))
 check("other salon cannot read alerts", k.get("/salon/api/ngoc-tran/canh-bao").status_code == 403)
 
+salon.post("/salon/api/ngoc-tran/canh-bao/cai-dat", json={"bat": True, "cau_phan_nan": "Salon xin lỗi chị vì trải nghiệm chưa tốt ạ, em sẽ gửi thông tin đến team để phản hồi lại mình sớm nhất ạ."}, headers=H)
+sc._SALON_OF["at"] = 0.0
+mm = {"account_id": aid, "chat_type": "private", "chat_id": "psid9"}
+check("holding: the exact apology the Agent sent is caught",
+      sc.complaint_holding({}, mm, "Salon xin lỗi chị vì trải nghiệm chưa tốt ạ, em sẽ gửi thông tin đến team để phản hồi lại mình sớm nhất ạ.").startswith("PHÀN NÀN"))
+check("holding: a slightly reworded apology is caught",
+      sc.complaint_holding({}, mm, "Dạ salon xin lỗi chị vì trải nghiệm chưa tốt ạ, em gửi thông tin đến team để phản hồi mình sớm nhất nha").startswith("PHÀN NÀN"))
+check("holding: the wait line is caught as needs-a-person",
+      sc.complaint_holding({}, mm, "Dạ câu này em xin phép chuyển quản lý salon trả lời mình ngay ạ, mình chờ em một chút nhé.").startswith("CẦN NGƯỜI"))
+check("holding: an ordinary answer is not", sc.complaint_holding({}, mm, "Dạ tẩy 2 đến 3 lần mới lên màu trắng ạ, chị muốn đặt lịch không?") == "")
+check("holding: another Page is not", sc.complaint_holding({}, {**mm, "account_id": other_aid}, "Salon xin lỗi chị vì trải nghiệm chưa tốt ạ") == "")
+
 print(f"\n{len(_fails)} lỗi" if _fails else "\nTẤT CẢ OK")
 sys.exit(1 if _fails else 0)

@@ -350,10 +350,26 @@ Hướng dẫn vai của chủ ở phần dưới LUÔN thắng đoạn này.
 """
 
 
-def add_escalation_hook(scope, handle) -> None:
-    """Register a hand-to-a-person hook (see `_ESC_HOOKS`). Registering the same pair twice is a no-op."""
+def add_escalation_hook(scope, handle, holding=None) -> None:
+    """Register a hand-to-a-person hook (see `_ESC_HOOKS`). Registering the same pair twice is a no-op.
+
+    `holding(cfg, meta, reply)` (optional) returns a note when the Agent wrote the hook's own holding line to the
+    customer instead of the marker (seen live 2026-12-06: an Agent file that quoted the apology made the model send it
+    as its answer, so nobody was told). That reply is then handled as an escalation."""
     if not any(h["scope"] is scope and h["handle"] is handle for h in _ESC_HOOKS):
-        _ESC_HOOKS.append({"scope": scope, "handle": handle})
+        _ESC_HOOKS.append({"scope": scope, "handle": handle, "holding": holding})
+
+
+def escalation_holding(cfg: dict, meta: dict, reply: str) -> Optional[str]:
+    for h in list(_ESC_HOOKS):
+        try:
+            if h.get("holding") and h["scope"](cfg or {}, meta or {}):
+                note = h["holding"](cfg or {}, meta or {}, reply)
+                if note:
+                    return str(note)
+        except Exception as e:  # noqa: BLE001
+            print(f"[chatbot escalation holding] {type(e).__name__}: {e}", file=sys.stderr)
+    return None
 
 
 def escalation_scope(cfg: dict, meta: dict) -> bool:
@@ -2373,6 +2389,8 @@ def _make_answer_fn(bot_id: str):
         # Bot chose to stay quiet AND hand the message to the owner (0.280.0): same as [IM_LANG] towards the customer,
         # plus the Hana bell. Checked first: an answer holding both markers must still reach the owner.
         note = None if loi_ky_thuat else escalation_note(dap)
+        if note is None and not loi_ky_thuat and dap and cfg.get("_phan_nan"):
+            note = escalation_holding(cfg, meta or {}, dap)
         if note is not None:
             _rp_retract(rp_dec, "agent_silent")
             _BI_LIEN_TIEP[(bot_id, chat_id)] = 0

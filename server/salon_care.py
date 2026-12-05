@@ -870,6 +870,34 @@ def complaint_handle(cfg: dict, meta: dict, text: str, note: str, ctx: dict) -> 
     return {"reply": reply, "human": True, "alert": (new or recent or {}).get("id")}
 
 
+def _plain(t: Any) -> str:
+    t = unicodedata.normalize("NFC", str(t or "")).lower()
+    t = re.sub(r"\{[a-z_]+\}", " ", t)
+    return " ".join(re.sub(r"[^\w\s]", " ", t).split())
+
+
+def complaint_holding(cfg: dict, meta: dict, reply: str) -> str:
+    """chatbot_runtime hook: the Agent sent the salon's own holding line itself (instead of [BAO_CHU]). Returns the note
+    for the alert, "" when the reply is an ordinary answer. Compared loosely: the model may add or drop a word."""
+    import difflib
+    slug = salon_of_account(_turn_account(cfg, meta))
+    d = sb._load(slug) if slug else None
+    if not d:
+        return ""
+    got = _plain(reply)
+    if not got:
+        return ""
+    st = complaint_settings(d)
+    for key, head in (("cau_phan_nan", "PHÀN NÀN"), ("cau_can_nguoi", "CẦN NGƯỜI")):
+        want = _plain(_fill(st[key], {"salon": d.get("ten") or "Salon", "ten": "", "web": "", "hotline": ""}))
+        if not want:
+            continue
+        if want in got or got in want and len(got) >= len(want) * 0.6 \
+                or difflib.SequenceMatcher(None, want, got).ratio() >= 0.8:
+            return f"{head}: trợ lý tự gửi câu {'xin lỗi' if head == 'PHÀN NÀN' else 'báo chờ'}, cần người xem tin khách"
+    return ""
+
+
 def alerts_view(d: dict) -> dict:
     items = list(d.get("canh_bao") or [])
     return {"canh_bao": items[:100], "chua_xu_ly": sum(1 for x in items if not x.get("xong")),
@@ -1203,6 +1231,6 @@ def register(app) -> None:
 
     try:
         import chatbot_runtime
-        chatbot_runtime.add_escalation_hook(complaint_scope, complaint_handle)
+        chatbot_runtime.add_escalation_hook(complaint_scope, complaint_handle, complaint_holding)
     except Exception as e:  # noqa: BLE001 - the salon pages work without the complaint flow
         print(f"[salon] complaint hook not registered: {type(e).__name__}: {e}")
