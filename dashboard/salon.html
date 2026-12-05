@@ -46,8 +46,6 @@ aside{background:#fff;border-right:1px solid var(--line);padding:16px 12px;displ
 .nav:hover{background:var(--bg3)}
 .nav.on{background:var(--wash2);color:var(--pri-ink);font-weight:600}
 .nav .bd{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
-.nav.soon{opacity:.55;cursor:default}.nav.soon:hover{background:none}
-.nav .soon-t{margin-left:auto;font-size:10.5px;background:var(--bg3);border-radius:99px;padding:1px 7px;color:var(--mute)}
 .cap{font-size:12px;font-weight:600;color:var(--mute);padding:14px 12px 4px;display:flex;gap:10px;align-items:center}
 .who{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .who b{color:var(--ink);display:block}
@@ -131,9 +129,28 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 .dirty{color:var(--warn);font-weight:600}
 .callist{margin-top:10px}
 
+/* batch 2: khách hàng, chăm khách, gửi Zalo, đăng bài, báo cáo */
+.inpt{padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:220px}
+.modal{position:fixed;inset:0;background:rgba(28,26,36,.35);z-index:70;display:flex;justify-content:flex-end}
+.modal .box{background:#fff;width:min(560px,100%);height:100%;overflow:auto;padding:20px 22px;box-shadow:-10px 0 30px rgba(28,26,36,.15)}
+.task{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.task .msg{background:var(--bg3);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13.5px;white-space:pre-wrap;border:1px solid transparent;width:100%;resize:vertical;min-height:62px}
+.task .msg:focus{outline:none;border-color:var(--pri);background:#fff}
+.bar{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--pri)}
+.cols{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:6px;height:100%}
+.cols i{display:block;width:100%;background:var(--wash2);border-radius:4px 4px 0 0;position:relative}
+.cols i b{display:block;background:var(--pri);border-radius:4px 4px 0 0;position:absolute;bottom:0;left:0;right:0}
+.cols small{font-size:10px;color:var(--mute);margin-top:3px;white-space:nowrap}
+.up{color:var(--ok);font-size:12.5px;font-weight:600}.down{color:var(--bad);font-size:12.5px;font-weight:600}
+.pick{position:relative;cursor:pointer;border:2px solid transparent;border-radius:12px;overflow:hidden}
+.pick.on{border-color:var(--pri)}.pick .n{position:absolute;top:6px;right:6px;background:var(--pri);color:#fff;border-radius:99px;width:22px;height:22px;display:none;place-items:center;font-size:12px;font-weight:700}
+.pick.on .n{display:grid}.pick img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:300px;overflow:auto}
+
 @media (max-width:1100px){.wweb{grid-template-columns:1fr}.phone{display:none}.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
 @media (max-width:820px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}
-  .brand,.cap,.nav.soon,.who{display:none}main{padding:16px}.chat{grid-template-columns:1fr}.cv{display:none}.chat.open .cl{display:none}.chat.open .cv{display:flex}}
+  .brand,.cap,.who{display:none}main{padding:16px}.chat{grid-template-columns:1fr}.cv{display:none}.chat.open .cl{display:none}.chat.open .cv{display:flex}}
 </style>
 </head>
 <body>
@@ -158,12 +175,12 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
   <div class="nav" data-p="hopthu"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Hộp thư<span class="bd" id="bdHop" hidden></span></div>
   <div class="nav" data-p="web"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Web salon</div>
   <div class="nav" data-p="caidat"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</div>
-  <div class="cap"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Đợt sau</div>
-  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Khách hàng<span class="soon-t">Sắp có</span></div>
-  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Chăm khách tự động<span class="soon-t">Sắp có</span></div>
-  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/></svg>Gửi tin Zalo<span class="soon-t">Sắp có</span></div>
-  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Đăng bài<span class="soon-t">Sắp có</span></div>
-  <div class="nav soon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo<span class="soon-t">Sắp có</span></div>
+  <div class="cap"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Chăm sóc & bán hàng</div>
+  <div class="nav" data-p="khach"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Khách hàng</div>
+  <div class="nav" data-p="cham"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Chăm khách tự động<span class="bd" id="bdCham" hidden></span></div>
+  <div class="nav" data-p="zalo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/></svg>Gửi tin Zalo</div>
+  <div class="nav" data-p="dangbai"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Đăng bài</div>
+  <div class="nav" data-p="baocao"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</div>
   <div class="who"><b id="whoName"></b><span id="whoRole"></span>
     <select id="salonPick" hidden></select>
     <div class="row" style="margin-top:8px"><a href="#" id="logout">Đăng xuất</a></div></div>
@@ -268,6 +285,78 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
   </div>
 </section>
 
+<!-- KHÁCH HÀNG -->
+<section class="page" id="khach">
+  <div class="top"><div><h1>Khách hàng</h1><p>Tự gom từ lịch hẹn: mỗi số điện thoại là một khách. Bấm vào khách để xem lịch sử, ghi chú, sinh nhật.</p></div></div>
+  <div class="grid g4" id="kxKpi" style="margin-bottom:14px"></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:12px"><input id="kxQ" class="inpt" placeholder="Tìm tên hoặc số điện thoại…"><div class="tabs" id="kxGroups" style="margin:0"></div></div>
+    <div style="overflow:auto"><table><thead><tr><th>Khách</th><th>Số lần đến</th><th>Lần cuối</th><th>Hay làm</th><th>Thợ quen</th><th>Ước chi</th><th></th></tr></thead><tbody id="kxRows"></tbody></table></div>
+  </div>
+</section>
+
+<!-- CHĂM KHÁCH TỰ ĐỘNG -->
+<section class="page" id="cham">
+  <div class="top"><div><h1>Chăm khách tự động</h1><p>Mỗi ngày Hana tự lập danh sách khách cần nhắn, tin viết sẵn có tên khách. Chị bấm <b>Gửi Zalo</b>: tin được chép sẵn và Zalo mở đúng khách, chỉ việc dán rồi gửi.</p></div></div>
+  <div class="tabs"><button class="tab on" data-ct="viec">Việc hôm nay</button><button class="tab" data-ct="mau">Tin nhắn mẫu</button></div>
+  <div data-cp="viec"><div id="chSum" class="hint" style="margin-bottom:10px"></div><div id="chList"></div></div>
+  <div data-cp="mau" hidden><div class="card"><h3>Hana tự nhắc những việc này</h3>
+    <p class="hint" style="margin-top:-6px">Chữ trong ngoặc nhọn tự thay khi gửi: {ten} tên khách, {salon} tên salon, {dich_vu}, {gio}, {ngay}, {tho}, {web} link đặt lịch, {so_ngay} số ngày chưa quay lại.</p>
+    <div id="chRules"></div>
+    <div class="row"><button class="btn p" id="chSave">Lưu tin mẫu</button><span id="chMsg" class="hint"></span></div></div></div>
+</section>
+
+<!-- GỬI TIN ZALO -->
+<section class="page" id="zalo">
+  <div class="top"><div><h1>Gửi tin Zalo</h1><p>Gửi một tin cho cả nhóm khách (VD báo ưu đãi tháng 12). {ten} tự thay bằng tên từng khách. Hana xếp hàng từng người, chị bấm lần lượt.</p></div></div>
+  <div class="alert i">Nên gửi rải rác, mỗi ngày vài chục tin. Nhắn quá nhiều người cùng lúc, Zalo có thể tạm khoá tài khoản.</div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><h3>Tạo đợt gửi mới</h3>
+      <div class="field"><label>Tên đợt (để chị dễ nhớ)</label><input id="zgTen" placeholder="VD: Ưu đãi nhuộm tháng 12"></div>
+      <div class="field"><label>Gửi cho nhóm khách</label><select id="zgNhom"></select><span class="hint" id="zgDem"></span></div>
+      <div class="field"><label>Nội dung tin</label><textarea id="zgTin" rows="5"></textarea></div>
+      <div class="row"><button class="btn p" id="zgTao">Tạo danh sách gửi</button><span class="hint" id="zgMsg"></span></div></div>
+    <div class="card"><h3>Các đợt đã tạo</h3><div id="zgDs"></div></div>
+  </div>
+  <div class="card" id="zgMo" hidden></div>
+</section>
+
+<!-- ĐĂNG BÀI -->
+<section class="page" id="dangbai">
+  <div class="top"><div><h1>Đăng bài</h1><p>Viết bài, chọn ảnh, đăng lên Page của salon ngay hoặc hẹn giờ đăng.</p></div></div>
+  <div id="dbNote"></div>
+  <div class="card" id="dbOwner" hidden style="margin-bottom:14px"><h3>🔒 Page salon được đăng (chỉ chủ Hana thấy phần này)</h3><div id="dbAll"></div>
+    <div class="row" style="margin-top:8px"><button class="btn p sm" id="dbOwnerSave">Lưu</button><span class="hint" id="dbOwnerMsg"></span></div></div>
+  <div class="grid g2" id="dbMain">
+    <div class="card"><h3>Bài mới</h3>
+      <div class="field"><label>Đăng lên Page</label><select id="dbTrang"></select></div>
+      <div class="field"><label>Nội dung</label><textarea id="dbText" rows="7" placeholder="VD: ✨ Ưu đãi tháng 12: giảm 20% uốn tóc cho khách đặt lịch trước…"></textarea></div>
+      <div class="field"><label>Ảnh (bấm để chọn, tối đa 10)</label>
+        <div class="row" style="margin-bottom:6px"><label class="btn sm"><input type="file" id="dbFile" accept="image/jpeg,image/png,image/webp" multiple hidden>＋ Tải ảnh mới</label><span class="hint" id="dbUp"></span></div>
+        <div class="picks" id="dbPics"></div></div>
+      <div class="field"><label>Thời gian đăng</label>
+        <div class="row"><label class="sw"><input type="radio" name="dbWhen" value="now" checked style="appearance:auto;width:auto;height:auto;background:none"> Đăng ngay</label>
+          <label class="sw"><input type="radio" name="dbWhen" value="later" style="appearance:auto;width:auto;height:auto;background:none"> Hẹn giờ</label>
+          <input type="datetime-local" id="dbAt" class="inpt" style="min-width:0" hidden></div></div>
+      <div class="row"><button class="btn p" id="dbGo">Đăng bài</button><span class="hint" id="dbMsg"></span></div></div>
+    <div class="card"><h3>Bài đã đăng / hẹn giờ</h3><div id="dbList"></div></div>
+  </div>
+</section>
+
+<!-- BÁO CÁO -->
+<section class="page" id="baocao">
+  <div class="top"><div><h1>Báo cáo</h1><p>Tính từ lịch hẹn của salon. Doanh thu là <b>ước tính</b> theo bảng giá dịch vụ.</p></div>
+    <div class="row"><div class="tabs" id="bcQuick" style="margin:0"></div><input type="date" id="bcTu" class="inpt" style="min-width:0"><span>→</span><input type="date" id="bcDen" class="inpt" style="min-width:0"></div></div>
+  <div class="grid g4" id="bcKpi" style="margin-bottom:14px"></div>
+  <div class="card" style="margin-bottom:14px"><h3>Lịch hẹn theo ngày <span class="hint" style="font-weight:400">(màu đậm: khách đã đến)</span></h3><div class="cols" id="bcDays"></div></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card"><h3>Theo thợ</h3><div id="bcTho"></div></div>
+    <div class="card"><h3>Khách đến từ đâu</h3><div id="bcSrc"></div><h3 style="margin-top:18px">Giờ đông khách</h3><div id="bcGio"></div></div>
+  </div>
+  <div class="card"><h3>Theo dịch vụ</h3><div id="bcDv"></div></div>
+  <p class="hint">Lịch đã qua mà chưa bấm "Không đến" được tính là khách đã đến. Dịch vụ ghi "Giá tại salon" chưa tính vào doanh thu: điền giá ở Web salon → Dịch vụ & bảng giá để số chính xác hơn.</p>
+</section>
+
 <!-- CÀI ĐẶT -->
 <section class="page" id="caidat">
   <div class="top"><div><h1>Cài đặt</h1><p>Phần salon tự chỉnh được. Phần có 🔒 do anh Huy cài.</p></div></div>
@@ -332,6 +421,11 @@ function go(p){
   if (p === 'hopthu') loadBots();
   if (p === 'web') loadWeb(!W.data || JSON.stringify(W.data) === W.orig);
   if (p === 'caidat') loadSettings();
+  if (p === 'khach') loadCustomers();
+  if (p === 'cham') loadCare();
+  if (p === 'zalo') loadZalo();
+  if (p === 'dangbai') loadPosts();
+  if (p === 'baocao') loadReport();
 }
 document.querySelectorAll('.nav[data-p]').forEach(n => n.onclick = () => go(n.dataset.p));
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -505,7 +599,7 @@ async function loadWeb(force){
 document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { W.tab = b.dataset.w;
   document.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('[data-wp]').forEach(p => p.hidden = p.dataset.wp !== W.tab); });
-const POS = {bia:'Ảnh bìa đầu trang', gioi_thieu:'Ảnh giới thiệu salon', thu_vien:'Thư viện mẫu tóc'};
+const POS = {bia:'Ảnh bìa đầu trang', gioi_thieu:'Ảnh giới thiệu salon', thu_vien:'Thư viện mẫu tóc', bai_dang:'Ảnh đăng bài (không lên web)'};
 function renderWeb(){
   const d = W.data; if (!d) return;
   const media = u => ME.webPath + u;
@@ -661,6 +755,246 @@ $('fileIn').onchange = () => { upload([...$('fileIn').files]); $('fileIn').value
 $('drop').addEventListener('drop', e => upload([...e.dataTransfer.files]));
 window.addEventListener('beforeunload', e => { if (W.data && JSON.stringify(W.data) !== W.orig) { e.preventDefault(); e.returnValue = ''; } });
 
+/* ---------- đợt 2: tiện ích chung ---------- */
+const money = n => !n ? '0đ' : n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString('vi-VN') + 'tr' : Math.round(n / 1000).toLocaleString('vi-VN') + 'k';
+const dmy = s => { if (!s) return ''; const [y, m, d] = s.slice(0, 10).split('-'); return `${+d}/${+m}/${y}`; };
+const dm = s => { if (!s) return ''; const [, m, d] = s.slice(0, 10).split('-'); return `${+d}/${+m}`; };
+const iso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+async function copyText(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+  const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); return ok; } }
+// Gửi Zalo: chép tin rồi mở đúng khách trên Zalo (điện thoại mở app Zalo, máy tính mở Zalo PC/web). Zalo không cho điền sẵn tin.
+async function sendZalo(sdt, tin){ await copyText(tin); window.open('https://zalo.me/' + sdt, '_blank', 'noopener'); }
+const smsLink = (sdt, tin) => `sms:${sdt}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(tin)}`;
+const GROUP = {tat_ca:'Tất cả', quen:'Khách quen (3 lần trở lên)', moi:'Khách mới', lau_chua_quay:'Lâu chưa quay lại', hay_bo_hen:'Hay bỏ hẹn', sinh_nhat_thang:'Sinh nhật tháng này'};
+const GTAG = {quen:['Khách quen','t-ok'], moi:['Khách mới','t-pri'], lau_chua_quay:['Lâu chưa quay lại','t-warn'], hay_bo_hen:['Hay bỏ hẹn','t-bad']};
+function inGroup(c, g){
+  if (g === 'tat_ca') return true;
+  if (GTAG[g]) return c.nhom.includes(g);
+  if (g === 'sinh_nhat_thang') { const m = /^(\d{1,2})\/(\d{1,2})$/.exec(c.sinh_nhat || ''); return !!m && +m[2] === new Date().getMonth() + 1; }
+  if (g.startsWith('dich_vu:')) return (c.dich_vu_hay || '').toLowerCase() === g.slice(8).toLowerCase();
+  if (g.startsWith('nhan:')) return (c.nhan || []).includes(g.slice(5));
+  return false;
+}
+
+/* ---------- khách hàng ---------- */
+const KX = {list:[], group:'tat_ca', meta:{}};
+async function loadCustomers(){
+  let d; try { d = await api(sapi('khach')); } catch (e) { $('kxRows').innerHTML = `<tr><td colspan="7" class="empty">${esc(e.message)}</td></tr>`; return; }
+  KX.list = d.khach; KX.meta = d;
+  const n = g => d.khach.filter(c => inGroup(c, g)).length;
+  $('kxKpi').innerHTML = [['Tổng số khách', d.khach.length, ''], ['Khách quen', n('quen'), 'đến từ 3 lần'],
+    ['Lâu chưa quay lại', n('lau_chua_quay'), `quá ${d.quay_lai_sau} ngày, chưa hẹn lại`], ['Sinh nhật tháng này', n('sinh_nhat_thang'), 'đã ghi sinh nhật']]
+    .map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="n">${v}</div><div class="mute">${s}</div></div>`).join('');
+  $('kxGroups').innerHTML = Object.entries(GROUP).map(([k, v]) => `<button class="tab ${k === KX.group ? 'on' : ''}" data-kg="${k}">${v.replace(' (3 lần trở lên)', '')} <span class="mute">${n(k)}</span></button>`).join('');
+  document.querySelectorAll('[data-kg]').forEach(b => b.onclick = () => { KX.group = b.dataset.kg; loadCustomers(); });
+  renderCustomers();
+}
+function renderCustomers(){
+  const q = $('kxQ').value.trim().toLowerCase();
+  const rows = KX.list.filter(c => inGroup(c, KX.group) && (!q || c.ten.toLowerCase().includes(q) || (c.sdt || '').includes(q.replace(/\D/g, '') || '§')));
+  $('kxRows').innerHTML = rows.length ? rows.slice(0, 300).map(c => `<tr style="cursor:pointer" data-kx="${esc(c.key)}">
+      <td><b>${esc(c.ten)}</b><div class="mute" style="font-size:12.5px">${esc(c.sdt || 'chưa có số')} ${c.nhom.filter(t => GTAG[t]).map(t => `<span class="tag ${GTAG[t][1]}">${GTAG[t][0]}</span>`).join(' ')}</div></td>
+      <td>${c.lan_den}${c.khong_den ? ` <span class="mute">(${c.khong_den} lần không đến)</span>` : ''}</td>
+      <td>${c.lan_cuoi ? dmy(c.lan_cuoi) + `<div class="mute" style="font-size:12px">${c.so_ngay} ngày trước</div>` : '<span class="mute">chưa đến</span>'}${c.hen_toi ? `<div><span class="tag t-pri">Hẹn ${dm(c.hen_toi)} ${esc(c.hen_toi.slice(11))}</span></div>` : ''}</td>
+      <td>${esc(c.dich_vu_hay)}</td><td>${esc(c.tho_hay)}</td><td>${money(c.chi_tieu)}</td>
+      <td style="white-space:nowrap">${c.sdt ? `<a class="btn sm" href="tel:${esc(c.sdt)}" data-stop>Gọi</a> <a class="btn sm" href="https://zalo.me/${esc(c.sdt)}" target="_blank" rel="noopener" data-stop>Zalo</a>` : ''}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="empty">Chưa có khách nào trong nhóm này.</td></tr>';
+  document.querySelectorAll('[data-stop]').forEach(a => a.onclick = e => e.stopPropagation());
+  document.querySelectorAll('[data-kx]').forEach(tr => tr.onclick = () => openCustomer(tr.dataset.kx));
+}
+$('kxQ').oninput = () => { clearTimeout(KX.t); KX.t = setTimeout(renderCustomers, 200); };
+const STT = {moi:['Đã hẹn','t-pri'], da_den:['Đã đến','t-ok'], xong:['Xong','t-ok'], khong_den:['Không đến','t-bad'], huy:['Huỷ','t-gray']};
+async function openCustomer(key){
+  const c = KX.list.find(x => x.key === key); if (!c) return;
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'kxModal';
+  m.innerHTML = `<div class="box"><div class="row"><h2 style="margin:0;font-size:20px">${esc(c.ten)}</h2><span class="sp"></span><button class="btn sm" id="kxClose">Đóng ✕</button></div>
+    <p class="mute" style="margin:4px 0 12px">${esc(c.sdt || 'Chưa có số điện thoại')} · khách từ ${dmy(c.lan_dau)} · nguồn ${(SRC[c.nguon] || SRC.quay)[0]}</p>
+    <div class="grid g4" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
+      <div class="card kpi"><div class="l">Số lần đến</div><div class="n">${c.lan_den}</div></div>
+      <div class="card kpi"><div class="l">Ước chi</div><div class="n">${money(c.chi_tieu)}</div></div>
+      <div class="card kpi"><div class="l">Không đến</div><div class="n">${c.khong_den}</div></div></div>
+    <div class="field"><label>Ghi chú về khách (màu tóc, dị ứng thuốc, sở thích…)</label><textarea id="kxNote" rows="3">${esc(c.ghi_chu)}</textarea></div>
+    <div class="row" style="align-items:flex-start"><div class="field" style="flex:1"><label>Sinh nhật (ngày/tháng)</label><input id="kxBd" placeholder="VD 21/7" value="${esc(c.sinh_nhat)}"></div>
+      <div class="field" style="flex:2"><label>Nhãn (cách nhau dấu phẩy)</label><input id="kxTags" placeholder="VD: VIP, tóc yếu" value="${esc((c.nhan || []).join(', '))}"></div></div>
+    <div class="row"><button class="btn p" id="kxSave">Lưu</button><span class="hint" id="kxMsg"></span><span class="sp"></span>
+      ${c.sdt ? `<a class="btn sm" href="tel:${esc(c.sdt)}">Gọi</a><a class="btn sm" href="https://zalo.me/${esc(c.sdt)}" target="_blank" rel="noopener">Zalo</a>` : ''}</div>
+    <h3 style="margin:20px 0 8px">Lịch sử</h3><div id="kxHist" class="mute">Đang tải…</div></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.onclick = e => { if (e.target === m) close(); }; $('kxClose').onclick = close;
+  $('kxSave').onclick = async () => {
+    try { await api(sapi('khach/ho-so'), {json:{key, ghi_chu:$('kxNote').value, sinh_nhat:$('kxBd').value.trim(), nhan:$('kxTags').value.split(',').map(x => x.trim()).filter(Boolean)}});
+      $('kxMsg').innerHTML = '<span style="color:var(--ok)">✓ Đã lưu</span>'; loadCustomers(); } catch (e) { $('kxMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; } };
+  try { const h = await api(sapi('khach/lich-su?key=' + encodeURIComponent(key)));
+    $('kxHist').innerHTML = `<table>${h.lich.map(b => `<tr><td>${dmy(b.ngay)} ${esc(b.gio)}</td><td>${esc(b.dich_vu)}<div class="mute" style="font-size:12px">${esc(b.tho)}${b.ghi_chu ? ' · ' + esc(b.ghi_chu) : ''}</div></td><td><span class="tag ${(STT[b.trang_thai] || STT.moi)[1]}">${(STT[b.trang_thai] || STT.moi)[0]}</span></td></tr>`).join('')}</table>`;
+  } catch (e) { $('kxHist').textContent = e.message; }
+}
+
+/* ---------- chăm khách tự động ---------- */
+const CH = {cfg:null};
+const CHTAG = {nhac_lich:'t-pri', cam_on:'t-ok', khong_den:'t-bad', quay_lai:'t-warn', sinh_nhat:'t-teal'};
+document.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-ct]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-cp]').forEach(p => p.hidden = p.dataset.cp !== b.dataset.ct); });
+async function loadCare(){
+  let d; try { d = await api(sapi('cham-khach')); } catch (e) { $('chList').innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
+  CH.cfg = d.cai_dat;
+  $('bdCham').hidden = !d.viec.length; $('bdCham').textContent = d.viec.length;
+  $('chSum').innerHTML = d.viec.length ? `Hôm nay còn <b>${d.viec.length}</b> khách cần nhắn${d.da_gui_hom_nay ? `, đã gửi ${d.da_gui_hom_nay}` : ''}.` : '';
+  $('chList').innerHTML = d.viec.length ? d.viec.map(x => `<div class="task" data-task="${esc(x.id)}">
+      <div class="row"><span class="tag ${CHTAG[x.loai]}">${esc(x.ten_loai)}</span><b>${esc(x.ten)}</b><span class="mute">${esc(x.sdt)}</span><span class="sp"></span><span class="hint">${esc(x.ly_do)}</span></div>
+      <textarea class="msg">${esc(x.tin)}</textarea>
+      <div class="row"><button class="btn sm p" data-do="zalo">Gửi Zalo</button><a class="btn sm" data-do="sms" href="#">Gửi SMS</a><button class="btn sm" data-do="copy">Chép tin</button>
+        <span class="sp"></span><button class="btn sm" data-do="skip">Bỏ qua</button></div></div>`).join('')
+    : `<div class="card empty">🎉 Hôm nay không còn khách nào cần nhắn.${d.da_gui_hom_nay ? ` Đã gửi ${d.da_gui_hom_nay} tin.` : ''}<br><span class="hint">Hana tự thêm khách vào đây mỗi ngày: nhắc lịch ngày mai, cảm ơn khách hôm qua, hẹn lại khách không đến, mời khách lâu chưa quay lại, chúc sinh nhật.</span></div>`;
+  document.querySelectorAll('[data-task]').forEach(el => {
+    const id = el.dataset.task, x = d.viec.find(v => v.id === id), tin = () => el.querySelector('.msg').value;
+    const done = async kieu => { try { await api(sapi('cham-khach/danh-dau'), {json:{id, kieu}}); el.style.opacity = .4; setTimeout(loadCare, 600); } catch (e) { alert(e.message); } };
+    el.querySelector('[data-do=zalo]').onclick = async () => { await sendZalo(x.sdt, tin()); done('gui'); };
+    el.querySelector('[data-do=sms]').onclick = e => { e.currentTarget.href = smsLink(x.sdt, tin()); setTimeout(() => done('gui'), 300); };
+    el.querySelector('[data-do=copy]').onclick = async e => { const ok = await copyText(tin()); e.target.textContent = ok ? '✓ Đã chép' : 'Không chép được'; };
+    el.querySelector('[data-do=skip]').onclick = () => done('bo_qua');
+  });
+  renderCareRules();
+}
+function renderCareRules(){
+  const c = CH.cfg; if (!c) return;
+  $('chRules').innerHTML = Object.entries(c).map(([k, r]) => `<div class="task"><div class="row"><label class="sw"><input type="checkbox" data-cr="${k}|bat" ${r.bat ? 'checked' : ''}> <b>${esc(r.ten)}</b></label>
+      ${k === 'quay_lai' ? `<span class="sp"></span><span class="hint">sau</span><input type="number" min="7" max="365" data-cr="${k}|so_ngay" value="${r.so_ngay}" style="width:80px;padding:5px 8px;border:1px solid var(--line);border-radius:8px"><span class="hint">ngày chưa quay lại</span>` : ''}</div>
+      <textarea class="msg" data-cr="${k}|mau">${esc(r.mau)}</textarea></div>`).join('');
+}
+$('chSave').onclick = async () => {
+  const body = {}; document.querySelectorAll('[data-cr]').forEach(el => { const [k, f] = el.dataset.cr.split('|'); body[k] = body[k] || {};
+    body[k][f] = f === 'bat' ? el.checked : f === 'so_ngay' ? Number(el.value) : el.value; });
+  try { const r = await api(sapi('cham-khach/cai-dat'), {json:body}); CH.cfg = r.cai_dat; $('chMsg').innerHTML = '<span style="color:var(--ok)">✓ Đã lưu</span>'; loadCare(); }
+  catch (e) { $('chMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+};
+
+/* ---------- gửi tin Zalo ---------- */
+const ZG = {open:''};
+async function loadZalo(){
+  try { const d = await api(sapi('khach')); KX.list = d.khach; KX.meta = d; } catch (e) { $('zgMsg').textContent = e.message; return; }
+  const keep = $('zgNhom').value;
+  $('zgNhom').innerHTML = Object.entries(GROUP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')
+    + (KX.meta.dich_vu || []).map(s => `<option value="dich_vu:${esc(s)}">Hay làm: ${esc(s)}</option>`).join('')
+    + (KX.meta.nhan || []).map(s => `<option value="nhan:${esc(s)}">Nhãn: ${esc(s)}</option>`).join('');
+  if (keep) $('zgNhom').value = keep;
+  if (!$('zgTin').value) $('zgTin').value = 'Chào {ten}! {salon} đang có ưu đãi tháng này dành riêng cho khách quen. Đặt lịch tại {web} hoặc nhắn salon nhé ạ.';
+  countZalo(); loadLists();
+}
+function countZalo(){ const g = $('zgNhom').value, all = KX.list.filter(c => inGroup(c, g)), withPhone = all.filter(c => c.sdt).length;
+  $('zgDem').textContent = `${withPhone} khách có số điện thoại` + (all.length > withPhone ? ` (${all.length - withPhone} khách không có số, bỏ qua)` : ''); }
+$('zgNhom').onchange = countZalo;
+$('zgTao').onclick = async () => { $('zgMsg').textContent = '';
+  try { const r = await api(sapi('dot-gui'), {json:{ten:$('zgTen').value, nhom:$('zgNhom').value, tin:$('zgTin').value}}); $('zgTen').value = ''; await loadLists(); openList(r.dot.id); }
+  catch (e) { $('zgMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; } };
+async function loadLists(){
+  let d; try { d = await api(sapi('dot-gui')); } catch (e) { $('zgDs').textContent = e.message; return; }
+  $('zgDs').innerHTML = d.dot.length ? d.dot.map(x => `<div class="task" style="cursor:pointer" data-zl="${esc(x.id)}"><div class="row"><b>${esc(x.ten)}</b><span class="sp"></span><span class="hint">${new Date(x.tao_luc * 1000).toLocaleDateString('vi-VN')}</span></div>
+      <div class="row" style="margin-top:6px"><div class="bar"><i style="width:${Math.round(x.da_gui / x.tong * 100)}%"></i></div><span class="hint">${x.da_gui}/${x.tong} đã gửi</span></div></div>`).join('')
+    : '<div class="empty">Chưa có đợt gửi nào.</div>';
+  document.querySelectorAll('[data-zl]').forEach(el => el.onclick = () => openList(el.dataset.zl));
+}
+async function openList(id){
+  ZG.open = id; let d; try { d = await api(sapi('dot-gui/' + id)); } catch (e) { alert(e.message); return; }
+  const box = $('zgMo'); box.hidden = false;
+  const left = d.nguoi.filter(p => !p.gui).length;
+  box.innerHTML = `<div class="row" style="margin-bottom:10px"><h3 style="margin:0">${esc(d.dot.ten)}</h3><span class="tag ${left ? 't-warn' : 't-ok'}">${left ? 'Còn ' + left + ' người' : 'Đã gửi hết'}</span><span class="sp"></span>
+      <button class="btn sm del" id="zgDel">Xoá đợt</button></div>
+    <p class="hint" style="margin-top:0">Bấm <b>Gửi Zalo</b>: tin của khách đó được chép sẵn và Zalo mở đúng người. Dán (giữ ngón tay → Dán) rồi gửi. Quay lại đây bấm người tiếp theo.</p>
+    <table>${d.nguoi.map(p => `<tr style="${p.gui ? 'opacity:.5' : ''}"><td><b>${esc(p.ten)}</b><div class="mute" style="font-size:12px">${esc(p.sdt)}</div></td>
+      <td class="mute" style="font-size:12.5px;max-width:380px">${esc(p.tin)}</td>
+      <td style="white-space:nowrap;text-align:right">${p.gui ? `<span class="tag t-ok">✓ Đã gửi</span> <button class="btn sm" data-zu="${esc(p.key)}">Bỏ dấu</button>`
+        : `<button class="btn sm p" data-zs="${esc(p.key)}">Gửi Zalo</button> <a class="btn sm" data-zm="${esc(p.key)}" href="#">SMS</a> <button class="btn sm" data-zd="${esc(p.key)}">Đánh dấu đã gửi</button>`}</td></tr>`).join('')}</table>`;
+  const mark = async (key, da_gui) => { try { await api(sapi(`dot-gui/${id}/gui`), {json:{key, da_gui}}); openList(id); loadLists(); } catch (e) { alert(e.message); } };
+  const P = key => d.nguoi.find(p => p.key === key);
+  box.querySelectorAll('[data-zs]').forEach(b => b.onclick = async () => { const p = P(b.dataset.zs); await sendZalo(p.sdt, p.tin); mark(p.key, true); });
+  box.querySelectorAll('[data-zm]').forEach(a => a.onclick = () => { const p = P(a.dataset.zm); a.href = smsLink(p.sdt, p.tin); setTimeout(() => mark(p.key, true), 300); });
+  box.querySelectorAll('[data-zd]').forEach(b => b.onclick = () => mark(b.dataset.zd, true));
+  box.querySelectorAll('[data-zu]').forEach(b => b.onclick = () => mark(b.dataset.zu, false));
+  $('zgDel').onclick = async () => { if (!confirm('Xoá đợt gửi này? (Không ảnh hưởng tin đã gửi)')) return; await api(sapi(`dot-gui/${id}/xoa`), {json:{}}); box.hidden = true; loadLists(); };
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- đăng bài ---------- */
+const DB = {pics:[], picked:[], pages:[]};
+async function loadPosts(){
+  let d; try { d = await api(sapi('trang')); } catch (e) { $('dbNote').innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
+  DB.pages = d.trang;
+  if (d.chu) { $('dbOwner').hidden = false;
+    $('dbAll').innerHTML = (d.tat_ca || []).length ? d.tat_ca.map(p => `<label class="row" style="margin:5px 0"><input type="checkbox" data-pg="${esc(p.id)}" ${d.trang.some(x => x.id === p.id) ? 'checked' : ''}> <b>${esc(p.ten)}</b> <span class="mute">${esc((p.bo_nao || '').split('/').pop())}</span></label>`).join('')
+      : '<div class="hint">Hana chưa kết nối Page nào. Vào Kết nối → Facebook Page trước.</div>'; }
+  $('dbNote').innerHTML = d.trang.length ? '' : `<div class="alert w">Chưa gắn Page cho salon. ${d.chu ? 'Tích Page của salon ở khung bên dưới rồi bấm Lưu.' : 'Nhắn anh Huy gắn Page của salon.'}</div>`;
+  $('dbMain').hidden = !d.trang.length;
+  $('dbTrang').innerHTML = d.trang.map(p => `<option value="${esc(p.id)}">${esc(p.ten)}</option>`).join('');
+  $('dbList').innerHTML = d.bai.length ? d.bai.map(b => `<div class="task"><div class="row"><span class="tag ${b.trang_thai === 'loi' ? 't-bad' : b.trang_thai === 'da_hen' ? 't-warn' : 't-ok'}">${b.trang_thai === 'loi' ? 'Lỗi' : b.trang_thai === 'da_hen' ? 'Hẹn ' + new Date(b.hen_luc * 1000).toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'numeric', month:'numeric'}) : 'Đã đăng'}</span>
+      <span class="mute">${esc(b.ten_trang)} · ${new Date(b.luc * 1000).toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'numeric', month:'numeric'})} · ${esc(b.boi)}</span></div>
+      <div style="margin-top:6px;white-space:pre-wrap;font-size:13.5px;max-height:84px;overflow:hidden">${esc(b.noi_dung)}</div>
+      ${b.anh.length ? `<div class="hint">${b.anh.length} ảnh</div>` : ''}${b.loi ? `<div class="err">${esc(b.loi)}</div>` : ''}
+      ${b.fb_id && b.trang_thai === 'da_dang' ? `<a class="hint" href="https://www.facebook.com/${esc(b.fb_id)}" target="_blank" rel="noopener">Xem trên Facebook ↗</a>` : ''}</div>`).join('')
+    : '<div class="empty">Chưa có bài nào.</div>';
+  try { DB.pics = (await api(sapi('web'))).web.anh.filter(p => p.loai === 'anh').reverse(); } catch (e) { DB.pics = []; }
+  renderPostPics();
+}
+function renderPostPics(){
+  $('dbPics').innerHTML = DB.pics.length ? DB.pics.map(p => { const i = DB.picked.indexOf(p.url);
+    return `<div class="pick ${i >= 0 ? 'on' : ''}" data-pp="${esc(p.url)}"><img src="${esc(ME.webPath + p.url)}" alt="" loading="lazy"><span class="n">${i + 1}</span></div>`; }).join('')
+    : '<div class="hint" style="grid-column:1/-1">Chưa có ảnh. Bấm "Tải ảnh mới".</div>';
+  document.querySelectorAll('[data-pp]').forEach(el => el.onclick = () => { const u = el.dataset.pp, i = DB.picked.indexOf(u);
+    if (i >= 0) DB.picked.splice(i, 1); else if (DB.picked.length < 10) DB.picked.push(u); else return alert('Tối đa 10 ảnh một bài.'); renderPostPics(); });
+}
+$('dbOwnerSave').onclick = async () => { const ids = [...document.querySelectorAll('[data-pg]')].filter(x => x.checked).map(x => x.dataset.pg);
+  try { await api(sapi('trang'), {json:{ids}}); $('dbOwnerMsg').innerHTML = '<span style="color:var(--ok)">✓ Đã lưu</span>'; loadPosts(); } catch (e) { $('dbOwnerMsg').textContent = e.message; } };
+document.querySelectorAll('[name=dbWhen]').forEach(r => r.onchange = () => { const later = document.querySelector('[name=dbWhen]:checked').value === 'later'; $('dbAt').hidden = !later;
+  if (later && !$('dbAt').value) { const t = new Date(Date.now() + 3600e3); t.setMinutes(0); $('dbAt').value = iso(t) + 'T' + String(t.getHours()).padStart(2, '0') + ':00'; } });
+$('dbFile').onchange = async () => { for (const f of [...$('dbFile').files]) { $('dbUp').textContent = 'Đang tải ' + f.name + '…';
+    try { const r = await api(sapi('anh?vi_tri=bai_dang'), {raw:await shrink(f), type:'image/jpeg'}); DB.pics.unshift(r.anh); if (DB.picked.length < 10) DB.picked.push(r.anh.url); $('dbUp').textContent = '✓ Đã tải'; renderPostPics(); }
+    catch (e) { $('dbUp').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; } } $('dbFile').value = ''; };
+$('dbGo').onclick = async () => {
+  const later = document.querySelector('[name=dbWhen]:checked').value === 'later';
+  const page = DB.pages.find(p => p.id === $('dbTrang').value);
+  if (!confirm(`${later ? 'Hẹn đăng' : 'Đăng ngay'} bài này lên Page "${page ? page.ten : ''}"? Khách theo dõi Page sẽ thấy bài.`)) return;
+  $('dbGo').disabled = true; $('dbMsg').textContent = 'Đang gửi lên Facebook…';
+  try { await api(sapi('dang-bai'), {json:{trang:$('dbTrang').value, noi_dung:$('dbText').value, anh:DB.picked, hen_luc:later ? $('dbAt').value : ''}});
+    $('dbMsg').innerHTML = `<span style="color:var(--ok)">✓ ${later ? 'Đã hẹn giờ đăng' : 'Đã đăng lên Page'}</span>`; $('dbText').value = ''; DB.picked = []; loadPosts(); }
+  catch (e) { $('dbMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; loadPosts(); }
+  finally { $('dbGo').disabled = false; }
+};
+
+/* ---------- báo cáo ---------- */
+const BC = {q:'thang'};
+const QUICK = {thang:'Tháng này', thang_truoc:'Tháng trước', d7:'7 ngày', d30:'30 ngày', nam:'Năm nay'};
+function quickRange(k){ const t = new Date(), y = t.getFullYear(), m = t.getMonth();
+  if (k === 'thang') return [iso(new Date(y, m, 1)), iso(t)];
+  if (k === 'thang_truoc') return [iso(new Date(y, m - 1, 1)), iso(new Date(y, m, 0))];
+  if (k === 'd7') return [iso(new Date(Date.now() - 6 * 864e5)), iso(t)];
+  if (k === 'd30') return [iso(new Date(Date.now() - 29 * 864e5)), iso(t)];
+  return [iso(new Date(y, 0, 1)), iso(t)]; }
+function delta(a, b){ if (!b) return ''; const p = Math.round((a - b) / b * 100); return p ? `<span class="${p > 0 ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% so với kỳ trước</span>` : '<span class="hint">bằng kỳ trước</span>'; }
+function barsList(rows, val, label){ const max = Math.max(1, ...rows.map(val));
+  return rows.length ? rows.map(r => `<div class="row" style="margin:6px 0;flex-wrap:nowrap"><span style="min-width:120px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label(r)}</span><div class="bar"><i style="width:${Math.round(val(r) / max * 100)}%"></i></div><b style="min-width:30px;text-align:right">${val(r)}</b></div>`).join('') : '<div class="empty">Chưa có số liệu.</div>'; }
+async function loadReport(){
+  if (!$('bcTu').value) [$('bcTu').value, $('bcDen').value] = quickRange(BC.q);
+  $('bcQuick').innerHTML = Object.entries(QUICK).map(([k, v]) => `<button class="tab ${k === BC.q ? 'on' : ''}" data-bq="${k}">${v}</button>`).join('');
+  document.querySelectorAll('[data-bq]').forEach(b => b.onclick = () => { BC.q = b.dataset.bq; [$('bcTu').value, $('bcDen').value] = quickRange(BC.q); loadReport(); });
+  let d; try { d = await api(sapi(`bao-cao?tu=${$('bcTu').value}&den=${$('bcDen').value}`)); } catch (e) { $('bcKpi').innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
+  const rate = d.lich ? Math.round(d.den / d.lich * 100) : 0;
+  $('bcKpi').innerHTML = `<div class="card kpi"><div class="l">Lịch hẹn</div><div class="n">${d.lich}</div>${delta(d.lich, d.truoc.lich)}<div class="mute">${d.huy} huỷ</div></div>
+    <div class="card kpi"><div class="l">Khách đã đến</div><div class="n">${d.den}</div>${delta(d.den, d.truoc.den)}<div class="mute">${rate}% lịch hẹn · ${d.khong_den} không đến</div></div>
+    <div class="card kpi"><div class="l">Doanh thu ước tính</div><div class="n">${money(d.doanh_thu)}</div>${delta(d.doanh_thu, d.truoc.doanh_thu)}</div>
+    <div class="card kpi"><div class="l">Khách</div><div class="n">${d.khach}</div><div class="mute">${d.khach_moi} khách mới · ${d.khach_cu} khách quay lại</div></div>`;
+  const days = [], a = new Date($('bcTu').value + 'T00:00:00'), z = new Date($('bcDen').value + 'T00:00:00');
+  const byDay = Object.fromEntries(d.theo_ngay.map(r => [r.ngay, r]));
+  for (let t = new Date(a); t <= z && days.length < 120; t.setDate(t.getDate() + 1)) days.push(byDay[iso(t)] || {ngay:iso(t), lich:0, den:0});
+  const mx = Math.max(1, ...days.map(r => r.lich)), every = Math.ceil(days.length / 15);
+  $('bcDays').innerHTML = days.map((r, i) => `<div title="${dm(r.ngay)}: ${r.lich} lịch, ${r.den} đến"><i style="height:${r.lich / mx * 100}%"><b style="height:${r.lich ? r.den / r.lich * 100 : 0}%"></b></i><small>${i % every ? '&nbsp;' : dm(r.ngay)}</small></div>`).join('');
+  const tbl = (rows) => rows.length ? `<table><tr><th></th><th>Lịch</th><th>Đến</th><th>Doanh thu ước tính</th></tr>${rows.map(r => `<tr><td><b>${esc(r.ten)}</b></td><td>${r.lich}</td><td>${r.den}</td><td>${money(r.doanh_thu)}</td></tr>`).join('')}</table>` : '<div class="empty">Chưa có số liệu.</div>';
+  $('bcTho').innerHTML = tbl(d.theo_tho); $('bcDv').innerHTML = tbl(d.theo_dich_vu);
+  $('bcSrc').innerHTML = barsList(Object.entries(d.theo_nguon).sort((x, y) => y[1] - x[1]), r => r[1], r => `<span class="tag ${(SRC[r[0]] || SRC.quay)[1]}">${(SRC[r[0]] || SRC.quay)[0]}</span>`);
+  $('bcGio').innerHTML = barsList(Object.entries(d.theo_gio), r => r[1], r => `${+r[0]}h–${+r[0] + 1}h`);
+}
+$('bcTu').onchange = $('bcDen').onchange = () => { BC.q = ''; loadReport(); };
+async function careBadge(){ try { const d = await api(sapi('cham-khach')); $('bdCham').hidden = !d.viec.length; $('bdCham').textContent = d.viec.length; } catch (e) {} }
+
 /* ---------- cài đặt ---------- */
 async function loadSettings(){
   try { const j = await api(sapi('lich')); const cd = j.cai_dat; $('cVoice').value = cd.giong || 'vi-VN-HoaiMyNeural';
@@ -695,6 +1029,7 @@ $('cSave').onclick = async () => { try { await api(sapi('cai-dat'), {json:{giong
   const start = (location.hash || '#tongquan').slice(1);
   go(document.getElementById(start) ? start : 'tongquan');
   if (!me.owner) fetchBots().then(loadWaiting);
+  careBadge();
   setInterval(() => { if (current === 'tongquan') loadOverview(); else if (current === 'lich') loadBoard(); }, 30000);
   window.addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== current && document.getElementById(p)?.classList.contains('page')) go(p); });
 })();

@@ -1,0 +1,754 @@
+"""Salon account, batch 2 (2026-12-05): customers, customer care, Zalo send lists, Page posts, report.
+
+Everything here is read from the salon's own booking book (salon_booking.py, STATE_DIR/salon/<slug>.json):
+- Customers: one card per phone number (a booking without a phone groups by name). Visits, last visit, usual service and
+  stylist, an estimated spend from the price list, plus what the salon writes itself (note, birthday, labels).
+- Customer care: every day the book makes its own to-do list (remind tomorrow's bookings, thank yesterday's guests,
+  re-book a no-show, invite back after N days, birthday wishes). Each item carries a ready message; reception sends it
+  in one tap (Zalo on the phone, or SMS) and the item leaves the list. Nothing is sent by Hana on its own: a personal
+  Zalo that writes to many strangers gets locked by Zalo.
+- Zalo send lists: one message to a group of customers ({ten} is filled per customer), worked through one by one.
+- Page posts: text + photos to the salon's Facebook Page, now or scheduled. Which Page a salon may post to is picked by
+  Hana's owner only (field "fanpage"); the salon account never sees any other Page of the owner.
+- Report: bookings, arrivals, no-shows, estimated revenue, new vs returning customers, by source/stylist/service/day.
+
+Same storage contract as salon_booking: field names in the JSON stay Vietnamese.
+"""
+from __future__ import annotations
+
+import re
+import secrets
+import time
+import unicodedata
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, List, Optional, Tuple
+
+import httpx
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+import salon_booking as sb
+
+DONE = ("da_den", "xong")
+CARE_KINDS = ("nhac_lich", "cam_on", "khong_den", "quay_lai", "sinh_nhat")
+CARE_DEFAULT = {
+    "nhac_lich": {"ten": "Nhắc lịch hẹn ngày mai", "bat": True,
+                  "mau": "{salon} xin chào {ten}! Salon nhắc lịch {dich_vu} của mình lúc {gio} {ngay} với thợ {tho}. "
+                         "Cần đổi giờ cứ nhắn salon nhé ạ."},
+    "cam_on": {"ten": "Cảm ơn khách hôm qua", "bat": True,
+               "mau": "{salon} cảm ơn {ten} đã ghé làm {dich_vu} hôm qua ạ. Tóc về nhà có gì chưa ưng, mình nhắn "
+                      "salon để được hỗ trợ nhé!"},
+    "khong_den": {"ten": "Hẹn lại khách không đến", "bat": True,
+                  "mau": "{salon} chào {ten}, mình có lịch {dich_vu} lúc {gio} {ngay} mà chưa ghé được. Mình muốn hẹn "
+                         "giờ khác không ạ? Đặt nhanh tại {web}"},
+    "quay_lai": {"ten": "Mời khách lâu chưa quay lại", "bat": True, "so_ngay": 45,
+                 "mau": "Lâu rồi {salon} chưa gặp {ten}! Lần trước mình làm {dich_vu} cách đây {so_ngay} ngày, tóc "
+                        "chắc đến lúc chăm lại rồi ạ. Đặt lịch tại {web} hoặc nhắn salon nhé."},
+    "sinh_nhat": {"ten": "Chúc mừng sinh nhật", "bat": True,
+                  "mau": "{salon} chúc mừng sinh nhật {ten}! Chúc mình luôn xinh đẹp, vui vẻ. Tháng sinh nhật ghé "
+                         "salon nhé ạ!"},
+}
+GROUPS = ("tat_ca", "quen", "moi", "lau_chua_quay", "hay_bo_hen", "sinh_nhat_thang")
+MAX_CARE_LIST = 60
+MAX_SEND_LISTS = 30
+MAX_RECIPIENTS = 500
+MAX_POSTS = 100
+MAX_POST_PHOTOS = 10
+_KEY_RE = re.compile(r"^(0\d{9}|ten:[^\x00-\x1f<>\"'`]{1,60})$")
+_BDAY_RE = re.compile(r"^(0?[1-9]|[12]\d|3[01])/(0?[1-9]|1[0-2])$")
+
+
+# ---------------------------------------------------------------- helpers
+def _today() -> date:
+    return sb._now().date()
+
+
+def _phone(v: Any) -> str:
+    digits = re.sub(r"\D", "", str(v or ""))
+    if digits.startswith("84") and len(digits) == 11:
+        digits = "0" + digits[2:]
+    return digits if sb._PHONE_RE.match(digits) else ""
+
+
+def _name_key(name: Any) -> str:
+    return " ".join(str(name or "").lower().split())[:60]
+
+
+def _key(b: dict) -> str:
+    p = _phone(b.get("sdt"))
+    if p:
+        return p
+    n = _name_key(sb._clean(b.get("ten"), 60))
+    return f"ten:{n}" if n else ""
+
+
+def price(text: Any) -> int:
+    """Rough VND amount of a price written by hand: "350k", "350.000đ", "Từ 1tr2", "1,5 triệu", "500"."""
+    t = unicodedata.normalize("NFC", str(text or "")).lower().replace(" ", "")
+    m = re.search(r"(\d+(?:[.,]\d+)*)(k|tr|triệu|trieu|nghìn|ngàn|ngan)?(\d{1,3})?", t)
+    if not m:
+        return 0
+    num, unit, tail = m.group(1), m.group(2) or "", m.group(3) or ""
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+", num):
+        val = float(re.sub(r"[.,]", "", num))
+    else:
+        try:
+            val = float(num.replace(",", "."))
+        except ValueError:
+            return 0
+    if unit in ("k", "nghìn", "ngàn", "ngan"):
+        val *= 1000
+    elif unit in ("tr", "triệu", "trieu"):
+        val = val * 1_000_000 + (int(tail) * 10 ** (6 - len(tail)) if tail else 0)
+    elif val < 5000:
+        val *= 1000
+    return int(val)
+
+
+def _prices(d: dict) -> Dict[str, int]:
+    return {_name_key(x.get("ten")): price(x.get("gia")) for x in d.get("dich_vu") or []}
+
+
+def _stylists(d: dict) -> Dict[str, str]:
+    return {t.get("id"): t.get("ten") or t.get("id") for t in d.get("tho") or []}
+
+
+def _came(b: dict, today: str) -> bool:
+    """A visit: marked arrived/done, or a past booking nobody marked as no-show or cancelled."""
+    st = b.get("trang_thai")
+    return st in DONE or (st == "moi" and str(b.get("ngay") or "") < today)
+
+
+def _web(d: dict) -> str:
+    doms = d.get("domains") or []
+    return doms[0] if doms else ""
+
+
+def _day_text(day: str, today: date) -> str:
+    try:
+        when = date.fromisoformat(day)
+    except ValueError:
+        return day
+    diff = (when - today).days
+    if diff == 0:
+        return "hôm nay"
+    if diff == 1:
+        return "ngày mai"
+    if diff == -1:
+        return "hôm qua"
+    return f"{sb._weekday_name(day)} {when.day}/{when.month}"
+
+
+def _fill(tpl: str, values: Dict[str, Any]) -> str:
+    return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), tpl or "").strip()
+
+
+def _profiles(d: dict) -> Dict[str, dict]:
+    p = d.get("khach_ho_so")
+    return p if isinstance(p, dict) else {}
+
+
+# ---------------------------------------------------------------- customers
+def customers(d: dict) -> List[dict]:
+    today = _today()
+    ts = today.isoformat()
+    prices, names = _prices(d), _stylists(d)
+    back_after = int(_care_settings(d)["quay_lai"].get("so_ngay") or 45)
+    groups: Dict[str, List[dict]] = {}
+    for b in d.get("lich") or []:
+        k = _key(b)
+        if k:
+            groups.setdefault(k, []).append(b)
+    profiles = _profiles(d)
+    out = []
+    for k, items in groups.items():
+        items.sort(key=lambda b: (b.get("ngay") or "", b.get("gio") or ""))
+        visits = [b for b in items if _came(b, ts)]
+        future = [b for b in items if b.get("trang_thai") == "moi" and str(b.get("ngay") or "") >= ts]
+        svc: Dict[str, int] = {}
+        sty: Dict[str, int] = {}
+        for b in visits or items:
+            svc[b.get("dich_vu") or ""] = svc.get(b.get("dich_vu") or "", 0) + 1
+            sty[b.get("tho") or ""] = sty.get(b.get("tho") or "", 0) + 1
+        last = visits[-1]["ngay"] if visits else ""
+        days = (today - date.fromisoformat(last)).days if last else None
+        prof = profiles.get(k) or {}
+        no_show = sum(1 for b in items if b.get("trang_thai") == "khong_den")
+        tags = []
+        if len(visits) >= 3:
+            tags.append("quen")
+        elif len(visits) <= 1:
+            tags.append("moi")
+        if days is not None and days >= back_after and not future:
+            tags.append("lau_chua_quay")
+        if no_show >= 2:
+            tags.append("hay_bo_hen")
+        out.append({
+            "key": k, "ten": prof.get("ten") or items[-1].get("ten") or "", "sdt": _phone(items[-1].get("sdt")),
+            "lan_den": len(visits), "lan_dat": sum(1 for b in items if b.get("trang_thai") != "huy"),
+            "khong_den": no_show, "lan_dau": (visits or items)[0].get("ngay") or "", "lan_cuoi": last,
+            "so_ngay": days,
+            "hen_toi": f"{future[0]['ngay']} {future[0].get('gio') or ''}".strip() if future else "",
+            "dich_vu_hay": max(svc, key=svc.get) if svc else "",
+            "tho_hay": names.get(max(sty, key=sty.get), "") if sty else "",
+            "nguon": items[0].get("nguon") or "quay",
+            "chi_tieu": sum(prices.get(_name_key(b.get("dich_vu")), 0) for b in visits),
+            "ghi_chu": prof.get("ghi_chu") or "", "sinh_nhat": prof.get("sinh_nhat") or "",
+            "nhan": prof.get("nhan") or [], "nhom": tags,
+        })
+    out.sort(key=lambda c: (c["lan_cuoi"] or c["lan_dau"]), reverse=True)
+    return out
+
+
+def in_group(c: dict, group: str, today: date) -> bool:
+    if group == "tat_ca":
+        return True
+    if group in ("quen", "moi", "lau_chua_quay", "hay_bo_hen"):
+        return group in c["nhom"]
+    if group == "sinh_nhat_thang":
+        m = _BDAY_RE.match(c.get("sinh_nhat") or "")
+        return bool(m) and int(m.group(2)) == today.month
+    if group.startswith("dich_vu:"):
+        return _name_key(c.get("dich_vu_hay")) == _name_key(group[8:])
+    if group.startswith("nhan:"):
+        return group[5:] in (c.get("nhan") or [])
+    return False
+
+
+def history(d: dict, key: str) -> List[dict]:
+    names = _stylists(d)
+    rows = [b for b in d.get("lich") or [] if _key(b) == key]
+    rows.sort(key=lambda b: (b.get("ngay") or "", b.get("gio") or ""), reverse=True)
+    return [{"ngay": b.get("ngay"), "gio": b.get("gio"), "dich_vu": b.get("dich_vu"), "tho": names.get(b.get("tho"), b.get("tho")),
+             "trang_thai": b.get("trang_thai"), "nguon": b.get("nguon"), "ghi_chu": b.get("ghi_chu") or ""} for b in rows]
+
+
+def save_profile(d: dict, key: str, body: dict) -> str:
+    if not _KEY_RE.match(key or ""):
+        return "Khách không hợp lệ."
+    prof = dict(_profiles(d).get(key) or {})
+    if "ghi_chu" in body:
+        prof["ghi_chu"] = sb._clean(body.get("ghi_chu"), 500)
+    if "sinh_nhat" in body:
+        bd = str(body.get("sinh_nhat") or "").strip().replace("-", "/").replace(".", "/")
+        if bd and not _BDAY_RE.match(bd):
+            return "Sinh nhật ghi kiểu ngày/tháng, VD 21/7."
+        prof["sinh_nhat"] = bd
+    if "nhan" in body:
+        tags = body.get("nhan") if isinstance(body.get("nhan"), list) else []
+        prof["nhan"] = list(dict.fromkeys(t for t in (sb._clean(x, 30) for x in tags[:10]) if t))
+    if "ten" in body and sb._clean(body.get("ten"), 60):
+        prof["ten"] = sb._clean(body.get("ten"), 60)
+    d["khach_ho_so"] = {**_profiles(d), key: prof}
+    return ""
+
+
+# ---------------------------------------------------------------- customer care
+def _care_settings(d: dict) -> Dict[str, dict]:
+    saved = d.get("cham_khach") if isinstance(d.get("cham_khach"), dict) else {}
+    out = {}
+    for k, base in CARE_DEFAULT.items():
+        mine = saved.get(k) if isinstance(saved.get(k), dict) else {}
+        out[k] = {**base, **{x: mine[x] for x in ("bat", "mau", "so_ngay") if x in mine}}
+    return out
+
+
+def save_care_settings(d: dict, body: dict) -> str:
+    saved = dict(d.get("cham_khach") or {})
+    for k in CARE_KINDS:
+        x = body.get(k)
+        if not isinstance(x, dict):
+            continue
+        cur = dict(saved.get(k) or {})
+        if "bat" in x:
+            cur["bat"] = bool(x["bat"])
+        if "mau" in x:
+            tpl = re.sub(r"[\x00-\x09\x0b-\x1f<>`]", " ", str(x.get("mau") or "")).strip()[:600]
+            if not tpl:
+                return "Tin nhắn mẫu không được để trống."
+            cur["mau"] = tpl
+        if "so_ngay" in x:
+            try:
+                n = int(x["so_ngay"])
+            except (TypeError, ValueError):
+                return "Số ngày phải là số."
+            if not 7 <= n <= 365:
+                return "Số ngày mời quay lại phải từ 7 đến 365."
+            cur["so_ngay"] = n
+        saved[k] = cur
+    d["cham_khach"] = saved
+    return ""
+
+
+def care_list(d: dict) -> Tuple[List[dict], int]:
+    """Today's care to-do: (items still to send, items done today)."""
+    today = _today()
+    ts = today.isoformat()
+    tomorrow = (today + timedelta(days=1)).isoformat()
+    yesterday = (today - timedelta(days=1)).isoformat()
+    cfg = _care_settings(d)
+    names = _stylists(d)
+    done = d.get("cham_gui") if isinstance(d.get("cham_gui"), dict) else {}
+    base = {"salon": d.get("ten") or "Salon", "web": _web(d), "hotline": d.get("hotline") or ""}
+    cust = {c["key"]: c for c in customers(d)}
+    items: List[dict] = []
+
+    def add(kind: str, iid: str, c: dict, why: str, extra: dict):
+        if not cfg[kind]["bat"] or not c.get("sdt"):
+            return
+        vals = {**base, "ten": c.get("ten") or "", "so_ngay": c.get("so_ngay") if c.get("so_ngay") is not None else "",
+                "dich_vu": (c.get("dich_vu_hay") or "").lower(), "tho": c.get("tho_hay") or "", **extra}
+        items.append({"id": iid, "loai": kind, "ten_loai": cfg[kind]["ten"], "key": c["key"], "ten": c.get("ten"),
+                      "sdt": c.get("sdt"), "ly_do": why, "tin": _fill(cfg[kind]["mau"], vals)})
+
+    for b in d.get("lich") or []:
+        k = _key(b)
+        c = cust.get(k)
+        if not c:
+            continue
+        day = str(b.get("ngay") or "")
+        extra = {"dich_vu": (b.get("dich_vu") or "").lower(), "gio": b.get("gio") or "", "ngay": _day_text(day, today),
+                 "tho": names.get(b.get("tho"), "")}
+        if day == tomorrow and b.get("trang_thai") == "moi":
+            add("nhac_lich", f"nhac_lich:{b['id']}", c, f"Hẹn {b.get('gio')} ngày mai · {b.get('dich_vu')}", extra)
+        elif day == yesterday and _came(b, ts):
+            add("cam_on", f"cam_on:{b['id']}", c, f"Đã làm {b.get('dich_vu')} hôm qua", extra)
+        elif (b.get("trang_thai") == "khong_den" and (today - timedelta(days=3)).isoformat() <= day < ts
+              and not c.get("hen_toi")):
+            add("khong_den", f"khong_den:{b['id']}", c, f"Không đến lịch {b.get('gio')} {_day_text(day, today)}", extra)
+
+    back_after = int(cfg["quay_lai"].get("so_ngay") or 45)
+    for c in cust.values():
+        if c["so_ngay"] is not None and c["so_ngay"] >= back_after and not c["hen_toi"] and c["so_ngay"] <= 400:
+            add("quay_lai", f"quay_lai:{c['key']}:{c['lan_cuoi']}", c,
+                f"{c['so_ngay']} ngày chưa quay lại · lần trước {c['dich_vu_hay']}", {})
+        m = _BDAY_RE.match(c.get("sinh_nhat") or "")
+        if m and int(m.group(1)) == today.day and int(m.group(2)) == today.month:
+            add("sinh_nhat", f"sinh_nhat:{c['key']}:{today.year}", c, "Sinh nhật hôm nay 🎂", {})
+
+    order = {k: i for i, k in enumerate(CARE_KINDS)}
+    pending = [x for x in items if x["id"] not in done]
+    pending.sort(key=lambda x: order[x["loai"]])
+    today_start = datetime.combine(today, datetime.min.time(), tzinfo=sb.TZ).timestamp()
+    done_today = sum(1 for v in done.values() if isinstance(v, dict) and v.get("kieu") == "gui"
+                     and float(v.get("luc") or 0) >= today_start)
+    return pending[:MAX_CARE_LIST], done_today
+
+
+def mark_care(d: dict, iid: str, kind: str, actor: str) -> str:
+    if not re.match(r"^(nhac_lich|cam_on|khong_den|quay_lai|sinh_nhat):[^\x00-\x1f<>]{1,120}$", iid or ""):
+        return "Việc không hợp lệ."
+    done = dict(d.get("cham_gui") or {})
+    if kind == "hoan_tac":
+        done.pop(iid, None)
+    elif kind in ("gui", "bo_qua"):
+        done[iid] = {"kieu": kind, "luc": int(time.time()), "boi": actor}
+    else:
+        return "Thao tác không hợp lệ."
+    cutoff = time.time() - 400 * 86400
+    d["cham_gui"] = {k: v for k, v in done.items() if isinstance(v, dict) and float(v.get("luc") or 0) >= cutoff}
+    return ""
+
+
+# ---------------------------------------------------------------- Zalo send lists
+def _send_lists(d: dict) -> List[dict]:
+    x = d.get("dot_gui")
+    return x if isinstance(x, list) else []
+
+
+def new_send_list(d: dict, body: dict, actor: str) -> Tuple[Optional[dict], str]:
+    text = re.sub(r"[\x00-\x09\x0b-\x1f<>`]", " ", str(body.get("tin") or "")).strip()[:1000]
+    if not text:
+        return None, "Nhập nội dung tin nhắn."
+    group = str(body.get("nhom") or "tat_ca")[:90]
+    if group not in GROUPS and not group.startswith(("dich_vu:", "nhan:")):
+        return None, "Nhóm khách không hợp lệ."
+    today = _today()
+    picked = [c for c in customers(d) if c["sdt"] and in_group(c, group, today)]
+    keys = body.get("keys")
+    if isinstance(keys, list):
+        wanted = {str(k) for k in keys}
+        picked = [c for c in picked if c["key"] in wanted]
+    if not picked:
+        return None, "Nhóm này chưa có khách nào có số điện thoại."
+    item = {"id": secrets.token_hex(5), "ten": sb._clean(body.get("ten"), 80) or f"Đợt gửi {today.day}/{today.month}",
+            "tin": text, "nhom": group, "tao_luc": int(time.time()), "boi": actor,
+            "nguoi": [{"key": c["key"], "ten": c["ten"], "sdt": c["sdt"], "gui": 0} for c in picked[:MAX_RECIPIENTS]]}
+    d["dot_gui"] = ([item] + _send_lists(d))[:MAX_SEND_LISTS]
+    return item, ""
+
+
+def send_list_summary(x: dict) -> dict:
+    people = x.get("nguoi") or []
+    return {"id": x["id"], "ten": x.get("ten"), "tin": x.get("tin"), "nhom": x.get("nhom"), "tao_luc": x.get("tao_luc"),
+            "boi": x.get("boi"), "tong": len(people), "da_gui": sum(1 for p in people if p.get("gui"))}
+
+
+def personal(text: str, d: dict, person: dict) -> str:
+    return _fill(text, {"ten": person.get("ten") or "", "salon": d.get("ten") or "Salon", "web": _web(d),
+                        "hotline": d.get("hotline") or ""})
+
+
+# ---------------------------------------------------------------- report
+def report(d: dict, start: str, end: str) -> dict:
+    today = _today().isoformat()
+    prices, names = _prices(d), _stylists(d)
+    first_visit: Dict[str, str] = {}
+    for b in d.get("lich") or []:
+        k = _key(b)
+        if k and _came(b, today):
+            first_visit[k] = min(first_visit.get(k, "9999"), str(b.get("ngay") or ""))
+
+    def totals(a: str, z: str) -> dict:
+        rows = [b for b in d.get("lich") or [] if a <= str(b.get("ngay") or "") <= z]
+        came = [b for b in rows if _came(b, today)]
+        return {"lich": sum(1 for b in rows if b.get("trang_thai") != "huy"), "den": len(came),
+                "khong_den": sum(1 for b in rows if b.get("trang_thai") == "khong_den"),
+                "huy": sum(1 for b in rows if b.get("trang_thai") == "huy"),
+                "doanh_thu": sum(prices.get(_name_key(b.get("dich_vu")), 0) for b in came), "_rows": rows, "_came": came}
+
+    cur = totals(start, end)
+    span = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+    p_end = date.fromisoformat(start) - timedelta(days=1)
+    prev = totals((p_end - timedelta(days=span - 1)).isoformat(), p_end.isoformat())
+    rows, came = cur.pop("_rows"), cur.pop("_came")
+    prev.pop("_rows"), prev.pop("_came")
+    keys = {_key(b) for b in came if _key(b)}
+    new = sum(1 for k in keys if start <= first_visit.get(k, "") <= end)
+    by_src: Dict[str, int] = {}
+    by_sty: Dict[str, dict] = {}
+    by_svc: Dict[str, dict] = {}
+    by_day: Dict[str, dict] = {}
+    by_hour: Dict[str, int] = {}
+    for b in rows:
+        if b.get("trang_thai") == "huy":
+            continue
+        by_src[b.get("nguon") or "quay"] = by_src.get(b.get("nguon") or "quay", 0) + 1
+        ok = _came(b, today)
+        money = prices.get(_name_key(b.get("dich_vu")), 0) if ok else 0
+        for table, label in ((by_sty, names.get(b.get("tho"), b.get("tho") or "")), (by_svc, b.get("dich_vu") or "")):
+            r = table.setdefault(label, {"ten": label, "lich": 0, "den": 0, "doanh_thu": 0})
+            r["lich"] += 1
+            r["den"] += int(ok)
+            r["doanh_thu"] += money
+        day = by_day.setdefault(b.get("ngay"), {"ngay": b.get("ngay"), "lich": 0, "den": 0})
+        day["lich"] += 1
+        day["den"] += int(ok)
+        h = str(b.get("gio") or "")[:2]
+        if h.isdigit():
+            by_hour[h] = by_hour.get(h, 0) + 1
+    return {"tu": start, "den": end, **cur, "khach": len(keys), "khach_moi": new, "khach_cu": len(keys) - new,
+            "truoc": prev, "theo_nguon": by_src,
+            "theo_tho": sorted(by_sty.values(), key=lambda r: -r["lich"]),
+            "theo_dich_vu": sorted(by_svc.values(), key=lambda r: -r["lich"]),
+            "theo_ngay": sorted(by_day.values(), key=lambda r: r["ngay"]),
+            "theo_gio": dict(sorted(by_hour.items()))}
+
+
+# ---------------------------------------------------------------- Page posts
+def _pages_all() -> List[dict]:
+    import channel_accounts
+    return [{"id": a["id"], "ten": (a.get("meta") or {}).get("bot_name") or a.get("label") or a.get("external_id"),
+             "page_id": a.get("external_id") or "", "bo_nao": a.get("brain") or ""}
+            for a in channel_accounts.list_accounts("messenger")]
+
+
+def salon_pages(d: dict) -> List[dict]:
+    chosen = [x for x in d.get("fanpage") or [] if isinstance(x, str)]
+    return [p for p in _pages_all() if p["id"] in chosen]
+
+
+def _page_token(account_id: str) -> str:
+    import channel_accounts
+    parts = (channel_accounts.get_token(account_id) or "").split()
+    return parts[1] if len(parts) >= 2 else ""
+
+
+async def graph_post(path: str, data: dict, files: Optional[dict] = None) -> dict:
+    """One Graph API POST. Kept as a module function so tests can replace it (no network in tests)."""
+    import messenger_bot
+    async with httpx.AsyncClient(timeout=60) as client:
+        r = await client.post(f"{messenger_bot.GRAPH}/{path}", data=data, files=files)
+    try:
+        j = r.json()
+    except ValueError:
+        j = {}
+    if r.status_code >= 400 or "error" in j:
+        err = (j.get("error") or {}) if isinstance(j, dict) else {}
+        raise RuntimeError(_fb_error(err, r.status_code))
+    return j
+
+
+def _fb_error(err: dict, status: int) -> str:
+    code = err.get("code")
+    if code in (10, 200, 3, 190) or "permission" in str(err.get("message") or "").lower():
+        return ("Page chưa cho Hana đăng bài. Anh Huy cần kết nối lại Page (Đăng nhập bằng Facebook) và tích quyền "
+                "quản lý bài viết.")
+    if code == 100 and "scheduled" in str(err.get("message") or "").lower():
+        return "Giờ hẹn đăng phải sau ít nhất 10 phút và trong vòng 28 ngày."
+    return "Facebook từ chối: " + str(err.get("message") or f"lỗi {status}")[:200]
+
+
+async def publish(d: dict, slug: str, body: dict, actor: str) -> Tuple[dict, str]:
+    """Post text + photos (from the salon's uploaded media) to one of the salon's Pages, now or scheduled."""
+    pages = {p["id"]: p for p in salon_pages(d)}
+    page = pages.get(str(body.get("trang") or ""))
+    if not page:
+        return {}, "Chọn Page để đăng (anh Huy gắn Page cho salon trước)."
+    text = re.sub(r"[\x00-\x09\x0b-\x1f]", " ", str(body.get("noi_dung") or "")).strip()[:5000]
+    media = {x.get("url"): x for x in d.get("anh") or [] if x.get("loai") == "anh"}
+    photos = [u for u in (body.get("anh") or [])[:MAX_POST_PHOTOS] if isinstance(u, str) and u in media]
+    if not text and not photos:
+        return {}, "Viết nội dung hoặc chọn ít nhất một ảnh."
+    when = 0
+    if body.get("hen_luc"):
+        try:
+            when = int(datetime.strptime(str(body["hen_luc"])[:16], "%Y-%m-%dT%H:%M").replace(tzinfo=sb.TZ).timestamp())
+        except ValueError:
+            return {}, "Giờ hẹn đăng không hợp lệ."
+        if not time.time() + 600 <= when <= time.time() + 28 * 86400:
+            return {}, "Giờ hẹn đăng phải sau ít nhất 10 phút và trong vòng 28 ngày."
+    token = _page_token(page["id"])
+    if not token or not page["page_id"]:
+        return {}, "Page chưa có mã kết nối. Anh Huy kết nối lại Page trong Hana."
+    try:
+        fbids = []
+        for u in photos:
+            f = sb._media_file(slug, u.replace("media/", "", 1))
+            if f is None:
+                continue
+            res = await graph_post(f"{page['page_id']}/photos",
+                                   {"published": "false", "temporary": "true" if when else "false", "access_token": token},
+                                   {"source": (f.name, f.read_bytes(), "image/jpeg")})
+            fbids.append(res.get("id"))
+        data: Dict[str, Any] = {"message": text, "access_token": token}
+        for i, fid in enumerate(x for x in fbids if x):
+            data[f"attached_media[{i}]"] = '{"media_fbid":"%s"}' % fid
+        if when:
+            data.update({"published": "false", "scheduled_publish_time": str(when)})
+        res = await graph_post(f"{page['page_id']}/feed", data)
+        post = {"fb_id": res.get("id") or "", "trang_thai": "da_hen" if when else "da_dang", "loi": ""}
+    except Exception as e:  # noqa: BLE001
+        post = {"fb_id": "", "trang_thai": "loi", "loi": str(e)[:300]}
+    item = {"id": secrets.token_hex(5), "trang": page["id"], "ten_trang": page["ten"], "noi_dung": text, "anh": photos,
+            "hen_luc": when, "luc": int(time.time()), "boi": actor, **post}
+    return item, ""
+
+
+# ---------------------------------------------------------------- routes
+def _owner(request: Request) -> bool:
+    deps = sb._DEPS
+    st = deps.staff_of(request) if deps and deps.staff_of else None
+    return st is None or bool(deps and deps.owner_ok and deps.owner_ok(request))
+
+
+def _range(start: str, end: str) -> Tuple[str, str]:
+    today = _today()
+    start = start if sb._DATE_RE.match(start or "") else today.replace(day=1).isoformat()
+    end = end if sb._DATE_RE.match(end or "") else today.isoformat()
+    if end < start:
+        start, end = end, start
+    if (date.fromisoformat(end) - date.fromisoformat(start)).days > 400:
+        start = (date.fromisoformat(end) - timedelta(days=400)).isoformat()
+    return start, end
+
+
+def register(app) -> None:
+    bad = lambda msg, code=400: JSONResponse({"error": msg}, status_code=code)  # noqa: E731
+
+    def opened(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return None, r
+        d = sb._load(slug)
+        return (d, None) if d is not None else (None, sb._no_salon())
+
+    # customers
+    @app.get("/salon/api/{slug}/khach")
+    def _customers(request: Request, slug: str):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        cs = customers(d)
+        return {"ok": True, "khach": cs, "dich_vu": [x.get("ten") for x in d.get("dich_vu") or [] if x.get("ten")],
+                "nhan": sorted({t for c in cs for t in c["nhan"]}),
+                "quay_lai_sau": int(_care_settings(d)["quay_lai"].get("so_ngay") or 45)}
+
+    @app.get("/salon/api/{slug}/khach/lich-su")
+    def _customer_history(request: Request, slug: str, key: str = ""):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        return {"ok": True, "lich": history(d, key)}
+
+    @app.post("/salon/api/{slug}/khach/ho-so")
+    async def _customer_save(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            err = save_profile(d, str(body.get("key") or ""), body)
+            if err:
+                return bad(err)
+            sb._save(slug, d)
+        return {"ok": True}
+
+    # customer care
+    @app.get("/salon/api/{slug}/cham-khach")
+    def _care(request: Request, slug: str):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        items, done_today = care_list(d)
+        return {"ok": True, "viec": items, "da_gui_hom_nay": done_today, "cai_dat": _care_settings(d)}
+
+    @app.post("/salon/api/{slug}/cham-khach/danh-dau")
+    async def _care_mark(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            err = mark_care(d, str(body.get("id") or ""), str(body.get("kieu") or ""), sb._actor(request))
+            if err:
+                return bad(err)
+            sb._save(slug, d)
+        return {"ok": True}
+
+    @app.post("/salon/api/{slug}/cham-khach/cai-dat")
+    async def _care_settings_save(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            err = save_care_settings(d, body)
+            if err:
+                return bad(err)
+            sb._save(slug, d)
+        return {"ok": True, "cai_dat": _care_settings(d)}
+
+    # Zalo send lists
+    @app.get("/salon/api/{slug}/dot-gui")
+    def _lists(request: Request, slug: str):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        return {"ok": True, "dot": [send_list_summary(x) for x in _send_lists(d)]}
+
+    @app.post("/salon/api/{slug}/dot-gui")
+    async def _list_new(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            item, err = new_send_list(d, body, sb._actor(request))
+            if err:
+                return bad(err)
+            sb._save(slug, d)
+        return {"ok": True, "dot": send_list_summary(item)}
+
+    @app.get("/salon/api/{slug}/dot-gui/{lid}")
+    def _list_get(request: Request, slug: str, lid: str):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        x = next((x for x in _send_lists(d) if x.get("id") == lid), None)
+        if x is None:
+            return bad("Không tìm thấy đợt gửi.", 404)
+        return {"ok": True, "dot": send_list_summary(x),
+                "nguoi": [{**p, "tin": personal(x.get("tin") or "", d, p)} for p in x.get("nguoi") or []]}
+
+    @app.post("/salon/api/{slug}/dot-gui/{lid}/gui")
+    async def _list_mark(request: Request, slug: str, lid: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            x = next((x for x in _send_lists(d) if x.get("id") == lid), None)
+            p = next((p for p in (x or {}).get("nguoi") or [] if p.get("key") == body.get("key")), None)
+            if p is None:
+                return bad("Không tìm thấy khách trong đợt gửi.", 404)
+            p["gui"] = int(time.time()) if body.get("da_gui", True) else 0
+            sb._save(slug, d)
+        return {"ok": True}
+
+    @app.post("/salon/api/{slug}/dot-gui/{lid}/xoa")
+    def _list_delete(request: Request, slug: str, lid: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            d["dot_gui"] = [x for x in _send_lists(d) if x.get("id") != lid]
+            sb._save(slug, d)
+        return {"ok": True}
+
+    # report
+    @app.get("/salon/api/{slug}/bao-cao")
+    def _report(request: Request, slug: str, tu: str = "", den: str = ""):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        start, end = _range(tu, den)
+        return {"ok": True, **report(d, start, end)}
+
+    # Page posts
+    @app.get("/salon/api/{slug}/trang")
+    def _pages(request: Request, slug: str):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        out = {"ok": True, "trang": salon_pages(d), "bai": (d.get("bai_dang") or [])[:30], "chu": _owner(request)}
+        if out["chu"]:
+            out["tat_ca"] = _pages_all()
+        return out
+
+    @app.post("/salon/api/{slug}/trang")
+    async def _pages_save(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        if not _owner(request):
+            return bad("Chỉ anh Huy gắn Page cho salon.", 403)
+        body = await sb._json_body(request)
+        known = {p["id"] for p in _pages_all()}
+        ids = [x for x in (body.get("ids") or []) if isinstance(x, str) and x in known][:5]
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            d["fanpage"] = ids
+            sb._save(slug, d)
+        return {"ok": True, "trang": salon_pages(d)}
+
+    @app.post("/salon/api/{slug}/dang-bai")
+    async def _post(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        d = sb._load(slug)
+        if d is None:
+            return sb._no_salon()
+        item, err = await publish(d, slug, body, sb._actor(request))
+        if err:
+            return bad(err)
+        with sb._LOCK:
+            d = sb._load(slug)
+            d["bai_dang"] = ([item] + list(d.get("bai_dang") or []))[:MAX_POSTS]
+            sb._save(slug, d)
+        if item["trang_thai"] == "loi":
+            return JSONResponse({"error": item["loi"], "bai": item}, status_code=502)
+        return {"ok": True, "bai": item}

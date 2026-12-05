@@ -650,7 +650,7 @@ _MEDIA_TYPES = {"image/jpeg": ("jpg", "anh", 6 << 20), "image/png": ("png", "anh
 _MEDIA_MAGIC = {"jpg": lambda h: h[:3] == b"\xff\xd8\xff", "png": lambda h: h[:8] == b"\x89PNG\r\n\x1a\n",
                 "webp": lambda h: h[:4] == b"RIFF" and h[8:12] == b"WEBP", "mp4": lambda h: h[4:8] == b"ftyp"}
 _MEDIA_NAME = re.compile(r"^[a-f0-9]{12}\.(jpg|png|webp|mp4)$")
-_POSITIONS = ("bia", "gioi_thieu", "thu_vien")
+_POSITIONS = ("bia", "gioi_thieu", "thu_vien", "bai_dang")   # bai_dang: photos for Page posts, never on the web
 MAX_MEDIA = 120
 
 
@@ -1296,3 +1296,6 @@ def register(app, deps: SalonDeps):
         if f is not None:
             f.unlink(missing_ok=True)
         return {"ok": True}
+
+    import salon_care   # batch 2: customers, care, Zalo lists, Page posts, report (needs this module loaded)
+    salon_care.register(app)
