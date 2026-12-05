@@ -6,6 +6,11 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.8.0] - 2026-12-05
+### Thêm mới
+- Trợ lý trực Page của salon nhận ra khách phàn nàn (chê dịch vụ, chê thái độ, đòi làm lại hay hoàn tiền, dọa đánh giá xấu) và câu phải để người trả lời. Trợ lý không tự xử lý: Hana gửi khách một câu xin lỗi hoặc báo chờ (salon tự sửa được), dừng trợ lý ở cuộc chat đó và hiện báo động đỏ ở Tổng quan của trang salon, mỗi khách tối đa một báo động trong 30 phút.
+- Chỗ nối nhóm Zalo nhận báo động trong Cài đặt của trang salon (chỉ chủ Hana nối). Khi đã nối, Hana tự gửi báo động theo mẫu cố định vào nhóm bằng nick Zalo của salon; trợ lý trực Page không có quyền gửi gì ra ngoài.
+
 ## [1.7.0] - 2026-12-05
 ### Thêm mới
 - Trang Khách hàng của tài khoản salon có nút Nhập danh sách khách: tải file Excel (.xlsx), CSV hoặc dán thẳng từ Excel/Google Sheet. Cột: tên, số điện thoại, ngày sinh, ngày đến gần nhất. Hana tự đoán cột, cho xem trước, báo dòng lỗi, tự sửa số điện thoại bị Excel mất số 0, gộp khách trùng số.

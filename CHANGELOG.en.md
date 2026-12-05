@@ -6,6 +6,11 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.8.0] - 2026-12-05
+### Added
+- A salon's Page assistant recognises complaints (bad result, rude staff, asking for a redo or refund, threatening a bad review) and messages that need a person. The assistant does not handle them itself: Hana sends the customer a holding line the salon can edit, takes the assistant out of that chat and shows a red alert on the salon's Overview, at most one alert per customer per 30 minutes.
+- A slot in the salon's Settings for the Zalo group that receives the alerts (only Hana's owner plugs it in). Once plugged in, Hana posts each alert to the group from the salon's Zalo nick with a fixed template; the Page assistant itself still cannot send anything outside the chat.
+
 ## [1.7.0] - 2026-12-05
 ### Added
 - Salon account Customers page: import the salon's own customer list from an Excel file (.xlsx), a CSV, or rows pasted from Excel/Google Sheets. Columns: name, phone, date of birth, last visit. Columns are guessed, a preview shows bad rows, phone numbers that lost their leading 0 in Excel are mended, and a known phone merges into the existing customer.
