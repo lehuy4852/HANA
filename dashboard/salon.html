@@ -288,7 +288,8 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 
 <!-- KHÁCH HÀNG -->
 <section class="page" id="khach">
-  <div class="top"><div><h1>Khách hàng</h1><p>Tự gom từ lịch hẹn: mỗi số điện thoại là một khách. Bấm vào khách để xem lịch sử, ghi chú, sinh nhật.</p></div></div>
+  <div class="top"><div><h1>Khách hàng</h1><p>Khách đặt lịch tự vào đây, khách cũ thì nhập từ file. Mỗi số điện thoại là một khách. Bấm vào khách để xem lịch sử, ghi chú, ngày sinh.</p></div>
+    <div class="row"><button class="btn" id="kxSample">Tải file mẫu</button><button class="btn p" id="kxImport">＋ Nhập danh sách khách</button></div></div>
   <div class="grid g4" id="kxKpi" style="margin-bottom:14px"></div>
   <div class="card">
     <div class="row" style="margin-bottom:12px"><input id="kxQ" class="inpt" placeholder="Tìm tên hoặc số điện thoại…"><div class="tabs" id="kxGroups" style="margin:0"></div></div>
@@ -766,8 +767,8 @@ async function copyText(t){ try { await navigator.clipboard.writeText(t); return
 // Gửi Zalo: chép tin rồi mở đúng khách trên Zalo (điện thoại mở app Zalo, máy tính mở Zalo PC/web). Zalo không cho điền sẵn tin.
 async function sendZalo(sdt, tin){ await copyText(tin); window.open('https://zalo.me/' + sdt, '_blank', 'noopener'); }
 const smsLink = (sdt, tin) => `sms:${sdt}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(tin)}`;
-const GROUP = {tat_ca:'Tất cả', quen:'Khách quen (3 lần trở lên)', moi:'Khách mới', lau_chua_quay:'Lâu chưa quay lại', hay_bo_hen:'Hay bỏ hẹn', sinh_nhat_thang:'Sinh nhật tháng này'};
-const GTAG = {quen:['Khách quen','t-ok'], moi:['Khách mới','t-pri'], lau_chua_quay:['Lâu chưa quay lại','t-warn'], hay_bo_hen:['Hay bỏ hẹn','t-bad']};
+const GROUP = {tat_ca:'Tất cả', quen:'Khách quen (3 lần trở lên)', moi:'Khách mới', khach_cu:'Khách cũ (đã nhập)', lau_chua_quay:'Lâu chưa quay lại', hay_bo_hen:'Hay bỏ hẹn', sinh_nhat_thang:'Sinh nhật tháng này'};
+const GTAG = {quen:['Khách quen','t-ok'], moi:['Khách mới','t-pri'], khach_cu:['Khách cũ','t-teal'], lau_chua_quay:['Lâu chưa quay lại','t-warn'], hay_bo_hen:['Hay bỏ hẹn','t-bad']};
 function inGroup(c, g){
   if (g === 'tat_ca') return true;
   if (GTAG[g]) return c.nhom.includes(g);
@@ -795,7 +796,7 @@ function renderCustomers(){
   const rows = KX.list.filter(c => inGroup(c, KX.group) && (!q || c.ten.toLowerCase().includes(q) || (c.sdt || '').includes(q.replace(/\D/g, '') || '§')));
   $('kxRows').innerHTML = rows.length ? rows.slice(0, 300).map(c => `<tr style="cursor:pointer" data-kx="${esc(c.key)}">
       <td><b>${esc(c.ten)}</b><div class="mute" style="font-size:12.5px">${esc(c.sdt || 'chưa có số')} ${c.nhom.filter(t => GTAG[t]).map(t => `<span class="tag ${GTAG[t][1]}">${GTAG[t][0]}</span>`).join(' ')}</div></td>
-      <td>${c.lan_den}${c.khong_den ? ` <span class="mute">(${c.khong_den} lần không đến)</span>` : ''}</td>
+      <td>${c.lan_den || (c.nhom.includes('khach_cu') ? '<span class="mute">khách cũ</span>' : 0)}${c.khong_den ? ` <span class="mute">(${c.khong_den} lần không đến)</span>` : ''}</td>
       <td>${c.lan_cuoi ? dmy(c.lan_cuoi) + `<div class="mute" style="font-size:12px">${c.so_ngay} ngày trước</div>` : '<span class="mute">chưa đến</span>'}${c.hen_toi ? `<div><span class="tag t-pri">Hẹn ${dm(c.hen_toi)} ${esc(c.hen_toi.slice(11))}</span></div>` : ''}</td>
       <td>${esc(c.dich_vu_hay)}</td><td>${esc(c.tho_hay)}</td><td>${money(c.chi_tieu)}</td>
       <td style="white-space:nowrap">${c.sdt ? `<a class="btn sm" href="tel:${esc(c.sdt)}" data-stop>Gọi</a> <a class="btn sm" href="https://zalo.me/${esc(c.sdt)}" target="_blank" rel="noopener" data-stop>Zalo</a>` : ''}</td></tr>`).join('')
@@ -809,13 +810,13 @@ async function openCustomer(key){
   const c = KX.list.find(x => x.key === key); if (!c) return;
   const m = document.createElement('div'); m.className = 'modal'; m.id = 'kxModal';
   m.innerHTML = `<div class="box"><div class="row"><h2 style="margin:0;font-size:20px">${esc(c.ten)}</h2><span class="sp"></span><button class="btn sm" id="kxClose">Đóng ✕</button></div>
-    <p class="mute" style="margin:4px 0 12px">${esc(c.sdt || 'Chưa có số điện thoại')} · khách từ ${dmy(c.lan_dau)} · nguồn ${(SRC[c.nguon] || SRC.quay)[0]}</p>
+    <p class="mute" style="margin:4px 0 12px">${esc(c.sdt || 'Chưa có số điện thoại')}${c.lan_dau ? ' · khách từ ' + dmy(c.lan_dau) : ''} · nguồn ${c.nguon === 'nhap' ? 'nhập từ danh sách' : (SRC[c.nguon] || SRC.quay)[0]}${c.sinh_nhat ? ' · sinh nhật ' + esc(c.sinh_nhat) + (c.nam_sinh ? ' (' + (new Date().getFullYear() - c.nam_sinh) + ' tuổi)' : '') : ''}</p>
     <div class="grid g4" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px">
       <div class="card kpi"><div class="l">Số lần đến</div><div class="n">${c.lan_den}</div></div>
       <div class="card kpi"><div class="l">Ước chi</div><div class="n">${money(c.chi_tieu)}</div></div>
       <div class="card kpi"><div class="l">Không đến</div><div class="n">${c.khong_den}</div></div></div>
     <div class="field"><label>Ghi chú về khách (màu tóc, dị ứng thuốc, sở thích…)</label><textarea id="kxNote" rows="3">${esc(c.ghi_chu)}</textarea></div>
-    <div class="row" style="align-items:flex-start"><div class="field" style="flex:1"><label>Sinh nhật (ngày/tháng)</label><input id="kxBd" placeholder="VD 21/7" value="${esc(c.sinh_nhat)}"></div>
+    <div class="row" style="align-items:flex-start"><div class="field" style="flex:1"><label>Ngày sinh (ngày/tháng/năm)</label><input id="kxBd" placeholder="VD 21/7/1990" value="${esc(c.sinh_nhat ? c.sinh_nhat + (c.nam_sinh ? '/' + c.nam_sinh : '') : '')}"></div>
       <div class="field" style="flex:2"><label>Nhãn (cách nhau dấu phẩy)</label><input id="kxTags" placeholder="VD: VIP, tóc yếu" value="${esc((c.nhan || []).join(', '))}"></div></div>
     <div class="row"><button class="btn p" id="kxSave">Lưu</button><span class="hint" id="kxMsg"></span><span class="sp"></span>
       ${c.sdt ? `<a class="btn sm" href="tel:${esc(c.sdt)}">Gọi</a><a class="btn sm" href="https://zalo.me/${esc(c.sdt)}" target="_blank" rel="noopener">Zalo</a>` : ''}</div>
@@ -829,6 +830,65 @@ async function openCustomer(key){
   try { const h = await api(sapi('khach/lich-su?key=' + encodeURIComponent(key)));
     $('kxHist').innerHTML = `<table>${h.lich.map(b => `<tr><td>${dmy(b.ngay)} ${esc(b.gio)}</td><td>${esc(b.dich_vu)}<div class="mute" style="font-size:12px">${esc(b.tho)}${b.ghi_chu ? ' · ' + esc(b.ghi_chu) : ''}</div></td><td><span class="tag ${(STT[b.trang_thai] || STT.moi)[1]}">${(STT[b.trang_thai] || STT.moi)[0]}</span></td></tr>`).join('')}</table>`;
   } catch (e) { $('kxHist').textContent = e.message; }
+}
+
+/* ---------- nhập danh sách khách (Excel / CSV / dán từ Excel) ---------- */
+const IMP = {grid:[], head:false, map:{ten:0, sdt:1, ngay_sinh:2, lan_cuoi:3}};
+const IMP_COLS = {ten:'Tên khách', sdt:'Số điện thoại', ngay_sinh:'Ngày sinh', lan_cuoi:'Ngày đến gần nhất'};
+const IMP_GUESS = {ten:/t[eê]n|h[oọ] t[eê]n|kh[aá]ch|name/i, sdt:/s[dđ]t|đi[eệ]n tho[aạ]i|phone|s[oố] đt|mobile|zalo/i,
+  ngay_sinh:/sinh|birth|dob/i, lan_cuoi:/g[aầ]n nh[aấ]t|l[aầ]n cu[oố]i|ng[aà]y đ[eế]n|ng[aà]y l[aà]m|last/i};
+$('kxSample').onclick = () => {
+  const csv = '﻿Tên khách,Số điện thoại,Ngày sinh,Ngày đến gần nhất\nNguyễn Thị Lan,0912345678,21/07/1990,15/10/2026\nTrần Mai,0987654321,03/12/1995,02/11/2026\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'mau-danh-sach-khach.csv'; a.click(); };
+$('kxImport').onclick = () => {
+  IMP.grid = [];
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'impModal';
+  m.innerHTML = `<div class="box" style="width:min(820px,100%)"><div class="row"><h2 style="margin:0;font-size:20px">Nhập danh sách khách</h2><span class="sp"></span><button class="btn sm" id="impClose">Đóng ✕</button></div>
+    <p class="hint">File cần 4 cột: <b>Tên khách, Số điện thoại, Ngày sinh, Ngày đến gần nhất</b> (2 cột ngày có thể để trống). Ngày ghi kiểu 21/07/1990. Khách đã có trong Hana (trùng số) sẽ được gộp, không bị đôi.</p>
+    <div class="row" style="margin-bottom:10px"><label class="btn p"><input type="file" id="impFile" accept=".xlsx,.csv,.txt" hidden>Chọn file Excel / CSV</label>
+      <span class="hint">hoặc chép các dòng trong Excel / Google Sheet rồi dán vào ô dưới</span></div>
+    <textarea id="impPaste" rows="4" class="inpt" style="width:100%" placeholder="Dán ở đây…"></textarea>
+    <div id="impMap" style="margin-top:12px"></div><div id="impPrev"></div><div id="impRes" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn p" id="impSave" disabled>Lưu vào Khách hàng</button><span class="hint" id="impMsg"></span></div></div>`;
+  document.body.appendChild(m);
+  $('impClose').onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
+  $('impFile').onchange = async () => { const f = $('impFile').files[0]; if (!f) return; $('impMsg').textContent = 'Đang đọc file…';
+    try { const r = await api(sapi('khach/doc-file'), {raw:await f.arrayBuffer(), type:'application/octet-stream'}); setGrid(r.dong); $('impMsg').textContent = ''; }
+    catch (e) { $('impMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; } };
+  $('impPaste').oninput = () => { clearTimeout(IMP.t); IMP.t = setTimeout(() => {
+    const lines = $('impPaste').value.split(/\r?\n/).filter(l => l.trim());
+    const sep = lines.some(l => l.includes('\t')) ? '\t' : (lines[0] || '').includes(';') ? ';' : ',';
+    setGrid(lines.map(l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, '')))); }, 300); };
+  $('impSave').onclick = () => checkImport(true);
+};
+function setGrid(grid){
+  IMP.grid = (grid || []).filter(r => r.some(c => String(c).trim()));
+  const first = IMP.grid[0] || [];
+  IMP.head = first.some(c => Object.values(IMP_GUESS).some(re => re.test(c))) && !first.some(c => /\d{9,}/.test(String(c).replace(/\D/g, '')));
+  IMP.map = {ten:0, sdt:1, ngay_sinh:2, lan_cuoi:3};
+  if (IMP.head) Object.entries(IMP_GUESS).forEach(([k, re]) => { const i = first.findIndex(c => re.test(c)); IMP.map[k] = i; });
+  renderImport(); checkImport(false);
+}
+function impRows(){ return IMP.grid.slice(IMP.head ? 1 : 0).map(r => Object.fromEntries(Object.keys(IMP_COLS).map(k => [k, IMP.map[k] >= 0 ? (r[IMP.map[k]] ?? '') : '']))); }
+function renderImport(){
+  const width = Math.max(0, ...IMP.grid.map(r => r.length)), first = IMP.grid[0] || [];
+  const opt = i => IMP.head ? (first[i] || 'Cột ' + (i + 1)) : 'Cột ' + (i + 1) + (IMP.grid[0] ? ': ' + String(IMP.grid[0][i] ?? '').slice(0, 18) : '');
+  $('impMap').innerHTML = IMP.grid.length ? `<div class="hint" style="margin-bottom:6px">Hana đoán các cột như dưới. Sai thì chọn lại:</div><div class="row">${Object.entries(IMP_COLS).map(([k, v]) => `<label class="field" style="margin:0;min-width:170px"><span style="font-size:12.5px;font-weight:600">${v}</span>
+      <select data-im="${k}"><option value="-1">(không có)</option>${Array.from({length:width}, (_, i) => `<option value="${i}" ${IMP.map[k] === i ? 'selected' : ''}>${esc(opt(i))}</option>`).join('')}</select></label>`).join('')}</div>` : '';
+  document.querySelectorAll('[data-im]').forEach(s => s.onchange = () => { IMP.map[s.dataset.im] = Number(s.value); renderImport(); checkImport(false); });
+  const rows = impRows();
+  $('impPrev').innerHTML = rows.length ? `<div style="overflow:auto;margin-top:10px"><table><tr>${Object.values(IMP_COLS).map(v => `<th>${v}</th>`).join('')}</tr>${rows.slice(0, 6).map(r => `<tr>${Object.keys(IMP_COLS).map(k => `<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</table>${rows.length > 6 ? `<div class="hint">… và ${rows.length - 6} dòng nữa</div>` : ''}</div>` : '';
+}
+async function checkImport(save){
+  const rows = impRows(); $('impSave').disabled = true;
+  if (!rows.length) { $('impRes').innerHTML = ''; return; }
+  if (save) $('impMsg').textContent = 'Đang lưu…';
+  let r; try { r = await api(sapi('khach/nhap'), {json:{rows, luu:save}}); } catch (e) { $('impRes').innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
+  if (save) { $('impMsg').innerHTML = `<span style="color:var(--ok);font-weight:600">✓ Đã lưu ${r.moi + r.cap_nhat} khách.</span>`; $('impRes').innerHTML = ''; loadCustomers(); setTimeout(() => $('impModal')?.remove(), 1200); return; }
+  const ok = r.moi + r.cap_nhat;
+  $('impRes').innerHTML = `<div class="alert ${r.so_loi ? 'w' : 'i'}" style="display:block"><b>${ok} khách hợp lệ</b>: ${r.moi} khách mới, ${r.cap_nhat} khách đã có (sẽ cập nhật thêm thông tin).${r.so_loi ? ` <b>${r.so_loi} dòng bị bỏ qua:</b>` : ''}${r.qua_nhieu ? ' <b>File quá 5000 dòng, chỉ lấy 5000 dòng đầu.</b>' : ''}
+    ${r.so_loi ? `<ul style="margin:6px 0 0;padding-left:18px;max-height:140px;overflow:auto">${r.loi.map(x => `<li>Dòng ${x.dong + (IMP.head ? 1 : 0)}: ${esc(x.ly_do)}</li>`).join('')}</ul>` : ''}</div>`;
+  $('impSave').disabled = !ok; $('impSave').textContent = ok ? `Lưu ${ok} khách vào Khách hàng` : 'Lưu vào Khách hàng';
 }
 
 /* ---------- chăm khách tự động ---------- */

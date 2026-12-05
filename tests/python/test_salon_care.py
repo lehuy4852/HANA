@@ -198,5 +198,59 @@ check("other salon cannot post", k.post("/salon/api/ngoc-tran/dang-bai", json={"
                                         headers=H).status_code == 403)
 check("anonymous refused", TestClient(main.app).get("/salon/api/ngoc-tran/khach").status_code == 401)
 
+# 7. import the salon's own customer list (2026-12-05): name, phone, date of birth, last visit
+check("excel day number", sc.parse_date("45000") == sc.date(2023, 3, 15))
+check("date d/m/yy", sc.parse_date("21/7/25") == sc.date(2025, 7, 21))
+check("phone without its leading 0", sc.import_phone("912345678") == "0912345678")
+check("phone 9.12E+08 style", sc.import_phone("9.12345678E+08") == "0912345678")
+check("phone +84", sc.import_phone("+84 912 345 678") == "0912345678")
+old_last = (today - timedelta(days=70)).strftime("%d/%m/%Y")
+rows = [{"ten": "Chị Nhập", "sdt": "966666666", "ngay_sinh": f"{today.day}/{today.month}/1992", "lan_cuoi": old_last},
+        {"ten": "Chị Lan mới tên", "sdt": "0911111111", "ngay_sinh": "", "lan_cuoi": ""},
+        {"ten": "Sai số", "sdt": "123", "ngay_sinh": "", "lan_cuoi": ""},
+        {"ten": "Ngày sai", "sdt": "0977777777", "ngay_sinh": "45/45/1990", "lan_cuoi": ""},
+        {"ten": "Trùng", "sdt": "0966666666", "ngay_sinh": "", "lan_cuoi": ""},
+        {"ten": "", "sdt": "", "ngay_sinh": "", "lan_cuoi": ""}]
+r = owner.post("/salon/api/ngoc-tran/khach/nhap", json={"rows": rows}, headers=H).json()
+check("preview counts", r["moi"] == 1 and r["cap_nhat"] == 1 and r["so_loi"] == 3 and r["da_luu"] is False)
+check("preview stores nothing", "0966666666" not in {x["key"] for x in owner.get("/salon/api/ngoc-tran/khach").json()["khach"]})
+r = salon.post("/salon/api/ngoc-tran/khach/nhap", json={"rows": rows, "luu": True}, headers=H).json()
+check("salon account saves the import", r["da_luu"] is True)
+by = {x["key"]: x for x in owner.get("/salon/api/ngoc-tran/khach").json()["khach"]}
+nh = by.get("0966666666", {})
+check("imported customer listed", nh.get("ten") == "Chị Nhập" and "khach_cu" in nh.get("nhom", []) and "moi" not in nh.get("nhom", []))
+check("birthday + year kept", nh.get("sinh_nhat") == f"{today.day}/{today.month}" and nh.get("nam_sinh") == 1992)
+check("imported last visit counts", nh.get("so_ngay") == 70 and nh.get("lan_cuoi"))
+check("known phone merged, not doubled", by["0911111111"]["ten"] == "Chị Lan mới tên" and by["0911111111"]["lan_den"] == 3)
+care = owner.get("/salon/api/ngoc-tran/cham-khach").json()["viec"]
+mine = [x for x in care if x["key"] == "0966666666"]
+check("imported customer gets care (birthday)", any(x["loai"] == "sinh_nhat" for x in mine))
+owner.post("/salon/api/ngoc-tran/cham-khach/cai-dat", json={"quay_lai": {"so_ngay": 45, "bat": True}}, headers=H)
+care = owner.get("/salon/api/ngoc-tran/cham-khach").json()["viec"]
+inv = next((x for x in care if x["key"] == "0966666666" and x["loai"] == "quay_lai"), None)
+check("imported customer tagged 'long time no see' past 45 days", "lau_chua_quay" in
+      {x["key"]: x for x in owner.get("/salon/api/ngoc-tran/khach").json()["khach"]}["0966666666"]["nhom"])
+check("imported customer invited back, service reads 'tóc'", inv is not None and "làm tóc cách đây 70 ngày" in inv["tin"])
+check("other salon cannot import", k.post("/salon/api/ngoc-tran/khach/nhap", json={"rows": rows, "luu": True}, headers=H).status_code == 403)
+
+# an .xlsx built by hand (shared strings + a number cell for the phone, as Excel writes it)
+import io, zipfile  # noqa: E401,E402
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, "w") as z:
+    z.writestr("xl/sharedStrings.xml", '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+               '<si><t>Tên khách</t></si><si><t>Số điện thoại</t></si><si><t>Ngày sinh</t></si><si><t>Ngày đến gần nhất</t></si>'
+               '<si><t>Chị Excel</t></si></sst>')
+    z.writestr("xl/worksheets/sheet1.xml", '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+               '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row>'
+               '<row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2"><v>988888888</v></c><c r="C2"><v>33000</v></c><c r="D2"><v>45900</v></c></row>'
+               '</sheetData></worksheet>')
+r = salon.post("/salon/api/ngoc-tran/khach/doc-file", content=buf.getvalue(), headers={**H, "content-type": "application/octet-stream"}).json()
+check("xlsx read", r.get("dong") == [["Tên khách", "Số điện thoại", "Ngày sinh", "Ngày đến gần nhất"], ["Chị Excel", "988888888", "33000", "45900"]])
+r = salon.post("/salon/api/ngoc-tran/khach/nhap", json={"rows": [{"ten": "Chị Excel", "sdt": "988888888", "ngay_sinh": "33000",
+                                                                    "lan_cuoi": "45900"}]}, headers=H).json()
+check("xlsx numbers become phone + dates", r["moi"] == 1 and r["so_loi"] == 0)
+r = salon.post("/salon/api/ngoc-tran/khach/doc-file", content="Tên;SĐT\nA;0912000000\n".encode(), headers={**H, "content-type": "text/csv"}).json()
+check("csv with ; read", r.get("dong") == [["Tên", "SĐT"], ["A", "0912000000"]])
+
 print(f"\n{len(_fails)} lỗi" if _fails else "\nTẤT CẢ OK")
 sys.exit(1 if _fails else 0)

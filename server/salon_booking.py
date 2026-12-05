@@ -604,6 +604,18 @@ def _edit_booking(d: dict, bid: str, body: dict) -> tuple:
     return b, ""
 
 
+async def _json_body_big(request: Request, cap: int = 4 << 20) -> dict:
+    """Like _json_body with a larger cap (a customer list import: up to 5000 rows)."""
+    try:
+        raw = await request.body()
+        if len(raw) > cap:
+            return {}
+        body = json.loads(raw.decode("utf-8") or "{}")
+    except Exception:  # noqa: BLE001
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
 async def _json_body(request: Request) -> dict:
     """The JSON object of a salon page request; anything over 512 KB or not an object reads as {}."""
     try:

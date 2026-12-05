@@ -48,7 +48,7 @@ CARE_DEFAULT = {
                   "mau": "{salon} chúc mừng sinh nhật {ten}! Chúc mình luôn xinh đẹp, vui vẻ. Tháng sinh nhật ghé "
                          "salon nhé ạ!"},
 }
-GROUPS = ("tat_ca", "quen", "moi", "lau_chua_quay", "hay_bo_hen", "sinh_nhat_thang")
+GROUPS = ("tat_ca", "quen", "moi", "khach_cu", "lau_chua_quay", "hay_bo_hen", "sinh_nhat_thang")
 MAX_CARE_LIST = 60
 MAX_SEND_LISTS = 30
 MAX_RECIPIENTS = 500
@@ -148,8 +148,167 @@ def _profiles(d: dict) -> Dict[str, dict]:
     return p if isinstance(p, dict) else {}
 
 
+# ---------------------------------------------------------------- import (the salon's own customer list)
+MAX_IMPORT = 5000
+
+
+def birthday(v: Any) -> Tuple[Optional[str], int]:
+    """("d/m", year or 0) from "21/7", "21/07/1990", "1990-07-21", an Excel day number; ("", 0) when empty; (None, 0)
+    when it cannot be a date."""
+    t = str(v if v is not None else "").strip()
+    if not t:
+        return "", 0
+    when = parse_date(t)
+    if when:
+        return f"{when.day}/{when.month}", when.year if when.year > 1900 else 0
+    m = re.fullmatch(r"(\d{1,2})[/.\-](\d{1,2})", t)
+    if m and 1 <= int(m.group(1)) <= 31 and 1 <= int(m.group(2)) <= 12:
+        return f"{int(m.group(1))}/{int(m.group(2))}", 0
+    return None, 0
+
+
+def parse_date(v: Any) -> Optional[date]:
+    """A date written by hand or by Excel: 21/7/2025, 21-07-25, 2025-07-21, 21.7.2025, or an Excel day number."""
+    t = str(v if v is not None else "").strip()
+    if not t:
+        return None
+    if re.fullmatch(r"\d{4,5}(\.0+)?", t):                      # Excel stores dates as days since 1899-12-30
+        n = int(float(t))
+        if 3000 <= n <= 80000:
+            return date(1899, 12, 30) + timedelta(days=n)
+        return None
+    m = re.fullmatch(r"(\d{4})[/.\-](\d{1,2})[/.\-](\d{1,2})(?:[ T].*)?", t)
+    if m:
+        y, mo, dd = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        m = re.fullmatch(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})(?:[ T].*)?", t)
+        if not m:
+            return None
+        dd, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if y < 100:
+            y += 2000 if y <= (_today().year % 100) else 1900
+    try:
+        return date(y, mo, dd)
+    except ValueError:
+        return None
+
+
+def import_phone(v: Any) -> str:
+    """Like _phone, and also mends what Excel does to numbers: the leading 0 dropped, "9.12E+08", "912345678.0"."""
+    t = str(v if v is not None else "").strip()
+    if re.fullmatch(r"\d+\.0+", t):
+        t = t.split(".")[0]
+    if re.fullmatch(r"\d(\.\d+)?[eE]\+\d+", t):
+        t = str(int(float(t)))
+    digits = re.sub(r"\D", "", t)
+    if len(digits) == 9 and digits[0] in "35789":
+        digits = "0" + digits
+    return _phone(digits)
+
+
+def import_rows(d: dict, rows: List[dict], save: bool) -> dict:
+    """Check (and with save=True store) imported customers. Each row: ten, sdt, ngay_sinh, lan_cuoi (+ optional
+    dich_vu, ghi_chu). A phone already known merges into that customer; nothing a salon typed before is erased."""
+    profiles = dict(_profiles(d))
+    known = {_key(b) for b in d.get("lich") or []} | set(profiles)
+    today = _today()
+    errors, seen = [], {}
+    added = updated = 0
+    for i, r in enumerate(rows[:MAX_IMPORT], start=1):
+        if not isinstance(r, dict):
+            continue
+        name = sb._clean(r.get("ten"), 60)
+        phone = import_phone(r.get("sdt"))
+        if not name and not phone and not r.get("ngay_sinh") and not r.get("lan_cuoi"):
+            continue                                          # empty line
+        if not phone:
+            errors.append({"dong": i, "ly_do": f"Số điện thoại không hợp lệ: {str(r.get('sdt') or '(trống)')[:20]}"})
+            continue
+        bd, year = birthday(r.get("ngay_sinh"))
+        if bd is None:
+            errors.append({"dong": i, "ly_do": f"Ngày sinh không đọc được: {str(r.get('ngay_sinh'))[:20]}"})
+            continue
+        last = parse_date(r.get("lan_cuoi")) if str(r.get("lan_cuoi") or "").strip() else None
+        if str(r.get("lan_cuoi") or "").strip() and (last is None or last > today):
+            errors.append({"dong": i, "ly_do": f"Ngày đến gần nhất không đọc được: {str(r.get('lan_cuoi'))[:20]}"})
+            continue
+        if phone in seen:
+            errors.append({"dong": i, "ly_do": f"Trùng số với dòng {seen[phone]} (giữ dòng đầu)"})
+            continue
+        seen[phone] = i
+        prof = dict(profiles.get(phone) or {})
+        if phone in known:
+            updated += 1
+        else:
+            added += 1
+        prof["nhap"] = True
+        if name:
+            prof["ten"] = name
+        if bd:
+            prof["sinh_nhat"], prof["nam_sinh"] = bd, year
+        if last:
+            prof["lan_cuoi_nhap"] = max(prof.get("lan_cuoi_nhap") or "", last.isoformat())
+        if sb._clean(r.get("dich_vu"), 80):
+            prof["dich_vu"] = sb._clean(r.get("dich_vu"), 80)
+        if sb._clean(r.get("ghi_chu"), 500) and not prof.get("ghi_chu"):
+            prof["ghi_chu"] = sb._clean(r.get("ghi_chu"), 500)
+        profiles[phone] = prof
+    if save:
+        d["khach_ho_so"] = profiles
+    return {"moi": added, "cap_nhat": updated, "loi": errors[:200], "so_loi": len(errors),
+            "qua_nhieu": len(rows) > MAX_IMPORT}
+
+
+def read_sheet(raw: bytes, kind: str) -> List[List[str]]:
+    """The first sheet of an .xlsx, or a CSV/TSV text, as rows of cell text. No third-party library: an .xlsx is a zip
+    of XML files (shared strings + sheet1)."""
+    if kind == "xlsx":
+        import io
+        import zipfile
+        import xml.etree.ElementTree as ET
+        ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            names = z.namelist()
+            shared = []
+            if "xl/sharedStrings.xml" in names:
+                for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
+                    shared.append("".join(t.text or "" for t in si.iter("{%s}t" % ns["m"])))
+            sheet = "xl/worksheets/sheet1.xml" if "xl/worksheets/sheet1.xml" in names else \
+                next((n for n in sorted(names) if n.startswith("xl/worksheets/sheet")), "")
+            if not sheet:
+                return []
+            out = []
+            for row in ET.fromstring(z.read(sheet)).iter("{%s}row" % ns["m"]):
+                cells = {}
+                for c in row.findall("m:c", ns):
+                    ref = re.match(r"([A-Z]+)", c.get("r") or "")
+                    col = 0
+                    for ch in (ref.group(1) if ref else ""):
+                        col = col * 26 + ord(ch) - 64
+                    v = c.find("m:v", ns)
+                    if c.get("t") == "s" and v is not None:
+                        text = shared[int(v.text)] if v.text and int(v.text) < len(shared) else ""
+                    elif c.get("t") == "inlineStr":
+                        text = "".join(t.text or "" for t in c.iter("{%s}t" % ns["m"]))
+                    else:
+                        text = v.text if v is not None and v.text else ""
+                    cells[(col or len(cells) + 1) - 1] = text
+                if cells:
+                    out.append([cells.get(i, "") for i in range(max(cells) + 1)])
+                if len(out) > MAX_IMPORT + 1:
+                    break
+            return out
+    text = raw.decode("utf-8-sig", errors="replace")
+    import csv
+    import io
+    lines = text.splitlines()
+    delim = "\t" if lines and "\t" in lines[0] else (";" if lines and lines[0].count(";") > lines[0].count(",") else ",")
+    return [row for row in csv.reader(io.StringIO(text), delimiter=delim)][:MAX_IMPORT + 1]
+
+
 # ---------------------------------------------------------------- customers
 def customers(d: dict) -> List[dict]:
+    """One card per customer: everyone with a booking, plus everyone the salon imported from its own list."""
     today = _today()
     ts = today.isoformat()
     prices, names = _prices(d), _stylists(d)
@@ -160,9 +319,13 @@ def customers(d: dict) -> List[dict]:
         if k:
             groups.setdefault(k, []).append(b)
     profiles = _profiles(d)
+    for k, prof in profiles.items():
+        if prof.get("nhap") and k not in groups:
+            groups[k] = []                      # imported customer who never booked through Hana
     out = []
     for k, items in groups.items():
         items.sort(key=lambda b: (b.get("ngay") or "", b.get("gio") or ""))
+        prof = profiles.get(k) or {}
         visits = [b for b in items if _came(b, ts)]
         future = [b for b in items if b.get("trang_thai") == "moi" and str(b.get("ngay") or "") >= ts]
         svc: Dict[str, int] = {}
@@ -170,30 +333,35 @@ def customers(d: dict) -> List[dict]:
         for b in visits or items:
             svc[b.get("dich_vu") or ""] = svc.get(b.get("dich_vu") or "", 0) + 1
             sty[b.get("tho") or ""] = sty.get(b.get("tho") or "", 0) + 1
-        last = visits[-1]["ngay"] if visits else ""
+        imported_last = prof.get("lan_cuoi_nhap") or ""
+        last = max(visits[-1]["ngay"] if visits else "", imported_last)
         days = (today - date.fromisoformat(last)).days if last else None
-        prof = profiles.get(k) or {}
         no_show = sum(1 for b in items if b.get("trang_thai") == "khong_den")
         tags = []
         if len(visits) >= 3:
             tags.append("quen")
-        elif len(visits) <= 1:
+        elif len(visits) <= 1 and not prof.get("nhap"):
             tags.append("moi")
+        if prof.get("nhap"):
+            tags.append("khach_cu")
         if days is not None and days >= back_after and not future:
             tags.append("lau_chua_quay")
         if no_show >= 2:
             tags.append("hay_bo_hen")
+        first = (visits or items)[0].get("ngay") if (visits or items) else ""
         out.append({
-            "key": k, "ten": prof.get("ten") or items[-1].get("ten") or "", "sdt": _phone(items[-1].get("sdt")),
+            "key": k, "ten": prof.get("ten") or (items[-1].get("ten") if items else "") or "",
+            "sdt": _phone(items[-1].get("sdt")) if items else _phone(k),
             "lan_den": len(visits), "lan_dat": sum(1 for b in items if b.get("trang_thai") != "huy"),
-            "khong_den": no_show, "lan_dau": (visits or items)[0].get("ngay") or "", "lan_cuoi": last,
-            "so_ngay": days,
+            "khong_den": no_show, "lan_dau": min(x for x in (first, imported_last) if x) if (first or imported_last) else "",
+            "lan_cuoi": last, "so_ngay": days,
             "hen_toi": f"{future[0]['ngay']} {future[0].get('gio') or ''}".strip() if future else "",
-            "dich_vu_hay": max(svc, key=svc.get) if svc else "",
+            "dich_vu_hay": (max(svc, key=svc.get) if svc else "") or prof.get("dich_vu") or "",
             "tho_hay": names.get(max(sty, key=sty.get), "") if sty else "",
-            "nguon": items[0].get("nguon") or "quay",
+            "nguon": items[0].get("nguon") or "quay" if items else "nhap",
             "chi_tieu": sum(prices.get(_name_key(b.get("dich_vu")), 0) for b in visits),
             "ghi_chu": prof.get("ghi_chu") or "", "sinh_nhat": prof.get("sinh_nhat") or "",
+            "nam_sinh": prof.get("nam_sinh") or 0,
             "nhan": prof.get("nhan") or [], "nhom": tags,
         })
     out.sort(key=lambda c: (c["lan_cuoi"] or c["lan_dau"]), reverse=True)
@@ -203,7 +371,7 @@ def customers(d: dict) -> List[dict]:
 def in_group(c: dict, group: str, today: date) -> bool:
     if group == "tat_ca":
         return True
-    if group in ("quen", "moi", "lau_chua_quay", "hay_bo_hen"):
+    if group in ("quen", "moi", "khach_cu", "lau_chua_quay", "hay_bo_hen"):
         return group in c["nhom"]
     if group == "sinh_nhat_thang":
         m = _BDAY_RE.match(c.get("sinh_nhat") or "")
@@ -230,10 +398,10 @@ def save_profile(d: dict, key: str, body: dict) -> str:
     if "ghi_chu" in body:
         prof["ghi_chu"] = sb._clean(body.get("ghi_chu"), 500)
     if "sinh_nhat" in body:
-        bd = str(body.get("sinh_nhat") or "").strip().replace("-", "/").replace(".", "/")
-        if bd and not _BDAY_RE.match(bd):
-            return "Sinh nhật ghi kiểu ngày/tháng, VD 21/7."
-        prof["sinh_nhat"] = bd
+        bd, year = birthday(body.get("sinh_nhat"))
+        if bd is None:
+            return "Ngày sinh ghi kiểu ngày/tháng/năm, VD 21/7/1990 (năm có thể bỏ trống)."
+        prof["sinh_nhat"], prof["nam_sinh"] = bd, year
     if "nhan" in body:
         tags = body.get("nhan") if isinstance(body.get("nhan"), list) else []
         prof["nhan"] = list(dict.fromkeys(t for t in (sb._clean(x, 30) for x in tags[:10]) if t))
@@ -297,7 +465,7 @@ def care_list(d: dict) -> Tuple[List[dict], int]:
         if not cfg[kind]["bat"] or not c.get("sdt"):
             return
         vals = {**base, "ten": c.get("ten") or "", "so_ngay": c.get("so_ngay") if c.get("so_ngay") is not None else "",
-                "dich_vu": (c.get("dich_vu_hay") or "").lower(), "tho": c.get("tho_hay") or "", **extra}
+                "dich_vu": (c.get("dich_vu_hay") or "tóc").lower(), "tho": c.get("tho_hay") or "", **extra}
         items.append({"id": iid, "loai": kind, "ten_loai": cfg[kind]["ten"], "key": c["key"], "ten": c.get("ten"),
                       "sdt": c.get("sdt"), "ly_do": why, "tin": _fill(cfg[kind]["mau"], vals)})
 
@@ -319,7 +487,7 @@ def care_list(d: dict) -> Tuple[List[dict], int]:
 
     back_after = int(cfg["quay_lai"].get("so_ngay") or 45)
     for c in cust.values():
-        if c["so_ngay"] is not None and c["so_ngay"] >= back_after and not c["hen_toi"] and c["so_ngay"] <= 400:
+        if c["so_ngay"] is not None and c["so_ngay"] >= back_after and not c["hen_toi"] and c["so_ngay"] <= 730:
             add("quay_lai", f"quay_lai:{c['key']}:{c['lan_cuoi']}", c,
                 f"{c['so_ngay']} ngày chưa quay lại · lần trước {c['dich_vu_hay']}", {})
         m = _BDAY_RE.match(c.get("sinh_nhat") or "")
@@ -602,6 +770,37 @@ def register(app) -> None:
                 return bad(err)
             sb._save(slug, d)
         return {"ok": True}
+
+    @app.post("/salon/api/{slug}/khach/doc-file")
+    async def _customer_file(request: Request, slug: str):
+        """Read an uploaded .xlsx / .csv into rows of cell text, for the import preview. Nothing is stored."""
+        if (r := sb._refused(request, slug)):
+            return r
+        raw = await request.body()
+        if len(raw) > 8 * 1024 * 1024:
+            return bad("File quá lớn (tối đa 8 MB).", 413)
+        kind = "xlsx" if raw[:2] == b"PK" else "csv"
+        try:
+            rows = read_sheet(raw, kind)
+        except Exception:  # noqa: BLE001
+            return bad("Không đọc được file. Lưu file Excel dạng .xlsx hoặc .csv rồi thử lại.")
+        return {"ok": True, "dong": [[sb._clean(c, 120) for c in row[:12]] for row in rows]}
+
+    @app.post("/salon/api/{slug}/khach/nhap")
+    async def _customer_import(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body_big(request)
+        rows = body.get("rows") if isinstance(body.get("rows"), list) else []
+        save = body.get("luu") is True
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            res = import_rows(d, rows, save)
+            if save and (res["moi"] or res["cap_nhat"]):
+                sb._save(slug, d)
+        return {"ok": True, **res, "da_luu": save}
 
     # customer care
     @app.get("/salon/api/{slug}/cham-khach")
