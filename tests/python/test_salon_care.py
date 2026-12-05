@@ -252,5 +252,63 @@ check("xlsx numbers become phone + dates", r["moi"] == 1 and r["so_loi"] == 0)
 r = salon.post("/salon/api/ngoc-tran/khach/doc-file", content="Tên;SĐT\nA;0912000000\n".encode(), headers={**H, "content-type": "text/csv"}).json()
 check("csv with ; read", r.get("dong") == [["Tên", "SĐT"], ["A", "0912000000"]])
 
+# 7. complaints from the Page (2026-12-05): alert, holding line, Zalo slot
+sc._SALON_OF["at"] = 0.0
+check("complaint scope: private chat on the salon's Page", sc.complaint_scope({}, {"account_id": aid, "chat_type": "private"}))
+check("complaint scope: not another Page", not sc.complaint_scope({}, {"account_id": other_aid, "chat_type": "private"}))
+check("complaint scope: not a group", not sc.complaint_scope({}, {"account_id": aid, "chat_type": "group"}))
+m1 = {"account_id": aid, "chat_type": "private", "chat_id": "psid1", "user_name": "Chị Mai"}
+res = sc.complaint_handle({}, m1, "Tóc làm hôm qua khô xơ hết", "PHÀN NÀN: chê tóc uốn khô, muốn làm lại",
+                          {"chat_id": "psid1", "conversation_id": 7})
+check("complaint: holding line names the salon", "xin lỗi" in res["reply"] and res["human"] is True)
+v = salon.get("/salon/api/ngoc-tran/canh-bao").json()
+a1 = v["canh_bao"][0]
+check("complaint: alert on /salon", v["chua_xu_ly"] == 1 and a1["loai"] == "phan_nan" and a1["khach"] == "Chị Mai"
+      and a1["ghi_chu"] == "chê tóc uốn khô, muốn làm lại" and a1["zalo"] == "chua_noi")
+sc.complaint_handle({}, m1, "Trả lời đi", "PHÀN NÀN: vẫn bực", {"chat_id": "psid1"})
+check("complaint: one alert per customer per 30 minutes",
+      salon.get("/salon/api/ngoc-tran/canh-bao").json()["chua_xu_ly"] == 1)
+res = sc.complaint_handle({}, {**m1, "chat_id": "psid2", "user_name": "Anh Tú"}, "Bên mình có tuyển thợ không",
+                          "CẦN NGƯỜI: hỏi tuyển dụng", {"chat_id": "psid2"})
+check("needs-a-person: its own holding line and kind", "chuyển quản lý" in res["reply"]
+      and salon.get("/salon/api/ngoc-tran/canh-bao").json()["canh_bao"][0]["loai"] == "can_nguoi")
+txt = sc.zalo_text(sb._load("ngoc-tran"), a1)
+check("Zalo text: fixed template", txt.startswith("⚠️ KHÁCH PHÀN NÀN") and "Chị Mai" in txt and "khô xơ" in txt)
+check("salon cannot plug the Zalo group", salon.post("/salon/api/ngoc-tran/canh-bao/zalo", json={"nhom_id": "123"},
+                                                     headers=H).status_code == 403)
+sent = []
+
+
+async def fake_zalo(conn_id, thread_id, text):
+    sent.append((conn_id, thread_id, text))
+    return True, ""
+
+sc.zalo_send = fake_zalo
+r = owner.post("/salon/api/ngoc-tran/canh-bao/zalo", json={"conn_id": "z1", "nhom_id": "g-555", "ten_nhom": "Ngọc Trần quản lý",
+                                                         "thu": True}, headers=H)
+check("owner plugs the group + test message", r.status_code == 200 and r.json()["zalo"]["nhom_id"] == "555"
+      and sent[-1][:2] == ("z1", "555"))
+import asyncio  # noqa: E402
+
+
+async def _complain():
+    sc.complaint_handle({}, {**m1, "chat_id": "psid3", "user_name": "Chị Hà"}, "Nhân viên thái độ quá",
+                        "PHÀN NÀN: chê thái độ", {"chat_id": "psid3"})
+    await asyncio.sleep(0.05)
+
+asyncio.run(_complain())
+v = salon.get("/salon/api/ngoc-tran/canh-bao").json()
+check("plugged: alert goes to the Zalo group", sent[-1][1] == "555" and "Chị Hà" in sent[-1][2]
+      and v["canh_bao"][0]["zalo"] == "da_gui")
+r = salon.post("/salon/api/ngoc-tran/canh-bao/xu-ly", json={"id": v["canh_bao"][0]["id"]}, headers=H).json()
+check("salon marks an alert handled", r["chua_xu_ly"] == 2 and r["canh_bao"][0]["xong"] is True)
+r = salon.post("/salon/api/ngoc-tran/canh-bao/cai-dat", json={"cau_phan_nan": "Dạ {salon} xin lỗi chị ạ"}, headers=H).json()
+check("salon edits the holding line", r["cai_dat"]["cau_phan_nan"] == "Dạ {salon} xin lỗi chị ạ")
+check("empty holding line refused", salon.post("/salon/api/ngoc-tran/canh-bao/cai-dat", json={"cau_can_nguoi": " "},
+                                               headers=H).status_code == 400)
+salon.post("/salon/api/ngoc-tran/canh-bao/cai-dat", json={"bat": False}, headers=H)
+check("flow off: Page no longer in scope", not sc.complaint_scope({}, {"account_id": aid, "chat_type": "private"}))
+check("other salon cannot read alerts", k.get("/salon/api/ngoc-tran/canh-bao").status_code == 403)
+
 print(f"\n{len(_fails)} lỗi" if _fails else "\nTẤT CẢ OK")
 sys.exit(1 if _fails else 0)

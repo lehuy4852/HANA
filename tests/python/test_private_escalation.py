@@ -142,6 +142,33 @@ check("try: stage agent_escalated with escalate flag",
 check("try: reason is the bot's note", "lịch giao Tết" in str(t.get("reason")), t)
 check("try: no bell from a trial", len(BELL) == 3, BELL)
 
+# ---- 6. hand-to-a-person hook (salon complaints, 2026-12-05) -------------------------------------
+import conversations  # noqa: E402
+HOOK = []
+chatbot_runtime.add_escalation_hook(lambda cfg, m: m.get("chat_id") == "pg1",
+                                    lambda cfg, m, text, note, ctx: HOOK.append((text, note, ctx)) or
+                                    {"reply": "Dạ salon xin lỗi chị, quản lý sẽ liên hệ ngay ạ", "human": True})
+chatbot_store.update_bot(bid, {"reply_when": "mention"})
+REPLY["v"] = "Dạ chị đặt lịch lúc mấy giờ ạ"
+turn("Mai chị qua làm tóc", meta(chat="pg1", name="Chị Lan"))
+check("hook scope: complaint paragraph in the prompt even in mention mode",
+      CALLS and "PHÀN NÀN:" in CALLS[-1]["prompt"] and "Tin nhắn RIÊNG 1-1" not in CALLS[-1]["prompt"])
+turn("Mai chị qua", meta(chat="u9", name="Khác"))
+check("outside the hook scope: no complaint paragraph", CALLS and "PHÀN NÀN:" not in CALLS[-1]["prompt"])
+REPLY["v"] = "[BAO_CHU] PHÀN NÀN: chị Lan chê tóc uốn bị khô"
+r = turn("Tóc làm hôm qua hỏng hết rồi", meta(chat="pg1", name="Chị Lan"))
+check("hook: customer gets the holding line, not silence",
+      (r or {}).get("text") == "Dạ salon xin lỗi chị, quản lý sẽ liên hệ ngay ạ" and not (r or {}).get("im_lang"), r)
+check("hook: called with the words, the note and the chat",
+      HOOK and HOOK[-1][0] == "Tóc làm hôm qua hỏng hết rồi" and HOOK[-1][1].startswith("PHÀN NÀN")
+      and HOOK[-1][2]["chat_id"] == "pg1", HOOK)
+k, a = chatbot_runtime._tai_khoan_cua(chatbot_store.get_bot(bid), meta(chat="pg1"))[::-1]
+check("hook: chat handed to staff", conversations.che_do(k, a, "pg1") == "human")
+n = len(CALLS)
+r = turn("Sao không ai trả lời", meta(chat="pg1", name="Chị Lan"))
+check("after hand-over the bot stays out", len(CALLS) == n and (r or {}).get("text") == "", r)
+chatbot_store.update_bot(bid, {"reply_when": "auto"})
+
 if _fails:
     print(f"\n{len(_fails)} FAIL")
     sys.exit(1)

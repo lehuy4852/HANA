@@ -24,7 +24,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
-from fastapi import Request
+from fastapi import Query, Request
 from fastapi.responses import JSONResponse
 
 import salon_booking as sb
@@ -711,6 +711,172 @@ async def publish(d: dict, slug: str, body: dict, actor: str) -> Tuple[dict, str
     return item, ""
 
 
+# ---------------------------------------------------------------- complaints from the Page (owner 2026-12-05)
+# The Page assistant only marks a message ([BAO_CHU] PHÀN NÀN:/CẦN NGƯỜI:, see chatbot_runtime._CAU_PHAN_NAN). Hana then:
+# sends the customer a holding line, hands the chat to staff, writes an alert the salon sees on /salon, and posts a fixed
+# message to the salon's Zalo group when Hana's owner has plugged one in (d["zalo_bao"]). The assistant never sends it.
+ALERT_GAP_S = 1800          # one alert per customer per 30 minutes: five angry messages in a row ring once
+MAX_ALERTS = 200
+ALERT_KINDS = {"phan_nan": "KHÁCH PHÀN NÀN", "can_nguoi": "CẦN NGƯỜI TRẢ LỜI"}
+COMPLAINT_DEFAULT = {
+    "bat": True,
+    "cau_phan_nan": "Dạ {salon} rất xin lỗi mình về trải nghiệm chưa tốt ạ. Quản lý salon sẽ liên hệ lại mình ngay để "
+                    "hỗ trợ ạ.",
+    "cau_can_nguoi": "Dạ câu này em xin phép chuyển quản lý salon trả lời mình ngay ạ, mình chờ em một chút nhé.",
+}
+_SALON_OF: Dict[str, Any] = {"at": 0.0, "map": {}}
+
+
+def complaint_settings(d: dict) -> dict:
+    cur = d.get("phan_nan") if isinstance(d.get("phan_nan"), dict) else {}
+    return {**COMPLAINT_DEFAULT, **{k: v for k, v in cur.items() if k in COMPLAINT_DEFAULT}}
+
+
+def save_complaint_settings(d: dict, body: dict) -> str:
+    cur = complaint_settings(d)
+    if "bat" in body:
+        cur["bat"] = body.get("bat") is True
+    for k in ("cau_phan_nan", "cau_can_nguoi"):
+        if k in body:
+            t = sb._clean(body.get(k), 500)
+            if not t:
+                return "Câu trả lời khách không được để trống."
+            cur[k] = t
+    d["phan_nan"] = cur
+    return ""
+
+
+def salon_of_account(account_id: str) -> str:
+    """The salon whose Page is this channel account, "" when none (or its complaint flow is off). Cached 30 s."""
+    now = time.time()
+    if now - _SALON_OF["at"] > 30:
+        m = {}
+        for slug in sb._slugs():
+            d = sb._load(slug) or {}
+            if not complaint_settings(d)["bat"]:
+                continue
+            for aid in d.get("fanpage") or []:
+                if isinstance(aid, str):
+                    m.setdefault(aid, slug)
+        _SALON_OF.update(at=now, map=m)
+    return _SALON_OF["map"].get(str(account_id or ""), "")
+
+
+def _turn_account(cfg: dict, meta: dict) -> str:
+    aid = str((meta or {}).get("account_id") or "")
+    if not aid:
+        ds = (cfg or {}).get("accounts") or []
+        aid = str((ds[0] or {}).get("id") if ds and isinstance(ds[0], dict) else (ds[0] if ds else "")) or ""
+    return aid
+
+
+def complaint_scope(cfg: dict, meta: dict) -> bool:
+    """chatbot_runtime hook: a PRIVATE chat on a salon's Page."""
+    if str((meta or {}).get("chat_type") or "private") != "private":
+        return False
+    return bool(salon_of_account(_turn_account(cfg, meta)))
+
+
+def _split_note(note: str) -> Tuple[str, str]:
+    t = " ".join(str(note or "").split())
+    for kind, heads in (("phan_nan", ("PHÀN NÀN", "PHAN NAN")), ("can_nguoi", ("CẦN NGƯỜI", "CAN NGUOI"))):
+        for h in heads:
+            if t.upper().startswith(h):
+                return kind, t[len(h):].lstrip(" :-–").strip()
+    return "can_nguoi", t
+
+
+def zalo_text(d: dict, a: dict) -> str:
+    """The fixed message for the Zalo group. Nothing in it is written by the assistant except its one-line note."""
+    when = datetime.fromtimestamp(a["luc"], sb.TZ).strftime("%H:%M %d/%m")
+    lines = [("⚠️ " if a["loai"] == "phan_nan" else "❓ ") + ALERT_KINDS[a["loai"]] + f" ({a.get('ten_trang') or 'Page'})",
+             f"Khách: {a.get('khach') or 'Khách'}", f"Lúc: {when}", f'Khách nhắn: "{a.get("tin") or ""}"']
+    if a.get("ghi_chu"):
+        lines.append(f"Tóm tắt: {a['ghi_chu']}")
+    lines.append("Trợ lý đã dừng ở cuộc chat này, nhân viên vào Hộp thư trên trang salon để trả lời khách.")
+    return "\n".join(lines)
+
+
+async def zalo_send(conn_id: str, thread_id: str, text: str) -> Tuple[bool, str]:
+    """Send one text to a Zalo GROUP through Hana's own Zalo connection. Kept as a module function so tests replace it."""
+    import zalo_cli
+    conn, why = zalo_cli.pick_connection(zalo_cli.connections(), conn_id)
+    if conn is None:
+        return False, "Nick Zalo đã nối không còn bật: " + why
+    ok, _data, err = await zalo_cli.run_cli(conn, ["msg", "send"], [thread_id, text], ["-t", "1"], timeout=40)
+    return ok, ("" if ok else (err or "Zalo không gửi được"))[:300]
+
+
+def _zalo_target(d: dict) -> dict:
+    z = d.get("zalo_bao") if isinstance(d.get("zalo_bao"), dict) else {}
+    return z if z.get("nhom_id") else {}
+
+
+async def _push_zalo(slug: str, alert_id: str) -> None:
+    d = sb._load(slug) or {}
+    z = _zalo_target(d)
+    a = next((x for x in d.get("canh_bao") or [] if x.get("id") == alert_id), None)
+    if not z or a is None:
+        return
+    try:
+        ok, err = await zalo_send(z.get("conn_id") or "", z["nhom_id"], zalo_text(d, a))
+    except Exception as e:  # noqa: BLE001
+        ok, err = False, f"{type(e).__name__}: {e}"[:300]
+    with sb._LOCK:
+        d = sb._load(slug)
+        if d is None:
+            return
+        for x in d.get("canh_bao") or []:
+            if x.get("id") == alert_id:
+                x["zalo"], x["zalo_loi"] = ("da_gui", "") if ok else ("loi", err)
+        sb._save(slug, d)
+
+
+def complaint_handle(cfg: dict, meta: dict, text: str, note: str, ctx: dict) -> dict:
+    """chatbot_runtime hook: write the alert, start the Zalo message, give back the holding line and hand to staff."""
+    slug = salon_of_account(_turn_account(cfg, meta))
+    if not slug:
+        return {}
+    kind, summary = _split_note(note)
+    chat = str((ctx or {}).get("chat_id") or (meta or {}).get("chat_id") or "")
+    now = int(time.time())
+    page = next((p for p in _pages_all() if p["id"] == _turn_account(cfg, meta)), {})
+    with sb._LOCK:
+        d = sb._load(slug)
+        if d is None:
+            return {}
+        st = complaint_settings(d)
+        alerts = list(d.get("canh_bao") or [])
+        recent = next((x for x in alerts if x.get("chat_id") == chat and now - int(x.get("luc") or 0) < ALERT_GAP_S
+                       and not x.get("xong")), None)
+        new = None
+        if recent is None:
+            new = {"id": secrets.token_hex(5), "loai": kind, "luc": now, "chat_id": chat,
+                   "conv_id": int((ctx or {}).get("conversation_id") or 0), "bot_id": str((cfg or {}).get("id") or ""),
+                   "khach": sb._clean((meta or {}).get("user_name"), 80) or "Khách",
+                   "tin": sb._clean(text, 400), "ghi_chu": sb._clean(summary, 300),
+                   "ten_trang": sb._clean(page.get("ten"), 80),
+                   "zalo": "dang_gui" if _zalo_target(d) else "chua_noi", "zalo_loi": "", "xong": False}
+            d["canh_bao"] = ([new] + alerts)[:MAX_ALERTS]
+            sb._save(slug, d)
+        reply = _fill(st["cau_phan_nan" if kind == "phan_nan" else "cau_can_nguoi"],
+                      {"salon": d.get("ten") or "Salon", "ten": "", "web": _web(d), "hotline": d.get("hotline") or ""})
+    if new is not None and new["zalo"] == "dang_gui":
+        import asyncio
+        try:
+            asyncio.get_running_loop().create_task(_push_zalo(slug, new["id"]))
+        except RuntimeError:
+            pass
+    return {"reply": reply, "human": True, "alert": (new or recent or {}).get("id")}
+
+
+def alerts_view(d: dict) -> dict:
+    items = list(d.get("canh_bao") or [])
+    return {"canh_bao": items[:100], "chua_xu_ly": sum(1 for x in items if not x.get("xong")),
+            "cai_dat": complaint_settings(d),
+            "zalo": {k: v for k, v in (_zalo_target(d) or {}).items() if k in ("ten_nhom", "nhom_id", "conn_id")}}
+
+
 # ---------------------------------------------------------------- routes
 def _owner(request: Request) -> bool:
     deps = sb._DEPS
@@ -906,11 +1072,11 @@ def register(app) -> None:
 
     # report
     @app.get("/salon/api/{slug}/bao-cao")
-    def _report(request: Request, slug: str, tu: str = "", den: str = ""):
+    def _report(request: Request, slug: str, start: str = Query("", alias="tu"), end: str = Query("", alias="den")):
         d, r = opened(request, slug)
         if r:
             return r
-        start, end = _range(tu, den)
+        start, end = _range(start, end)
         return {"ok": True, **report(d, start, end)}
 
     # Page posts
@@ -959,3 +1125,84 @@ def register(app) -> None:
         if item["trang_thai"] == "loi":
             return JSONResponse({"error": item["loi"], "bai": item}, status_code=502)
         return {"ok": True, "bai": item}
+
+    # complaints from the Page
+    @app.get("/salon/api/{slug}/canh-bao")
+    def _alerts(request: Request, slug: str):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        out = {"ok": True, **alerts_view(d), "chu": _owner(request)}
+        if out["chu"]:
+            try:
+                import zalo_cli
+                out["nick_zalo"] = [{"id": c["id"], "ten": c["label"]} for c in zalo_cli.connections()]
+            except Exception:  # noqa: BLE001
+                out["nick_zalo"] = []
+        return out
+
+    @app.post("/salon/api/{slug}/canh-bao/xu-ly")
+    async def _alert_done(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            hit = next((x for x in d.get("canh_bao") or [] if x.get("id") == str(body.get("id") or "")), None)
+            if hit is None:
+                return bad("Không tìm thấy báo động này.", 404)
+            hit["xong"] = body.get("xong") is not False
+            hit["xong_boi"], hit["xong_luc"] = (sb._actor(request), int(time.time())) if hit["xong"] else ("", 0)
+            sb._save(slug, d)
+            return {"ok": True, **alerts_view(d)}
+
+    @app.post("/salon/api/{slug}/canh-bao/cai-dat")
+    async def _alert_settings(request: Request, slug: str):
+        if (r := sb._refused(request, slug)):
+            return r
+        body = await sb._json_body(request)
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            err = save_complaint_settings(d, body)
+            if err:
+                return bad(err)
+            sb._save(slug, d)
+            _SALON_OF["at"] = 0.0
+            return {"ok": True, **alerts_view(d)}
+
+    @app.post("/salon/api/{slug}/canh-bao/zalo")
+    async def _alert_zalo(request: Request, slug: str):
+        """Hana's owner plugs in the Zalo group (connection + group id). Empty group id unplugs it."""
+        if (r := sb._refused(request, slug)):
+            return r
+        if not _owner(request):
+            return bad("Chỉ anh Huy (chủ Hana) mới nối được nhóm Zalo.", 403)
+        body = await sb._json_body(request)
+        gid = re.sub(r"\D", "", str(body.get("nhom_id") or ""))[:30]
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            if gid:
+                d["zalo_bao"] = {"conn_id": sb._clean(body.get("conn_id"), 60), "nhom_id": gid,
+                                 "ten_nhom": sb._clean(body.get("ten_nhom"), 80) or "Nhóm salon"}
+            else:
+                d.pop("zalo_bao", None)
+            sb._save(slug, d)
+            view = alerts_view(d)
+        if gid and body.get("thu") is True:
+            ok, err = await zalo_send(d["zalo_bao"]["conn_id"], gid,
+                                      "✅ Hana đã nối nhóm này để nhận báo động khi khách phàn nàn trên Page.")
+            if not ok:
+                return JSONResponse({"error": "Đã lưu nhưng gửi thử không được: " + err, **view}, status_code=502)
+        return {"ok": True, **view}
+
+    try:
+        import chatbot_runtime
+        chatbot_runtime.add_escalation_hook(complaint_scope, complaint_handle)
+    except Exception as e:  # noqa: BLE001 - the salon pages work without the complaint flow
+        print(f"[salon] complaint hook not registered: {type(e).__name__}: {e}")

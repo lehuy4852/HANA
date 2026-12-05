@@ -9307,5 +9307,215 @@
    "POST"
   ],
   "trong": null
+ },
+ {
+  "order": 934,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/khach",
+  "name": "_customers",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 935,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/khach/lich-su",
+  "name": "_customer_history",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 936,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/khach/ho-so",
+  "name": "_customer_save",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 937,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/khach/doc-file",
+  "name": "_customer_file",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 938,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/khach/nhap",
+  "name": "_customer_import",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 939,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/cham-khach",
+  "name": "_care",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 940,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/cham-khach/danh-dau",
+  "name": "_care_mark",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 941,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/cham-khach/cai-dat",
+  "name": "_care_settings_save",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 942,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dot-gui",
+  "name": "_lists",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 943,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dot-gui",
+  "name": "_list_new",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 944,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dot-gui/{lid}",
+  "name": "_list_get",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 945,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dot-gui/{lid}/gui",
+  "name": "_list_mark",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 946,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dot-gui/{lid}/xoa",
+  "name": "_list_delete",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 947,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/bao-cao",
+  "name": "_report",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 948,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/trang",
+  "name": "_pages",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 949,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/trang",
+  "name": "_pages_save",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 950,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-bai",
+  "name": "_post",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 951,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/canh-bao",
+  "name": "_alerts",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 952,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/canh-bao/xu-ly",
+  "name": "_alert_done",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 953,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/canh-bao/cai-dat",
+  "name": "_alert_settings",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 954,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/canh-bao/zalo",
+  "name": "_alert_zalo",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
  }
 ]

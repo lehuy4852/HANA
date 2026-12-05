@@ -327,6 +327,56 @@ thì làm đúng như hướng dẫn vai.
 """
 
 
+# Hand-to-a-person hooks (salon complaints, owner 2026-12-05). A feature such as a salon account registers one; when its
+# `scope(cfg, meta)` says a turn belongs to it, the Agent is taught the complaint paragraph below, and an answer holding
+# [BAO_CHU] goes to its `handle(cfg, meta, text, note, ctx)`, which records the alert, tells the people who handle it
+# (Hana sends it, never the Agent: the Agent has no tools) and returns {"reply": a short holding line for the customer,
+# "human": hand the chat to staff}. A broken hook never costs the customer the turn.
+_ESC_HOOKS: list = []
+_COMPLAINT_PARAGRAPH = f"""
+## Khách phàn nàn hoặc việc phải để NGƯỜI xử lý
+
+Gặp một trong hai trường hợp dưới đây thì ĐỪNG tự giải quyết, đừng hứa, đừng cãi: chỉ viết `{BAO_CHU}` rồi MỘT câu
+ngắn tóm tắt cho quản lý.
+
+- PHÀN NÀN: khách chê kết quả dịch vụ (hỏng, sai, không như ảnh, không như hứa), chê thái độ nhân viên, đòi làm lại,
+  đòi hoàn tiền hay bồi thường, dọa đánh giá xấu hay bóc phốt, chửi bới, đang rất bực. Câu tóm tắt bắt đầu bằng
+  `PHÀN NÀN:` (vd `{BAO_CHU} PHÀN NÀN: chị Lan chê tóc uốn hôm qua bị khô, muốn làm lại`).
+- CẦN NGƯỜI: việc phải để chủ tự quyết (giá riêng, giảm giá ngoài chương trình, hợp tác, tuyển dụng) hoặc bạn không có
+  thông tin chắc chắn trong hướng dẫn và tài liệu. Câu tóm tắt bắt đầu bằng `CẦN NGƯỜI:`.
+
+Hana tự gửi khách một câu xin lỗi hoặc xin chờ và báo ngay cho quản lý; bạn không viết thêm chữ nào cho khách.
+Hướng dẫn vai của chủ ở phần dưới LUÔN thắng đoạn này.
+"""
+
+
+def add_escalation_hook(scope, handle) -> None:
+    """Register a hand-to-a-person hook (see `_ESC_HOOKS`). Registering the same pair twice is a no-op."""
+    if not any(h["scope"] is scope and h["handle"] is handle for h in _ESC_HOOKS):
+        _ESC_HOOKS.append({"scope": scope, "handle": handle})
+
+
+def escalation_scope(cfg: dict, meta: dict) -> bool:
+    for h in list(_ESC_HOOKS):
+        try:
+            if h["scope"](cfg or {}, meta or {}):
+                return True
+        except Exception as e:  # noqa: BLE001
+            print(f"[chatbot escalation scope] {type(e).__name__}: {e}", file=sys.stderr)
+    return False
+
+
+def run_escalation_hooks(cfg: dict, meta: dict, text: str, note: str, ctx: dict) -> dict:
+    """The first hook whose scope owns this turn handles it. {} when none did."""
+    for h in list(_ESC_HOOKS):
+        try:
+            if h["scope"](cfg or {}, meta or {}):
+                return h["handle"](cfg or {}, meta or {}, text, note, ctx) or {}
+        except Exception as e:  # noqa: BLE001
+            print(f"[chatbot escalation hook] {type(e).__name__}: {e}", file=sys.stderr)
+    return {}
+
+
 def escalation_note(dap: Any) -> Optional[str]:
     """The bot's note to the owner when its answer carries [BAO_CHU], else None. "" = the marker without a note.
 
@@ -415,6 +465,8 @@ def build_bot_prompt(bot: dict) -> str:
                         "trả lời hay không.")
     if (bot or {}).get("_bao_chu"):
         phan.append(_CAU_RIENG_BAO_CHU)
+    if (bot or {}).get("_phan_nan"):
+        phan.append(_COMPLAINT_PARAGRAPH)
     if than.strip():
         phan.append("\n" + than.strip())
     if not meta:
@@ -2233,6 +2285,7 @@ def _make_answer_fn(bot_id: str):
         cfg["_kenh_luot"] = kenh_luot
         cfg["_tu_dong"] = tu_dong
         cfg["_bao_chu"] = chatbot_tu_dong.private_escalation(cfg, meta or {})
+        cfg["_phan_nan"] = escalation_scope(cfg, meta or {})
         cfg["_zalo_labels"] = list((meta or {}).get("zalo_labels") or [])
         cfg["_ngu_canh_nhom"] = ngu_canh_nhom(meta, kenh_luot, aid_luot)
         cfg["_customer_profile"] = customer_profile(cfg, meta)
@@ -2324,14 +2377,30 @@ def _make_answer_fn(bot_id: str):
             _rp_retract(rp_dec, "agent_silent")
             _BI_LIEN_TIEP[(bot_id, chat_id)] = 0
             rang = _bao_chu_bell(cfg, meta or {}, text, note)
+            hook = {}
+            if cfg.get("_phan_nan"):
+                hook = run_escalation_hooks(cfg, meta or {}, text, note, {
+                    "channel": kenh_luot, "account_id": aid_luot, "chat_id": chat_id,
+                    "conversation_id": conversations.conversation_id_of(kenh_luot, aid_luot, chat_id)})
+            giu = str(hook.get("reply") or "").strip()[:500]
             chatbot_log.ghi(bot_id, {
                 "chat_id": chat_id, "chat_type": (meta or {}).get("chat_type"),
                 "user_name": (meta or {}).get("user_name"), "hoi": text,
-                "dap": "(bot im và báo chủ" + (f": {note}" if note else "") + ")", "loi": "", "bo_qua": "bot_bao_chu",
+                "dap": (giu + "  " if giu else "") + "(bot báo người" + (f": {note}" if note else "") + ")",
+                "loi": "", "bo_qua": "bot_bao_chu",
                 "co_tai_lieu": bool(tl.get("co")), "nguon": tl.get("nguon"),
-                "chuyen_nguoi": rang, "bi": False,
+                "chuyen_nguoi": rang or bool(hook), "bi": False,
                 "muc_quyen": cfg.get("muc_quyen") or "suggest",
             })
+            if hook.get("human"):
+                cid_h = conversations.conversation_id_of(kenh_luot, aid_luot, chat_id)
+                if cid_h:
+                    conversations.dat_che_do(cid_h, "human")
+            if giu:
+                # A holding line instead of silence ("the manager will contact you"): sent and kept in the inbox like
+                # any bot message, so the person who takes over sees what the customer was told.
+                record_bot_message(cfg, meta or {}, giu, zalo_sending=(kenh_luot == "zalo_personal"))
+                return {"text": giu, "files": [], "bao_chu": True, "reaction": reaction}
             return {"text": "", "files": [], "im_lang": True, "bao_chu": True, "reaction": reaction}
         if not loi_ky_thuat and IM_LANG.lower() in dap.lower():
             _rp_retract(rp_dec, "agent_silent")
@@ -2933,6 +3002,7 @@ async def try_message(bot_id: str, text: str, chat_type: str = "private", mentio
                 print(f"[chatbot {bot_id}] đọc phiên cho lượt thử lỗi: {type(e).__name__}", file=sys.stderr)
         cfg["_tai_lieu"], cfg["_kenh_luot"], cfg["_tu_dong"] = tl, kenh, chatbot_tu_dong.can_danh_gia(cfg, meta)
         cfg["_bao_chu"] = chatbot_tu_dong.private_escalation(cfg, meta)
+        cfg["_phan_nan"] = escalation_scope(cfg, meta)
         cfg["_ngu_canh_nhom"] = ngu_canh_nhom(meta, kenh, aid)
         cfg["_customer_profile"] = customer_profile(cfg, meta)
         cfg["_ngu_canh_plugin"] = await plugin_context(cfg, meta, kenh, aid, trial=True)
