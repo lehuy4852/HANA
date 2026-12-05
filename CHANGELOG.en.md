@@ -6,6 +6,14 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.6.0] - 2026-12-05
+### Added
+- Salon account Customers page: customers grouped from bookings by phone, with visits, last visit, usual service and stylist, estimated spend; notes, birthday and labels per customer.
+- Automatic customer care: a daily to-do of customers to message (tomorrow's reminder, thanks for yesterday, re-book a no-show, invite back, birthday) with ready messages, sent in one tap via Zalo or SMS. Templates are editable.
+- Zalo send lists for a customer group, with each name filled in and who was sent remembered.
+- Posts to the salon's Facebook Page (text and up to 10 photos), now or scheduled. Hana's owner picks which Page a salon may post to.
+- Report: bookings, arrivals, no-shows, estimated revenue from the price list, new and returning customers, by stylist, service, source, day and hour.
+
 ## [1.5.1] - 2026-12-04
 ### Security
 - Escape stylist names, services and other text on the salon web to block script injection.

@@ -6,6 +6,14 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.6.0] - 2026-12-05
+### Thêm mới
+- Tài khoản salon có trang Khách hàng: tự gom khách từ lịch hẹn theo số điện thoại, xem số lần đến, lần cuối, dịch vụ hay làm, thợ quen, ước chi; ghi chú, sinh nhật, nhãn cho từng khách.
+- Chăm khách tự động: mỗi ngày tự lập danh sách khách cần nhắn (nhắc lịch ngày mai, cảm ơn khách hôm qua, hẹn lại khách không đến, mời khách lâu chưa quay lại, chúc sinh nhật) kèm tin viết sẵn; bấm Gửi Zalo hoặc SMS là xong. Tin mẫu sửa được.
+- Gửi tin Zalo theo nhóm khách: tên từng khách tự điền, nhớ ai đã gửi.
+- Đăng bài lên Page của salon (chữ + tối đa 10 ảnh), đăng ngay hoặc hẹn giờ. Chủ Hana chọn Page nào salon được đăng.
+- Báo cáo: lịch hẹn, khách đến, không đến, doanh thu ước tính theo bảng giá, khách mới và quay lại, theo thợ, dịch vụ, nguồn, ngày, giờ.
+
 ## [1.5.1] - 2026-12-04
 ### Bảo mật
 - Chặn việc chèn mã độc qua tên thợ, tên dịch vụ và các ô chữ trên web salon.

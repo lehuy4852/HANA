@@ -348,7 +348,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
   <div class="top"><div><h1>Báo cáo</h1><p>Tính từ lịch hẹn của salon. Doanh thu là <b>ước tính</b> theo bảng giá dịch vụ.</p></div>
     <div class="row"><div class="tabs" id="bcQuick" style="margin:0"></div><input type="date" id="bcTu" class="inpt" style="min-width:0"><span>→</span><input type="date" id="bcDen" class="inpt" style="min-width:0"></div></div>
   <div class="grid g4" id="bcKpi" style="margin-bottom:14px"></div>
-  <div class="card" style="margin-bottom:14px"><h3>Lịch hẹn theo ngày <span class="hint" style="font-weight:400">(màu đậm: khách đã đến)</span></h3><div class="cols" id="bcDays"></div></div>
+  <div class="card" style="margin-bottom:14px"><h3><span id="bcDaysTitle">Lịch hẹn theo ngày</span> <span class="hint" style="font-weight:400">(màu đậm: khách đã đến)</span></h3><div class="cols" id="bcDays"></div></div>
   <div class="grid g2" style="margin-bottom:14px">
     <div class="card"><h3>Theo thợ</h3><div id="bcTho"></div></div>
     <div class="card"><h3>Khách đến từ đâu</h3><div id="bcSrc"></div><h3 style="margin-top:18px">Giờ đông khách</h3><div id="bcGio"></div></div>
@@ -984,9 +984,16 @@ async function loadReport(){
     <div class="card kpi"><div class="l">Khách</div><div class="n">${d.khach}</div><div class="mute">${d.khach_moi} khách mới · ${d.khach_cu} khách quay lại</div></div>`;
   const days = [], a = new Date($('bcTu').value + 'T00:00:00'), z = new Date($('bcDen').value + 'T00:00:00');
   const byDay = Object.fromEntries(d.theo_ngay.map(r => [r.ngay, r]));
-  for (let t = new Date(a); t <= z && days.length < 120; t.setDate(t.getDate() + 1)) days.push(byDay[iso(t)] || {ngay:iso(t), lich:0, den:0});
-  const mx = Math.max(1, ...days.map(r => r.lich)), every = Math.ceil(days.length / 15);
-  $('bcDays').innerHTML = days.map((r, i) => `<div title="${dm(r.ngay)}: ${r.lich} lịch, ${r.den} đến"><i style="height:${r.lich / mx * 100}%"><b style="height:${r.lich ? r.den / r.lich * 100 : 0}%"></b></i><small>${i % every ? '&nbsp;' : dm(r.ngay)}</small></div>`).join('');
+  for (let t = new Date(a); t <= z; t.setDate(t.getDate() + 1)) days.push(byDay[iso(t)] || {ngay:iso(t), lich:0, den:0});
+  // Short range: one column a day. Over 2 months: a week. Over ~7 months: a month.
+  const step = days.length > 210 ? 'thang' : days.length > 62 ? 'tuan' : 'ngay', cols = [];
+  days.forEach((r, i) => { const k = step === 'thang' ? r.ngay.slice(0, 7) : step === 'tuan' ? Math.floor(i / 7) : r.ngay;
+    let c = cols[cols.length - 1]; if (!c || c.k !== k) cols.push(c = {k, tu:r.ngay, den:r.ngay, lich:0, den_kh:0});
+    c.den = r.ngay; c.lich += r.lich; c.den_kh += r.den; });
+  const lab = c => step === 'thang' ? 'T' + (+c.tu.slice(5, 7)) : dm(c.tu);
+  const mx = Math.max(1, ...cols.map(c => c.lich)), every = Math.ceil(cols.length / 15);
+  $('bcDaysTitle').textContent = step === 'thang' ? 'Lịch hẹn theo tháng' : step === 'tuan' ? 'Lịch hẹn theo tuần' : 'Lịch hẹn theo ngày';
+  $('bcDays').innerHTML = cols.map((c, i) => `<div title="${c.tu === c.den ? dm(c.tu) : dm(c.tu) + '–' + dm(c.den)}: ${c.lich} lịch, ${c.den_kh} đến"><i style="height:${c.lich / mx * 100}%"><b style="height:${c.lich ? c.den_kh / c.lich * 100 : 0}%"></b></i><small>${i % every ? '&nbsp;' : lab(c)}</small></div>`).join('');
   const tbl = (rows) => rows.length ? `<table><tr><th></th><th>Lịch</th><th>Đến</th><th>Doanh thu ước tính</th></tr>${rows.map(r => `<tr><td><b>${esc(r.ten)}</b></td><td>${r.lich}</td><td>${r.den}</td><td>${money(r.doanh_thu)}</td></tr>`).join('')}</table>` : '<div class="empty">Chưa có số liệu.</div>';
   $('bcTho').innerHTML = tbl(d.theo_tho); $('bcDv').innerHTML = tbl(d.theo_dich_vu);
   $('bcSrc').innerHTML = barsList(Object.entries(d.theo_nguon).sort((x, y) => y[1] - x[1]), r => r[1], r => `<span class="tag ${(SRC[r[0]] || SRC.quay)[1]}">${(SRC[r[0]] || SRC.quay)[0]}</span>`);

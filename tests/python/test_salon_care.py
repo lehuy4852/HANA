@@ -77,6 +77,7 @@ d["lich"] = [
     bk(6, D(-2), "0944444444", "Chị Đào", "khong_den"),                              # re-book
     bk(7, D(-10), "", "Khách lẻ", "xong"),                                           # no phone
     bk(8, D(-5), "0955555555", "Chị Huệ", "huy"),
+    bk(9, D(-1), "0922222222", "Chị Hoa", "xong", gio="14:00"),                      # second service, same day
 ]
 sb._save("ngoc-tran", d)
 
@@ -103,6 +104,7 @@ care = owner.get("/salon/api/ngoc-tran/cham-khach").json()
 kinds = {x["loai"]: x for x in care["viec"]}
 check("remind tomorrow", "nhac_lich" in kinds and "Chị Mai" in kinds["nhac_lich"]["tin"] and "ngày mai" in kinds["nhac_lich"]["tin"])
 check("thank yesterday", kinds.get("cam_on", {}).get("ten") == "Chị Hoa")
+check("one thank-you per customer", sum(1 for x in care["viec"] if x["loai"] == "cam_on") == 1)
 check("re-book a no-show", kinds.get("khong_den", {}).get("ten") == "Chị Đào")
 check("invite back after 45 days", kinds.get("quay_lai", {}).get("ten") == "Chị Lan")
 check("birthday wish", kinds.get("sinh_nhat", {}).get("ten") == "Chị Lan")
@@ -130,8 +132,8 @@ check("empty group refused", owner.post("/salon/api/ngoc-tran/dot-gui", json={"n
 
 # 4. report
 rep = owner.get(f"/salon/api/ngoc-tran/bao-cao?tu={D(-30)}&den={D(5)}").json()
-check("report counts", rep["lich"] == 4 and rep["den"] == 2 and rep["khong_den"] == 1 and rep["huy"] == 1)
-check("report revenue", rep["doanh_thu"] == 600000)
+check("report counts", rep["lich"] == 5 and rep["den"] == 3 and rep["khong_den"] == 1 and rep["huy"] == 1)
+check("report revenue", rep["doanh_thu"] == 900000)
 check("report new customers", rep["khach_moi"] == 2)
 
 # 5. Page posts

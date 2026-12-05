@@ -327,7 +327,15 @@ def care_list(d: dict) -> Tuple[List[dict], int]:
             add("sinh_nhat", f"sinh_nhat:{c['key']}:{today.year}", c, "Sinh nhật hôm nay 🎂", {})
 
     order = {k: i for i, k in enumerate(CARE_KINDS)}
-    pending = [x for x in items if x["id"] not in done]
+    # One message per customer and kind: two services yesterday still mean one thank-you. An item already handled
+    # (sent or skipped) hides its siblings of the same customer and kind too.
+    handled = {(x["loai"], x["key"]) for x in items if x["id"] in done}
+    pending, seen = [], set()
+    for x in items:
+        if x["id"] in done or (x["loai"], x["key"]) in handled or (x["loai"], x["key"]) in seen:
+            continue
+        seen.add((x["loai"], x["key"]))
+        pending.append(x)
     pending.sort(key=lambda x: order[x["loai"]])
     today_start = datetime.combine(today, datetime.min.time(), tzinfo=sb.TZ).timestamp()
     done_today = sum(1 for v in done.values() if isinstance(v, dict) and v.get("kieu") == "gui"
