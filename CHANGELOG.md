@@ -6,6 +6,10 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.8.1] - 2026-12-06
+### Sửa lỗi
+- Khách phàn nàn trên Page mà trợ lý tự gửi luôn câu xin lỗi (hoặc câu báo chờ) của salon thay vì báo người, thì trước đây không có báo động nào. Nay Hana nhận ra câu đó, vẫn hiện báo động đỏ ở Tổng quan, dừng trợ lý ở cuộc chat và báo nhóm Zalo khi đã nối.
+
 ## [1.8.0] - 2026-12-05
 ### Thêm mới
 - Trợ lý trực Page của salon nhận ra khách phàn nàn (chê dịch vụ, chê thái độ, đòi làm lại hay hoàn tiền, dọa đánh giá xấu) và câu phải để người trả lời. Trợ lý không tự xử lý: Hana gửi khách một câu xin lỗi hoặc báo chờ (salon tự sửa được), dừng trợ lý ở cuộc chat đó và hiện báo động đỏ ở Tổng quan của trang salon, mỗi khách tối đa một báo động trong 30 phút.

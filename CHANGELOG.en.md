@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.8.1] - 2026-12-06
+### Fixed
+- When a customer complained on the Page and the assistant sent the salon's apology (or wait line) itself instead of handing over, no alert was raised. Hana now recognises that line and still shows the red alert on the Overview, takes the assistant out of the chat and tells the Zalo group once plugged in.
+
 ## [1.8.0] - 2026-12-05
 ### Added
 - A salon's Page assistant recognises complaints (bad result, rude staff, asking for a redo or refund, threatening a bad review) and messages that need a person. The assistant does not handle them itself: Hana sends the customer a holding line the salon can edit, takes the assistant out of that chat and shows a red alert on the salon's Overview, at most one alert per customer per 30 minutes.
