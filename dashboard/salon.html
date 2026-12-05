@@ -146,6 +146,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 .pick{position:relative;cursor:pointer;border:2px solid transparent;border-radius:12px;overflow:hidden}
 .pick.on{border-color:var(--pri)}.pick .n{position:absolute;top:6px;right:6px;background:var(--pri);color:#fff;border-radius:99px;width:22px;height:22px;display:none;place-items:center;font-size:12px;font-weight:700}
 .pick.on .n{display:grid}.pick img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.radio{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14px}.radio input{margin:0;width:16px;height:16px;accent-color:var(--pri)}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:300px;overflow:auto}
 
 @media (max-width:1100px){.wweb{grid-template-columns:1fr}.phone{display:none}.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
@@ -335,8 +336,8 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
         <div class="row" style="margin-bottom:6px"><label class="btn sm"><input type="file" id="dbFile" accept="image/jpeg,image/png,image/webp" multiple hidden>＋ Tải ảnh mới</label><span class="hint" id="dbUp"></span></div>
         <div class="picks" id="dbPics"></div></div>
       <div class="field"><label>Thời gian đăng</label>
-        <div class="row"><label class="sw"><input type="radio" name="dbWhen" value="now" checked style="appearance:auto;width:auto;height:auto;background:none"> Đăng ngay</label>
-          <label class="sw"><input type="radio" name="dbWhen" value="later" style="appearance:auto;width:auto;height:auto;background:none"> Hẹn giờ</label>
+        <div class="row"><label class="radio"><input type="radio" name="dbWhen" value="now" checked> Đăng ngay</label>
+          <label class="radio"><input type="radio" name="dbWhen" value="later"> Hẹn giờ</label>
           <input type="datetime-local" id="dbAt" class="inpt" style="min-width:0" hidden></div></div>
       <div class="row"><button class="btn p" id="dbGo">Đăng bài</button><span class="hint" id="dbMsg"></span></div></div>
     <div class="card"><h3>Bài đã đăng / hẹn giờ</h3><div id="dbList"></div></div>
