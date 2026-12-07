@@ -339,6 +339,9 @@ _AUTH_PUBLIC_EXACT = ("/", "/favicon.ico", "/health", "/auth/status", "/auth/log
                       # Salon account page (2026-12-04, salon_booking.py): the page only; its data needs a staff
                       # cookie whose account is tied to that salon, or the owner session.
                       "/salon",
+                      # Google sends a salon back here after it connects its own Drive (salon_cskh.py, 2026-12-08). No
+                      # session needed: the one-time `state` it carries (10 minutes) names the salon.
+                      "/salon/drive/goi-lai",
                       # /robots.txt (2026-11-09): crawlers must read it with no session, see bot_shield.py.
                       "/robots.txt",
                       "/brand-logo", "/brand-theme.css", "/tls-check",

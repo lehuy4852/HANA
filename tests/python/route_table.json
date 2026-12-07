@@ -9537,5 +9537,145 @@
    "POST"
   ],
   "trong": null
+ },
+ {
+  "order": 957,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/zalo-salon",
+  "name": "_zalo_status",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 958,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/zalo-salon/tro-ly",
+  "name": "_zalo_assistant",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 959,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/zalo-salon/doc-khach",
+  "name": "_zalo_read_customers",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 960,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/zalo-salon/phan-nan",
+  "name": "_zalo_complaints",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 961,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/tu-gui",
+  "name": "_auto",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 962,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/tu-gui/nhat-ky",
+  "name": "_auto_log",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 963,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/ket-qua-cham",
+  "name": "_results",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 964,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/drive",
+  "name": "_drive",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 965,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/drive/ung-dung",
+  "name": "_drive_app",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 966,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/drive/ket-noi",
+  "name": "_drive_connect",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 967,
+  "type": "APIRoute",
+  "path": "/salon/drive/goi-lai",
+  "name": "_drive_back",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 968,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/drive/token",
+  "name": "_drive_token",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 969,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/drive/anh/{fid}",
+  "name": "_drive_photo",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 970,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/drive/ngat",
+  "name": "_drive_off",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
  }
 ]
