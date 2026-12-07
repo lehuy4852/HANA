@@ -6,6 +6,13 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.9.0] - 2026-12-07
+### Thêm mới
+- Tài khoản salon tự chọn nhóm Zalo nhận báo động phàn nàn: chọn nick Zalo của salon, Hana tự hiện danh sách nhóm của nick đó để bấm chọn, rồi Lưu và gửi thử. Vẫn nhập được mã nhóm bằng tay nếu cần.
+- Chủ Hana tích nick Zalo nào thuộc salon; salon chỉ thấy và dùng các nick đó, không thấy nick khác của chủ.
+- Hộp thư salon có thêm nút "Tất cả" để xem gộp tin của mọi Page và Zalo, cạnh nút chọn từng kênh.
+- Mỗi cuộc chat có biểu tượng Facebook (chữ f tròn xanh) hoặc Zalo để biết tin đến từ đâu.
+
 ## [1.8.1] - 2026-12-06
 ### Sửa lỗi
 - Khách phàn nàn trên Page mà trợ lý tự gửi luôn câu xin lỗi (hoặc câu báo chờ) của salon thay vì báo người, thì trước đây không có báo động nào. Nay Hana nhận ra câu đó, vẫn hiện báo động đỏ ở Tổng quan, dừng trợ lý ở cuộc chat và báo nhóm Zalo khi đã nối.

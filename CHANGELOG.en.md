@@ -6,6 +6,13 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.9.0] - 2026-12-07
+### Added
+- The salon account picks its own Zalo group for complaint alerts: choose the salon's Zalo nick, Hana lists that nick's groups to click, then Save and send a test. A group id can still be typed by hand.
+- Hana's owner ticks which Zalo nicks belong to the salon; the salon only sees and uses those.
+- The salon inbox gains an "All" button that merges every Page and Zalo chat, next to the per-channel buttons.
+- Each chat shows a Facebook or Zalo icon so the salon sees where the message came from.
+
 ## [1.8.1] - 2026-12-06
 ### Fixed
 - When a customer complained on the Page and the assistant sent the salon's apology (or wait line) itself instead of handing over, no alert was raised. Hana now recognises that line and still shows the red alert on the Overview, takes the assistant out of the chat and tells the Zalo group once plugged in.
