@@ -807,6 +807,36 @@ async def zalo_send(conn_id: str, thread_id: str, text: str) -> Tuple[bool, str]
     return ok, ("" if ok else (err or "Zalo không gửi được"))[:300]
 
 
+def zalo_all() -> List[dict]:
+    """Every Zalo nick plugged into Hana. Module function so tests replace it."""
+    try:
+        import zalo_cli
+        return [{"id": c["id"], "ten": c["label"]} for c in zalo_cli.connections()]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def salon_nicks(d: dict) -> List[dict]:
+    """The Zalo nicks Hana's owner handed to this salon (field "zalo_nick"); the salon never sees the owner's other nicks."""
+    chosen = [x for x in d.get("zalo_nick") or [] if isinstance(x, str)]
+    return [n for n in zalo_all() if n["id"] in chosen]
+
+
+async def zalo_groups(conn_id: str) -> Tuple[List[dict], str]:
+    """The groups a nick is in: `([{id, ten, so_nguoi}], error)`. Module function so tests replace it."""
+    import zalo_cli
+    conn, why = zalo_cli.pick_connection(zalo_cli.connections(), conn_id)
+    if conn is None:
+        return [], "Nick Zalo không còn bật: " + why
+    ok, data, err = await zalo_cli.run_cli(conn, ["group", "list"], timeout=60)
+    if not ok:
+        return ([], "") if "no groups" in (err or "").lower() else ([], (err or "Zalo không trả danh sách nhóm")[:300])
+    rows = data if isinstance(data, list) else []
+    out = [{"id": re.sub(r"\D", "", str(g.get("threadId") or "")), "ten": str(g.get("name") or "?")[:80],
+            "so_nguoi": int(g.get("memberCount") or 0)} for g in rows if isinstance(g, dict)]
+    return sorted([g for g in out if g["id"]], key=lambda g: g["ten"].lower()), ""
+
+
 def _zalo_target(d: dict) -> dict:
     z = d.get("zalo_bao") if isinstance(d.get("zalo_bao"), dict) else {}
     return z if z.get("nhom_id") else {}
@@ -1160,14 +1190,40 @@ def register(app) -> None:
         d, r = opened(request, slug)
         if r:
             return r
-        out = {"ok": True, **alerts_view(d), "chu": _owner(request)}
+        out = {"ok": True, **alerts_view(d), "chu": _owner(request), "nick_zalo": salon_nicks(d)}
         if out["chu"]:
-            try:
-                import zalo_cli
-                out["nick_zalo"] = [{"id": c["id"], "ten": c["label"]} for c in zalo_cli.connections()]
-            except Exception:  # noqa: BLE001
-                out["nick_zalo"] = []
+            out["tat_ca_nick"] = zalo_all()
         return out
+
+    @app.post("/salon/api/{slug}/canh-bao/nick")
+    async def _alert_nicks(request: Request, slug: str):
+        """Hana's owner hands Zalo nicks to the salon; the salon then picks the alert group itself."""
+        if (r := sb._refused(request, slug)):
+            return r
+        if not _owner(request):
+            return bad("Chỉ anh Huy giao nick Zalo cho salon.", 403)
+        body = await sb._json_body(request)
+        known = {n["id"] for n in zalo_all()}
+        ids = [x for x in (body.get("ids") or []) if isinstance(x, str) and x in known][:5]
+        with sb._LOCK:
+            d = sb._load(slug)
+            if d is None:
+                return sb._no_salon()
+            d["zalo_nick"] = ids
+            sb._save(slug, d)
+        return {"ok": True, "nick_zalo": salon_nicks(d)}
+
+    @app.get("/salon/api/{slug}/canh-bao/nhom")
+    async def _alert_groups(request: Request, slug: str, conn_id: str = ""):
+        d, r = opened(request, slug)
+        if r:
+            return r
+        if not _owner(request) and conn_id not in {n["id"] for n in salon_nicks(d)}:
+            return bad("Nick Zalo này chưa được giao cho salon.", 403)
+        groups, err = await zalo_groups(conn_id)
+        if err:
+            return bad("Chưa lấy được danh sách nhóm: " + err, 502)
+        return {"ok": True, "nhom": groups}
 
     @app.post("/salon/api/{slug}/canh-bao/xu-ly")
     async def _alert_done(request: Request, slug: str):
@@ -1204,17 +1260,17 @@ def register(app) -> None:
 
     @app.post("/salon/api/{slug}/canh-bao/zalo")
     async def _alert_zalo(request: Request, slug: str):
-        """Hana's owner plugs in the Zalo group (connection + group id). Empty group id unplugs it."""
+        """The salon (or Hana's owner) plugs in the alert group: one of the salon's nicks + a group id. Empty group id unplugs it."""
         if (r := sb._refused(request, slug)):
             return r
-        if not _owner(request):
-            return bad("Chỉ anh Huy (chủ Hana) mới nối được nhóm Zalo.", 403)
         body = await sb._json_body(request)
         gid = re.sub(r"\D", "", str(body.get("nhom_id") or ""))[:30]
         with sb._LOCK:
             d = sb._load(slug)
             if d is None:
                 return sb._no_salon()
+            if gid and not _owner(request) and str(body.get("conn_id") or "") not in {n["id"] for n in salon_nicks(d)}:
+                return bad("Chọn một nick Zalo đã được giao cho salon.", 403)
             if gid:
                 d["zalo_bao"] = {"conn_id": sb._clean(body.get("conn_id"), 60), "nhom_id": gid,
                                  "ten_nhom": sb._clean(body.get("ten_nhom"), 80) or "Nhóm salon"}

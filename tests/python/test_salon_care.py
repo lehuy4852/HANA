@@ -274,8 +274,26 @@ check("needs-a-person: its own holding line and kind", "chuyển quản lý" in 
       and salon.get("/salon/api/ngoc-tran/canh-bao").json()["canh_bao"][0]["loai"] == "can_nguoi")
 txt = sc.zalo_text(sb._load("ngoc-tran"), a1)
 check("Zalo text: fixed template", txt.startswith("⚠️ KHÁCH PHÀN NÀN") and "Chị Mai" in txt and "khô xơ" in txt)
-check("salon cannot plug the Zalo group", salon.post("/salon/api/ngoc-tran/canh-bao/zalo", json={"nhom_id": "123"},
-                                                     headers=H).status_code == 403)
+sc.zalo_all = lambda: [{"id": "z1", "ten": "Nick salon"}, {"id": "z9", "ten": "Nick riêng của anh Huy"}]
+
+
+async def fake_groups(conn_id):
+    return ([{"id": "555", "ten": "Ngọc Trần quản lý", "so_nguoi": 4}], "") if conn_id == "z1" else ([], "")
+
+sc.zalo_groups = fake_groups
+check("salon cannot plug a nick it was not given", salon.post("/salon/api/ngoc-tran/canh-bao/zalo",
+      json={"conn_id": "z9", "nhom_id": "123"}, headers=H).status_code == 403)
+check("salon sees no nick before the owner hands one", salon.get("/salon/api/ngoc-tran/canh-bao").json()["nick_zalo"] == []
+      and "tat_ca_nick" not in salon.get("/salon/api/ngoc-tran/canh-bao").json())
+check("salon cannot hand nicks to itself", salon.post("/salon/api/ngoc-tran/canh-bao/nick", json={"ids": ["z1"]},
+                                                      headers=H).status_code == 403)
+r = owner.post("/salon/api/ngoc-tran/canh-bao/nick", json={"ids": ["z1", "khong-co"]}, headers=H)
+check("owner hands the salon one nick", r.status_code == 200 and [n["id"] for n in r.json()["nick_zalo"]] == ["z1"])
+check("salon sees only its nick", [n["id"] for n in salon.get("/salon/api/ngoc-tran/canh-bao").json()["nick_zalo"]] == ["z1"])
+check("salon lists the groups of its nick",
+      salon.get("/salon/api/ngoc-tran/canh-bao/nhom?conn_id=z1").json()["nhom"][0]["id"] == "555")
+check("salon cannot list the groups of the owner's nick",
+      salon.get("/salon/api/ngoc-tran/canh-bao/nhom?conn_id=z9").status_code == 403)
 sent = []
 
 
@@ -284,9 +302,9 @@ async def fake_zalo(conn_id, thread_id, text):
     return True, ""
 
 sc.zalo_send = fake_zalo
-r = owner.post("/salon/api/ngoc-tran/canh-bao/zalo", json={"conn_id": "z1", "nhom_id": "g-555", "ten_nhom": "Ngọc Trần quản lý",
+r = salon.post("/salon/api/ngoc-tran/canh-bao/zalo", json={"conn_id": "z1", "nhom_id": "g-555", "ten_nhom": "Ngọc Trần quản lý",
                                                          "thu": True}, headers=H)
-check("owner plugs the group + test message", r.status_code == 200 and r.json()["zalo"]["nhom_id"] == "555"
+check("salon plugs the group itself + test message", r.status_code == 200 and r.json()["zalo"]["nhom_id"] == "555"
       and sent[-1][:2] == ("z1", "555"))
 import asyncio  # noqa: E402
 

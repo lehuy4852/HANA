@@ -78,7 +78,10 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 .cl input{margin:10px;padding:8px 11px;border:1px solid var(--line);border-radius:10px}
 .clist{overflow:auto;flex:1}
 .ci{padding:11px 14px;border-bottom:1px solid #f0eff6;cursor:pointer}.ci:hover{background:var(--bg3)}.ci.on{background:var(--wash)}
-.ci b{font-size:13.5px;font-weight:600}.ci p{margin:3px 0 0;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci b{font-size:13.5px;font-weight:600}
+.chi{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:6px;color:#fff;font-weight:800;font-size:10px;height:18px;line-height:1;vertical-align:-3px}
+.chi.fb{background:#1877f2;width:18px;border-radius:50%;font-size:13px;font-family:Arial,sans-serif}.chi.zl{background:#0068ff;padding:0 5px;font-family:Arial,sans-serif;letter-spacing:-.2px}
+.ci .row b{display:flex;gap:6px;align-items:flex-start}.chip .chi{margin-right:5px}.ci p{margin:3px 0 0;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv{display:flex;flex-direction:column;min-height:0}
 .ch{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fbfbfe}
@@ -377,7 +380,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
         <div class="field"><label>Câu gửi khách khi cần người trả lời</label><textarea id="pnCau2" rows="3"></textarea></div>
       </div>
       <div class="row"><button class="btn p" id="pnSave">Lưu</button><span id="pnMsg" class="hint"></span><span class="hint">Viết {salon} để tự điền tên salon.</span></div>
-      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>🔒 Nhóm Zalo nhận báo động</b> <span id="pnZalo"></span>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>Nhóm Zalo nhận báo động</b> <span id="pnZalo"></span>
         <div id="pnZaloOwner" hidden style="margin-top:10px"></div></div>
     </div>
     <div class="card"><h3>Web & tài khoản</h3>
@@ -516,8 +519,10 @@ function openMatePop(btn, id){
 }
 
 /* ---------- hộp thư (dùng chung API hộp thư nhân sự) ---------- */
-const IB = {bots:[], bot:'', conv:0, timer:null};
+const IB = {bots:[], bot:'*', cbot:'', conv:0, timer:null};
 const chanName = c => /zalo/i.test(c) ? 'Zalo' : /fb|face|page|messenger|meta/i.test(c) ? 'Page' : (c || 'Kênh');
+// Biểu tượng kênh: FB tròn xanh chữ f, Zalo nhãn xanh chữ Zalo, để salon nhìn là biết tin từ đâu.
+const chanIcon = c => chanName(c) === 'Zalo' ? '<span class="chi zl" title="Tin từ Zalo">Zalo</span>' : chanName(c) === 'Page' ? '<span class="chi fb" title="Tin từ Facebook">f</span>' : '';
 async function fetchBots(){
   if (ME.owner) return [];
   try { IB.bots = (await api('/staff/bots')).bots || []; } catch (e) { IB.bots = []; }
@@ -536,9 +541,9 @@ async function loadWaitingNow(){
   }
   $('bdHop').hidden = !waiting.length; $('bdHop').textContent = waiting.length;
   $('ovMsg').innerHTML = waiting.length ? waiting.slice(0, 5).map(c => `<div class="row" style="margin:6px 0;cursor:pointer" data-open="${esc(c.bot)}|${c.id}">
-      <span class="tag ${c.ch === 'Zalo' ? 't-ok' : 't-warn'}">${c.ch}</span><b>${esc(c.title)}</b><span class="mute" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1">${esc(c.last)}</span></div>`).join('')
+      ${chanIcon(c.ch)}<b>${esc(c.title)}</b><span class="mute" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1">${esc(c.last)}</span></div>`).join('')
     : (bots.length ? 'Không có tin nào đang chờ. Trợ lý đang trả lời khách.' : 'Chưa gắn trợ lý Page/Zalo nào cho tài khoản này.');
-  document.querySelectorAll('[data-open]').forEach(el => el.onclick = () => { const [b, c] = el.dataset.open.split('|'); IB.bot = b; go('hopthu'); setTimeout(() => openConv(Number(c)), 300); });
+  document.querySelectorAll('[data-open]').forEach(el => el.onclick = () => { const [b, c] = el.dataset.open.split('|'); IB.cbot = b; go('hopthu'); setTimeout(() => openConv(Number(c), false, b), 300); });
 }
 async function loadBots(){
   if (ME.owner) { $('ibNote').innerHTML = '<div class="alert i">Đây là tài khoản chủ Hana. Hộp thư của salon xem ở trang Hộp thư chính của Hana; tài khoản salon sẽ thấy tin Page và Zalo của salon tại đây.</div>'; $('chat').hidden = true; return; }
@@ -546,29 +551,37 @@ async function loadBots(){
   const bots = await fetchBots();
   if (!bots.length) { $('ibNote').innerHTML = '<div class="alert w">Chưa có trợ lý Page/Zalo nào được giao cho salon. Nhắn anh Huy để gắn.</div>'; $('chat').hidden = true; return; }
   $('ibNote').innerHTML = ''; $('chat').hidden = false;
-  if (!bots.find(b => b.id === IB.bot)) IB.bot = bots[0].id;
-  $('ibBots').innerHTML = bots.map(b => `<button class="chip ${b.id === IB.bot ? 'on' : ''}" data-bot="${esc(b.id)}">${chanName(b.channel)} · ${esc(b.name)}${b.state === 'on' || b.state === 'running' ? '' : ' <span class="mute">(tắt)</span>'}</button>`).join('');
-  document.querySelectorAll('[data-bot]').forEach(c => c.onclick = () => { IB.bot = c.dataset.bot; IB.conv = 0; loadBots(); });
+  if (IB.bot !== '*' && !bots.find(b => b.id === IB.bot)) IB.bot = '*';
+  $('ibBots').innerHTML = (bots.length > 1 ? `<button class="chip ${IB.bot === '*' ? 'on' : ''}" data-bot="*">Tất cả</button>` : '')
+    + bots.map(b => `<button class="chip ${b.id === IB.bot || (bots.length === 1) ? 'on' : ''}" data-bot="${esc(b.id)}">${chanIcon(b.channel)}${esc(b.name)}${b.state === 'on' || b.state === 'running' ? '' : ' <span class="mute">(tắt)</span>'}</button>`).join('');
+  document.querySelectorAll('[data-bot]').forEach(c => c.onclick = () => { IB.bot = c.dataset.bot; IB.conv = 0; IB.cbot = ''; $('ibConv').innerHTML = '<div class="empty">Chọn một cuộc trò chuyện bên trái.</div>'; loadBots(); });
   await loadInbox();
-  clearInterval(IB.timer); IB.timer = setInterval(() => { if (current === 'hopthu') { loadInbox(); if (IB.conv) openConv(IB.conv, true); } }, 10000);
+  clearInterval(IB.timer); IB.timer = setInterval(() => { if (current === 'hopthu') { loadInbox(); if (IB.conv) openConv(IB.conv, true, IB.cbot); } }, 10000);
 }
 async function loadInbox(){
-  let d; try { d = await api('/staff/inbox?bot_id=' + encodeURIComponent(IB.bot) + '&q=' + encodeURIComponent($('ibQ').value.trim())); }
-  catch (e) { $('ibList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
-  const items = (d.conversations || []).sort((a, b) => (b.mode === 'human') - (a.mode === 'human') || b.at - a.at);
-  $('ibList').innerHTML = items.length ? items.map(c => `<div class="ci ${c.id === IB.conv ? 'on' : ''}" data-c="${c.id}">
-      <div class="row"><b>${esc(c.title)}</b><span class="sp"></span>${c.mode === 'human' ? '<span class="tag t-bad">Cần người</span>' : ''}${c.unread ? `<span class="tag t-pri">${c.unread}</span>` : ''}</div>
+  // "Tất cả": gộp tin của mọi Page/Zalo; mỗi tin nhớ nó thuộc trợ lý nào để mở và trả lời đúng kênh.
+  const q = encodeURIComponent($('ibQ').value.trim());
+  const list = IB.bot === '*' ? IB.bots : IB.bots.filter(b => b.id === IB.bot);
+  const got = await Promise.all(list.map(b => api('/staff/inbox?bot_id=' + encodeURIComponent(b.id) + '&q=' + q)
+    .then(d => (d.conversations || []).map(c => ({...c, bot: b.id, ch: b.channel}))).catch(e => ({err: e.message}))));
+  const bad = got.find(x => x.err);
+  if (bad && got.every(x => x.err)) { $('ibList').innerHTML = `<div class="empty">${esc(bad.err)}</div>`; return; }
+  const items = got.filter(Array.isArray).flat().sort((a, b) => (b.mode === 'human') - (a.mode === 'human') || b.at - a.at);
+  $('ibList').innerHTML = items.length ? items.map(c => `<div class="ci ${c.id === IB.conv && c.bot === IB.cbot ? 'on' : ''}" data-c="${c.id}" data-b="${esc(c.bot)}">
+      <div class="row"><b>${chanIcon(c.ch)}<span>${esc(c.title)}</span></b><span class="sp"></span>${c.mode === 'human' ? '<span class="tag t-bad">Cần người</span>' : ''}${c.unread ? `<span class="tag t-pri">${c.unread}</span>` : ''}</div>
       <p>${c.last_by === 'customer' ? '' : 'Salon: '}${esc(c.last)}</p></div>`).join('') : '<div class="empty">Chưa có tin nhắn.</div>';
-  document.querySelectorAll('[data-c]').forEach(el => el.onclick = () => openConv(Number(el.dataset.c)));
+  document.querySelectorAll('[data-c]').forEach(el => el.onclick = () => openConv(Number(el.dataset.c), false, el.dataset.b));
 }
 $('ibQ').oninput = () => { clearTimeout(IB.qt); IB.qt = setTimeout(loadInbox, 300); };
-async function openConv(id, quiet){
+async function openConv(id, quiet, bot){
+  bot = bot || IB.cbot || (IB.bot !== '*' ? IB.bot : (IB.bots[0] || {}).id || ''); IB.cbot = bot;
   IB.conv = id; $('chat').classList.add('open');
-  document.querySelectorAll('.ci').forEach(el => el.classList.toggle('on', Number(el.dataset.c) === id));
-  let d; try { d = await api(`/staff/inbox/messages?bot_id=${encodeURIComponent(IB.bot)}&conv_id=${id}`); } catch (e) { if (!quiet) $('ibConv').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  document.querySelectorAll('.ci').forEach(el => el.classList.toggle('on', Number(el.dataset.c) === id && el.dataset.b === bot));
+  const ch = (IB.bots.find(b => b.id === bot) || {}).channel || '';
+  let d; try { d = await api(`/staff/inbox/messages?bot_id=${encodeURIComponent(bot)}&conv_id=${id}`); } catch (e) { if (!quiet) $('ibConv').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
   const c = d.conversation, canReply = ME.perms.includes('reply');
   const box = $('ibConv'), keep = box.querySelector('textarea')?.value || '';
-  box.innerHTML = `<div class="ch"><button class="btn sm" id="ibBack" style="display:none">‹</button><b>${esc(c.title)}</b>
+  box.innerHTML = `<div class="ch"><button class="btn sm" id="ibBack" style="display:none">‹</button>${chanIcon(ch)}<b>${esc(c.title)}</b>
       ${c.mode === 'human' ? '<span class="tag t-bad">Người đang trả lời</span>' : '<span class="tag t-ok">Trợ lý đang trả lời</span>'}<span class="sp"></span>
       ${canReply ? (c.mode === 'human' ? '<button class="btn sm" id="ibAi">Giao lại cho trợ lý</button>' : '<button class="btn sm" id="ibHu">Để người trả lời</button>') : ''}</div>
     <div class="msgs" id="ibMsgs">${(d.messages || []).map(m => {
@@ -579,7 +592,7 @@ async function openConv(id, quiet){
     ${canReply ? '<div class="err" id="ibErr" style="padding:0 14px;margin:0"></div><div class="inp"><textarea id="ibText" placeholder="Nhập tin trả lời khách… (Enter để gửi)"></textarea><button class="btn p" id="ibSend">Gửi</button></div>' : ''}`;
   const msgs = $('ibMsgs'); msgs.scrollTop = msgs.scrollHeight;
   if (window.matchMedia('(max-width:820px)').matches) { $('ibBack').style.display = ''; $('ibBack').onclick = () => $('chat').classList.remove('open'); }
-  const setMode = mode => async () => { try { await api('/staff/inbox/mode', {form:{bot_id:IB.bot, conv_id:id, mode}}); openConv(id); loadInbox(); }
+  const setMode = mode => async () => { try { await api('/staff/inbox/mode', {form:{bot_id:bot, conv_id:id, mode}}); openConv(id, false, bot); loadInbox(); }
     catch (e) { if ($('ibErr')) $('ibErr').textContent = e.message; } };
   if ($('ibAi')) $('ibAi').onclick = setMode('ai');
   if ($('ibHu')) $('ibHu').onclick = setMode('human');
@@ -587,7 +600,7 @@ async function openConv(id, quiet){
   if (ta) { ta.value = keep; if (!quiet) ta.focus();
     const send = async () => { const text = ta.value.trim(); if (!text) return; $('ibSend').disabled = true;
       $('ibErr').textContent = '';
-      try { await api('/staff/inbox/reply', {form:{bot_id:IB.bot, conv_id:id, text}}); ta.value = ''; await openConv(id); loadInbox(); }
+      try { await api('/staff/inbox/reply', {form:{bot_id:bot, conv_id:id, text}}); ta.value = ''; await openConv(id, false, bot); loadInbox(); }
       catch (e) { if ($('ibErr')) $('ibErr').textContent = 'Chưa gửi được: ' + e.message + '. Tin vẫn giữ trong ô, thử lại sau.'; }
       finally { if ($('ibSend')) $('ibSend').disabled = false; } };
     $('ibSend').onclick = send; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }; }
@@ -1103,23 +1116,40 @@ async function loadComplaints(){
       <div>Khách nhắn: “${esc(a.tin)}”</div>${a.ghi_chu ? `<div class="mute">Tóm tắt: ${esc(a.ghi_chu)}</div>` : ''}
       <div class="hint">Hana đã gửi khách câu báo chờ và dừng trợ lý ở cuộc chat này. Trả lời khách xong, bấm “Giao lại cho trợ lý” trong Hộp thư nếu muốn trợ lý trả lời tiếp.</div></div>`; }).join('');
   document.querySelectorAll('[data-cbdone]').forEach(b => b.onclick = async () => { try { await api(sapi('canh-bao/xu-ly'), {json:{id:b.dataset.cbdone}}); loadComplaints(); } catch (e) { alert(e.message); } });
-  document.querySelectorAll('[data-cbopen]').forEach(b => b.onclick = () => { const [bot, c] = b.dataset.cbopen.split('|'); if (bot) IB.bot = bot; go('hopthu'); setTimeout(() => openConv(Number(c)), 300); });
+  document.querySelectorAll('[data-cbopen]').forEach(b => b.onclick = () => { const [bot, c] = b.dataset.cbopen.split('|'); if (bot) IB.cbot = bot; go('hopthu'); setTimeout(() => openConv(Number(c), false, bot || ''), 300); });
 }
 async function loadComplaintSettings(){
   try { CB = await api(sapi('canh-bao')); } catch (e) { $('pnMsg').textContent = e.message; return; }
   const st = CB.cai_dat; $('pnOn').checked = !!st.bat; $('pnCau1').value = st.cau_phan_nan; $('pnCau2').value = st.cau_can_nguoi;
   $('pnZalo').innerHTML = CB.zalo.nhom_id ? `<span class="tag t-ok">Đã nối: ${esc(CB.zalo.ten_nhom)}</span>`
-    : '<span class="tag t-gray">Chưa nối</span> <span class="hint">Trong lúc chưa nối, báo động vẫn hiện đỏ ở Tổng quan và chuông của anh Huy.</span>';
-  const box = $('pnZaloOwner'); box.hidden = !CB.chu; if (!CB.chu) return;
-  const nicks = CB.nick_zalo || [];
-  box.innerHTML = !nicks.length && !CB.zalo.nhom_id ? '<div class="alert i" style="margin:0">Hana chưa có nick Zalo nào. Kết nối nick Zalo của salon trong Hana (Kết nối → Zalo), thêm nick đó vào nhóm Zalo có chủ salon, rồi quay lại đây chọn nhóm.</div>'
-    : `<div class="grid g3" style="gap:10px"><div class="field"><label>Nick Zalo gửi</label><select id="pnConn">${nicks.map(n => `<option value="${esc(n.id)}" ${n.id === CB.zalo.conn_id ? 'selected' : ''}>${esc(n.ten)}</option>`).join('')}</select></div>
-        <div class="field"><label>Mã nhóm Zalo</label><input id="pnGid" value="${esc(CB.zalo.nhom_id || '')}" placeholder="vd 1234567890123"></div>
-        <div class="field"><label>Tên nhóm (để nhớ)</label><input id="pnGname" value="${esc(CB.zalo.ten_nhom || '')}" placeholder="Quản lý Ngọc Trần"></div></div>
-      <div class="row"><button class="btn p" id="pnZSave">Lưu & gửi thử vào nhóm</button>${CB.zalo.nhom_id ? '<button class="btn sm del" id="pnZOff">Gỡ nhóm</button>' : ''}<span id="pnZMsg" class="hint"></span></div>`;
+    : '<span class="tag t-gray">Chưa nối</span> <span class="hint">Trong lúc chưa nối, báo động vẫn hiện đỏ ở Tổng quan.</span>';
+  const box = $('pnZaloOwner'); box.hidden = false;
+  const nicks = CB.nick_zalo || [], all = CB.tat_ca_nick || [];
+  const ownerPart = CB.chu ? `<div class="alert i" style="margin:0 0 10px"><b>Phần của anh Huy:</b> tích nick Zalo thuộc về salon. Salon chỉ thấy và dùng các nick được tích.
+      <div style="margin-top:6px">${all.length ? all.map(n => `<label class="row" style="margin:4px 0"><input type="checkbox" data-zn="${esc(n.id)}" ${nicks.some(x => x.id === n.id) ? 'checked' : ''}> <b>${esc(n.ten)}</b></label>`).join('')
+        : 'Hana chưa có nick Zalo nào. Vào Kết nối → Zalo, quét mã QR bằng nick của salon.'}</div>
+      ${all.length ? '<button class="btn sm" id="pnNickSave">Lưu nick cho salon</button> <span id="pnNickMsg" class="hint"></span>' : ''}</div>` : '';
+  box.innerHTML = ownerPart + (!nicks.length ? `<div class="hint">${CB.chu ? 'Tích nick của salon ở trên rồi bấm Lưu.' : 'Salon chưa có nick Zalo nào trong Hana. Nhắn anh Huy kết nối nick Zalo của salon.'}</div>`
+    : `<div class="grid g3" style="gap:10px"><div class="field"><label>Nick Zalo gửi báo động</label><select id="pnConn">${nicks.map(n => `<option value="${esc(n.id)}" ${n.id === CB.zalo.conn_id ? 'selected' : ''}>${esc(n.ten)}</option>`).join('')}</select></div>
+        <div class="field" style="grid-column:span 2"><label>Nhóm Zalo nhận báo động</label><select id="pnGroup"><option value="">Đang tải danh sách nhóm…</option></select></div></div>
+      <details style="margin:4px 0 10px"><summary class="hint" style="cursor:pointer">Không thấy nhóm? Nhập mã nhóm bằng tay</summary>
+        <div class="grid g3" style="gap:10px;margin-top:8px"><div class="field"><label>Mã nhóm Zalo</label><input id="pnGid" value="${esc(CB.zalo.nhom_id || '')}" placeholder="vd 1234567890123"></div>
+        <div class="field"><label>Tên nhóm (để nhớ)</label><input id="pnGname" value="${esc(CB.zalo.ten_nhom || '')}" placeholder="Quản lý Ngọc Trần"></div></div></details>
+      <div class="hint" style="margin:-4px 0 8px">Nick gửi phải đang ở trong nhóm đó. Thêm nick vào nhóm trên Zalo trước, rồi bấm Tải lại.</div>
+      <div class="row"><button class="btn p" id="pnZSave">Lưu & gửi thử vào nhóm</button><button class="btn sm" id="pnGReload">Tải lại nhóm</button>${CB.zalo.nhom_id ? '<button class="btn sm del" id="pnZOff">Gỡ nhóm</button>' : ''}<span id="pnZMsg" class="hint"></span></div>`);
+  if ($('pnNickSave')) $('pnNickSave').onclick = async () => { const ids = [...document.querySelectorAll('[data-zn]:checked')].map(x => x.dataset.zn);
+    try { await api(sapi('canh-bao/nick'), {json:{ids}}); loadComplaintSettings(); } catch (e) { $('pnNickMsg').textContent = e.message; } };
+  const loadGroups = async () => { const sel = $('pnGroup'); if (!sel) return; sel.innerHTML = '<option value="">Đang tải danh sách nhóm…</option>';
+    try { const g = (await api(sapi('canh-bao/nhom') + '?conn_id=' + encodeURIComponent($('pnConn').value))).nhom || [];
+      sel.innerHTML = '<option value="">— Chọn nhóm —</option>' + g.map(x => `<option value="${esc(x.id)}" data-ten="${esc(x.ten)}" ${x.id === CB.zalo.nhom_id ? 'selected' : ''}>${esc(x.ten)} (${x.so_nguoi} người)</option>`).join('');
+      if (!g.length) sel.innerHTML = '<option value="">Nick này chưa ở nhóm nào</option>';
+    } catch (e) { sel.innerHTML = `<option value="">Không tải được nhóm, nhập mã bằng tay bên dưới</option>`; $('pnZMsg').textContent = e.message; } };
+  if ($('pnGroup')) { loadGroups(); $('pnConn').onchange = loadGroups; $('pnGReload').onclick = loadGroups;
+    $('pnGroup').onchange = () => { const o = $('pnGroup').selectedOptions[0]; if (o && o.value) { $('pnGid').value = o.value; $('pnGname').value = o.dataset.ten || ''; } }; }
   const zsave = async (body) => { $('pnZMsg').textContent = 'Đang lưu…';
     try { await api(sapi('canh-bao/zalo'), {json:body}); $('pnZMsg').innerHTML = '<span style="color:var(--ok)">✓ Đã lưu</span>'; loadComplaintSettings(); } catch (e) { $('pnZMsg').textContent = e.message; } };
-  if ($('pnZSave')) $('pnZSave').onclick = () => zsave({conn_id:$('pnConn')?.value || '', nhom_id:$('pnGid').value, ten_nhom:$('pnGname').value, thu:true});
+  if ($('pnZSave')) $('pnZSave').onclick = () => { if (!$('pnGid').value.trim()) { $('pnZMsg').textContent = 'Chọn một nhóm trước đã.'; return; }
+    zsave({conn_id:$('pnConn').value, nhom_id:$('pnGid').value, ten_nhom:$('pnGname').value, thu:true}); };
   if ($('pnZOff')) $('pnZOff').onclick = () => confirm('Gỡ nhóm Zalo nhận báo động?') && zsave({nhom_id:''});
 }
 $('pnSave').onclick = async () => { try { await api(sapi('canh-bao/cai-dat'), {json:{bat:$('pnOn').checked, cau_phan_nan:$('pnCau1').value, cau_can_nguoi:$('pnCau2').value}});

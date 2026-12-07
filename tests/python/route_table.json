@@ -9491,6 +9491,26 @@
  {
   "order": 952,
   "type": "APIRoute",
+  "path": "/salon/api/{slug}/canh-bao/nick",
+  "name": "_alert_nicks",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 953,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/canh-bao/nhom",
+  "name": "_alert_groups",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 954,
+  "type": "APIRoute",
   "path": "/salon/api/{slug}/canh-bao/xu-ly",
   "name": "_alert_done",
   "methods": [
@@ -9499,7 +9519,7 @@
   "trong": null
  },
  {
-  "order": 953,
+  "order": 955,
   "type": "APIRoute",
   "path": "/salon/api/{slug}/canh-bao/cai-dat",
   "name": "_alert_settings",
@@ -9509,7 +9529,7 @@
   "trong": null
  },
  {
-  "order": 954,
+  "order": 956,
   "type": "APIRoute",
   "path": "/salon/api/{slug}/canh-bao/zalo",
   "name": "_alert_zalo",
