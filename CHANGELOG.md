@@ -6,6 +6,17 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.10.0] - 2026-12-08
+### Thêm mới
+- Mục mới "Chăm sóc khách hàng" ở thanh bên gồm 5 nhánh: Zalo của salon, Khách hàng, Lịch chăm khách, Gửi tin ưu đãi, Kết quả chăm.
+- "Zalo của salon": 3 thẻ (nick, trợ lý, nhóm báo động) và các công tắc. Salon tự đổi trợ lý sang "Trả lời mọi khách nhắn riêng", tự bật nhận kết bạn, báo phàn nàn và cho trợ lý đọc dữ liệu khách.
+- Trợ lý Zalo đọc được dữ liệu khách salon tải lên. Mỗi khách có một hồ sơ riêng (lần làm, dịch vụ, thợ, sinh nhật, lịch sắp tới), chỉ đọc trong cuộc chat với chính khách đó. Ghi chú nội bộ không đưa cho trợ lý.
+- Loại tin mới "Hỏi thăm tóc sau khi làm" (mặc định 3 ngày), có tin riêng cho khách uốn, khách nhuộm và khách làm dịch vụ khác.
+- "Tự gửi" trong Lịch chăm khách. Trợ lý Zalo tự gửi tin chăm theo khung giờ salon chọn (mặc định 09:30, 15:00, 19:30), mỗi khung tối đa số tin đặt sẵn, mỗi tin cách nhau 40-90 giây. Số chưa có Zalo để lại cho salon gửi tay. Mặc định tắt.
+- "Kết quả chăm": số tin đã gửi (tay hay trợ lý tự gửi), theo loại tin, khách nào quay lại đặt lịch sau đó, và tin nào trợ lý chưa gửi được.
+- Đăng bài làm lại:
+- Salon tự kết nối Google Drive riêng bằng Gmail của salon, rồi chọn ảnh đăng bài thẳng từ Drive. Hana chỉ đọc đúng ảnh salon chọn, không tải gì lên Drive, không giữ ảnh. Chủ Hana cài ứng dụng Google một lần.
+
 ## [1.9.0] - 2026-12-07
 ### Thêm mới
 - Tài khoản salon tự chọn nhóm Zalo nhận báo động phàn nàn: chọn nick Zalo của salon, Hana tự hiện danh sách nhóm của nick đó để bấm chọn, rồi Lưu và gửi thử. Vẫn nhập được mã nhóm bằng tay nếu cần.

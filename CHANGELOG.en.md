@@ -6,6 +6,17 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.10.0] - 2026-12-08
+### Added
+- New "Customer care" group in the salon sidebar with 5 pages: Zalo of the salon, Customers, Care schedule, Promo messages, Care results.
+- "Zalo of the salon": 3 status cards (nick, assistant, alert group) plus quick switches. The salon can switch its assistant to "answer every private chat", and turn on friend auto-accept, complaint alerts and customer-data reading itself.
+- The Zalo assistant can read the salon's customer data. Each customer gets a private profile (visits, services, stylist, birthday, next booking) that is read only in the chat with that customer. Staff notes are not included.
+- New care message "Ask about the hair after a visit" (3 days by default), with separate texts for perm, colour and other services.
+- "Auto-send" in the care schedule. The salon's Zalo assistant sends the day's care messages at the salon's time slots (default 09:30, 15:00, 19:30), up to a set number per slot, 40-90 s apart. Numbers with no Zalo account stay on the manual list. Off by default.
+- "Care results": messages sent (by hand or automatically), by kind, which customers booked again afterwards, and which ones the assistant could not send.
+- Post page redesigned:
+- The salon connects its own Google Drive with its own Gmail and picks post photos straight from Drive. Hana reads only the photos the salon picks, uploads nothing to Drive and keeps nothing. Hana's owner sets up the Google app once.
+
 ## [1.9.0] - 2026-12-07
 ### Added
 - The salon account picks its own Zalo group for complaint alerts: choose the salon's Zalo nick, Hana lists that nick's groups to click, then Save and send a test. A group id can still be typed by hand.
