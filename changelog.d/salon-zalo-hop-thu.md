@@ -3,7 +3,7 @@ bump: minor
 title: "Salon account: picks its own Zalo alert group; inbox shows all channels with Facebook/Zalo icons"
 ---
 ## vi
-### Mới
+### Thêm mới
 - Tài khoản salon tự chọn nhóm Zalo nhận báo động phàn nàn: chọn nick Zalo của salon, Hana tự hiện danh sách nhóm của nick đó để bấm chọn, rồi Lưu và gửi thử. Vẫn nhập được mã nhóm bằng tay nếu cần.
 - Chủ Hana tích nick Zalo nào thuộc salon; salon chỉ thấy và dùng các nick đó, không thấy nick khác của chủ.
 - Hộp thư salon có thêm nút "Tất cả" để xem gộp tin của mọi Page và Zalo, cạnh nút chọn từng kênh.
