@@ -6,6 +6,14 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.11.0] - 2026-12-16
+### Thêm mới
+- **Web salon Ngọc Trần Hair làm mới theo mẫu salon Hàn Quốc.** Gồm trang chủ, Giới thiệu (câu chuyện salon, 3 giá trị, lý do chọn salon), Đội ngũ 9 người có ảnh thật, Bảng giá thật theo độ dài tóc kèm bảng size, Sản phẩm, Đường đi và Hỏi đáp.
+- **Trang đặt lịch riêng ngoctranhair.vn/datlich.** Khách vào thẳng là thấy khung đặt lịch. Đóng khung là xem tiếp được các trang khác.
+- **Giờ nhận khách cuối.** Salon đóng cửa 19:30 nhưng vẫn nhận khách bắt đầu làm muộn nhất 18:00, kể cả dịch vụ dài làm quá giờ đóng cửa. Sau 18:00 chỉ nhận dịch vụ xong kịp trước 19:30.
+### Cải thiện
+- **Dữ liệu salon tự chuyển sang bản mới một lần.** Gồm 9 thợ, 5 dịch vụ kèm giá, hotline và giờ đóng cửa 19:30. Ca làm thật, thợ đang ẩn, ảnh đã tải lên và dịch vụ salon tự thêm đều được giữ nguyên. Riêng ngày nghỉ mẫu cũ (mỗi thợ một ngày) được bỏ, salon nhập lại ngày nghỉ thật trong mục Web salon.
+
 ## [1.10.0] - 2026-12-08
 ### Thêm mới
 - Mục mới "Chăm sóc khách hàng" ở thanh bên gồm 5 nhánh: Zalo của salon, Khách hàng, Lịch chăm khách, Gửi tin ưu đãi, Kết quả chăm.

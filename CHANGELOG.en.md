@@ -6,6 +6,14 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.11.0] - 2026-12-16
+### Added
+- **The first salon customer's web redone in a Korean salon style.** It has a home page, About (the salon's story, 3 values, why choose the salon), a 9-person team with real photos, real prices by hair length with a size chart, Products, Directions and FAQ.
+- **A booking page of its own at ngoctranhair.vn/datlich.** Visitors land straight on the booking panel. Closing it lets them browse the rest of the web.
+- **Last start time.** The salon closes at 19:30 but still takes customers who start by 18:00, even for long services that run past closing. After 18:00, only services that end by 19:30 are offered.
+### Improved
+- **Salon data moves to the new web once.** That covers 9 stylists, 5 priced services, the hotline and the 19:30 closing time. Real shifts, hidden stylists, uploaded photos and services the salon added itself are kept. Only the old sample days off (one per stylist) are dropped, and the salon enters the real ones in Web salon.
+
 ## [1.10.0] - 2026-12-08
 ### Added
 - New "Customer care" group in the salon sidebar with 5 pages: Zalo of the salon, Customers, Care schedule, Promo messages, Care results.
