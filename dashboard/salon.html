@@ -161,6 +161,19 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 .cal .day .dn{font-size:12px;font-weight:700;color:var(--ink2)}
 .cal .ev{border-radius:7px;padding:3px 6px;font-size:11.5px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid var(--pri);background:var(--wash)}
 .cal .ev.s-da_dang{border-color:var(--ok);background:var(--okbg)}.cal .ev.s-loi{border-color:var(--bad);background:var(--badbg)}.cal .ev.s-da_hen{border-color:#f59e0b;background:var(--warnbg)}
+.ddpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-bottom:12px}
+.ddp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;display:flex;gap:10px;align-items:flex-start}
+.ddp .pd{width:12px;height:12px;border-radius:50%;flex:none;margin-top:5px}.ddp .pn{display:block}
+.ddlink{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ddlink input{flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:9px}
+.dtree{font:13px/1.85 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;white-space:pre;overflow:auto}
+.dtree i{font:12px var(--font);color:var(--mute);font-style:normal}
+.dthumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dthumbs img,.dthumbs .noimg{width:84px;height:84px;object-fit:cover;border-radius:9px;background:var(--bg3);display:grid;place-items:center;font-size:26px}
+.cal .ev.s-d_cho{border-color:var(--pri)}.cal .ev.s-d_da_dang{border-color:var(--ok);background:var(--okbg)}.cal .ev.s-d_loi_dang{border-color:var(--bad);background:var(--badbg)}
+.cal .ev.s-d_can_sua{border-color:#f59e0b;background:var(--warnbg)}.cal .ev.s-d_dang{border-color:#f59e0b}.cal .ev.s-d_qua_gio,.cal .ev.s-d_hoan{border-color:#b8b4c4;background:var(--bg3);color:var(--mute)}
+.solobar{display:flex;align-items:center;gap:12px;margin:-6px 0 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.solobar img{width:38px;height:38px;border-radius:11px}.solobar b{display:block;font-size:15px}.solobar small{color:var(--mute)}
+.app.solo{grid-template-columns:1fr}.app.solo aside{display:none}
 .tgt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .tgt.on{border-color:var(--pline);background:var(--wash)}.field .tgt select,.field .tgt input[type=datetime-local]{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;width:auto}
 .field .tgt input[type=checkbox]{width:16px;height:16px;accent-color:var(--pri);margin:0}.field .tgt label{display:flex;font-size:14px;color:var(--ink);font-weight:500}
@@ -211,6 +224,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
 </aside>
 
 <main>
+<div class="solobar" id="soloBar" hidden><img src="/brand-logo" alt=""><div><b id="soloName"></b><small id="soloWho"></small></div><span class="sp"></span><a href="#" class="btn sm" id="soloOut">Đăng xuất</a></div>
 <!-- TỔNG QUAN -->
 <section class="page on" id="tongquan">
   <div class="top"><div><h1 id="hello">Xin chào</h1><p id="today"></p></div>
@@ -391,9 +405,32 @@ td{padding:10px 8px;border-bottom:1px solid #f0eff6;vertical-align:middle}
   <div class="top"><div><h1>Đăng bài</h1><p>Viết một bài, chọn một hay nhiều Page, mỗi Page đăng ngay hoặc hẹn giờ riêng. Ảnh lấy từ máy hoặc từ Google Drive của salon.</p></div>
     <button class="btn p" id="dbNew">＋ Viết bài mới</button></div>
   <div id="dbNote"></div>
+  <div id="ddWrap" hidden style="margin-bottom:14px">
+    <div class="row" style="margin-bottom:10px"><h3 style="margin:0;font-size:16px">Bài tự đăng từ thư mục Google Drive</h3><span class="hint" id="ddWhen"></span><span class="sp"></span>
+      <button class="btn sm" id="ddCfgBtn">⚙ Link thư mục Drive</button><button class="btn sm p" id="ddScan">↻ Quét lại ngay</button></div>
+    <div class="ddpages" id="ddPages"></div>
+    <div id="ddWarn"></div>
+    <div class="card" id="ddCfg" hidden>
+      <div class="grid g2">
+        <div><h3>Link thư mục Drive của từng Page</h3><div id="ddLinks"></div>
+          <div class="hint" style="margin-top:10px"><b>Thêm thư mục cho một Page:</b><br>1. Trên Drive tạo thư mục, ví dụ <b>ĐĂNG BÀI - tên Page</b>.<br>2. Chuột phải thư mục → <b>Chia sẻ</b> → Quyền truy cập chung: <b>Bất kỳ ai có đường liên kết → Người xem</b>.<br>3. Bấm <b>Sao chép đường liên kết</b>, dán vào ô của Page đó rồi bấm Lưu.<br>Ai có link đều xem được ảnh trong thư mục: chỉ để ảnh/video sắp đăng lên Page.</div></div>
+        <div><h3>Cách xếp bài trong thư mục</h3>
+<div class="dtree">📁 ĐĂNG BÀI - Ngọc Trần Hair Salon   <i>← link dán vào Hana</i>
+   📁 18-12 19h00                     <i>← mỗi bài 1 thư mục, tên = ngày giờ đăng</i>
+      🖼 1.jpg  🖼 2.jpg  🖼 3.jpg     <i>← 1–10 ảnh, đăng theo thứ tự tên</i>
+      📄 caption                       <i>← Google Docs hoặc .txt</i>
+   📁 19-12 20h30 uon song han
+      🎬 video.mp4  📄 caption         <i>← hoặc 1 video</i>
+   📁 ĐÃ ĐĂNG                          <i>← tuỳ ý, Hana bỏ qua</i></div>
+          <div class="hint" style="margin-top:8px">✓ <b>18-12 19h00</b> · ✓ <b>5-1 8h30</b> · ✓ <b>18-12 19h00 chữ gì cũng được</b><br>✗ <b>18-12</b> (thiếu giờ) · ✗ <b>uốn sóng hàn</b> (thiếu ngày giờ) · ✗ <b>18/12 7 giờ tối</b><br>Giờ viết kiểu 24 giờ: 7 giờ tối là 19h00. Không cần ghi năm. Video dọc 3–90 giây lên thành Reels. Bài thiếu giờ, thiếu caption hay không có ảnh thì Hana không đăng và báo ở đây. Bài có giờ đã qua lúc mới dán link thì Hana không tự đăng (bấm Đăng ngay nếu muốn).</div></div>
+      </div></div>
+  </div>
   <div class="card" id="dbOwner" hidden style="margin-bottom:14px"><h3>🔒 Phần của anh Huy</h3>
     <b>Page salon được đăng</b><div id="dbAll"></div>
     <div class="row" style="margin-top:8px"><button class="btn p sm" id="dbOwnerSave">Lưu Page</button><span class="hint" id="dbOwnerMsg"></span></div>
+    <div style="margin-top:14px"><b>Khoá API Google để đọc thư mục Drive</b> <span id="ddKeyState"></span>
+      <p class="hint" style="margin:4px 0 8px">Làm một lần cho mọi salon: Google Cloud → bật <b>Google Drive API</b> → Thông tin xác thực → Tạo thông tin xác thực → <b>Khoá API</b> (nên giới hạn khoá chỉ dùng Google Drive API). Salon chia sẻ thư mục "ai có link đều xem được", Hana đọc bằng khoá này.</p>
+      <div class="row"><input id="ddKey" class="inpt" placeholder="AIza…" autocomplete="off" style="flex:1;min-width:240px"><button class="btn p sm" id="ddKeySave">Lưu khoá</button><span class="hint" id="ddKeyMsg"></span></div></div>
     <details style="margin-top:14px" id="gaBox"><summary style="cursor:pointer"><b>Ứng dụng Google cho Drive</b> <span id="gaState"></span></summary>
       <p class="hint">Tạo một lần trong Google Cloud (OAuth client loại Web application, bật Google Drive API và Google Picker API). Mỗi salon sau đó tự đăng nhập Gmail của mình; anh không thấy Drive của salon.</p>
       <div class="grid g2" style="gap:10px">
@@ -504,6 +541,7 @@ $('logout').onclick = $('logout2').onclick = async e => { e.preventDefault(); if
 /* ---------- menu ---------- */
 let current = 'tongquan';
 function go(p){
+  if (!can(p)) p = firstPage();
   current = p;
   document.querySelectorAll('.nav[data-p]').forEach(n => n.classList.toggle('on', n.dataset.p === p));
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === p));
@@ -1133,8 +1171,8 @@ async function loadPosts(){
   $('dbNote').innerHTML = back + (d.trang.length ? '' : `<div class="alert w">Chưa gắn Page cho salon. ${d.chu ? 'Tích Page của salon ở khung bên dưới rồi bấm Lưu Page.' : 'Nhắn anh Huy gắn Page của salon.'}</div>`);
   $('dbMain').hidden = !d.trang.length;
   renderTargets(); renderFilter(); renderCal(); renderPostList();
-  try { DB.pics = (await api(sapi('web'))).web.anh.filter(p => p.loai === 'anh').reverse(); } catch (e) { DB.pics = []; }
-  renderPostPics(); loadDrive();
+  try { DB.pics = can('web') ? (await api(sapi('web'))).web.anh.filter(p => p.loai === 'anh').reverse() : []; } catch (e) { DB.pics = []; }
+  renderPostPics(); loadDrive(); loadDD();
 }
 function renderTargets(){
   const keep = {}; document.querySelectorAll('[data-tg]').forEach(el => { keep[el.dataset.tg] = {on:el.querySelector('[data-tgon]').checked, when:el.querySelector('[data-tgw]').value, at:el.querySelector('[data-tga]').value}; });
@@ -1168,7 +1206,9 @@ function renderCal(){
   const end = new Date(start); end.setDate(start.getDate() + days - 1);
   $('dbRange').textContent = DB.view === 'tuan' ? `${dm(iso(start))} – ${dmy(iso(end))}` : `Tháng ${a.getMonth() + 1}/${a.getFullYear()}`;
   const byDay = {};
-  DB.posts.filter(b => !DB.off.has(b.trang)).forEach(b => { const k = iso(new Date(postTime(b) * 1000)); (byDay[k] = byDay[k] || []).push(b); });
+  const fromDrive = new Set(DD.posts.map(x => x.fb_id).filter(Boolean));
+  DB.posts.filter(b => !(b.tu_drive && fromDrive.has(b.fb_id))).concat(DD.posts.filter(b => postTime(b)))
+    .filter(b => !DB.off.has(b.trang)).forEach(b => { const k = iso(new Date(postTime(b) * 1000)); (byDay[k] = byDay[k] || []).push(b); });
   const today = iso(new Date());
   let html = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<div class="dh">${x}</div>`).join('');
   for (let i = 0; i < days; i++) { const t = new Date(start); t.setDate(start.getDate() + i); const k = iso(t);
@@ -1176,7 +1216,7 @@ function renderCal(){
     const shown = DB.view === 'thang' ? evs.slice(0, 3) : evs;
     html += `<div class="day ${DB.view === 'thang' && t.getMonth() !== a.getMonth() ? 'out' : ''} ${k === today ? 'today' : ''}" data-day="${k}" title="Bấm để hẹn bài vào ngày này">
       <span class="dn">${t.getDate()}${t.getDate() === 1 || i === 0 ? '/' + (t.getMonth() + 1) : ''}</span>
-      ${shown.map(b => `<div class="ev s-${esc(b.trang_thai)}" data-ev="${esc(b.id)}" style="border-left-color:${pageColor(b.trang)}">${hhmm(postTime(b))} ${esc((b.noi_dung || (b.anh || []).length + ' ảnh').slice(0, 40))}</div>`).join('')}
+      ${shown.map(b => `<div class="ev s-${esc(b.drive ? 'd_' + dState(b) : b.trang_thai)}" data-ev="${esc(b.id)}" style="border-left-color:${pageColor(b.trang)}" title="${esc(b.drive ? (DST[dState(b)] || [''])[0] + ' · ' + b.ten_thu_muc : '')}">${hhmm(postTime(b))} ${b.drive ? (b.video ? '🎬 ' : '📁 ') : ''}${esc((b.noi_dung || (b.anh || []).length + ' ảnh').slice(0, 40))}</div>`).join('')}
       ${evs.length > shown.length ? `<span class="hint">+${evs.length - shown.length} bài</span>` : ''}</div>`; }
   $('dbCal').innerHTML = `<div class="cal ${DB.view === 'tuan' ? 'wk' : ''}">${html}</div>`;
   document.querySelectorAll('[data-day]').forEach(el => el.onclick = e => { if (e.target.closest('[data-ev]')) return; scheduleDay(el.dataset.day); });
@@ -1188,7 +1228,7 @@ function postCard(b){ const [l, c] = POST_ST[b.trang_thai] || POST_ST.loi; const
     <div style="margin-top:6px;white-space:pre-wrap;font-size:13.5px;max-height:84px;overflow:hidden">${esc(b.noi_dung)}</div>
     ${nPic ? `<div class="hint">${nPic} ảnh${(b.anh_drive || []).length ? ' (có ảnh từ Drive)' : ''}</div>` : ''}${b.loi ? `<div class="err">${esc(b.loi)}</div>` : ''}
     ${b.fb_id && b.trang_thai === 'da_dang' ? `<a class="hint" href="https://www.facebook.com/${esc(b.fb_id)}" target="_blank" rel="noopener">Xem trên Facebook ↗</a>` : ''}</div>`; }
-function showPost(id){ const b = DB.posts.find(x => x.id === id); if (!b) return;
+function showPost(id){ if (id.startsWith('d:')) return showDrivePost(id); const b = DB.posts.find(x => x.id === id); if (!b) return;
   $('dbDetail').innerHTML = `<div style="margin-top:12px">${postCard(b)}<button class="btn sm" id="dbDetailX">Đóng</button></div>`; $('dbDetailX').onclick = () => { $('dbDetail').innerHTML = ''; }; }
 function renderPostList(){ $('dbList').innerHTML = DB.posts.length ? DB.posts.slice(0, 15).map(postCard).join('') : '<div class="empty">Chưa có bài nào.</div>'; }
 document.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { DB.view = b.dataset.dv; document.querySelectorAll('[data-dv]').forEach(x => x.classList.toggle('on', x === b)); renderCal(); });
@@ -1266,6 +1306,102 @@ $('dbGo').onclick = async () => {
   catch (e) { $('dbMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; loadPosts(); }
   finally { $('dbGo').disabled = false; }
 };
+
+/* ---------- đăng bài từ thư mục Google Drive (2026-12-16, server/salon_drive.py) ---------- */
+const DD = {d:null, posts:[]};
+const DST = {cho:['Chờ đăng','t-pri'], dang:['Đang đăng','t-warn'], da_dang:['Đã đăng','t-ok'], loi_dang:['Lỗi khi đăng','t-bad'],
+  qua_gio:['Quá giờ, không tự đăng','t-gray'], hoan:['Tạm hoãn','t-gray'], can_sua:['Cần sửa trên Drive','t-warn']};
+const dState = b => b.trang_thai === 'cho' && (b.loi || []).length ? 'can_sua' : b.trang_thai;
+const ddWhen = t => t ? hhmm(t) + (iso(new Date(t * 1000)) === iso(new Date()) ? '' : ' ' + dm(iso(new Date(t * 1000)))) : '';
+async function loadDD(){
+  let d; try { d = await api(sapi('dang-drive')); } catch (e) { $('ddWrap').hidden = true; return; }
+  setDD(d);
+}
+function setDD(d){
+  DD.d = d; $('ddWrap').hidden = !d.trang.length;
+  DD.posts = d.bai.map(b => ({...b, id:'d:' + b.key, drive:true, noi_dung:b.caption, hen_luc:b.luc || b.dang_luc || 0, luc:b.luc || b.dang_luc || 0}));
+  if (d.chu) $('ddKeyState').innerHTML = d.co_khoa ? '<span class="tag t-ok">Đã có khoá</span>' : '<span class="tag t-gray">Chưa có</span>';
+  renderDD(); renderCal();
+}
+function renderDD(){
+  const d = DD.d; if (!d) return;
+  $('ddWhen').textContent = d.quet_luc ? `Hana tự quét ${d.moi_quet_phut} phút một lần · lần gần nhất ${ddWhen(d.quet_luc)}` : '';
+  $('ddPages').innerHTML = d.trang.map(p => `<div class="ddp"><span class="pd" style="background:${pageColor(p.id)}"></span><div style="min-width:0;flex:1"><b class="pn">${esc(p.ten)}</b>
+      ${p.link ? `<div class="hint">📁 ${esc(p.ten_thu_muc || 'Thư mục Drive')}</div>
+        ${p.loi ? `<div class="err" style="margin:2px 0 0">${esc(p.loi)}</div>` : `<div class="hint"><b style="color:var(--ink)">${p.cho}</b> chờ đăng · <span style="color:var(--ok)">${p.da_dang} đã đăng</span>${p.can_sua ? ` · <b style="color:var(--warn)">${p.can_sua} cần sửa</b>` : ''}</div>`}`
+        : '<div class="hint">Chưa dán link thư mục Drive. Bấm ⚙ Link thư mục Drive.</div>'}</div>
+      <span class="tag ${p.link && !p.loi ? 't-ok' : p.link ? 't-bad' : 't-gray'}">${p.link && !p.loi ? 'Đang theo dõi' : p.link ? 'Lỗi' : 'Chưa nối'}</span></div>`).join('');
+  const bad = DD.posts.filter(b => (b.loi || []).length && ['cho', 'hoan'].includes(b.trang_thai));
+  const failed = DD.posts.filter(b => b.trang_thai === 'loi_dang');
+  $('ddWarn').innerHTML = (!d.co_khoa ? `<div class="alert w">${d.chu ? 'Anh chưa nhập Khoá API Google (khung 🔒 Phần của anh Huy bên dưới). Có khoá thì Hana mới đọc được thư mục Drive.' : 'Anh Huy chưa bật việc đọc thư mục Drive. Nhắn anh Huy nhập khoá Google.'}</div>` : '')
+    + (bad.length ? `<div class="alert w" style="display:block"><b>⚠ ${bad.length} bài chưa đăng được. Sửa trên Drive là Hana tự nhận lại:</b>
+        <ul style="margin:6px 0 0;padding-left:18px">${bad.slice(0, 12).map(b => `<li><a href="#" data-ddopen="${esc(b.id)}"><b>${esc(b.ten_trang)} › ${esc(b.ten_thu_muc)}</b></a>: ${esc(b.loi[0])}</li>`).join('')}</ul></div>` : '')
+    + failed.map(b => `<div class="alert"><div><b>Đăng lỗi: ${esc(b.ten_trang)} › ${esc(b.ten_thu_muc)}</b><div>${esc(b.loi_dang || '')}</div></div><span class="sp"></span><button class="btn sm" data-ddopen="${esc(b.id)}">Xem</button></div>`).join('');
+  document.querySelectorAll('[data-ddopen]').forEach(a => a.onclick = e => { e.preventDefault(); showDrivePost(a.dataset.ddopen); });
+  $('ddLinks').innerHTML = d.trang.map(p => `<div class="ddlink" data-ddl="${esc(p.id)}"><span class="pd" style="width:10px;height:10px;border-radius:50%;background:${pageColor(p.id)}"></span><b style="min-width:150px">${esc(p.ten)}</b>
+      <input placeholder="Dán link thư mục Drive…" value="${esc(p.link)}"><button class="btn p sm" data-ddsave>Lưu</button>${p.link ? '<button class="btn sm del" data-ddclear>Gỡ</button>' : ''}
+      <div class="hint" style="flex-basis:100%" data-ddmsg>${p.link ? (p.loi ? `<span style="color:var(--bad)">${esc(p.loi)}</span>` : `<span style="color:var(--ok)">✓ Đọc được: ${esc(p.ten_thu_muc)}</span>`) : ''}</div></div>`).join('');
+  document.querySelectorAll('[data-ddl]').forEach(row => {
+    const msg = row.querySelector('[data-ddmsg]');
+    const save = async link => { msg.textContent = link ? 'Đang mở thư mục…' : 'Đang gỡ…';
+      try { setDD(await api(sapi('dang-drive/thu-muc'), {json:{trang:row.dataset.ddl, link}})); }
+      catch (e) { msg.innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; } };
+    row.querySelector('[data-ddsave]').onclick = () => save(row.querySelector('input').value.trim());
+    const clr = row.querySelector('[data-ddclear]');
+    if (clr) clr.onclick = () => { if (confirm('Gỡ thư mục Drive của Page này? Bài chưa đăng sẽ không tự đăng nữa. Ảnh trên Drive vẫn còn nguyên.')) save(''); };
+  });
+  if (!d.trang.some(p => p.link) && $('ddCfg').hidden && !DD.opened) { $('ddCfg').hidden = false; DD.opened = true; }
+}
+function showDrivePost(id){
+  const b = DD.posts.find(x => x.id === id); if (!b) return;
+  const st = dState(b), [l, c] = DST[st] || DST.cho;
+  const files = b.video ? [b.video] : (b.anh || []);
+  $('dbDetail').innerHTML = `<div class="task" style="margin-top:12px">
+    <div class="row"><span class="tag ${c}">${l}</span><span style="width:9px;height:9px;border-radius:50%;background:${pageColor(b.trang)}"></span><b>${esc(b.ten_trang)}</b>
+      <span class="mute">${b.luc ? hhmm(b.luc) + ' · ' + dmy(iso(new Date(b.luc * 1000))) : 'chưa có giờ đăng'}</span></div>
+    <div class="dthumbs">${files.map(f => `<img data-th="${b.video ? '🎬' : '🖼'}" src="${esc(sapi('dang-drive/anh/' + encodeURIComponent(f.id)))}" alt="" loading="lazy" title="${esc(f.ten)}">`).join('')}</div>
+    ${b.video ? `<div class="hint">🎬 ${esc(b.video.ten)} · ${b.video.reel ? 'lên thành Reels' : 'lên thành video thường'}</div>` : files.length ? `<div class="hint">${files.length} ảnh</div>` : ''}
+    <div style="margin-top:6px;white-space:pre-wrap;font-size:13.5px;background:var(--bg3);border-radius:10px;padding:9px 12px">${esc(b.caption || '(chưa có caption)')}</div>
+    ${(b.loi || []).map(e => `<div class="err">⚠ ${esc(e)}</div>`).join('')}${b.loi_dang ? `<div class="err">${esc(b.loi_dang)}</div>` : ''}
+    <div class="hint" style="margin-top:6px">Lấy từ 📁 ${esc(b.ten_thu_muc)}${b.trang_thai === 'da_dang' && b.boi ? ' · ' + esc(b.boi) + ' · ' + ddWhen(b.dang_luc) : ''}</div>
+    <div class="row" style="margin-top:8px"><a class="btn sm" href="https://drive.google.com/drive/folders/${encodeURIComponent(b.thu_muc_id)}" target="_blank" rel="noopener">↗ Mở thư mục trên Drive</a>
+      ${!['da_dang', 'dang'].includes(b.trang_thai) ? '<button class="btn sm p" data-dda="dang_ngay">Đăng ngay</button>' : ''}
+      ${['cho'].includes(b.trang_thai) ? '<button class="btn sm del" data-dda="hoan">Tạm hoãn</button>' : b.trang_thai === 'hoan' ? '<button class="btn sm" data-dda="bo_hoan">Bỏ hoãn</button>' : ''}
+      ${b.fb_id && b.trang_thai === 'da_dang' ? `<a class="btn sm" href="https://www.facebook.com/${esc(b.fb_id)}" target="_blank" rel="noopener">Xem trên Facebook ↗</a>` : ''}
+      <span class="sp"></span><button class="btn sm" id="dbDetailX">Đóng</button></div>
+    <div class="hint" id="ddMsg">Muốn sửa ảnh, caption hay giờ: sửa thẳng trên Drive, Hana nhận ở lần quét sau (hoặc bấm Quét lại ngay).</div></div>`;
+  document.querySelectorAll('img[data-th]').forEach(i => i.onerror = () => { const x = document.createElement('div'); x.className = 'noimg'; x.textContent = i.dataset.th; i.replaceWith(x); });
+  $('dbDetailX').onclick = () => { $('dbDetail').innerHTML = ''; };
+  document.querySelectorAll('[data-dda]').forEach(btn => btn.onclick = async () => {
+    const viec = btn.dataset.dda;
+    if (viec === 'dang_ngay' && !confirm(`Đăng bài này lên ${b.ten_trang} ngay bây giờ?\n\nKhách theo dõi Page sẽ thấy bài.`)) return;
+    btn.disabled = true; $('ddMsg').textContent = viec === 'dang_ngay' ? 'Đang tải ảnh/video từ Drive và gửi lên Facebook…' : 'Đang lưu…';
+    try { setDD(await api(sapi('dang-drive/bai'), {json:{key:b.key, viec}})); showDrivePost(id); if (viec === 'dang_ngay') loadPosts(); }
+    catch (e) { $('ddMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; btn.disabled = false; loadDD(); }
+  });
+  $('dbDetail').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+$('ddCfgBtn').onclick = () => { $('ddCfg').hidden = !$('ddCfg').hidden; };
+$('ddScan').onclick = async () => { $('ddScan').disabled = true; $('ddWhen').textContent = 'Đang quét thư mục Drive…';
+  try { setDD(await api(sapi('dang-drive/quet'), {json:{}})); } catch (e) { $('ddWhen').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; }
+  finally { $('ddScan').disabled = false; } };
+$('ddKeySave').onclick = async () => { try { await api(sapi('dang-drive/khoa'), {json:{api_key:$('ddKey').value}}); $('ddKey').value = '';
+  $('ddKeyMsg').innerHTML = '<span style="color:var(--ok)">✓ Đã lưu</span>'; loadDD(); } catch (e) { $('ddKeyMsg').innerHTML = `<span style="color:var(--bad)">${esc(e.message)}</span>`; } };
+
+/* ---------- mục được vào (phân quyền theo mục, 2026-12-16) ---------- */
+const NAVSEC = {tongquan:'tongquan', lich:'lich', hopthu:'hopthu', dangbai:'dangbai', web:'web', baocao:'baocao', caidat:'caidat',
+  zalocs:'cham', cham:'cham', zalo:'cham', ketqua:'cham', khach:'khach'};
+const can = p => !ME.muc || ME.muc.includes(NAVSEC[p] || p);
+const firstPage = () => Object.keys(NAVSEC).find(can) || 'tongquan';
+function applySections(){
+  document.querySelectorAll('.nav[data-p]').forEach(n => { n.hidden = !can(n.dataset.p); });
+  document.querySelectorAll('aside .cap').forEach(c => { c.hidden = !can('cham') && !can('khach'); });
+  const shown = Object.keys(NAVSEC).filter(can);
+  const solo = !ME.owner && shown.length === 1;
+  $('app').classList.toggle('solo', solo); $('soloBar').hidden = !solo;
+  if (solo) { $('soloName').textContent = ME.ten_salon; $('soloWho').textContent = ME.name + ' · ' + (document.querySelector(`.nav[data-p="${shown[0]}"]`)?.textContent.trim() || '');
+    $('soloOut').onclick = async e => { e.preventDefault(); await fetch('/staff/logout', {method:'POST'}); location.reload(); }; }
+}
 
 /* ---------- báo cáo ---------- */
 const BC = {q:'thang'};
@@ -1455,12 +1591,16 @@ $('cSave').onclick = async () => { try { await api(sapi('cai-dat'), {json:{giong
     $('salonPick').onchange = () => location.href = '/salon?s=' + encodeURIComponent($('salonPick').value); }
   if (me.owner) $('logout').textContent = $('logout2').textContent = '← Về Hana';
   $('openWeb').href = $('openWeb2').href = me.web;
-  $('lichFrame').src = '/lich-hen?s=' + encodeURIComponent(ME.slug) + '&nhung=1';
-  const start = (location.hash || '#tongquan').slice(1);
-  go(document.getElementById(start) ? start : 'tongquan');
-  if (!me.owner) fetchBots().then(loadWaiting);
-  careBadge(); if (start !== 'tongquan') loadComplaints();
-  setInterval(() => { if (current === 'tongquan') loadOverview(); else { loadComplaints(); if (current === 'lich') loadBoard(); } }, 30000);
+  if (can('lich')) $('lichFrame').src = '/lich-hen?s=' + encodeURIComponent(ME.slug) + '&nhung=1';
+  applySections();
+  const want = (location.hash || '#' + firstPage()).slice(1);
+  const start = document.getElementById(want) && can(want) ? want : firstPage();
+  go(start);
+  if (!me.owner && can('hopthu')) fetchBots().then(loadWaiting);
+  if (can('cham')) careBadge();
+  const alerts = can('tongquan') || can('cham') || can('caidat');
+  if (start !== 'tongquan' && alerts) loadComplaints();
+  setInterval(() => { if (current === 'tongquan') loadOverview(); else { if (alerts) loadComplaints(); if (current === 'lich') loadBoard(); if (current === 'dangbai') loadDD(); } }, 30000);
   window.addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p !== current && document.getElementById(p)?.classList.contains('page')) go(p); });
 })();
 </script>

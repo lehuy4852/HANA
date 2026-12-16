@@ -478,7 +478,7 @@ async def _auth_guard(request: Request, call_next):
             # Anything else answers 403, so a staff member can never reach an owner page or another brain.
             _staff = staff_accounts.session_account(request.cookies.get(staff_accounts.COOKIE, ""))
             if _staff is not None:
-                if not staff_accounts.path_allowed(path, _staff):
+                if not staff_accounts.path_allowed(path, _staff) or not staff_accounts.inbox_allowed(path, _staff):
                     return JSONResponse({"error": "Tài khoản nhân sự không mở được mục này.",
                                          "staff_forbidden": True}, status_code=403)
             # Client ngoài trình duyệt (CLI, script, cron) không có cookie. Nhánh token là
@@ -33318,7 +33318,7 @@ async def auth_staff_list(request: Request, brain: str = ""):
         items = [a for a in items if a.get("team") in tids]
     return {"ok": True, "accounts": items, "gate": cfgmod.gate_active(), "teams": teams, "bots": bots,
             "brain_label": _staff_brain_label(brain) if brain else "", "all_teams": staff_accounts.list_teams(),
-            "perms": list(staff_accounts.PERMS),
+            "perms": list(staff_accounts.PERMS), "salon_sections": list(staff_accounts.SALON_SECTIONS),
             # Salons on this Hana (salon_booking.py): an account tied to one opens /salon for that salon only.
             "salons": _salon_choices(),
             "brains": [{"path": b.get("path"), "label": b.get("label") or b.get("name")} for b in (brains or [])
@@ -33336,11 +33336,12 @@ def _salon_choices() -> list:
 @app.post("/auth/staff")
 async def auth_staff_create(request: Request, username: str = Form(...), password: str = Form(...),
                             brain: str = Form(""), name: str = Form(""), team: str = Form(""),
-                            role: str = Form("member"), perms: str = Form(None), salon: str = Form("")):
+                            role: str = Form("member"), perms: str = Form(None), salon: str = Form(""),
+                            muc: str = Form(None)):
     if not _owner_browser(request):
         return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
     a, loi = await asyncio.to_thread(staff_accounts.create_account, username, password, brain, name, team, role,
-                                     perms, salon)
+                                     perms, salon, muc)
     if loi:
         return JSONResponse({"error": loi}, status_code=400)
     _sec(request, "staff_created", user=a["user"], detail=_staff_brain_label(a["brain"]))
@@ -33351,19 +33352,19 @@ async def auth_staff_create(request: Request, username: str = Form(...), passwor
 async def auth_staff_update(request: Request, id: str = Form(...), password: str = Form(""),
                             disabled: str = Form(""), brain: str = Form(""), name: str = Form(""),
                             team: str = Form(None), role: str = Form(None), perms: str = Form(None),
-                            salon: str = Form(None)):
+                            salon: str = Form(None), muc: str = Form(None)):
     if not _owner_browser(request):
         return JSONResponse({"error": "Chỉ chủ Hana (đăng nhập trên trình duyệt) quản lý nhân sự."}, status_code=403)
     dis = None if disabled == "" else _env_like_true(disabled)
     a, loi = await asyncio.to_thread(staff_accounts.update_account, id, password=password or None, disabled=dis,
                                      brain=brain or None, name=name or None, team=team, role=role, perms=perms,
-                                     salon=salon)
+                                     salon=salon, sections=muc)
     if loi:
         return JSONResponse({"error": loi}, status_code=400)
     what = ", ".join(w for w, on in (("đổi mật khẩu", bool(password)), ("khoá" if dis else "mở khoá", dis is not None),
                                       ("đổi bộ não", bool(brain)), ("đổi team", team is not None),
                                       ("đổi quyền", perms is not None), ("đổi vai", role is not None),
-                                      ("đổi salon", salon is not None)) if on) or "sửa"
+                                      ("đổi salon", salon is not None), ("đổi mục salon", muc is not None)) if on) or "sửa"
     _sec(request, "staff_changed", user=a["user"], detail=what)
     return {"ok": True, "account": a}
 

@@ -9677,5 +9677,65 @@
    "POST"
   ],
   "trong": null
+ },
+ {
+  "order": 971,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-drive",
+  "name": "_view",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
+ },
+ {
+  "order": 972,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-drive/khoa",
+  "name": "_key",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 973,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-drive/thu-muc",
+  "name": "_folder",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 974,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-drive/quet",
+  "name": "_scan_now",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 975,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-drive/bai",
+  "name": "_act",
+  "methods": [
+   "POST"
+  ],
+  "trong": null
+ },
+ {
+  "order": 976,
+  "type": "APIRoute",
+  "path": "/salon/api/{slug}/dang-drive/anh/{fid}",
+  "name": "_thumb",
+  "methods": [
+   "GET"
+  ],
+  "trong": null
  }
 ]

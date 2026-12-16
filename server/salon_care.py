@@ -1382,6 +1382,8 @@ def register(app) -> None:
 
     import salon_cskh
     salon_cskh.register(app, opened, bad)
+    import salon_drive          # posts read from one Drive folder per Page (2026-12-16)
+    salon_drive.register(app, opened, bad)
 
     try:
         import chatbot_runtime

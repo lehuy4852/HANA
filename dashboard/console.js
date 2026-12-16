@@ -7858,6 +7858,10 @@
   // ---- Phân quyền nhân sự (2026-12-02, owner): teams of the selected brain, the bots each team holds, and every staff
   // member's ticked permissions. Data: GET /auth/staff (owner browser session only), see server/staff_accounts.py.
   const STAFF_PERMS = ["inbox", "reply", "groups", "teach", "chat_train", "schedule", "send_now"];
+  // Sections of /salon a salon account may open (staff_accounts.SALON_SECTIONS, 2026-12-16).
+  const SALON_SECS = ["tongquan", "lich", "hopthu", "khach", "cham", "dangbai", "web", "baocao", "caidat"];
+  const SALON_SEC_LABEL = { tongquan: "stp.muc_tongquan", lich: "stp.muc_lich", hopthu: "stp.muc_hopthu", khach: "stp.muc_khach",
+    cham: "stp.muc_cham", dangbai: "stp.muc_dangbai", web: "stp.muc_web", baocao: "stp.muc_baocao", caidat: "stp.muc_caidat" };
   const STAFF_PERM_LABEL = () => ({ inbox: t("stp.p_inbox"), reply: t("stp.p_reply"), groups: t("stp.p_groups"),
     teach: t("stp.p_teach"), chat_train: t("stp.p_chat_train"), schedule: t("stp.p_schedule"), send_now: t("stp.p_send_now") });
   let _stpTeam = "";
@@ -7897,7 +7901,14 @@
             <button type="button" class="gcard-btn ghost" data-st-pw="${esc(a.id)}" data-st-name="${esc(a.name || a.user)}">${esc(t("staff.reset_pw"))}</button>
             <button type="button" class="gcard-btn ghost" data-st-lock="${esc(a.id)}" data-st-on="${a.disabled ? "0" : "1"}">${esc(t(a.disabled ? "staff.unlock" : "staff.lock"))}</button>
             <button type="button" class="gcard-btn ghost" data-st-del="${esc(a.id)}" data-st-name="${esc(a.name || a.user)}">${esc(t("staff.del"))}</button>
-          </td></tr>`).join("");
+          </td></tr>${a.salon ? `<tr class="stp-murow ${a.disabled ? "stp-off" : ""}"><td colspan="${STAFF_PERMS.length + 2}">
+            <div class="gcard-meta"><b>${esc(t("stp.muc"))}</b> · ${esc(t("stp.muc_hint"))}</div>
+            <div class="stp-bots">${(d.salon_sections || SALON_SECS).map(m => `<label class="stp-bot ${(a.muc || SALON_SECS).includes(m) ? "on" : ""}">${cb((a.muc || SALON_SECS).includes(m), `data-stp-muc="${m}" data-stp-acc="${esc(a.id)}"`)}<span>${esc(SALON_SEC_LABEL[m] ? t(SALON_SEC_LABEL[m]) : m)}</span></label>`).join("")}</div>
+            <div class="stp-mucq"><span class="gcard-meta">${esc(t("stp.muc_quick"))}</span>
+              <button type="button" class="gcard-btn ghost" data-stp-mq="dangbai" data-stp-acc="${esc(a.id)}">${esc(t("stp.muc_only_post"))}</button>
+              <button type="button" class="gcard-btn ghost" data-stp-mq="lich,hopthu" data-stp-acc="${esc(a.id)}">${esc(t("stp.muc_reception"))}</button>
+              <button type="button" class="gcard-btn ghost" data-stp-mq="${SALON_SECS.join(",")}" data-stp-acc="${esc(a.id)}">${esc(t("stp.muc_all"))}</button></div>
+          </td></tr>` : ""}`).join("");
       main = `<div class="stp-head"><h2>${esc(team.name)}</h2>
           <button type="button" class="gcard-btn ghost" data-stp-rename="1">${esc(t("stp.rename"))}</button>
           <button type="button" class="gcard-btn ghost" data-stp-delteam="1">${esc(t("stp.del_team"))}</button></div>
@@ -7966,6 +7977,16 @@
       const perms = [...el.querySelectorAll(`[data-stp-perm][data-stp-acc="${acc}"]`)].filter(x => x.checked).map(x => x.dataset.stpPerm);
       const r = await post("/auth/staff/update", { id: acc, perms: perms.join(",") });
       if (r.ok) status(t("staff.done"), true); else { status(r.error); c.checked = !c.checked; }
+    });
+    el.querySelectorAll("[data-stp-muc]").forEach(c => c.onchange = async () => {
+      const acc = c.dataset.stpAcc;
+      const muc = [...el.querySelectorAll(`[data-stp-muc][data-stp-acc="${acc}"]`)].filter(x => x.checked).map(x => x.dataset.stpMuc);
+      const r = await post("/auth/staff/update", { id: acc, muc: muc.join(",") });
+      if (r.ok) { c.closest(".stp-bot").classList.toggle("on", c.checked); status(t("staff.done"), true); } else { status(r.error); c.checked = !c.checked; }
+    });
+    el.querySelectorAll("[data-stp-mq]").forEach(b => b.onclick = async () => {
+      const r = await post("/auth/staff/update", { id: b.dataset.stpAcc, muc: b.dataset.stpMq });
+      if (r.ok) renderStaffPage(el); else status(r.error);
     });
     el.querySelectorAll("[data-st-salon]").forEach(sel => sel.onchange = async () => {
       const r = await post("/auth/staff/update", { id: sel.dataset.stSalon, salon: sel.value });

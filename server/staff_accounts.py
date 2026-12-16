@@ -43,6 +43,21 @@ PERMS_MEMBER = ("inbox", "reply", "teach", "chat_train")
 ROLES = ("lead", "member")
 MAX_TEAMS = 30
 
+# The parts of /salon a salon account may open (owner 2026-12-16: "nhân sự chỉ vào đăng bài tự động"). An account
+# without the key `muc` opens all of them, as every salon account did before. The owner ticks them on the Staff page.
+SALON_SECTIONS = ("tongquan", "lich", "hopthu", "khach", "cham", "dangbai", "web", "baocao", "caidat")
+# /salon/api/<salon>/<this>[/...] -> the sections that use it. Longest first. A path in none of them is refused for an
+# account that does not have every section: fail-closed, so a new route is shut until it is listed here.
+_SECTION_OF = (
+    ("canh-bao/xu-ly", {"tongquan"}), ("canh-bao/cai-dat", {"caidat"}), ("canh-bao/nick", {"cham"}),
+    ("canh-bao/nhom", {"cham"}), ("canh-bao/zalo", {"cham"}), ("canh-bao", {"tongquan", "cham", "caidat"}),
+    ("tong-quan", {"tongquan"}), ("lich", {"lich"}), ("ban", {"lich"}), ("da-nghe-het", {"lich"}), ("doc", {"lich"}),
+    ("khach", {"khach"}), ("cham-khach", {"cham"}), ("dot-gui", {"cham"}), ("tu-gui", {"cham"}),
+    ("ket-qua-cham", {"cham"}), ("zalo-salon", {"cham"}),
+    ("trang", {"dangbai"}), ("dang-bai", {"dangbai"}), ("drive", {"dangbai"}), ("dang-drive", {"dangbai"}),
+    ("web", {"web"}), ("anh", {"web", "dangbai"}), ("bao-cao", {"baocao"}), ("cai-dat", {"caidat"}),
+)
+
 # The ONLY paths a staff cookie opens (exact match). Keep this list short: each entry is a door.
 STAFF_PATHS = (
     "/staff/me", "/staff/logout", "/staff/bots", "/staff/agent", "/staff/docs", "/staff/doc",
@@ -95,7 +110,32 @@ def _public(a: dict) -> dict:
     out = {k: a.get(k) for k in ("id", "user", "name", "brain", "team", "role", "disabled", "created", "last_login")}
     out["salon"] = str(a.get("salon") or "")
     out["perms"] = perms_of(a)
+    out["muc"] = salon_sections(a)
     return out
+
+
+def clean_sections(sections: Any) -> List[str]:
+    if isinstance(sections, str):
+        sections = [x.strip() for x in sections.split(",")]
+    return [m for m in SALON_SECTIONS if m in set(sections or [])]
+
+
+def salon_sections(a: dict) -> List[str]:
+    """The /salon sections this account opens. No `muc` key (accounts made before 2026-12-16) = all of them."""
+    if not isinstance(a, dict) or "muc" not in a:
+        return list(SALON_SECTIONS)
+    return clean_sections(a.get("muc"))
+
+
+def section_allowed(rest: str, sections: List[str]) -> bool:
+    """May an account with these sections open /salon/api/<its salon>/<rest>?"""
+    have = set(sections)
+    if have >= set(SALON_SECTIONS):
+        return True
+    for prefix, need in _SECTION_OF:
+        if rest == prefix or rest.startswith(prefix + "/") or rest.startswith(prefix + "?"):
+            return bool(need & have)
+    return False
 
 
 def clean_perms(perms: Any) -> List[str]:
@@ -219,7 +259,7 @@ def get_account(aid: str) -> Optional[dict]:
 
 
 def create_account(user: str, password: str, brain: str = "", name: str = "", team: str = "", role: str = "member",
-                   perms: Any = None, salon: str = "") -> Tuple[Optional[dict], str]:
+                   perms: Any = None, salon: str = "", sections: Any = None) -> Tuple[Optional[dict], str]:
     user = clean_user(user)
     pw = cfgmod.clean_password(password)
     brain = str(brain or "").strip()
@@ -251,6 +291,7 @@ def create_account(user: str, password: str, brain: str = "", name: str = "", te
         h, salt = cfgmod.hash_password(pw)
         a = {"id": "st_" + secrets.token_hex(6), "user": user, "name": str(name or "").strip()[:60] or user,
              "brain": brain, "team": team, "role": role, "perms": perms, "salon": clean_salon(salon),
+             **({"muc": clean_sections(sections)} if sections is not None else {}),
              "hash": h, "salt": salt, "disabled": False, "created": time.time(), "last_login": 0}
         items.append(a)
         _write(_store_path(), items)
@@ -260,7 +301,7 @@ def create_account(user: str, password: str, brain: str = "", name: str = "", te
 def update_account(aid: str, *, password: Optional[str] = None, disabled: Optional[bool] = None,
                    brain: Optional[str] = None, name: Optional[str] = None, team: Optional[str] = None,
                    role: Optional[str] = None, perms: Any = None,
-                   salon: Optional[str] = None) -> Tuple[Optional[dict], str]:
+                   salon: Optional[str] = None, sections: Any = None) -> Tuple[Optional[dict], str]:
     with _LOCK:
         items = _accounts()
         a = next((x for x in items if x.get("id") == aid), None)
@@ -293,6 +334,8 @@ def update_account(aid: str, *, password: Optional[str] = None, disabled: Option
             a["role"] = role
         if perms is not None:
             a["perms"] = clean_perms(perms)   # takes effect on the next request: every staff route reads it fresh
+        if sections is not None:
+            a["muc"] = clean_sections(sections)    # same: the guard reads the account on every request
         if salon is not None and clean_salon(salon) != str(a.get("salon") or ""):
             a["salon"] = clean_salon(salon)
             end_sessions = True
@@ -392,7 +435,24 @@ def path_allowed(path: str, account: Optional[dict] = None) -> bool:
     salon = clean_salon((account or {}).get("salon"))
     if not salon:
         return False
-    return path in ("/salon/me", "/lich-hen") or (path.startswith(f"/salon/api/{salon}/") and ".." not in path)
+    if ".." in path:
+        return False
+    sections = salon_sections(account or {})
+    if path == "/salon/me":
+        return True
+    if path == "/lich-hen":
+        return "lich" in sections
+    base = f"/salon/api/{salon}/"
+    return path.startswith(base) and section_allowed(path[len(base):], sections)
+
+
+def inbox_allowed(path: str, account: Optional[dict]) -> bool:
+    """A salon account without the Hộp thư section does not reach the inbox API, whatever chat rights it has."""
+    if not path.startswith("/staff/inbox"):
+        return True
+    if not clean_salon((account or {}).get("salon")):
+        return True
+    return "hopthu" in salon_sections(account or {})
 
 
 # ---- documents a staff member writes ----

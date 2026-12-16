@@ -1262,15 +1262,17 @@ def register(app, deps: SalonDeps):
             slug = slug if slug in all_slugs else (all_slugs[0] if all_slugs else "")
             salons = [{"slug": x, "ten": (_load(x) or {}).get("ten") or x} for x in all_slugs]
             name, perms = "Chủ Hana", list(staff_accounts.PERMS)
+            sections = list(staff_accounts.SALON_SECTIONS)
         else:
             slug = staff_accounts.clean_salon(st.get("salon"))
             salons = [{"slug": slug, "ten": (_load(slug) or {}).get("ten") or slug}] if slug else []
             name, perms = str(st.get("name") or st.get("user") or ""), staff_accounts.perms_of(st)
+            sections = staff_accounts.salon_sections(st)
         d = _load(slug) if slug else None
         if d is None:
             return JSONResponse({"error": "Tài khoản này chưa được gắn với salon nào.", "owner": owner},
                                 status_code=404)
-        return {"ok": True, "owner": owner, "slug": slug, "salons": salons, "name": name, "perms": perms,
+        return {"ok": True, "owner": owner, "slug": slug, "salons": salons, "name": name, "perms": perms, "muc": sections,
                 "ten_salon": d.get("ten") or slug, "domains": d.get("domains") or [],
                 "web": f"https://{(d.get('domains') or [''])[0]}/" if d.get("domains") else f"/w/{slug}/"}
 
