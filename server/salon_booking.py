@@ -116,6 +116,8 @@ def _load(slug: str) -> Optional[dict]:
                 data = json.loads(p.read_text(encoding="utf-8"))
                 if isinstance(data, dict):
                     data.setdefault("lich", [])
+                    if _upgrade(slug, data):
+                        _save(slug, data)
                     return data
             except Exception:  # noqa: BLE001 - a broken file: never overwrite it, report no salon
                 return None
@@ -125,6 +127,69 @@ def _load(slug: str) -> Optional[dict]:
         seed["slug"] = slug
         seed.setdefault("lich", [])
         return seed
+
+
+# Stylists of a salon's first web, whose made-up weekly days off (one per stylist) were never real. 2026-12-16.
+_DEMO_DAYS_OFF = {"ngoc-tran": {"duonghieu": [1], "thang": [2], "anh": [3], "hien": [4], "beu": [5], "hieu": [6]}}
+_OLD_SEED_SERVICES = {"ngoc-tran": {"cat", "nhuom", "uon", "phuchoi", "goi", "sukien"}}
+
+
+def _upgrade(slug: str, d: dict) -> bool:
+    """Bring a saved salon up to a newer web of its own ("ban_web" in salon_sites/<slug>/salon.json). True if changed.
+
+    The new web brings the salon's real team, services, prices and hours. What the salon set in Hana stays: a
+    stylist's real days off and shifts, hidden flags, an uploaded photo, a hotline, its own hours; services and
+    stylists the salon added itself are kept after the new ones. Old bookings keep their own names and durations."""
+    seed = _seed(slug) or {}
+    want = int(seed.get("ban_web") or 0)
+    if want <= int(d.get("ban_web") or 0):
+        return False
+    demo = _DEMO_DAYS_OFF.get(slug, {})
+    old_tho = {t.get("id"): t for t in d.get("tho") or []}
+    tho = []
+    for t in seed.get("tho") or []:
+        t = dict(t)
+        live = old_tho.pop(t.get("id"), None) or {}
+        days = live.get("ngay_nghi") or []
+        if days and not (days == demo.get(t["id"]) and not live.get("ca")):
+            t["ngay_nghi"] = days
+        if live.get("ca"):
+            t["ca"] = live["ca"]
+        if live.get("an"):
+            t["an"] = True
+        if str(live.get("anh") or "").startswith("media/"):
+            t["anh"] = live["anh"]
+        tho.append(t)
+    d["tho"] = tho + list(old_tho.values())
+    old_dv = {x.get("id"): x for x in d.get("dich_vu") or []}
+    dv = []
+    for x in seed.get("dich_vu") or []:
+        x = dict(x)
+        live = old_dv.pop(x.get("id"), None) or {}
+        if live.get("an"):
+            x["an"] = True
+        dv.append(x)
+    seeded = _OLD_SEED_SERVICES.get(slug, set())
+    d["dich_vu"] = dv + [x for k, x in old_dv.items() if k not in seeded]
+    for k in ("hotline", "nhan_cuoi"):
+        if not d.get(k) and seed.get(k):
+            d[k] = seed[k]
+    if isinstance(d.get("lich_tuan"), list):
+        for w in d["lich_tuan"]:
+            if isinstance(w, dict) and w.get("dong") == "20:00" and seed.get("dong_cua"):
+                w["dong"] = seed["dong_cua"]
+        lo, hi = _outer_hours(d)
+        d["mo_cua"], d["dong_cua"] = _hhmm(lo), _hhmm(hi)
+    elif d.get("dong_cua") in (None, "", "20:00"):
+        d["mo_cua"], d["dong_cua"] = seed.get("mo_cua") or d.get("mo_cua"), seed.get("dong_cua") or "20:00"
+    d["ban_web"] = want
+    return True
+
+
+def _last_start(d: dict) -> Optional[int]:
+    """Latest time a customer may START (minutes), even when the service runs past closing; None = must end by closing."""
+    v = str(d.get("nhan_cuoi") or "")
+    return _minutes(v) if _TIME_RE.match(v) else None
 
 
 def _save(slug: str, data: dict) -> None:
@@ -339,7 +404,10 @@ def _check_slot(d: dict, stylist: str, day: str, at: str, length: int, *, public
         window = _day_window(d, day, stylist)
         if window is None:
             return "Thợ nghỉ ngày này, vui lòng chọn ngày khác."
-        if start < window[0] or start + length > window[1]:
+        last = _last_start(d)
+        closing = _minutes(_week(d)[_js_dow(day)]["dong"])
+        late_ok = last is not None and window[1] >= closing and start <= last
+        if start < window[0] or (start + length > window[1] and not late_ok):
             return "Giờ này salon chưa mở cửa hoặc thợ không làm giờ này."
         if any(start < b and start + length > a for a, b in _gaps(d, day, stylist)):
             return "Thợ đang bận giờ này, vui lòng chọn giờ khác."
@@ -450,7 +518,7 @@ def _web_config(d: dict) -> dict:
         "ten": d.get("ten") or "", "hotline": d.get("hotline") or "", "dia_chi": d.get("dia_chi") or "",
         "zalo": d.get("zalo") or "", "facebook": d.get("facebook") or "",
         "khuyen_mai": promo.get("chu") if promo.get("hien") else "",
-        "mo_cua": _hhmm(lo), "dong_cua": _hhmm(hi), "buoc": int(d.get("buoc") or 30), "so_ngay": int(d.get("so_ngay") or 14),
+        "mo_cua": _hhmm(lo), "dong_cua": _hhmm(hi), "nhan_cuoi": d.get("nhan_cuoi") or "", "buoc": int(d.get("buoc") or 30), "so_ngay": int(d.get("so_ngay") or 14),
         "lich_tuan": week,
         "tho": [{"id": t.get("id"), "ten": t.get("ten") or "", "chucDanh": t.get("chuc_danh") or "",
                  "moTa": t.get("mo_ta") or "", "anh": t.get("anh") or "", "tags": t.get("tags") or [],
@@ -559,6 +627,8 @@ async def _serve_web(request: Request, slug: str, rel: str = ""):
         if m is None:
             return Response(status_code=404)
         return FileResponse(m, headers={"Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff"})
+    if rel.rstrip("/") == "datlich":
+        rel = ""                              # ngoctranhair.vn/datlich: the web opens its booking page by itself
     p = _site_file(slug, rel)
     if p is None:
         return HTMLResponse("<h3>Không tìm thấy trang.</h3>", status_code=404)

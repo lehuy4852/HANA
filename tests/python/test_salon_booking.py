@@ -66,7 +66,7 @@ check("unknown salon 404", anon.get("/w/khong-co/").status_code == 404)
 
 
 def dat(client, **kw):
-    don = {"hanh_dong": "dat_lich", "tho": "ngoctran", "dichVu": "Uốn tóc", "phut": 5, "ngay": mai, "gio": "10:00",
+    don = {"hanh_dong": "dat_lich", "tho": "ngoctran", "dichVu": "Uốn & duỗi", "phut": 5, "ngay": mai, "gio": "10:00",
            "ten": "Chị Lan", "sdt": "0912345678", "ghiChu": "tóc dài", **kw}
     path = "/api" if client is domain else "/w/ngoc-tran/api"
     return client.post(path, content=json.dumps(don), headers={"origin": str(client.base_url).rstrip("/")}).json()
@@ -75,13 +75,23 @@ def dat(client, **kw):
 # 2. booking door
 k = dat(anon)
 check("a booking is taken", k.get("ok") is True and str(k.get("ma", "")).startswith("NT"))
-check("the owner's bell rang", bao and "Chị Lan" in bao[-1] and "Uốn tóc" in bao[-1])
+check("the owner's bell rang", bao and "Chị Lan" in bao[-1] and "Uốn & duỗi" in bao[-1])
 ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho=ngoctran&ngay={mai}").json()
 check("duration from the service list, not the browser", ban == {"ban": [{"bd": "10:00", "kt": "13:00"}]})
 check("busy times carry no name or phone", "Lan" not in json.dumps(ban) and "0912" not in json.dumps(ban))
 check("overlap refused", dat(anon, gio="11:00", sdt="0987654321").get("ok") is False)
 check("after closing refused", dat(anon, gio="19:30", sdt="0987654321", dichVu="Cắt & tạo kiểu").get("ok") is False)
 check("bad phone refused", dat(anon, gio="15:00", sdt="123").get("ok") is False)
+# 2026-12-16: the salon closes 19:30 but takes a customer who STARTS by 18:00 ("nhan_cuoi"), even a 3-hour perm.
+check("a long service may start at the last start time", dat(anon, gio="18:00", sdt="0911000001").get("ok") is True)
+check("a long service after the last start time is refused", dat(anon, tho="duonghieu", gio="18:30", sdt="0911000002",
+                                                                 dichVu="Nhuộm & tẩy màu").get("ok") is False)
+check("after the last start time a service that ends by closing is taken",
+      dat(anon, tho="duonghieu", gio="18:30", sdt="0911000003", dichVu="Cắt & tạo kiểu").get("ok") is True)
+check("the web reads the last start time", "\"nhan_cuoi\": \"18:00\"" in anon.get("/w/ngoc-tran/").text)
+check("/datlich opens the salon web", "Ngọc Trần" in domain.get("/datlich").text
+      and "CHE_DO: 'that'" in domain.get("/datlich").text)
+sb._BOOKINGS_BY_IP.clear()
 check("unknown stylist refused", dat(anon, tho="ai-do", gio="15:00", sdt="0987654321").get("ok") is False)
 
 # 3. the salon domain only reaches the salon web
@@ -111,8 +121,8 @@ check("BotShield stays the outermost middleware", main.app.user_middleware[0].cl
 check("owner API needs sign-in", anon.get("/salon/api/ds").status_code == 401)
 check("booking page needs sign-in", anon.get("/lich-hen").status_code == 401)
 j = owner.get(f"/salon/api/ngoc-tran/lich?tu={mai}&den={mai}").json()
-check("owner sees both bookings", len(j["lich"]) == 2)
-check("web bookings wait to be heard", len(j["chua_nghe"]) == 2)
+check("owner sees every booking (2 + 2 late-start ones)", len(j["lich"]) == 4)
+check("web bookings wait to be heard", len(j["chua_nghe"]) == 4)
 bid = j["lich"][0]["id"]
 r = owner.post(f"/salon/api/ngoc-tran/lich/{bid}", json={"da_nghe": True, "trang_thai": "da_den"}, headers=H)
 check("mark heard + arrived", r.status_code == 200 and r.json()["lich"]["trang_thai"] == "da_den")
@@ -167,7 +177,7 @@ check("overview counts this month", ov.get("ok") and ov["thang"] >= 2 and "tuan_
 
 # Web salon edits reach the public web at once.
 w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
-check("web editor reads the salon", len(w["tho"]) == 7 and len(w["lich_tuan"]) == 7)
+check("web editor reads the salon", len(w["tho"]) == 9 and len(w["lich_tuan"]) == 7)
 for x in w["dich_vu"]:
     if x["id"] == "cat":
         x["gia"] = "350.000đ"
@@ -193,7 +203,7 @@ check("afternoon shift: a morning booking is refused", dat(anon, gio="09:00", sd
 check("afternoon shift: an afternoon booking is taken", dat(anon, gio="17:00", sdt="0977000111", dichVu="Gội & sấy tạo kiểu").get("ok") is True)
 r = salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": [{"ngay": mai, "tho": "", "ly_do": "nghỉ lễ"}]}, headers=H)
 check("a one-off salon day off saves", r.status_code == 200 and r.json()["web"]["nghi_dot_xuat"][0]["ngay"] == mai)
-check("on a day off every hour is busy", {"bd": "09:00", "kt": "20:00"} in
+check("on a day off every hour is busy", {"bd": "09:00", "kt": "19:30"} in
       anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho=duonghieu&ngay={mai}").json()["ban"])
 check("on a day off the web refuses bookings", dat(anon, tho="thang", gio="18:00", sdt="0977000222", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
 salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": []}, headers=H)
@@ -213,7 +223,7 @@ check("a custom shift with a break saves", r.status_code == 200
       and next(t for t in r.json()["web"]["tho"] if t["id"] == a)["ca"][str(dow)]["nghi_tu"] == "12:00")
 ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho={a}&ngay={mai}").json()["ban"]
 check("custom shift: before, break and after are busy",
-      all(x in ban for x in ({"bd": "09:00", "kt": "10:00"}, {"bd": "12:00", "kt": "13:00"}, {"bd": "18:00", "kt": "20:00"})))
+      all(x in ban for x in ({"bd": "09:00", "kt": "10:00"}, {"bd": "12:00", "kt": "13:00"}, {"bd": "18:00", "kt": "19:30"})))
 check("custom shift: a booking in the break is refused", dat(anon, tho=a, gio="12:00", sdt="0977000333", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
 check("custom shift: a booking after the break is taken", dat(anon, tho=a, gio="13:00", sdt="0977000333", dichVu="Gội & sấy tạo kiểu").get("ok") is True)
 bad = [dict(t) for t in w["tho"]]
@@ -225,7 +235,7 @@ r = salon.post("/salon/api/ngoc-tran/web", json={"nghi_dot_xuat": [{"ngay": mai,
 check("busy from-to on one day saves", r.status_code == 200 and r.json()["web"]["nghi_dot_xuat"][0]["tu"] == "15:00")
 ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho={b}&ngay={mai}").json()["ban"]
 check("busy from-to: only that stretch is busy, not the whole day",
-      {"bd": "15:00", "kt": "17:00"} in ban and {"bd": "09:00", "kt": "20:00"} not in ban)
+      {"bd": "15:00", "kt": "17:00"} in ban and {"bd": "09:00", "kt": "19:30"} not in ban)
 check("busy from-to: a booking inside is refused", dat(anon, tho=b, gio="15:30", sdt="0977000444", dichVu="Gội & sấy tạo kiểu").get("ok") is False)
 check("busy from-to: a booking before is taken", dat(anon, tho=b, gio="10:00", sdt="0977000444", dichVu="Gội & sấy tạo kiểu").get("ok") is True)
 check("busy from-to ending before it starts is refused", salon.post("/salon/api/ngoc-tran/web",
@@ -342,6 +352,39 @@ check("other file types refused", salon.post("/salon/api/ngoc-tran/anh", content
 check("media names cannot climb out", anon.get("/w/ngoc-tran/media/..%2Fngoc-tran.json").status_code == 404)
 r = salon.post(f"/salon/api/ngoc-tran/anh/{pic['id']}/xoa", json={}, headers=H)
 check("salon deletes the picture", r.status_code == 200 and anon.get("/w/ngoc-tran/" + pic["url"]).status_code == 404)
+
+# 2026-12-16: a salon saved before its new web ("ban_web" 2) is brought up to the new team, services and hours once,
+# keeping what the salon set itself (real shifts, a hidden stylist, an uploaded photo, a service it added).
+cu = sb._load("ngoc-tran")
+cu["ban_web"] = 1
+cu["tho"] = [{"id": "thang", "ten": "Thắng", "ngay_nghi": [2], "ca": {"3": "sang"}},
+             {"id": "duonghieu", "ten": "Dương Hiếu", "ngay_nghi": [1]},
+             {"id": "anh", "ten": "Ánh", "ngay_nghi": [3], "anh": "media/abcdefabcdef.jpg"},
+             {"id": "khach", "ten": "Thợ salon tự thêm", "ngay_nghi": []}]
+cu["dich_vu"] = [{"id": "sukien", "ten": "Tóc cô dâu & sự kiện", "phut": 120},
+                 {"id": "cat", "ten": "Cắt & tạo kiểu", "phut": 60, "an": True},
+                 {"id": "rieng", "ten": "Dịch vụ salon tự thêm", "phut": 30}]
+cu["hotline"] = ""
+cu["lich_tuan"] = [{"nghi": i == 0, "mo": "09:00", "dong": "20:00"} for i in range(7)]
+cu.pop("nhan_cuoi", None)
+sb._save("ngoc-tran", cu)
+moi = sb._load("ngoc-tran")
+ids = [t["id"] for t in moi["tho"]]
+by = {t["id"]: t for t in moi["tho"]}
+check("upgrade: the new team, then a stylist the salon added", ids[:9] == ["ngoctran", "hien", "beu", "duonghieu", "thang",
+                                                                         "anh", "dohien", "hieu", "thanhduy"] and ids[9:] == ["khach"])
+check("upgrade: a real shift stays, with its day off", by["thang"]["ca"] == {"3": "sang"} and by["thang"]["ngay_nghi"] == [2])
+check("upgrade: a made-up day off goes", by["duonghieu"]["ngay_nghi"] == [])
+check("upgrade: an uploaded photo stays", by["anh"]["anh"] == "media/abcdefabcdef.jpg")
+check("upgrade: new texts arrive", by["thang"]["ten"] == "Thắng Trịnh" and by["hieu"]["lam"] == [])
+svc = {x["id"]: x for x in moi["dich_vu"]}
+check("upgrade: old seed service gone, own service kept, hidden stays hidden",
+      "sukien" not in svc and "rieng" in svc and svc["cat"].get("an") is True and svc["uon"]["gia"] == "Từ 800k")
+check("upgrade: hotline, closing 19:30 (closed day kept), last start 18:00",
+      moi["hotline"] == "0946868491" and moi["lich_tuan"][1]["dong"] == "19:30" and moi["lich_tuan"][0]["nghi"]
+      and moi["dong_cua"] == "19:30" and moi["nhan_cuoi"] == "18:00")
+check("upgrade runs once (saved)", json.loads(sb._path("ngoc-tran").read_text(encoding="utf-8"))["ban_web"] == 2
+      and sb._upgrade("ngoc-tran", sb._load("ngoc-tran")) is False)
 
 print(f"\n{len(_fails)} lỗi" if _fails else "\nTẤT CẢ OK")
 sys.exit(1 if _fails else 0)

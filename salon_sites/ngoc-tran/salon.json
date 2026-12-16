@@ -5,7 +5,7 @@
   "www.ngoctranhair.vn"
  ],
  "mo_cua": "09:00",
- "dong_cua": "20:00",
+ "dong_cua": "19:30",
  "buoc": 30,
  "so_ngay": 14,
  "giong": "vi-VN-HoaiMyNeural",
@@ -14,57 +14,170 @@
   {
    "id": "ngoctran",
    "ten": "Ngọc Trần",
-   "ngay_nghi": [],
-   "chuc_danh": "Chủ salon · Milbon Vietnam Educator",
-   "anh": "images/ngoctran.jpg"
+   "chuc_danh": "Nhà sáng lập – Giám đốc kỹ thuật",
+   "mo_ta": "Hairstylist toàn năng với tư duy thẩm mỹ hiện đại, kết hợp kỹ thuật cắt, uốn và nhuộm để thiết kế mái tóc hài hoà với khuôn mặt và phong cách cá nhân. Đặc biệt chú trọng cấu trúc phom tóc, tính ứng dụng và sự tinh tế trong từng thiết kế.",
+   "tags": [
+    "Thiết kế kiểu tóc cá nhân hoá",
+    "Cắt tạo kiểu nam, nữ",
+    "Uốn, duỗi, tạo phom",
+    "Nhuộm công sở & thời thượng",
+    "Thay đổi phong cách tổng thể"
+   ],
+   "lam": [
+    "cat",
+    "uon",
+    "nhuom",
+    "phuchoi",
+    "goi"
+   ],
+   "anh": "images/ngoctran.jpg",
+   "ngay_nghi": []
+  },
+  {
+   "id": "hien",
+   "ten": "Ngọc Hiền",
+   "chuc_danh": "Giám đốc vận hành – Chuyên gia tóc xoăn",
+   "mo_ta": "Theo đuổi vẻ đẹp tự do, phóng khoáng và cá tính qua những thiết kế tóc xoăn Hippie, xù mì và sóng lơi. Chú trọng chọn cấu trúc lọn xoăn hợp với khuôn mặt, chất tóc và khả năng chăm sóc của từng khách. Đồng thời phụ trách vận hành, phát triển đội ngũ và trải nghiệm khách hàng.",
+   "tags": [
+    "Uốn xoăn Hippie",
+    "Uốn xoăn xù mì",
+    "Uốn sóng lơi",
+    "Tư vấn tóc xoăn cá nhân hoá",
+    "Hướng dẫn chăm tóc xoăn"
+   ],
+   "lam": [
+    "uon",
+    "phuchoi",
+    "goi"
+   ],
+   "anh": "images/ngoc-hien.jpg",
+   "ngay_nghi": []
+  },
+  {
+   "id": "beu",
+   "ten": "Phạm Ngọc",
+   "chuc_danh": "Trưởng bộ phận cắt",
+   "mo_ta": "Thế mạnh thiết kế phom tóc dài, cắt layer kết hợp uốn tạo kiểu theo phong cách trẻ trung, thanh lịch, hợp nhiều độ tuổi. Xử lý phom tóc nam linh hoạt theo đường nét khuôn mặt và phong cách cá nhân.",
+   "tags": [
+    "Cắt layer nữ",
+    "Thiết kế phom tóc dài",
+    "Cắt kết hợp uốn layer",
+    "Cắt & tạo kiểu tóc nam",
+    "Tư vấn đổi phom tóc"
+   ],
+   "lam": [
+    "cat",
+    "uon",
+    "goi"
+   ],
+   "anh": "images/nhan-su-03.jpg",
+   "ngay_nghi": []
   },
   {
    "id": "duonghieu",
    "ten": "Dương Hiếu",
-   "ngay_nghi": [
-    1
+   "chuc_danh": "Hairstylist – Chuyên gia tóc nam",
+   "mo_ta": "Thế mạnh thiết kế tóc nam, hướng đến vẻ ngoài lịch lãm, hiện đại và dễ tạo kiểu. Có kinh nghiệm làm các kiểu tóc nữ và màu nhuộm thanh lịch cho khách công sở.",
+   "tags": [
+    "Cắt & tạo kiểu tóc nam",
+    "Thiết kế tóc nam cá nhân hoá",
+    "Cắt tóc nữ công sở",
+    "Nhuộm màu công sở"
    ],
-   "chuc_danh": "Thợ chính"
+   "lam": [
+    "cat",
+    "nhuom",
+    "goi"
+   ],
+   "anh": "images/nhan-su-04.jpg",
+   "ngay_nghi": []
   },
   {
    "id": "thang",
-   "ten": "Thắng",
-   "ngay_nghi": [
-    2
+   "ten": "Thắng Trịnh",
+   "chuc_danh": "Trưởng bộ phận nhuộm",
+   "mo_ta": "Thế mạnh thiết kế màu nhuộm, từ gam nâu công sở tinh tế đến các màu thời trang mang dấu ấn cá nhân. Gu thẩm mỹ trẻ trung, nhạy bén với xu hướng tóc được Gen Z yêu thích.",
+   "tags": [
+    "Nhuộm nâu công sở",
+    "Nhuộm màu thời trang",
+    "Tư vấn màu hợp sắc da",
+    "Cắt tạo kiểu nam, nữ",
+    "Phong cách tóc Gen Z"
    ],
-   "chuc_danh": "Chuyên nhuộm"
+   "lam": [
+    "nhuom",
+    "cat",
+    "goi"
+   ],
+   "anh": "images/nhan-su-06.jpg",
+   "ngay_nghi": []
   },
   {
    "id": "anh",
-   "ten": "Ánh",
-   "ngay_nghi": [
-    3
+   "ten": "Ánh Nguyễn",
+   "chuc_danh": "Trưởng bộ phận uốn – Chuyên viên chăm sóc tóc và da đầu",
+   "mo_ta": "Chuyên môn toàn diện về kỹ thuật uốn, đánh giá chất tóc và chọn phương pháp xử lý phù hợp. Cân bằng giữa hiệu quả tạo kiểu, sức khoẻ mái tóc và trải nghiệm của khách.",
+   "tags": [
+    "Uốn tạo kiểu",
+    "Uốn layer, sóng lơi",
+    "Uốn tạo độ phồng",
+    "Chăm sóc & phục hồi tóc",
+    "Chăm sóc da đầu"
    ],
-   "chuc_danh": "Chuyên uốn"
+   "lam": [
+    "uon",
+    "phuchoi",
+    "goi"
+   ],
+   "anh": "images/nhan-su-01.jpg",
+   "ngay_nghi": []
   },
   {
-   "id": "hien",
-   "ten": "Hiền",
-   "ngay_nghi": [
-    4
+   "id": "dohien",
+   "ten": "Đỗ Hiền",
+   "chuc_danh": "Kỹ thuật viên – Chuyên viên chăm sóc tóc và da đầu",
+   "mo_ta": "Kỹ thuật viên đa năng về uốn và nhuộm, tỉ mỉ, cẩn thận trong từng công đoạn. Luôn hướng đến trải nghiệm chăm sóc nhẹ nhàng, thoải mái và chỉn chu cho khách.",
+   "tags": [
+    "Kỹ thuật uốn & nhuộm",
+    "Chăm sóc & phục hồi tóc",
+    "Chăm sóc da đầu"
    ],
-   "chuc_danh": "Chuyên uốn"
-  },
-  {
-   "id": "beu",
-   "ten": "Ngọc (Bều)",
-   "ngay_nghi": [
-    5
+   "lam": [
+    "phuchoi",
+    "goi",
+    "uon",
+    "nhuom"
    ],
-   "chuc_danh": "Chuyên cắt"
+   "anh": "images/nhan-su-05.jpg",
+   "ngay_nghi": []
   },
   {
    "id": "hieu",
-   "ten": "Hiếu",
-   "ngay_nghi": [
-    6
+   "ten": "Phan Hiếu",
+   "chuc_danh": "Chuyên viên hình ảnh – Tạo kiểu",
+   "mo_ta": "Phụ trách xây dựng hình ảnh, sản xuất nội dung và ghi lại khoảnh khắc thay đổi diện mạo của khách. Kết hợp tư duy hình ảnh với kỹ năng tạo kiểu để truyền tải chân thực vẻ đẹp của từng mái tóc.",
+   "tags": [
+    "Tạo kiểu & hoàn thiện hình ảnh",
+    "Chụp ảnh, quay video",
+    "Sản xuất nội dung"
    ],
-   "chuc_danh": "Thợ phụ"
+   "lam": [],
+   "anh": "images/phan-hieu.jpg",
+   "ngay_nghi": []
+  },
+  {
+   "id": "thanhduy",
+   "ten": "Thanh Duy",
+   "chuc_danh": "Kỹ thuật viên đa năng",
+   "mo_ta": "Thực hiện các kỹ thuật uốn và nhuộm, phối hợp cùng đội ngũ Hairstylist và Leader chuyên môn để bảo đảm sự đồng bộ, chính xác và chỉn chu trong từng quy trình.",
+   "tags": [
+    "Kỹ thuật uốn tóc",
+    "Kỹ thuật nhuộm tóc",
+    "Hỗ trợ dịch vụ kỹ thuật"
+   ],
+   "lam": [],
+   "anh": "images/thanh-duy.jpg",
+   "ngay_nghi": []
   }
  ],
  "dich_vu": [
@@ -72,40 +185,36 @@
    "id": "cat",
    "ten": "Cắt & tạo kiểu",
    "phut": 60,
-   "gia": ""
-  },
-  {
-   "id": "nhuom",
-   "ten": "Nhuộm màu",
-   "phut": 150,
-   "gia": ""
+   "gia": "250k – 350k"
   },
   {
    "id": "uon",
-   "ten": "Uốn tóc",
+   "ten": "Uốn & duỗi",
    "phut": 180,
-   "gia": ""
+   "gia": "Từ 800k"
+  },
+  {
+   "id": "nhuom",
+   "ten": "Nhuộm & tẩy màu",
+   "phut": 150,
+   "gia": "Từ 800k"
   },
   {
    "id": "phuchoi",
-   "ten": "Phục hồi tóc",
+   "ten": "Chữa trị & phục hồi",
    "phut": 90,
-   "gia": ""
+   "gia": "500k – 1tr"
   },
   {
    "id": "goi",
    "ten": "Gội & sấy tạo kiểu",
    "phut": 45,
-   "gia": ""
-  },
-  {
-   "id": "sukien",
-   "ten": "Tóc cô dâu & sự kiện",
-   "phut": 120,
-   "gia": ""
+   "gia": "Từ 80k"
   }
  ],
- "hotline": "",
+ "hotline": "0946868491",
  "dia_chi": "76 Sài Đồng, Long Biên, Hà Nội",
- "gio_giua": "14:00"
+ "gio_giua": "14:00",
+ "nhan_cuoi": "18:00",
+ "ban_web": 2
 }
