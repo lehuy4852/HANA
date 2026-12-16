@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.11.1] - 2026-12-16
+### Fixed
+- **The salon web booking panel no longer lags between taps.** It used to ask the server one stylist and one day at a time, about 70 requests for "any stylist", and again on every tap. It now asks once when the panel opens, and choosing a service, stylist, day or time shows at once. On Confirm it still asks the server again to make sure the time is free.
+
 ## [1.11.0] - 2026-12-16
 ### Added
 - **The first salon customer's web redone in a Korean salon style.** It has a home page, About (the salon's story, 3 values, why choose the salon), a 9-person team with real photos, real prices by hair length with a size chart, Products, Directions and FAQ.

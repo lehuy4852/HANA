@@ -6,6 +6,10 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.11.1] - 2026-12-16
+### Sửa lỗi
+- **Khung đặt lịch trên web salon hết trễ khi bấm chọn.** Trước đây web hỏi máy chủ lần lượt từng thợ cho từng ngày, chọn "Thợ nào cũng được" phải hỏi khoảng 70 lần, và mỗi lần bấm lại hỏi lại. Nay web chỉ hỏi một lần lúc mở khung đặt lịch, sau đó bấm dịch vụ, thợ, ngày, giờ đều hiện ngay. Lúc bấm Xác nhận, web vẫn hỏi lại máy chủ để chắc giờ đó còn trống.
+
 ## [1.11.0] - 2026-12-16
 ### Thêm mới
 - **Web salon Ngọc Trần Hair làm mới theo mẫu salon Hàn Quốc.** Gồm trang chủ, Giới thiệu (câu chuyện salon, 3 giá trị, lý do chọn salon), Đội ngũ 9 người có ảnh thật, Bảng giá thật theo độ dài tóc kèm bảng size, Sản phẩm, Đường đi và Hỏi đáp.
