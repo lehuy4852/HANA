@@ -6,6 +6,13 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.12.0] - 2026-12-16
+### Added
+- **Auto-posting from a Google Drive folder.** Each salon Page takes one Drive folder link. Inside it, each post is a subfolder named after its date and time, for example `18-12 19h00`, holding 1-10 photos or 1 video and a `caption` file. Hana scans every 15 minutes (with a Scan now button), shows the posts on the week/month calendar in each Page's colour, and posts them on time. It reads the folder again at posting time, so a last-minute change to a photo or caption still goes out.
+- **Videos and Reels.** A vertical video of 3-90 seconds goes up as a Reel, any other video as a regular video.
+- **Clear notice of posts that cannot go out, and how to fix them.** A post with no time, no caption, no photo, or both photos and a video shows in yellow with a fix-it line and is not posted. A post whose time had already passed when the link was pasted is not posted on its own. Each post has Open folder on Drive, Post now and Hold buttons.
+- **Sections per salon account.** On the Staff page each salon account has a "Sections of /salon" row with quick buttons Posts only, Reception and All. Someone limited to Posts sees only that section, on the phone too, and typing another section's link does not open it. Existing accounts keep every section.
+
 ## [1.11.1] - 2026-12-16
 ### Fixed
 - **The salon web booking panel no longer lags between taps.** It used to ask the server one stylist and one day at a time, about 70 requests for "any stylist", and again on every tap. It now asks once when the panel opens, and choosing a service, stylist, day or time shows at once. On Confirm it still asks the server again to make sure the time is free.

@@ -6,6 +6,13 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.12.0] - 2026-12-16
+### Thêm mới
+- **Tự đăng bài từ thư mục Google Drive.** Mỗi Page của salon dán một link thư mục Drive. Trong đó mỗi bài là một thư mục con đặt tên theo ngày giờ đăng, ví dụ `18-12 19h00`, chứa 1-10 ảnh hoặc 1 video và một file `caption`. Hana quét 15 phút một lần (có nút Quét lại ngay), hiện các bài lên lịch tuần/tháng theo màu từng Page, và tới giờ thì tự đăng. Lúc đăng, Hana đọc lại thư mục nên sửa ảnh hay caption phút chót vẫn kịp.
+- **Đăng video và Reels.** Video dọc dài 3-90 giây lên thành Reels, video khác lên thành video thường.
+- **Báo rõ bài nào chưa đăng được và cách sửa.** Bài thiếu giờ, thiếu caption, không có ảnh, hay vừa có ảnh vừa có video sẽ hiện màu vàng kèm câu hướng dẫn, và không bị đăng. Bài có giờ đã qua lúc mới dán link thì không tự đăng. Mỗi bài có nút Mở thư mục trên Drive, Đăng ngay và Tạm hoãn.
+- **Chọn mục cho từng tài khoản salon.** Ở Phân quyền nhân sự, mỗi tài khoản salon có hàng "Được vào mục" và các nút nhanh Chỉ Đăng bài, Lễ tân, Tất cả. Người chỉ được Đăng bài sẽ chỉ thấy đúng mục đó, kể cả trên điện thoại, và gõ link mục khác cũng không mở được. Tài khoản cũ vẫn giữ đủ mọi mục.
+
 ## [1.11.1] - 2026-12-16
 ### Sửa lỗi
 - **Khung đặt lịch trên web salon hết trễ khi bấm chọn.** Trước đây web hỏi máy chủ lần lượt từng thợ cho từng ngày, chọn "Thợ nào cũng được" phải hỏi khoảng 70 lần, và mỗi lần bấm lại hỏi lại. Nay web chỉ hỏi một lần lúc mở khung đặt lịch, sau đó bấm dịch vụ, thợ, ngày, giờ đều hiện ngay. Lúc bấm Xác nhận, web vẫn hỏi lại máy chủ để chắc giờ đó còn trống.
