@@ -79,6 +79,15 @@ check("the owner's bell rang", bao and "Chị Lan" in bao[-1] and "Uốn & duỗ
 ban = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban&tho=ngoctran&ngay={mai}").json()
 check("duration from the service list, not the browser", ban == {"ban": [{"bd": "10:00", "kt": "13:00"}]})
 check("busy times carry no name or phone", "Lan" not in json.dumps(ban) and "0912" not in json.dumps(ban))
+# 2026-12-16: every stylist over 14 days in one request (the booking panel used ~70 round trips).
+nhieu = anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban_nhieu&tu={mai}&so_ngay=14").json()["ban"]
+check("one request: same busy times as the per-day door", nhieu["ngoctran"][mai] == ban["ban"])
+check("one request: all visible stylists, 14 days each", len(nhieu) == 9 and all(len(v) == 14 for v in nhieu.values()))
+check("one request: no name or phone", "Lan" not in json.dumps(nhieu) and "0912" not in json.dumps(nhieu))
+check("one request: a bad start date is refused",
+      anon.get("/w/ngoc-tran/api?hanh_dong=lich_ban_nhieu&tu=x").status_code == 400)
+check("one request: at most 31 days", len(anon.get(f"/w/ngoc-tran/api?hanh_dong=lich_ban_nhieu&tu={mai}&so_ngay=999")
+                                          .json()["ban"]["ngoctran"]) == 31)
 check("overlap refused", dat(anon, gio="11:00", sdt="0987654321").get("ok") is False)
 check("after closing refused", dat(anon, gio="19:30", sdt="0987654321", dichVu="Cắt & tạo kiểu").get("ok") is False)
 check("bad phone refused", dat(anon, gio="15:00", sdt="123").get("ok") is False)

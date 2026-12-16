@@ -553,6 +553,31 @@ async def _public_api(request: Request, slug: str):
         return JSONResponse({"ok": False, "lyDo": "Không tìm thấy salon."}, status_code=404)
     if request.method == "GET":
         q = request.query_params
+        if q.get("hanh_dong") == "lich_ban_nhieu":
+            # Every visible stylist over several days in ONE request (2026-12-16): the booking panel asked one
+            # stylist-day at a time, ~70 round trips for "any stylist" over 14 days. Busy times only, as below.
+            start = q.get("tu", "")
+            try:
+                first = date.fromisoformat(start) if _DATE_RE.match(start) else None
+                days = max(1, min(int(q.get("so_ngay") or 14), 31))
+            except ValueError:
+                first = None
+            if first is None:
+                return JSONResponse({"ok": False}, status_code=400)
+            out: Dict[str, Dict[str, list]] = {}
+            for t in d.get("tho") or []:
+                if t.get("an") or not t.get("id"):
+                    continue
+                per_day = {}
+                for i in range(days):
+                    day = (first + timedelta(days=i)).isoformat()
+                    try:
+                        ranges = sorted(_blocked(d, t["id"], day))
+                    except ValueError:
+                        ranges = []
+                    per_day[day] = [{"bd": _hhmm(a), "kt": _hhmm(b)} for a, b in ranges]
+                out[t["id"]] = per_day
+            return {"ban": out}
         if q.get("hanh_dong") != "lich_ban":
             return JSONResponse({"ok": False}, status_code=400)
         stylist, day = q.get("tho", ""), q.get("ngay", "")

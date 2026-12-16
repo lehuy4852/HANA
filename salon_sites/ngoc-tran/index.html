@@ -856,10 +856,29 @@ const HOI_DAP = [
 const DU_LIEU = {
   CHE_DO: 'demo',
   URL_API: '',
-  async layLichBan(thoId, ngay){           // trả về [{bd:'10:00', kt:'11:30'}, ...]
+  // Nhớ lịch bận đã hỏi: mở khung đặt lịch hỏi máy chủ MỘT lần cho mọi thợ, 14 ngày; bấm chọn không phải chờ mạng.
+  _nho: new Map(), _dangTai: null,
+  xoaNho(){ this._nho.clear(); this._dangTai = null; },
+  taiTruoc(){
+    if (this.CHE_DO !== 'that') return Promise.resolve();
+    if (!this._dangTai) this._dangTai = (async () => {
+      try {
+        const r = await fetch(`${this.URL_API}?hanh_dong=lich_ban_nhieu&tu=${ngayStr(new Date())}&so_ngay=${SALON.soNgayHienThi}`);
+        if (!r.ok) return;
+        const ban = (await r.json()).ban || {};
+        for (const [tho, ngays] of Object.entries(ban)) for (const [ngay, ds] of Object.entries(ngays)) this._nho.set(tho+'|'+ngay, ds);
+      } catch (e) { /* máy chủ cũ hoặc lỗi mạng: hỏi từng ngày như trước */ }
+    })();
+    return this._dangTai;
+  },
+  async layLichBan(thoId, ngay, moi){      // trả về [{bd:'10:00', kt:'11:30'}, ...]; moi = bỏ qua bộ nhớ
     if (this.CHE_DO === 'that') {
+      const k = thoId+'|'+ngay;
+      if (!moi) { await this.taiTruoc(); if (this._nho.has(k)) return this._nho.get(k); }
       const r = await fetch(`${this.URL_API}?hanh_dong=lich_ban&tho=${encodeURIComponent(thoId)}&ngay=${ngay}`);
-      return (await r.json()).ban || [];
+      const ds = (await r.json()).ban || [];
+      this._nho.set(k, ds);
+      return ds;
     }
     return demoBan(thoId, ngay).concat(demoDaDat(thoId, ngay));
   },
@@ -931,10 +950,10 @@ function demoDaDat(thoId, ngay){
 // Được nhận khách lúc x nếu làm xong trước giờ đóng cửa, HOẶC bắt đầu trước giờ nhận cuối
 const nhanDuoc = (x, phut) => x + phut <= gioRaPhut(SALON.dongCua) || x <= gioRaPhut(SALON.nhanCuoi);
 const gioCuoiVong = () => Math.max(gioRaPhut(SALON.dongCua), gioRaPhut(SALON.nhanCuoi));
-async function gioTrongCuaTho(tho, ngay, phut){
+async function gioTrongCuaTho(tho, ngay, phut, moi){
   const d = new Date(ngay+'T00:00:00');
   if (tho.ngayNghi.includes(d.getDay())) return [];
-  const ban = (await DU_LIEU.layLichBan(tho.id, ngay)).map(b=>[gioRaPhut(b.bd), gioRaPhut(b.kt)]);
+  const ban = (await DU_LIEU.layLichBan(tho.id, ngay, moi)).map(b=>[gioRaPhut(b.bd), gioRaPhut(b.kt)]);
   const mo = gioRaPhut(SALON.moCua), dong = gioRaPhut(SALON.dongCua), out = [];
   const now = new Date(), homNay = ngayStr(now) === ngay, phutNay = now.getHours()*60+now.getMinutes()+30;
   for (let s=mo; s<=gioCuoiVong(); s+=SALON.buocPhut){
@@ -963,6 +982,7 @@ const BK = {
   st:{}, buoc:0, timer:null, capNhat:'',
   BUOC:['Dịch vụ','Thợ','Thời gian','Xác nhận'],
   open(preset={}){
+    DU_LIEU.xoaNho(); DU_LIEU.taiTruoc();   // tải sẵn lịch bận trong lúc khách chọn dịch vụ
     this.st = {dv:null, tho:null, ngay:null, gio:null, ...preset};
     this.buoc = !this.st.dv ? 0 : (!this.st.tho ? 1 : 2);
     document.getElementById('bk').classList.add('open');
@@ -1026,7 +1046,8 @@ const BK = {
     for(let i=0;i<SALON.soNgayHienThi;i++){ const d=new Date(today); d.setDate(today.getDate()+i); days.push(ngayStr(d)); }
     // giờ trống từng ngày (gộp các thợ) → để đánh dấu ngày còn chỗ
     const trong = {};
-    for(const k of days){ const m=new Map(); for(const t of dsTho){ for(const g of await gioTrongCuaTho(t,k,dv.phut)) if(!m.has(g)) m.set(g,t.id); } trong[k]=m; }
+    const moiNgay = await Promise.all(days.map(k=>Promise.all(dsTho.map(t=>gioTrongCuaTho(t,k,dv.phut)))));
+    days.forEach((k,i)=>{ const m=new Map(); dsTho.forEach((t,j)=>{ for(const g of moiNgay[i][j]) if(!m.has(g)) m.set(g,t.id); }); trong[k]=m; });
     const nghi = k => dsTho.every(t=>t.ngayNghi.includes(new Date(k+'T00:00:00').getDay()));
     if(!s.ngay || !days.includes(s.ngay)) s.ngay = days.find(k=>trong[k].size) || days[0];
     const cur=new Date(s.ngay+'T00:00:00');
@@ -1079,12 +1100,12 @@ const BK = {
     if(!(s.ten||'').trim()){ err.textContent='Vui lòng nhập họ tên.'; return document.getElementById('fTen').focus(); }
     if(!/^0\d{9}$/.test(sdt)){ err.textContent='Số điện thoại gồm 10 số, bắt đầu bằng 0.'; return document.getElementById('fSdt').focus(); }
     const nx=document.getElementById('bkNext'); nx.disabled=true; nx.textContent='Đang giữ chỗ…';
-    const dv=dvBy(s.dv), con=await gioTrongCuaTho(thoBy(s.gio.tho), s.ngay, dv.phut);
-    if(!con.includes(gioRaPhut(s.gio.gio))){ s.gio=null; this.buoc=2; await this.render();
+    const dv=dvBy(s.dv), con=await gioTrongCuaTho(thoBy(s.gio.tho), s.ngay, dv.phut, true);
+    if(!con.includes(gioRaPhut(s.gio.gio))){ DU_LIEU.xoaNho(); s.gio=null; this.buoc=2; await this.render();
       document.getElementById('bkBody').insertAdjacentHTML('afterbegin','<div class="err" style="margin-top:14px">Giờ bạn chọn vừa có khách khác đặt. Vui lòng chọn giờ khác.</div>'); return; }
     const kq=await DU_LIEU.datLich({tho:s.gio.tho, dichVu:dv.ten, phut:dv.phut, ngay:s.ngay, gio:s.gio.gio, ten:s.ten.trim(), sdt, ghiChu:s.note||''});
-    if(!kq.ok){ err.textContent=kq.lyDo||'Có lỗi, vui lòng thử lại hoặc gọi hotline.'; nx.disabled=false; nx.textContent='Xác nhận'; return; }
-    s.ma=kq.ma||''; s.sdtHien=sdt.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3'); this.buoc=4; this.render();
+    if(!kq.ok){ DU_LIEU.xoaNho(); err.textContent=kq.lyDo||'Có lỗi, vui lòng thử lại hoặc gọi hotline.'; nx.disabled=false; nx.textContent='Xác nhận'; return; }
+    DU_LIEU.xoaNho(); s.ma=kq.ma||''; s.sdtHien=sdt.replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3'); this.buoc=4; this.render();
   }
 };
 const dvBy=id=>DICH_VU.find(d=>d.id===id), thoBy=id=>THO.find(t=>t.id===id);
