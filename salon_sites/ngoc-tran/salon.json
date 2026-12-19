@@ -216,5 +216,36 @@
  "dia_chi": "76 Sài Đồng, Long Biên, Hà Nội",
  "gio_giua": "14:00",
  "nhan_cuoi": "18:00",
- "ban_web": 2
+ "ban_web": 2,
+ "mau_toc": [
+  "images/mau-toc-09.jpg",
+  "images/mau-toc-03.jpg",
+  "images/mau-toc-04.jpg",
+  "images/mau-toc-08.jpg",
+  "images/mau-toc-02.jpg",
+  "images/mau-toc-05.jpg"
+ ],
+ "san_pham": [
+  {
+   "ten": "Elujuda FO",
+   "hang": "Milbon",
+   "anh": "images/san-pham-01.jpg",
+   "mo_ta": "Dầu dưỡng không xả cho tóc dày, khô, khó vào nếp. Giúp tóc mềm, bóng, dễ chải.",
+   "gia": ""
+  },
+  {
+   "ten": "Elujuda MO",
+   "hang": "Milbon",
+   "anh": "images/san-pham-02.jpg",
+   "mo_ta": "Dầu dưỡng không xả cho tóc mảnh, tóc yếu. Mượt mà không bết.",
+   "gia": ""
+  },
+  {
+   "ten": "Grand Linkage dầu gội",
+   "hang": "Milbon",
+   "anh": "images/san-pham-03.jpg",
+   "mo_ta": "Dầu gội phục hồi cho tóc đã uốn, nhuộm. Giữ màu và độ ẩm cho tóc.",
+   "gia": ""
+  }
+ ]
 }

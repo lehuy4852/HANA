@@ -358,6 +358,60 @@ check("the picture is public on the web", anon.get("/w/ngoc-tran/" + pic["url"])
 check("the web shows it as the cover", pic["url"] in anon.get("/w/ngoc-tran/").text)
 check("other file types refused", salon.post("/salon/api/ngoc-tran/anh", content=b"x" * 400,
                                              headers={**H, "content-type": "text/html"}).status_code == 400)
+
+# Hair works, stylist portraits and products (2026-12-19): the salon edits them, the web shows only its own pictures.
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+check("works: the web's own 6 pictures by default", w["co_mau_toc"] is True
+      and [x["url"] for x in w["mau_toc"]][-6:] == sb._seed("ngoc-tran")["mau_toc"])
+check("products: the web's own 3 by default", w["co_san_pham"] is True and [x["ten"] for x in w["san_pham"]][0] == "Elujuda FO")
+r = salon.post("/salon/api/ngoc-tran/anh?vi_tri=thu_vien", content=jpg + b"1", headers={**H, "content-type": "image/jpeg"})
+work = r.json()["anh"]
+w = salon.get("/salon/api/ngoc-tran/web").json()["web"]
+check("works: an upload comes first before any save", w["mau_toc"][0]["url"] == work["url"])
+check("works: the web shows the upload", work["url"] in json.dumps(sb._web_config(sb._load("ngoc-tran"))["mau_toc"]))
+mt = [dict(x) for x in w["mau_toc"]]
+mt[0], mt[1] = mt[1], mt[0]
+mt[2]["an"] = True
+mt += [{"url": "https://evil.example/x.jpg"}, {"url": "javascript:alert(1)"}, {"url": "media/0123456789ab.jpg"},
+       {"url": "images/../salon.json"}, {"url": mt[0]["url"]}]
+r = salon.post("/salon/api/ngoc-tran/web", json={"mau_toc": mt}, headers=H)
+saved = r.json()["web"]["mau_toc"]
+check("works: order and hiding are kept", r.status_code == 200 and saved[1]["url"] == work["url"] and saved[2]["an"] is True)
+check("works: links, ghosts, paths out and doubles are dropped", len(saved) == len(w["mau_toc"])
+      and all(x["url"].startswith(("images/", "media/")) for x in saved))
+web_mt = sb._web_config(sb._load("ngoc-tran"))["mau_toc"]
+check("works: a hidden picture is not on the web", saved[2]["url"] not in web_mt and len(web_mt) == len(saved) - 1)
+check("works: the web page carries the list", '"mau_toc": [' in anon.get("/w/ngoc-tran/").text)
+r = salon.post("/salon/api/ngoc-tran/anh?vi_tri=san_pham", content=jpg + b"2", headers={**H, "content-type": "image/jpeg"})
+prod_pic = r.json()["anh"]
+sp = [dict(x) for x in w["san_pham"]]
+sp[0].update({"anh": prod_pic["url"], "gia": "450k", "mo_ta": "Mềm <script>alert(1)</script> mượt"})
+sp[1]["an"] = True
+sp.append({"ten": "Sáp tạo kiểu", "hang": "Milbon", "anh": "https://evil.example/a.jpg", "mo_ta": "", "gia": ""})
+r = salon.post("/salon/api/ngoc-tran/web", json={"san_pham": sp}, headers=H)
+saved = r.json()["web"]["san_pham"]
+check("products: photo, price and a new product are saved", r.status_code == 200 and saved[0]["anh"] == prod_pic["url"]
+      and saved[0]["gia"] == "450k" and saved[-1]["ten"] == "Sáp tạo kiểu")
+check("products: html is stripped, an outside photo is dropped", "<" not in saved[0]["mo_ta"] and saved[-1]["anh"] == "")
+web_sp = sb._web_config(sb._load("ngoc-tran"))["san_pham"]
+check("products: a hidden one is not on the web", [x["ten"] for x in web_sp] == [sp[0]["ten"], sp[2]["ten"], "Sáp tạo kiểu"]
+      and web_sp[0]["moTa"].startswith("Mềm"))
+check("products: a product needs a name", salon.post("/salon/api/ngoc-tran/web", json={"san_pham": [{"ten": " "}]},
+                                                     headers=H).status_code == 400)
+r = salon.post("/salon/api/ngoc-tran/anh?vi_tri=chan_dung", content=jpg + b"3", headers={**H, "content-type": "image/jpeg"})
+face = r.json()["anh"]
+tho = [dict(t) for t in salon.get("/salon/api/ngoc-tran/web").json()["web"]["tho"]]
+tho[0]["anh"] = face["url"]
+r = salon.post("/salon/api/ngoc-tran/web", json={"tho": tho}, headers=H)
+check("portrait: a stylist takes an uploaded photo", r.json()["web"]["tho"][0]["anh"] == face["url"])
+cfg = sb._web_config(sb._load("ngoc-tran"))
+check("portrait: on the web as the stylist's photo, not in a gallery", cfg["tho"][0]["anh"] == face["url"]
+      and face["url"] not in json.dumps(cfg["anh"]) and face["url"] not in cfg["mau_toc"])
+salon.post(f"/salon/api/ngoc-tran/anh/{work['id']}/xoa", json={}, headers=H)
+salon.post(f"/salon/api/ngoc-tran/anh/{prod_pic['id']}/xoa", json={}, headers=H)
+d = sb._load("ngoc-tran")
+check("delete: a deleted photo leaves the works and the product", work["url"] not in json.dumps(d["mau_toc"])
+      and d["san_pham"][0]["anh"] == "")
 check("media names cannot climb out", anon.get("/w/ngoc-tran/media/..%2Fngoc-tran.json").status_code == 404)
 r = salon.post(f"/salon/api/ngoc-tran/anh/{pic['id']}/xoa", json={}, headers=H)
 check("salon deletes the picture", r.status_code == 200 and anon.get("/w/ngoc-tran/" + pic["url"]).status_code == 404)

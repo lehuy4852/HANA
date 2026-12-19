@@ -506,6 +506,51 @@ def _site_file(slug: str, rel: str) -> Optional[Path]:
     return p if p.is_file() else None
 
 
+_SITE_IMG_RE = re.compile(r"^images/[\w.-]+\.(jpg|jpeg|png|webp)$")
+_MEDIA_IMG_RE = re.compile(r"^media/[a-f0-9]{12}\.(jpg|png|webp)$")
+
+
+def _photo_ok(d: dict, url: Any) -> bool:
+    """A picture the web may show: one shipped with the salon web, or a photo the salon uploaded (never a link)."""
+    url = str(url or "")
+    if _SITE_IMG_RE.match(url):
+        return True
+    return bool(_MEDIA_IMG_RE.match(url)) and url in {x.get("url") for x in d.get("anh") or []}
+
+
+def _gallery(d: dict) -> List[dict]:
+    """The hair works on the home page ("Tóc làm tại salon"), in order: [{url, an}].
+
+    Until the salon saves this list, it is the web's own pictures with the salon's "thu_vien" uploads first."""
+    have = d.get("mau_toc")
+    if _works_saved(d):
+        return [dict(x) for x in have]
+    # Never saved: a salon file starts as a copy of its seed, so plain urls here are the seed's, not the salon's.
+    plain = have if isinstance(have, list) else (_seed(str(d.get("slug") or "")) or {}).get("mau_toc") or []
+    ups = [{"url": x["url"], "an": bool(x.get("an"))} for x in d.get("anh") or []
+           if x.get("vi_tri") == "thu_vien" and x.get("loai") != "video" and x.get("url")]
+    return ups + [{"url": str(u), "an": False} for u in plain if _SITE_IMG_RE.match(str(u))]
+
+
+def _works_saved(d: dict) -> bool:
+    """The salon saved its own hair works ({url, an} items); a seed has plain urls."""
+    have = d.get("mau_toc")
+    return isinstance(have, list) and all(isinstance(x, dict) for x in have)
+
+
+def _products(d: dict) -> List[dict]:
+    """The hair care products ("Chăm tóc tại nhà"): [{ten, hang, anh, mo_ta, gia, an}]."""
+    if isinstance(d.get("san_pham"), list):
+        return d["san_pham"]
+    seed = _seed(str(d.get("slug") or "")) or {}
+    return [dict(x) for x in seed.get("san_pham") or [] if isinstance(x, dict)]
+
+
+def _has_section(d: dict, key: str) -> bool:
+    """Whether this salon's web has the section at all (a web without it shows no editor for it)."""
+    return isinstance(d.get(key), list) or key in (_seed(str(d.get("slug") or "")) or {})
+
+
 def _web_config(d: dict) -> dict:
     """What the public web reads from Hana: names, prices, hours, pictures. Never a booking, a name or a phone number
     of a customer. The web keeps its own text for anything left empty here."""
@@ -514,7 +559,7 @@ def _web_config(d: dict) -> dict:
     closed = [i for i, w in enumerate(week) if w["nghi"]]
     pics = [x for x in d.get("anh") or [] if not x.get("an") and x.get("url")]
     promo = d.get("khuyen_mai") or {}
-    return {
+    out = {
         "ten": d.get("ten") or "", "hotline": d.get("hotline") or "", "dia_chi": d.get("dia_chi") or "",
         "zalo": d.get("zalo") or "", "facebook": d.get("facebook") or "",
         "khuyen_mai": promo.get("chu") if promo.get("hien") else "",
@@ -531,6 +576,15 @@ def _web_config(d: dict) -> dict:
         "anh": {k: [{"url": x["url"], "loai": x.get("loai") or "anh"} for x in pics if x.get("vi_tri") == k]
                 for k in ("bia", "gioi_thieu", "thu_vien")},
     }
+    works = [x["url"] for x in _gallery(d) if not x.get("an") and _photo_ok(d, x.get("url"))]
+    if works or _works_saved(d):
+        out["mau_toc"] = works
+    if isinstance(d.get("san_pham"), list):          # until the salon saves its products, the web keeps its own
+        out["san_pham"] = [{"ten": x.get("ten") or "", "hang": x.get("hang") or "",
+                            "anh": x.get("anh") if _photo_ok(d, x.get("anh")) else "",
+                            "moTa": x.get("mo_ta") or "", "gia": x.get("gia") or ""}
+                           for x in d["san_pham"] if not x.get("an")]
+    return out
 
 
 def _home_page(p: Path, slug: str = "") -> HTMLResponse:
@@ -757,7 +811,8 @@ _MEDIA_TYPES = {"image/jpeg": ("jpg", "anh", 6 << 20), "image/png": ("png", "anh
 _MEDIA_MAGIC = {"jpg": lambda h: h[:3] == b"\xff\xd8\xff", "png": lambda h: h[:8] == b"\x89PNG\r\n\x1a\n",
                 "webp": lambda h: h[:4] == b"RIFF" and h[8:12] == b"WEBP", "mp4": lambda h: h[4:8] == b"ftyp"}
 _MEDIA_NAME = re.compile(r"^[a-f0-9]{12}\.(jpg|png|webp|mp4)$")
-_POSITIONS = ("bia", "gioi_thieu", "thu_vien", "bai_dang")   # bai_dang: photos for Page posts, never on the web
+# bai_dang: photos for Page posts, never on the web. chan_dung / san_pham: a stylist's or a product's own photo.
+_POSITIONS = ("bia", "gioi_thieu", "thu_vien", "bai_dang", "chan_dung", "san_pham")
 MAX_MEDIA = 120
 
 
@@ -786,6 +841,11 @@ def _admin_web(d: dict) -> dict:
                          "gia": x.get("gia") or "", "an": bool(x.get("an"))} for x in d.get("dich_vu") or []],
             "nghi_dot_xuat": sorted(d.get("nghi_dot_xuat") or [], key=lambda x: x.get("ngay") or ""),
             "anh": d.get("anh") or [], "cho_google": bool(d.get("cho_google")),
+            "mau_toc": _gallery(d), "co_mau_toc": _has_section(d, "mau_toc"),
+            "san_pham": [{"ten": x.get("ten") or "", "hang": x.get("hang") or "", "anh": x.get("anh") or "",
+                          "mo_ta": x.get("mo_ta") or "", "gia": x.get("gia") or "", "an": bool(x.get("an"))}
+                         for x in _products(d)],
+            "co_san_pham": _has_section(d, "san_pham"),
             "domains": d.get("domains") or [], "slug": d.get("slug"), "phien": int(d.get("web_phien") or 0)}
 
 
@@ -917,6 +977,27 @@ def _apply_web(d: dict, body: dict) -> str:
                 item.update({"tu": x["tu"], "den": x["den"]})
             out.append(item)
         d["nghi_dot_xuat"] = out
+    if "mau_toc" in body:
+        items = body["mau_toc"] if isinstance(body["mau_toc"], list) else []
+        out, seen = [], set()
+        for x in items[:40]:
+            url = str(x.get("url") or "") if isinstance(x, dict) else ""
+            if url in seen or not _photo_ok(d, url):
+                continue                      # only the web's own pictures and the salon's uploads
+            seen.add(url)
+            out.append({"url": url, "an": bool(x.get("an"))})
+        d["mau_toc"] = out
+    if "san_pham" in body:
+        items = body["san_pham"] if isinstance(body["san_pham"], list) else []
+        out = []
+        for x in items[:30]:
+            if not isinstance(x, dict) or not _clean(x.get("ten"), 80):
+                return "Mỗi sản phẩm cần có tên."
+            photo = str(x.get("anh") or "")
+            out.append({"ten": _clean(x.get("ten"), 80), "hang": _clean(x.get("hang"), 40),
+                        "mo_ta": _clean(x.get("mo_ta"), 300), "gia": _clean(x.get("gia"), 40),
+                        "anh": photo if _photo_ok(d, photo) else "", "an": bool(x.get("an"))})
+        d["san_pham"] = out
     if "anh" in body:
         items = body["anh"][:MAX_MEDIA * 2] if isinstance(body["anh"], list) else []
         old = {x.get("id"): x for x in d.get("anh") or []}
@@ -1400,6 +1481,11 @@ def register(app, deps: SalonDeps):
             for t in d.get("tho") or []:
                 if t.get("anh") == item.get("url"):
                     t["anh"] = ""
+            for x in d.get("san_pham") or []:
+                if x.get("anh") == item.get("url"):
+                    x["anh"] = ""
+            if _works_saved(d):
+                d["mau_toc"] = [x for x in _gallery(d) if x.get("url") != item.get("url")]
             _save(slug, d)
         f = _media_file(slug, str(item.get("url") or "").replace("media/", "", 1))
         if f is not None:

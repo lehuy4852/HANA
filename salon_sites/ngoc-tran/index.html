@@ -922,7 +922,10 @@ const DU_LIEU = {
         lam:(Array.isArray(h.lam)?h.lam:(w.lam||tatCa)).filter(x=>tatCa.includes(x)),
         ngayNghi:h.ngayNghi||w.ngayNghi||[] }; }));
   }
+  if (Array.isArray(H.san_pham))
+    SAN_PHAM.splice(0, SAN_PHAM.length, ...H.san_pham.map(p=>({ten:p.ten||'', hang:p.hang||'', anh:p.anh||'', moTa:p.moTa||'', gia:p.gia||''})));
   window.HANA_ANH = H.anh || {};
+  window.HANA_MAU_TOC = Array.isArray(H.mau_toc) ? H.mau_toc : null;
 })();
 
 /* ---------- Tiện ích giờ ---------- */
@@ -1155,10 +1158,11 @@ $('#priceList').innerHTML = BANG_GIA.map(g=>{ const n=(g.cot||['']).length;
   ${g.dong.map(d=>`<div class="mr"><div>${o(d[0])}</div>${d.length===2?`<span class="r">${d[1]}</span>`:d.slice(1).map(v=>`<span>${v.toLocaleString?v.toLocaleString('vi-VN'):v}</span>`).join('')}</div>`).join('')}</div>`;}).join('');
 
 // Sản phẩm
-const theSP = p => `<div class="pd rv"><div class="ph"><img loading="lazy" src="${p.anh}" alt="${p.hang} ${p.ten}"></div>
+const theSP = p => `<div class="pd rv"><div class="ph">${p.anh?`<img loading="lazy" src="${p.anh}" alt="${p.hang} ${p.ten}">`:''}</div>
   <div class="br">${p.hang}</div><h3>${p.ten}</h3><p>${p.moTa}</p><span class="gia">${p.gia||(BAN_NHAP?'<span class="nhap">Giá: chờ salon gửi</span>':'Giá tại salon')}</span></div>`;
 $('#pdHome').innerHTML = SAN_PHAM.slice(0,3).map(theSP).join('');
 $('#pdAll').innerHTML = SAN_PHAM.map(theSP).join('');
+if (!SAN_PHAM.length) $('#pdHome').closest('section').hidden = true;
 
 // Hỏi đáp
 const faqHtml = ds => ds.filter(([q,a])=>a).map(([q,a])=>`<details><summary>${q}<i></i></summary><div class="ans">${a}</div></details>`).join('');
@@ -1220,6 +1224,13 @@ if (!BAN_NHAP) $$('.nhap').forEach(e=>{ const o=e.closest('li, dl > div'); (o||e
 (function anhTuHana(){
   const bia = ((window.HANA_ANH||{}).bia||[]).filter(x=>x.loai!=='video' && /^(media\/|images\/|https:\/\/)/.test(x.url||''));
   $$('.hero .ph img').forEach((img,i)=>{ if (bia[i]) { img.src = bia[i].url; img.style.objectPosition = 'center'; } });
+  // Ảnh mẫu tóc salon xếp trong Hana (mục Web salon → Ảnh mẫu tóc) thay khung "Tóc làm tại salon"
+  const mau = (window.HANA_MAU_TOC||[]).filter(u=>/^(media|images)\/[\w.-]+$/.test(u||'')).slice(0,12);
+  const works = $('.works');
+  if (works && window.HANA_MAU_TOC){
+    if (!mau.length) works.closest('section').hidden = true;
+    else works.innerHTML = mau.map(u=>`<div class="ph zoom"><img loading="lazy" src="${u}" alt="Tóc làm tại Ngọc Trần Hair"></div>`).join('');
+  }
 })();
 
 // Nếu vào thẳng trang đặt lịch thì nền phía sau là trang chủ
