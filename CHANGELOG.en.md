@@ -6,6 +6,14 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.13.0] - 2026-12-19
+### Added
+- **Hair works in the Salon web editor.** The Photos & video tab has a "Hair works" panel showing the pictures of the web's "Made at the salon" section, the built-in ones included. The salon adds, reorders, hides or deletes them, and the web follows on Save.
+- **Staff tab.** Each stylist shows the current portrait with a Change photo button, plus name, title and a Show switch.
+- **Products tab.** Edit the name, brand, description, price and photo of each "Hair care at home" product, add or remove products and reorder them.
+### Fixed
+- Photos uploaded to the "Hair works library" position never showed anywhere on the web. They now lead the "Made at the salon" section.
+
 ## [1.12.0] - 2026-12-16
 ### Added
 - **Auto-posting from a Google Drive folder.** Each salon Page takes one Drive folder link. Inside it, each post is a subfolder named after its date and time, for example `18-12 19h00`, holding 1-10 photos or 1 video and a `caption` file. Hana scans every 15 minutes (with a Scan now button), shows the posts on the week/month calendar in each Page's colour, and posts them on time. It reads the folder again at posting time, so a last-minute change to a photo or caption still goes out.

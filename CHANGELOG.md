@@ -6,6 +6,14 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.13.0] - 2026-12-19
+### Thêm mới
+- **Sửa ảnh mẫu tóc ngay trong Web salon.** Tab Ảnh & video có khung "Ảnh mẫu tóc" hiện đúng các ảnh của mục "Tóc làm tại salon" trên web, kể cả ảnh có sẵn. Salon thêm ảnh, đổi thứ tự, tắt Hiện để giấu tạm hoặc xoá, bấm Lưu là web đổi theo.
+- **Tab Nhân sự.** Mỗi thợ có ảnh chân dung đang dùng và nút Đổi ảnh để tải ảnh mới từ máy, cùng tên, chức danh và công tắc Hiện.
+- **Tab Sản phẩm.** Sửa tên, hãng, mô tả, giá và ảnh của từng sản phẩm ở mục "Chăm tóc tại nhà", thêm hoặc xoá sản phẩm, đổi thứ tự.
+### Sửa lỗi
+- Ảnh salon tải lên với vị trí "Thư viện mẫu tóc" trước đây không hiện ở đâu trên web. Giờ các ảnh này nằm đầu mục "Tóc làm tại salon".
+
 ## [1.12.0] - 2026-12-16
 ### Thêm mới
 - **Tự đăng bài từ thư mục Google Drive.** Mỗi Page của salon dán một link thư mục Drive. Trong đó mỗi bài là một thư mục con đặt tên theo ngày giờ đăng, ví dụ `18-12 19h00`, chứa 1-10 ảnh hoặc 1 video và một file `caption`. Hana quét 15 phút một lần (có nút Quét lại ngay), hiện các bài lên lịch tuần/tháng theo màu từng Page, và tới giờ thì tự đăng. Lúc đăng, Hana đọc lại thư mục nên sửa ảnh hay caption phút chót vẫn kịp.
