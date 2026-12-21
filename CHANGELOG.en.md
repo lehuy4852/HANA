@@ -6,6 +6,11 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.14.0] - 2026-12-21
+### Added
+- **Assistants add and remove Zalo group members.** The Zalo connection can list a group's members (name, owner, deputies, whether this account may remove people), add people by Zalo account or phone number, and remove members. At most 10 people per call so Zalo does not lock the account. It never removes the account itself or the group's owner, and the assistant asks the owner first. Removing members needs the account to be the group's owner or a deputy.
+- **Assistants set and delete Zalo group reminders.** Assistants list reminders, create one (with daily, weekly or monthly repeat) and delete one. Times are Vietnam time, even on a server running in UTC.
+
 ## [1.13.0] - 2026-12-19
 ### Added
 - **Hair works in the Salon web editor.** The Photos & video tab has a "Hair works" panel showing the pictures of the web's "Made at the salon" section, the built-in ones included. The salon adds, reorders, hides or deletes them, and the web follows on Save.
