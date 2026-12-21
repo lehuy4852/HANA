@@ -68,6 +68,12 @@ Mới đăng nhập Zalo vào Javis thì Hộp thư chỉ có tin từ lúc bậ
 | `zalo_get_group_joins` | Ai đã vào nhóm và vào lúc nào, lọc theo nhóm, người hoặc khoảng ngày | Đọc |
 | `zalo_list_join_requests` | Ai đang xin vào một nhóm phải duyệt | Đọc |
 | `zalo_review_join_requests` | Duyệt hoặc từ chối người xin vào nhóm | Nguy hiểm |
+| `zalo_list_group_members` | Thành viên một nhóm: userId, tên, vai trò (trưởng, phó, thành viên), nick này có được kích người không (từ javis-zalo 1.15.0) | Đọc |
+| `zalo_add_group_members` | Thêm người vào nhóm theo userId hoặc số điện thoại, tối đa 10 người một lần | Nguy hiểm |
+| `zalo_remove_group_members` | Kích người khỏi nhóm, tối đa 10 người một lần, không bao giờ kích chính nick này hay trưởng nhóm. Cần nick là trưởng hoặc phó nhóm | Nguy hiểm |
+| `zalo_list_reminders` | Các nhắc hẹn của nhóm hoặc chat riêng, giờ Việt Nam | Đọc |
+| `zalo_create_reminder` | Tạo nhắc hẹn, giờ Việt Nam `YYYY-MM-DD HH:mm`, lặp hằng ngày/tuần/tháng | Nguy hiểm |
+| `zalo_remove_reminder` | Xoá một nhắc hẹn | Nguy hiểm |
 | `zalo_list_threads` | Liệt kê các cuộc chat đang có trong bộ đệm | Đọc |
 | `zalo_search_threads` | Tìm nhóm hoặc người theo tên | Đọc |
 | `zalo_get_labels` | Tag (thẻ phân loại) chủ gắn cho cuộc chat trong app Zalo, của một cuộc chat hoặc tất cả (từ javis-zalo 1.6.0) | Đọc |

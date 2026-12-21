@@ -40,11 +40,11 @@ from typing import Any, List, Optional, Tuple
 import winproc
 
 CONNECTOR_ID = "zalo"
-# HANA: the original author's GitHub is gone, so the pinned Zalo CLI (MIT, same v1.14.0 the connector was qualified
-# with) ships inside Hana at third_party/javis-zalo/. The catalog and saved connections still carry the old pinned
+# HANA: the original author's GitHub is gone, so the pinned Zalo CLI (MIT; v1.14.0 as qualified, then Hana's own
+# v1.15.0 with group members and reminders) ships inside Hana at third_party/javis-zalo/. The catalog and saved connections still carry the old pinned
 # address; `local_package()` swaps it for this file right before npx/npm runs, so nothing is fetched from the Internet.
-PINNED_PACKAGE_URL = "https://hana.invalid/codeload/javis-zalo/tar.gz/refs/tags/v1.14.0"
-VENDORED_TGZ = Path(__file__).resolve().parent.parent / "third_party" / "javis-zalo" / "javis-zalo-1.14.0.tgz"
+PINNED_PACKAGE_URL = "https://hana.invalid/codeload/javis-zalo/tar.gz/refs/tags/v1.15.0"
+VENDORED_TGZ = Path(__file__).resolve().parent.parent / "third_party" / "javis-zalo" / "javis-zalo-1.15.0.tgz"
 _OLD_PINNED_HOSTS = ("https://hana.invalid/codeload/javis-zalo/", "https://codeload.github.com/blogminhquy/javis-zalo/")
 
 

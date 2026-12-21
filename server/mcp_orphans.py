@@ -126,7 +126,7 @@ def _markers(args: List[str]) -> List[str]:
         mm = re.match(r"https?://[^/]+/(?:[^/]+/)*?([^/]+)/tar\.gz/", str(a))
         if mm and len(mm.group(1)) >= 4:
             out.append("/" + mm.group(1) + "/")
-        # HANA: the Zalo CLI shipped as a local tarball (`file:/.../javis-zalo/javis-zalo-1.14.0.tgz`) marks by its folder
+        # HANA: the Zalo CLI shipped as a local tarball (`file:/.../javis-zalo/javis-zalo-1.15.0.tgz`) marks by its folder
         mf = re.match(r"file:(?:.*/)?([^/]+)/[^/]+\.tgz$", str(a))
         if mf and len(mf.group(1)) >= 4:
             out.append("/" + mf.group(1) + "/")
