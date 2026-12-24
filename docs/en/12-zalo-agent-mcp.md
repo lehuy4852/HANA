@@ -73,7 +73,7 @@ Right after you sign Zalo in to Javis, the Inbox only holds messages from the mo
 | `zalo_get_labels` | The tags (labels) the owner set on chats in the Zalo app, for one chat or all (javis-zalo 1.6.0 and later) | Read |
 | `zalo_view_media` | Download/open an image, audio or video on the server (the brain does not see it, see `zalo_read_images` below) | Read |
 | `zalo_mark_read` | Mark as handled up to a cursor | Write |
-| `zalo_send_message` | Send a message to a person or group | Dangerous |
+| `zalo_send_message` | Send a message to a person or group; in a group it can tag everyone (`mentionAll`) or chosen members (`mentions`), javis-zalo 1.16.0 and later | Dangerous |
 | `zalo_send_file` | Send files (Excel, PDF, Word...) with a message, only files in the session outbox (see "Sending images and files") | Dangerous |
 
 The list follows the `javis-zalo` 1.5.0 source. History only covers what arrived since the MCP
@@ -220,8 +220,11 @@ MCP, since the new connection evicts it.
 
 ## Tagging people, notes, reminders and polls
 
-`zalo_send_message` only sends text, so it cannot tag anyone, and the Zalo MCP has no notes, reminders or polls either. The
-`javis.zalo` pack fills exactly those gaps with five tools that every brain can call:
+From javis-zalo 1.16.0 the Zalo connection tags people with nothing else to install: say "message the Sales group and tag
+everyone: meeting at 9" or "tag Lan and Minh". The assistant checks that each person is in the group first; if not, nothing is
+sent. Zalo may refuse `@All` when a group lets only its owner and deputies tag everyone.
+
+Notes and polls need the `javis.zalo` pack. It has five tools that every brain can call:
 
 | Tool | What it does | Action level |
 |---|---|---|
