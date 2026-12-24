@@ -6,6 +6,10 @@ Lịch sử phiên bản Hana. Bản mới nhất ở trên cùng. Xem ngay tron
 
 Định dạng: mỗi phiên bản là một khối `## [x.y.z] - ngày`, bên dưới nhóm thay đổi theo `### Thêm mới / Sửa lỗi / Cải thiện / Bảo mật`.
 
+## [1.15.0] - 2026-12-24
+### Thêm mới
+- **Trợ lý tag cả nhóm hoặc tag từng người trên Zalo.** Khi gửi tin vào nhóm, trợ lý tag được tất cả (@All) hoặc đúng những người bạn nêu tên, và người được tag nhận thông báo như khi tag tay. Trợ lý kiểm tra người đó có trong nhóm trước khi gửi; không có thì tin không đi và trợ lý báo lại. Tag cả nhóm chỉ khi bạn yêu cầu.
+
 ## [1.14.0] - 2026-12-21
 ### Thêm mới
 - **Trợ lý thêm và kích người trong nhóm Zalo.** Kết nối Zalo có thêm công cụ xem thành viên nhóm (tên, trưởng, phó nhóm, nick này có quyền kích người không), thêm người theo tài khoản Zalo hoặc số điện thoại, và kích người khỏi nhóm. Mỗi lần tối đa 10 người để Zalo không khoá nick. Trợ lý không bao giờ kích chính nick đó hay trưởng nhóm, và phải hỏi chủ trước khi làm. Muốn kích được thì nick phải là trưởng hoặc phó nhóm.

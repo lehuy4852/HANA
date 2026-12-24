@@ -6,6 +6,10 @@ Hana version history, newest first. Read it in the app under **Settings → Upda
 
 Format: each version is a `## [x.y.z] - date` block, with changes grouped under `### Added / Fixed / Improved / Security`.
 
+## [1.15.0] - 2026-12-24
+### Added
+- **Assistants tag everyone or chosen people in a Zalo group.** When sending to a group, an assistant can tag everyone (@All) or the people you name, and they are notified as with a tag made by hand. It checks that each person is in the group first; if not, nothing is sent and it tells you. It tags everyone only when you ask.
+
 ## [1.14.0] - 2026-12-21
 ### Added
 - **Assistants add and remove Zalo group members.** The Zalo connection can list a group's members (name, owner, deputies, whether this account may remove people), add people by Zalo account or phone number, and remove members. At most 10 people per call so Zalo does not lock the account. It never removes the account itself or the group's owner, and the assistant asks the owner first. Removing members needs the account to be the group's owner or a deputy.
